@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "lockstep": {
+      "command": ".venv/bin/lockstep",
+      "args": ["mcp"]
+    },
+    "relate": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "data/store", "--read-only"]
+    }
+  }
+}
