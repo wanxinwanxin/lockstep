@@ -145,7 +145,7 @@ python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Re
 .venv/bin/lockstep stacks                                # four example stacks are in the store
 .venv/bin/lockstep status priya-shop                     # what is past end of life
 .venv/bin/lockstep why priya-shop django=5.2             # what blocks Django 5.2, and what would unblock it
-.venv/bin/lockstep plan priya-shop --until 2027-12-01 -v # the safe order, with reasons and evidence
+.venv/bin/lockstep plan priya-shop --until 2027-12-01 -v # the order, with reasons and what the packages declare
 ```
 
 First result: a 17-step plan, each step explained (see [the example below](#the-plan-for-priya-shop)).
@@ -246,12 +246,13 @@ real modeling shortcut, and it is now fixed: `psycopg2` is its own product.
 ### Cypher worth trying
 
 ```bash
-.venv/bin/lockstep traps     # upgrades anywhere in the graph that force a lockstep deploy
+.venv/bin/lockstep traps     # adjacent releases anywhere in the graph that force a library to move in the same deploy
 ```
 
 `traps` runs one Cypher query over the whole graph. For adjacent releases `a → b` of any product, it finds libraries
 that have releases supporting `a` and releases supporting `b`, but no single release supporting both, so crossing from
-`a` to `b` forces that library to change in the same deploy:
+`a` to `b` forces that library to change in the same deploy. (An OS upgrade can jump a runtime over several releases at
+once, like Node.js 12 → 18 on Ubuntu 24.04; the planner catches those per stack, as in `dashboard-2022`.)
 
 ```cypher
 MATCH (a:Release)-[:NEXT]->(b:Release)
@@ -280,6 +281,8 @@ The explorer's Cypher console has these and five more as one-click samples.
 ```bash
 .venv/bin/lockstep fetch     # endoflife.date, PyPI, npm, Launchpad, sources.debian.org, Django docs → data/raw/
 .venv/bin/lockstep build --plans --until 2027-12-01   # data/raw/ → data/store/ (works offline from the committed data/raw/)
+# From the committed data/raw/, the rebuilt store matches the committed one file for file (only the mtimes in
+# Relate's manifest differ).
 ```
 
 Add a product by adding a few lines to [`data/catalog.yml`](data/catalog.yml).
