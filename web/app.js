@@ -1,6 +1,7 @@
 // Lockstep explorer: Relate (WebAssembly) in the tab, the same Cypher as the CLI.
 import init, { RelateDb } from "./vendor/relate-wasm/relate.js";
 import { planStack, cmpVersion } from "./planner.js";
+import { loadGraph } from "./loadgraph.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -27,35 +28,14 @@ function q(cypher, params) {
 }
 const rows = (cypher, params) => q(cypher, params).rows;
 
-async function loadGraph(setStatus) {
+async function loadGraphIntoRelate(setStatus) {
   const t0 = performance.now();
   await init();
   db = new RelateDb();
   setStatus("Fetching graph.json…");
   const g = await (await fetch("graph.json")).json();
-  let nodes = 0, rels = 0;
-  for (const label of Object.keys(g.nodes)) {
-    q(`CREATE INDEX ${label.toLowerCase()}_name IF NOT EXISTS FOR (n:${label}) ON (n.name)`);
-    q(`UNWIND $rows AS row CREATE (n:${label}) SET n = row`, { rows: g.nodes[label] });
-    nodes += g.nodes[label].length;
-  }
-  q(`MATCH (r:Release) SET r.eol = CASE WHEN r.eol IS NULL THEN null ELSE date(r.eol) END,
-       r.released = CASE WHEN r.released IS NULL THEN null ELSE date(r.released) END`);
-  q(`MATCH (p:Plan) SET p.until = date(p.until), p.created = date(p.created)`);
-  for (const [type, groups] of Object.entries(g.rels)) {
-    for (const [key, list] of Object.entries(groups)) {
-      const [al, bl] = key.split(">");
-      for (let i = 0; i < list.length; i += 600) {
-        q(`UNWIND $rows AS row MATCH (a:${al} {name: row.a}), (b:${bl} {name: row.b})
-           CREATE (a)-[r:${type}]->(b) SET r = coalesce(row.p, {})`, { rows: list.slice(i, i + 600) });
-        rels += Math.min(600, list.length - i);
-        setStatus(`Loading into Relate… ${rels.toLocaleString()} relationships`);
-        await new Promise((r) => setTimeout(r, 0));
-      }
-    }
-  }
-  const ms = performance.now() - t0;
-  return { nodes, rels, ms };
+  const { nodes, rels } = await loadGraph(db, g, (n) => setStatus(`Loading into Relate… ${n.toLocaleString()} relationships`));
+  return { nodes, rels, ms: performance.now() - t0 };
 }
 
 // ------------------------------------------------------------------ status
@@ -464,7 +444,7 @@ function runConsole() {
 async function main() {
   const setStatus = (t) => { $("#engine-text").textContent = t; };
   try {
-    const stats = await loadGraph(setStatus);
+    const stats = await loadGraphIntoRelate(setStatus);
     for (const r of rows(`MATCH (r:Release)-[:RELEASE_OF]->(p:Product)
                           RETURN r.name AS name, r.product AS product, r.cycle AS cycle, toString(r.eol) AS eol,
                                  p.title AS title, p.kind AS kind, r.latest AS latest`)) R.set(r.name, r);

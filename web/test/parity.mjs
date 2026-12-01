@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { planStack } from "../planner.js";
+import { loadGraph } from "../loadgraph.js";
 
 const web = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { default: init, RelateDb } = await import(path.join(web, "vendor/relate-wasm/relate.js"));
@@ -17,20 +18,7 @@ const q = (cypher, params) => {
   return r.rows;
 };
 const g = JSON.parse(fs.readFileSync(path.join(web, "graph.json")));
-for (const label of Object.keys(g.nodes)) {
-  q(`CREATE INDEX ${label.toLowerCase()}_name IF NOT EXISTS FOR (n:${label}) ON (n.name)`);
-  q(`UNWIND $rows AS row CREATE (n:${label}) SET n = row`, { rows: g.nodes[label] });
-}
-q(`MATCH (r:Release) SET r.eol = CASE WHEN r.eol IS NULL THEN null ELSE date(r.eol) END,
-     r.released = CASE WHEN r.released IS NULL THEN null ELSE date(r.released) END`);
-for (const [type, groups] of Object.entries(g.rels)) {
-  for (const [key, list] of Object.entries(groups)) {
-    const [al, bl] = key.split(">");
-    for (let i = 0; i < list.length; i += 600) {
-      q(`UNWIND $rows AS row MATCH (a:${al} {name: row.a}), (b:${bl} {name: row.b}) CREATE (a)-[r:${type}]->(b) SET r = coalesce(row.p, {})`, { rows: list.slice(i, i + 600) });
-    }
-  }
-}
+await loadGraph(db, g);
 const expected = JSON.parse(fs.readFileSync(process.argv[2]));
 let failures = 0;
 for (const exp of expected.plans) {
