@@ -9,8 +9,11 @@ summary: "Upgrade: psycopg2-binary 2.8 → 2.9.10"
 track: server
 untested: false
 why: |-
-  Must happen before step 9: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel).
+  Must happen before step 9: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel). Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
 BECAUSE:
+  - reason: psycopg2-binary 2.9.12 does not support Python 3.8
+    source: https://pypi.org/project/psycopg2-binary/2.9.12/
+    target: "[[Release/psycopg2-binary-2.9.12]]"
   - reason: psycopg2-binary 2.8 does not support Python 3.10
     source: https://pypi.org/project/psycopg2-binary/2.8.6/
     target: "[[Release/python-3.10]]"
@@ -26,6 +29,7 @@ THEN:
 
 Why now:
 - Must happen before step 9: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel).
+- Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
 
 Safe because:
 - psycopg2-binary 2.9.10 supports Python 3.8 (wheel).

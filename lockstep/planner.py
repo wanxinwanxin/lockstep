@@ -18,7 +18,7 @@ Relate (graph.SUBGRAPH_* queries), then searches over stack states:
 Products that share no edges (say, the Python backend and the Node.js
 frontend build) are planned as separate tracks. Within a track, A* finds the
 cheapest plan: each deploy costs 1, and each extra component dragged into a
-lockstep move costs 1.5, so lockstep moves appear only when no safe order of
+lockstep move costs 10, so lockstep moves appear only when no safe order of
 single moves exists. Afterwards every step is explained with the graph edges
 that force its position in the order.
 """
@@ -751,7 +751,7 @@ class Planner:
                         step.why.append(self.eol_text(a, eff))
                     reason = self._lockstep_reason(a, b, step.moves[:k])
                     step.why.append(reason)
-                    step.because.append({"release": a, "reason": reason, "source": ""})
+                    step.because.append({"release": a, "reason": reason, "source": self._lockstep_source(a, step.moves[:k])})
                     continue
                 eff = self.effective_eol(before, p) if p in before else self.rel(a)["eol"]
                 if eff and eff <= plan.until:
@@ -772,6 +772,10 @@ class Planner:
                                          "source": req.get("source") or ""})
                 if p in plan.targets and b == end.get(p):
                     step.why.append(f"You asked for {self.rel(b)['title']} {plan.targets[p]} or later.")
+                why_not = self._why_not_next(p, b, after)
+                if why_not:
+                    step.why.append(why_not[0])
+                    step.because.append(why_not[1])
                 if step.action == "replace" and idx == 0:
                     rep = self.sub.replaced[p]
                     step.why.append(rep["note"])
@@ -815,6 +819,38 @@ class Planner:
                 step.why.append("Keeps the later steps compatible.")
             step.why = list(dict.fromkeys(step.why))
             step.safe = list(dict.fromkeys(step.safe))
+
+    def _why_not_next(self, p: str, b: str, after: dict[str, str]):
+        """For a library that stops short of its newest release: what rules out the next one, right now?"""
+        if self.rel(b)["kind"] not in ("library", "tool"):
+            return None
+        rs = self.sub.by_product.get(p, [])
+        if b not in rs or rs.index(b) + 1 >= len(rs):
+            return None
+        c = rs[rs.index(b) + 1]
+        for q, other in after.items():
+            if q == p:
+                continue
+            req = self.sub.requires.get(c, {}).get(q)
+            if req and not self.pair_ok(c, other):
+                text = (f"Why not {self.exact(c)}: it does not support {self.title(other)}, which the stack runs at this step "
+                        f"(it declares {req['spec']}; evidence: {req['evidence']}).")
+                return text, {"release": c, "reason": f"{self.title(c)} does not support {self.title(other)}",
+                              "source": req.get("source") or ""}
+            req = self.sub.requires.get(other, {}).get(p)
+            if req and not self.pair_ok(other, c):
+                text = (f"Why not {self.exact(c)}: {self.exact(other)}, which the stack runs at this step, does not support it "
+                        f"(it declares {req['spec']}; evidence: {req['evidence']}).")
+                return text, {"release": c, "reason": f"{self.title(other)} does not support {self.title(c)}",
+                              "source": req.get("source") or ""}
+        return None
+
+    def _lockstep_source(self, a: str, primaries: list[tuple[str, str]]) -> str:
+        for a0, b0 in primaries:
+            req = self.sub.requires.get(a, {}).get(self.product(b0)) or self.sub.requires.get(b0, {}).get(self.product(a))
+            if req and req.get("source"):
+                return req["source"]
+        return ""
 
     def _lockstep_reason(self, a: str, b: str, primaries: list[tuple[str, str]]) -> str:
         """Why `a -> b` had to ride along with the step's primary moves."""

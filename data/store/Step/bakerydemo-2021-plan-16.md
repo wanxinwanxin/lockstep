@@ -8,7 +8,12 @@ status: todo
 summary: "Upgrade: WhiteNoise 6.0 → 6.7"
 track: server
 untested: false
-why: Keeps the later steps compatible.
+why: |-
+  Why not WhiteNoise 6.8.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0, 5.1; evidence: classifier).
+BECAUSE:
+  - reason: WhiteNoise 6.8 does not support Django 4.0
+    source: https://pypi.org/project/whitenoise/6.8.2/
+    target: "[[Release/whitenoise-6.8]]"
 FROM:
   - "[[Release/whitenoise-6.0]]"
 MOVES:
@@ -20,7 +25,7 @@ THEN:
 ---
 
 Why now:
-- Keeps the later steps compatible.
+- Why not WhiteNoise 6.8.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0, 5.1; evidence: classifier).
 
 Safe because:
 - WhiteNoise 6.7.0 supports Django 4.0 (classifier).

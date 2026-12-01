@@ -642,7 +642,7 @@ export class Planner {
           if (eff && eff <= plan.until) step.why.push(this.eolText(a, eff));
           const reason = this.lockstepReason(a, b, step.moves.slice(0, k));
           step.why.push(reason);
-          step.because.push({ release: a, reason, source: "" });
+          step.because.push({ release: a, reason, source: this.lockstepSource(a, step.moves.slice(0, k)) });
           return;
         }
         if (eff && eff <= plan.until) {
@@ -658,6 +658,8 @@ export class Planner {
           step.because.push({ release: other, reason: `${this.title(who)} does not support ${this.title(whom)}`, source: req.source || "" });
         }
         if (p in plan.targets && b === end[p]) step.why.push(`You asked for ${this.rel(b).title} ${plan.targets[p]} or later.`);
+        const whyNot = this.whyNotNext(p, b, after);
+        if (whyNot) { step.why.push(whyNot[0]); step.because.push(whyNot[1]); }
         if (step.action === "replace" && idx === 0) {
           const rep = this.sub.replaced[p];
           step.why.push(rep.note);
@@ -706,6 +708,36 @@ export class Planner {
       step.safe = unique(step.safe);
       step.body = ["Why now:", ...step.why.map((w) => "- " + w), "", "Safe because:", ...step.safe.map((w) => "- " + w)].join("\n");
     });
+  }
+
+  whyNotNext(p, b, after) {
+    // For a library that stops short of its newest release: what rules out the next one, right now?
+    if (!["library", "tool"].includes(this.rel(b).kind)) return null;
+    const rs = this.sub.byProduct[p] || [];
+    if (!rs.includes(b) || rs.indexOf(b) + 1 >= rs.length) return null;
+    const c = rs[rs.indexOf(b) + 1];
+    for (const [q, other] of Object.entries(after)) {
+      if (q === p) continue;
+      let req = (this.sub.requires[c] || {})[q];
+      if (req && !this.pairOk(c, other)) {
+        return [`Why not ${this.exact(c)}: it does not support ${this.title(other)}, which the stack runs at this step (it declares ${req.spec}; evidence: ${req.evidence}).`,
+                { release: c, reason: `${this.title(c)} does not support ${this.title(other)}`, source: req.source || "" }];
+      }
+      req = (this.sub.requires[other] || {})[p];
+      if (req && !this.pairOk(other, c)) {
+        return [`Why not ${this.exact(c)}: ${this.exact(other)}, which the stack runs at this step, does not support it (it declares ${req.spec}; evidence: ${req.evidence}).`,
+                { release: c, reason: `${this.title(other)} does not support ${this.title(c)}`, source: req.source || "" }];
+      }
+    }
+    return null;
+  }
+
+  lockstepSource(a, primaries) {
+    for (const [a0, b0] of primaries) {
+      const req = (this.sub.requires[a] || {})[this.product(b0)] || (this.sub.requires[b0] || {})[this.product(a)];
+      if (req && req.source) return req.source;
+    }
+    return "";
   }
 
   lockstepReason(a, b, primaries) {
