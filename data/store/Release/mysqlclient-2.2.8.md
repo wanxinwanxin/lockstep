@@ -1,0 +1,39 @@
+---
+type: Release
+cycle: 2.2.8
+latest: 2.2.8
+lts: false
+name: mysqlclient-2.2.8
+product: mysqlclient
+registry_source: https://pypi.org/project/mysqlclient/2.2.8/
+released:
+  __type: date
+  value: 2026-02-10
+COMPATIBLE_WITH:
+  - evidence: wheel
+    source: https://pypi.org/project/mysqlclient/2.2.8/
+    target: "[[Release/python-3.10]]"
+  - evidence: wheel
+    source: https://pypi.org/project/mysqlclient/2.2.8/
+    target: "[[Release/python-3.11]]"
+  - evidence: wheel
+    source: https://pypi.org/project/mysqlclient/2.2.8/
+    target: "[[Release/python-3.12]]"
+  - evidence: wheel
+    source: https://pypi.org/project/mysqlclient/2.2.8/
+    target: "[[Release/python-3.13]]"
+  - evidence: wheel
+    source: https://pypi.org/project/mysqlclient/2.2.8/
+    target: "[[Release/python-3.14]]"
+NEXT:
+  - "[[Release/mysqlclient-2.3]]"
+RELEASE_OF:
+  - "[[Product/mysqlclient]]"
+REQUIRES:
+  - evidence: wheel
+    source: https://pypi.org/project/mysqlclient/2.2.8/
+    spec: Python 3.10–3.14
+    target: "[[Product/python]]"
+---
+
+mysqlclient 2.2.8, latest patch 2.2.8, released 2026-02-10.

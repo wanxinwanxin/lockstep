@@ -18,6 +18,12 @@ NEXT:
 RELEASE_OF:
   - "[[Product/ubuntu]]"
 SHIPS:
+  - package: mariadb-10.6 1:10.6.7-2ubuntu1
+    source: https://launchpad.net/ubuntu/+source/mariadb-10.6
+    target: "[[Release/mariadb-10.6]]"
+  - package: mysql-8.0 8.0.28-0ubuntu4
+    source: https://launchpad.net/ubuntu/+source/mysql-8.0
+    target: "[[Release/mysql-8.0]]"
   - package: nodejs 12.22.9~dfsg-1ubuntu3
     source: https://launchpad.net/ubuntu/+source/nodejs
     target: "[[Release/nodejs-12]]"

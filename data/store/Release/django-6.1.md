@@ -15,6 +15,87 @@ released:
   value: 2026-08-05
 COMPATIBLE_WITH:
   - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-10.11]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.0]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.1]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.2]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.3]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.4]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.5]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.6]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.7]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.8]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-12.0]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-12.1]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-12.2]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-12.3]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-13.0]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-13.1]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-26.10]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-26.7]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-8.4]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.0]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.1]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.2]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.3]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.4]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.5]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.6]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.7]]"
+  - evidence: django-docs
     source: https://docs.djangoproject.com/en/6.1/ref/databases/#postgresql-notes
     target: "[[Release/postgresql-15]]"
   - evidence: django-docs
@@ -44,6 +125,14 @@ COMPATIBLE_WITH:
 RELEASE_OF:
   - "[[Product/django]]"
 REQUIRES:
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mariadb-notes
+    spec: MariaDB 10.11 and higher
+    target: "[[Product/mariadb]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#mysql-notes
+    spec: MySQL 8.4 and higher
+    target: "[[Product/mysql]]"
   - evidence: django-docs
     source: https://docs.djangoproject.com/en/6.1/ref/databases/#postgresql-notes
     spec: PostgreSQL 15 and higher

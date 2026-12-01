@@ -18,6 +18,9 @@ NEXT:
 RELEASE_OF:
   - "[[Product/debian]]"
 SHIPS:
+  - package: mariadb 1:10.11.18-0+deb12u1
+    source: https://tracker.debian.org/pkg/mariadb
+    target: "[[Release/mariadb-10.11]]"
   - package: nodejs 18.20.4+dfsg-1~deb12u2
     source: https://tracker.debian.org/pkg/nodejs
     target: "[[Release/nodejs-18]]"

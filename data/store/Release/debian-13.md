@@ -16,6 +16,9 @@ released:
 RELEASE_OF:
   - "[[Product/debian]]"
 SHIPS:
+  - package: mariadb 1:11.8.9+ds-0+deb13u1
+    source: https://tracker.debian.org/pkg/mariadb
+    target: "[[Release/mariadb-11.8]]"
   - package: nodejs 20.19.2+dfsg-1+deb13u3
     source: https://tracker.debian.org/pkg/nodejs
     target: "[[Release/nodejs-20]]"

@@ -18,6 +18,9 @@ NEXT:
 RELEASE_OF:
   - "[[Product/ubuntu]]"
 SHIPS:
+  - package: mysql-5.7 5.7.21-1ubuntu1
+    source: https://launchpad.net/ubuntu/+source/mysql-5.7
+    target: "[[Release/mysql-5.7]]"
   - package: nodejs 8.10.0~dfsg-2
     source: https://launchpad.net/ubuntu/+source/nodejs
     target: "[[Release/nodejs-8]]"

@@ -14,6 +14,39 @@ released:
   __type: date
   value: 2017-04-04
 COMPATIBLE_WITH:
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-10]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-11]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-12]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-13]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-14]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-15]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-16]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-17]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-18]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-19]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-9.6]]"
   - evidence: classifier
     source: https://pypi.org/project/django/1.11.29/
     target: "[[Release/python-3.6]]"
@@ -25,6 +58,10 @@ NEXT:
 RELEASE_OF:
   - "[[Product/django]]"
 REQUIRES:
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    spec: PostgreSQL 9.3 and higher
+    target: "[[Product/postgresql]]"
   - evidence: classifier
     source: https://pypi.org/project/django/1.11.29/
     spec: Python 3.6–3.7

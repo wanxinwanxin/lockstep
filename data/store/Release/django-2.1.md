@@ -14,6 +14,87 @@ released:
   __type: date
   value: 2018-08-01
 COMPATIBLE_WITH:
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-26.10]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-26.7]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-5.7]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-8.0]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-8.1]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-8.2]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-8.3]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-8.4]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.0]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.1]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.2]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.3]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.4]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.5]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.6]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.7]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-10]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-11]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-12]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-13]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-14]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-15]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-16]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-17]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-18]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-19]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-9.6]]"
   - evidence: classifier
     source: https://pypi.org/project/django/2.1.15/
     target: "[[Release/python-3.6]]"
@@ -25,6 +106,14 @@ NEXT:
 RELEASE_OF:
   - "[[Product/django]]"
 REQUIRES:
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#mysql-notes
+    spec: MySQL 5.6 and higher
+    target: "[[Product/mysql]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.1/ref/databases/#postgresql-notes
+    spec: PostgreSQL 9.4 and higher
+    target: "[[Product/postgresql]]"
   - evidence: classifier
     source: https://pypi.org/project/django/2.1.15/
     spec: Python 3.6–3.7

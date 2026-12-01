@@ -16,6 +16,12 @@ released:
 RELEASE_OF:
   - "[[Product/ubuntu]]"
 SHIPS:
+  - package: mariadb 1:11.8.6-5
+    source: https://launchpad.net/ubuntu/+source/mariadb
+    target: "[[Release/mariadb-11.8]]"
+  - package: mysql-8.4 8.4.8-0ubuntu1
+    source: https://launchpad.net/ubuntu/+source/mysql-8.4
+    target: "[[Release/mysql-8.4]]"
   - package: nodejs 22.22.1+dfsg+~cs22.19.15-1ubuntu1
     source: https://launchpad.net/ubuntu/+source/nodejs
     target: "[[Release/nodejs-22]]"
