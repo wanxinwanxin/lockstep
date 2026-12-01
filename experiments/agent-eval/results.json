@@ -435,7 +435,7 @@
   "safe": false,
   "safe_if_undeclared": true,
   "untested": [
-   "step 35: django-storages-1.14 with django-5.2"
+   "step 32: django-storages-1.14 with django-5.2"
   ],
   "end": {
    "django": "django-5.2",

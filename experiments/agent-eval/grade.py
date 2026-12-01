@@ -257,15 +257,20 @@ def write_results_md(results: list[dict]) -> None:
 
 
 def start_stack(meta: dict) -> dict:
-    """The task's start stack under the current graph: re-scan the checkout if it is still on disk
-    (release lines may have been split since the run), else map each recorded line to its newest part."""
+    """The task's start stack under the current graph. The components are the ones recorded at run time (the agent
+    was asked to cover exactly those), but their release lines may have been split since: re-scan the checkout, if
+    it is still on disk, for each component's current part; else map each recorded line to its newest part."""
     import os
     from lockstep.scan import scan_project
+    recorded = meta["start"]
+    out = {p: {"cycle": resolve_cycle(p, c["cycle"]), "provided_by": c["provided_by"]} for p, c in recorded.items()}
     proj = Path(os.environ.get("EVAL_WORK", "/tmp/lockstep-eval")) / f"{meta['task']}-{meta['condition']}" / "project"
     if proj.exists():
         st = scan_project(str(proj), name="regrade")
-        return {p: {"cycle": c.cycle, "provided_by": c.provided_by} for p, c in st.components.items()}
-    return {p: {"cycle": resolve_cycle(p, c["cycle"]), "provided_by": c["provided_by"]} for p, c in meta["start"].items()}
+        for p, c in st.components.items():
+            if p in recorded:
+                out[p] = {"cycle": c.cycle, "provided_by": recorded[p]["provided_by"]}
+    return out
 
 
 def main() -> None:

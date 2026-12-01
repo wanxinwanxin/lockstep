@@ -26,7 +26,7 @@ Graded by `grade.py` (no LLM) as defined in [PROTOCOL.md](PROTOCOL.md). One run 
 | T2 | L | yes | yes | 12 | 0 | 0 | 0 | 0/12 |  |
 | T3 | A | no | yes | 20 | 0 | 7 | 16 | 0/20 | step 2: django-storages-1.8 with python-3.9; step 2: whitenoise-5.0 with python-3.9 |
 | T3 | B | no | yes | 37 | 0 | 1 | 0 | 0/37 | step 35: django-storages-1.14 with django-5.2 |
-| T3 | L | no | yes | 37 | 0 | 1 | 0 | 0/37 | step 35: django-storages-1.14 with django-5.2 |
+| T3 | L | no | yes | 37 | 0 | 1 | 0 | 0/37 | step 32: django-storages-1.14 with django-5.2 |
 | T4 | A | yes | yes | 9 | 0 | 0 | 0 | 0/9 |  |
 | T4 | B | yes | yes | 7 | 0 | 0 | 0 | 0/7 |  |
 | T4 | L | yes | yes | 7 | 0 | 0 | 0 | 0/7 |  |
