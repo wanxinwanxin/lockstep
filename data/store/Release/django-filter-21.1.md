@@ -41,7 +41,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: classifier
     source: https://pypi.org/project/django-filter/21.1/
-    spec: Django 2.2–4.0 (Django 2.2, 3.1, 3.2, 4.0)
+    spec: Django 2.2, 3.1, 3.2, 4.0
     target: "[[Product/django]]"
   - evidence: classifier
     source: https://pypi.org/project/django-filter/21.1/

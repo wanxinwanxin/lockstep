@@ -47,7 +47,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework/3.17.2/
-    spec: Django 4.2–6.0 (Django 4.2, 5.0, 5.1, 5.2, 6.0)
+    spec: Django 4.2, 5.0, 5.1, 5.2, 6.0
     target: "[[Product/django]]"
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework/3.17.2/

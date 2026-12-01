@@ -39,7 +39,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: classifier
     source: https://pypi.org/project/django-filter/26.2/
-    spec: Django 5.2–6.1 (Django 5.2, 6.0, 6.1)
+    spec: Django 5.2, 6.0, 6.1
     target: "[[Product/django]]"
   - evidence: classifier
     source: https://pypi.org/project/django-filter/26.2/

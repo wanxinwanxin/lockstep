@@ -38,7 +38,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework/3.12.4/
-    spec: Django 2.2–3.1 (Django 2.2, 3.0, 3.1)
+    spec: Django 2.2, 3.0, 3.1
     target: "[[Product/django]]"
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework/3.12.4/

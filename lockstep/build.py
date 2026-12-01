@@ -268,7 +268,9 @@ def build_graph_data() -> GraphData:
                     if ok:
                         ok_cycles.append(b["cycle"])
                         _add_compat(g, a, b, evidence, src)
-                if evidence:
+                if evidence == "classifier":
+                    _add_requires(g, a, other, spec_text, evidence, src)  # "Django 4.2, 5.0, 5.1"
+                elif evidence:
                     _add_requires(g, a, other, f"{index[other]['title']} {_range_text(ok_cycles)} ({spec_text})", evidence, src)
 
     # Django -> PostgreSQL floors from the Django docs

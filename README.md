@@ -4,6 +4,8 @@
 
 **Live explorer, with Relate running in your browser tab (WebAssembly, nothing to install): https://wanxinwanxin.github.io/lockstep/**
 
+[![The lockstep chart: one column per deploy, one row per component; step 6 moves Django and Django REST framework together](docs/img/chart.png)](https://wanxinwanxin.github.io/lockstep/?step=6)
+
 ```
 $ lockstep why priya-shop django=5.2
 django-5.2 on stack priya-shop: blocked
@@ -27,8 +29,9 @@ new versions are. The hard part is the **order**:
 - Ubuntu upgrades go one LTS at a time.
 - Celery 5.0, Gunicorn 20.0 and DRF 3.12 do not declare Python 3.10, and psycopg2-binary 2.8 has no Python 3.10 wheel.
   So they have to move before the OS does.
-- DRF 3.12 does not declare Django 4.2, and DRF 3.15 requires Django 4.2 or newer. Neither can move first, so the two
-  have to change **in lockstep**, in the same deploy.
+- DRF 3.14 (the newest DRF that still runs on Python 3.8 next to Django 3.2) does not declare Django 4.2, and the DRF
+  releases that do declare Django 4.2 do not declare Django 3.2. Neither can move first, so the two have to change
+  **in lockstep**, in the same deploy.
 - webpack 4 breaks on Node.js 17 and later (its `engines` field doesn't say so; the webpack issue tracker does).
 
 A coding agent asked to "upgrade to supported versions" usually discovers these one failed `pip install` at a time.
@@ -49,13 +52,13 @@ path through them. A plan is a walk through stack states that never leaves the c
   - You can inspect the store on GitHub without installing anything, e.g. [`data/store/Release/django-3.2.md`](data/store/Release/django-3.2.md).
   - You can review it in a pull request. Correcting a compatibility fact is a one-line PR.
   - A saved plan is also browsable: each step is a node whose `BECAUSE` links point at the releases that force it, e.g.
-    [`data/store/Step/priya-shop-plan-4.md`](data/store/Step/priya-shop-plan-4.md).
+    the lockstep step [`data/store/Step/priya-shop-plan-6.md`](data/store/Step/priya-shop-plan-6.md).
   - A directory, unlike `:memory:`, persists. Plans and progress (`lockstep done`) survive between agent sessions.
 - **What the graph models:**
 
   | Node | What it is |
   |---|---|
-  | `Product` | Ubuntu, Debian, Python, Node.js, PostgreSQL, Django and 18 PyPI/npm packages |
+  | `Product` | Ubuntu, Debian, Python, Node.js, PostgreSQL, Django and 19 PyPI/npm packages |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -107,17 +110,46 @@ relate -d data/store --read-only "
   RETURN p.name AS blocked_on, cur.cycle AS you_run, req.spec AS needs, collect(os.name)[0] AS first_ubuntu_that_ships_it"
 ```
 
-### For coding agents (MCP)
+### In the browser
+
+Open https://wanxinwanxin.github.io/lockstep/ (or serve `web/` locally: `python3 -m http.server -d web 8000`).
+The page loads Relate's WebAssembly build, loads the graph into it (`web/graph.json`, exported from `data/store` with
+`lockstep export-web`), and then works only with Cypher in the tab:
+
+- the lockstep chart of each saved plan, and for each step its reasons, `BECAUSE` edges and a live query proving the
+  stack after the step is compatible
+- **✎ Edit stack** and **Plan in this tab**: pick your own versions and goal date, and `web/planner.js` plans the stack
+  in the browser. It is a port of the Python planner over the same Cypher. `web/test/parity.mjs` (run by `pytest`)
+  checks that both give identical plans.
+- "Why can't this stack just move to…", and a Cypher console with sample queries
+
+### For coding agents (MCP and a skill)
 
 `.mcp.json` registers two MCP servers for Claude Code (or any MCP host) opened in this folder:
 
 - `lockstep`: the domain tools `lockstep_scan`, `lockstep_status`, `lockstep_why`, `lockstep_plan`, `lockstep_steps`,
   `lockstep_mark_done` and `lockstep_cypher`.
 - `relate`: Relate's own MCP server (`relate serve --mcp stdio --database data/store --read-only`) for raw Cypher.
+  It needs the `relate` CLI.
 
-Use them from anywhere with `claude mcp add lockstep -- /path/to/lockstep/.venv/bin/lockstep mcp`.
-The server tells the agent to scan, plan, and then do one step at a time, marking each step done after its tests pass,
-so the plan and its progress live in the graph across sessions.
+The skill in [`.claude/skills/lockstep/SKILL.md`](.claude/skills/lockstep/SKILL.md) tells the agent when to reach for
+Lockstep: before any runtime, framework, database or OS upgrade. It also says how to work: scan, plan, then one step at
+a time, keeping lockstep steps in one deploy, and marking each step done in the graph after its tests pass.
+
+To use both in any other project:
+
+```bash
+claude mcp add lockstep -- "$PWD/.venv/bin/lockstep" mcp     # run from the lockstep checkout
+mkdir -p ~/.claude/skills && cp -r .claude/skills/lockstep ~/.claude/skills/
+```
+
+A real run: we gave Claude Code (Sonnet) the skill and the MCP server, in a copy of
+[`tests/fixtures/old-app`](tests/fixtures/old-app), and asked: *"This shop app has not been upgraded since 2020. Get it
+off end-of-life versions, with a goal date of 2027-12-01. Plan first and show me the plan. Then do step 1 only: edit the
+files, and mark the step done."* It loaded the skill, called `lockstep_scan`, `lockstep_status` and
+`lockstep_plan` (save), edited `requirements.txt` for step 1 only (`gunicorn==20.0.4` → `23.0.0`), and called
+`lockstep_mark_done`. It also flagged that the scanner had treated `psycopg2` as `psycopg2-binary`. That was a real
+modeling shortcut, and it is now fixed: `psycopg2` is its own product.
 
 ### Rebuild the graph from the public sources
 
@@ -127,6 +159,16 @@ so the plan and its progress live in the graph across sessions.
 ```
 
 Add a product by adding a few lines to [`data/catalog.yml`](data/catalog.yml).
+
+### Tests
+
+```bash
+.venv/bin/pip install pytest && .venv/bin/pytest -q
+```
+
+The tests cover graph facts, the `why` query, the scanner, saving a plan and marking steps done, and an MCP round trip.
+For both example stacks they also re-check every intermediate stack of the plan with an independent Cypher query
+against the store. If Node.js is installed, they run the browser planner parity check too.
 
 ## Where the data lives
 
@@ -140,6 +182,16 @@ Add a product by adding a few lines to [`data/catalog.yml`](data/catalog.yml).
 - `examples/`: the two example stacks.
 
 ---
+
+## For judges
+
+| Criterion | Where to look |
+|---|---|
+| Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. Tested against a real 2020 repo (`testdrivenio/django-on-docker@19554beaf1`). |
+| Usefulness | Every app ages onto end-of-life releases. The hard part, and the part coding agents fail at, is the order. See [the plan for priya-shop](#the-plan-for-priya-shop). |
+| Documentation and reproducibility | Clone, `pip install -e .`, and run: no keys, no network, the store is in the repo. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
+| Creativity | Upgrades as a walk through compatible stack states; *lockstep* steps found by the search; OS-provided runtimes that move only with their OS. |
 
 ## The plan for priya-shop
 
@@ -191,6 +243,7 @@ Pairs that already run together in your stack count as compatible even if no edg
 ## Credits
 
 Built by Xin Wan, with Claude (Anthropic) as AI teammate, for the Relate by Neo4j Hackathon (December 2026).
+Claude Code (Claude Opus) wrote most of the code with Xin, and a Claude Code run (Sonnet) served as the test agent.
 Data: [endoflife.date](https://endoflife.date), [PyPI](https://pypi.org), [npm](https://www.npmjs.com),
 [Launchpad](https://launchpad.net), [sources.debian.org](https://sources.debian.org), [Django documentation](https://docs.djangoproject.com).
 Graph engine: [Relate](https://relatedb.ai) by Neo4j. License: MIT.
