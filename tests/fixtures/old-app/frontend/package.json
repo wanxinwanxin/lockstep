@@ -1,0 +1,6 @@
+{
+  "name": "old-app-frontend",
+  "private": true,
+  "engines": { "node": ">=14" },
+  "devDependencies": { "webpack": "^4.46.0", "node-sass": "^4.14.1" }
+}

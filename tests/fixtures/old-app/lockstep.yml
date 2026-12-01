@@ -1,0 +1,4 @@
+# Python and PostgreSQL come from Ubuntu's packages on the server
+components:
+  python: {cycle: "3.8", provided_by: os}
+  postgresql: {cycle: "12", provided_by: os}
