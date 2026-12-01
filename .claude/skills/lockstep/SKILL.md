@@ -20,8 +20,12 @@ checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `wh
    come from the server's OS packages (apt), say so with a `lockstep.yml` in the project:
    `components: {python: {cycle: "3.8", provided_by: os}}`, then scan again.
 2. **Status**: `lockstep_status(stack)` lists what is past end of life.
-3. **Plan**: `lockstep_plan(stack, until="<goal date>", save=true)`. Read each step's `why` and `safe` lines.
+3. **Plan**: `lockstep_plan(stack, until="<goal date>", save=true)`. Read each step's `why` and `safe` lines (`safe`
+   lists what the packages declare compatible; it is not a guarantee).
    Steps with `lockstep: true` must change all their components **in one deploy**. Never split them.
+   Steps with `breaking` cross a release that changes an API (NumPy 2, pydantic 2, Python 3.12, …): read the linked
+   migration notes and change the code before or with the version bump. Steps with `untested` rely on support nobody
+   declared, and `unverified` steps move a version older than the graph covers: tell the person, and test these.
 4. **Execute one step at a time**: change only that step's versions (requirements, package.json, Dockerfile, CI
    images), run the tests, then `lockstep_mark_done(stack, n)`. Do not bump other components "while you are at it":
    the order is what keeps every intermediate stack compatible.

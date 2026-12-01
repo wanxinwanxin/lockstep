@@ -85,9 +85,12 @@ TOOLS = [
     },
     {
         "name": "lockstep_plan",
-        "description": "The safe order of upgrades for a stack: the fewest deploys such that every intermediate stack stays "
-                       "compatible and nothing is past end of life on the goal date. Each step says why it is needed now and why "
-                       "it is safe. Steps flagged lockstep must change their components in one deploy.",
+        "description": "The order of upgrades for a stack: the fewest deploys such that every intermediate stack stays "
+                       "declared compatible (by the packages' metadata and cited curated facts) and nothing is past end of life "
+                       "on the goal date. Each step says why it is needed now and what the packages declare. Flags: lockstep "
+                       "(change those components in one deploy), breaking (crosses an API-changing release: code may have to "
+                       "change, follow the migration notes), untested (relies on undeclared support), unverified (moves a "
+                       "version older than the graph covers). Flagged steps are never just 'safe': test them.",
         "inputSchema": {
             "type": "object",
             "properties": {
