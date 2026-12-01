@@ -79,13 +79,14 @@ function loadStack(name) {
     WITH st, m, t ORDER BY m.lockstep
     RETURN st.n AS n, st.name AS name, st.summary AS summary, st.action AS action, st.body AS body,
            st.status AS status, st.track AS track, st.lockstep AS lockstep, coalesce(st.untested, false) AS untested,
+           size(coalesce(st.breaking, [])) > 0 AS breaking, coalesce(st.unverified, false) AS unverified,
            collect({from: m.from, to: t.name, lockstep: m.lockstep}) AS moves
     ORDER BY n`, { s: name });
   const { state, provided } = stackStart(name);
   // Rewind steps already marked done, so column 0 is where the stack started
   for (const st of [...steps].reverse()) {
     if (st.status !== "done") continue;
-    for (const m of st.moves) { delete state[R.get(m.to).product]; state[R.get(m.from).product] = m.from; }
+    for (const m of st.moves) { delete state[R.get(m.to).product]; if (R.get(m.from)) state[R.get(m.from).product] = m.from; }
   }
   if (plan) $("#goal").value = plan.until;
   setView(name, state, provided, steps, plan?.until ?? null, plan ? `${plan.goal}` : "",
@@ -105,7 +106,7 @@ function planHere(name, components, until) {
   const ms = performance.now() - t0;
   const steps = plan.steps.map((st) => ({
     n: st.n, summary: st.summary, action: st.action, body: st.body, lockstep: st.lockstep, track: st.track,
-    untested: st.untested.length > 0,
+    untested: st.untested.length > 0, breaking: st.breaking.length > 0, unverified: false,
     because: st.because, moves: st.moves.map(([a, b], i) => ({ from: a, to: b, lockstep: i >= st.nPrimary })),
   }));
   const start = {}, provided = {};
@@ -199,13 +200,15 @@ function stepLabel(st) {
 function renderChart() {
   const { states, steps, rows: order } = view;
   $("#chart-title").textContent = `Plan for ${view.stack}`;
-  $("#chart-goal").textContent = (view.goal ? `Goal: ${view.goal}. ${steps.length} deploys; every column is a compatible stack. ` : "") + (view.how || "");
+  $("#chart-goal").textContent = (view.goal ? `Goal: ${view.goal}. ${steps.length} deploys; every column is a stack whose pairs the packages declare compatible. ` : "") + (view.how || "");
   const el = $("#chart");
-  el.style.gridTemplateColumns = `max-content repeat(${states.length}, minmax(64px, max-content))`;
+  const dense = states.length > 12;  // long plans: narrower columns, so 17 deploys fit at 1280 px
+  el.classList.toggle("dense", dense);
+  el.style.gridTemplateColumns = `max-content repeat(${states.length}, minmax(${dense ? 50 : 64}px, max-content))`;
   let html = `<div class="rowlabel corner"></div>`;
   html += `<div class="hdr ${view.sel === 0 ? "sel" : ""}" data-col="0"><b>Now</b>today</div>`;
   steps.forEach((st, i) => {
-    html += `<div class="hdr ${view.sel === i + 1 ? "sel" : ""}" data-col="${i + 1}" title="${esc(st.summary)}"><b>${st.n}</b>${esc(stepLabel(st))}${st.lockstep ? `<br><span class="lockbadge">LOCKSTEP</span>` : ""}${st.untested ? `<br><span class="testbadge">TEST</span>` : ""}</div>`;
+    html += `<div class="hdr ${view.sel === i + 1 ? "sel" : ""}" data-col="${i + 1}" title="${esc(st.summary)}"><b>${st.n}</b>${esc(stepLabel(st))}${badges(st, "<br>")}</div>`;
   });
   order.forEach((p, ri) => {
     const prod = P.get(p);
@@ -234,13 +237,29 @@ function renderChart() {
     });
   });
   el.innerHTML = html;
-  el.querySelectorAll("[data-col]").forEach((c) => c.addEventListener("click", () => { view.sel = +c.dataset.col; renderChart(); renderDetail(); }));
+  el.querySelectorAll("[data-col]").forEach((c) => c.addEventListener("click", () => {
+    view.sel = +c.dataset.col; renderChart(); renderDetail();
+    // the details open below the chart: bring them into view
+    $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
   // Keep the selected column in view on long plans (horizontal scroll only)
   const selHdr = el.querySelector(".hdr.sel"), box = el.parentElement;
+  const hint = $("#chart-more");
+  if (hint) hint.hidden = !(box && box.scrollWidth > box.clientWidth + 4);
   if (selHdr && box) {
     const left = selHdr.offsetLeft - box.clientWidth / 2 + selHdr.offsetWidth / 2;
     if (selHdr.offsetLeft < box.scrollLeft || selHdr.offsetLeft + selHdr.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = Math.max(0, left);
   }
+}
+
+// Flags a step can carry; none of them is "safe"
+function badges(st, sep) {
+  const b = [];
+  if (st.lockstep) b.push(`<span class="lockbadge" title="several components change in one deploy">LOCKSTEP</span>`);
+  if (st.breaking) b.push(`<span class="testbadge" title="crosses a release that changes an API: your code may have to change">BREAKING</span>`);
+  if (st.untested) b.push(`<span class="testbadge" title="relies on support nobody declared">TEST</span>`);
+  if (st.unverified) b.push(`<span class="testbadge" title="moves a version older than the graph covers">UNVERIFIED</span>`);
+  return b.map((x) => sep + x).join("");
 }
 
 function parseBody(body) {
@@ -248,7 +267,7 @@ function parseBody(body) {
   let cur = null;
   for (const line of String(body || "").split("\n")) {
     if (line.startsWith("Why now")) cur = out.why;
-    else if (line.startsWith("Safe because")) cur = out.safe;
+    else if (line.startsWith("Safe because") || line.startsWith("Declared compatible")) cur = out.safe;
     else if (line.startsWith("- ") && cur) cur.push(line.slice(2));
   }
   return out;
@@ -295,16 +314,16 @@ function renderDetail() {
   const st = view.steps[ci - 1];
   const body = parseBody(st.body);
   const because = st.because || rows(`MATCH (:Step {name: $n})-[b:BECAUSE]->(r:Release) RETURN r.name AS release, b.reason AS reason, b.source AS source`, { n: st.name });
-  el.innerHTML = `<h3>Step ${st.n}${st.lockstep ? ` <span class="lockbadge">LOCKSTEP</span>` : ""}${st.untested ? ` <span class="testbadge">TEST</span>` : ""} · ${esc(st.summary)}</h3>
+  el.innerHTML = `<h3>Step ${st.n}${badges(st, " ")} · ${esc(st.summary)}</h3>
     <div class="cols">
       <div><span class="k">Why now</span><ul>${body.why.map((w) => `<li>${evTag(w)}</li>`).join("")}</ul></div>
-      <div><span class="k">Safe because</span><ul>${body.safe.map((w) => `<li>${evTag(w)}</li>`).join("")}</ul></div>
+      <div><span class="k">Declared compatible</span><ul>${body.safe.map((w) => `<li>${evTag(w)}</li>`).join("")}</ul></div>
     </div>
     ${because.length ? `<div class="proof"><span class="k">${st.name ? "BECAUSE edges in the graph" : "Because"}</span><ul>${because.map((b) =>
       `<li><code>${esc(b.release)}</code>: ${esc(b.reason)}${b.source ? ` <a href="${esc(b.source)}" target="_blank" rel="noopener">source</a>` : ""}</li>`).join("")}</ul></div>` : ""}
     <div class="proof"><span class="k">The graph behind this step</span>${LEGEND}<div class="gwrap" id="step-graph"></div>
       <details><summary class="small">the Cypher behind the drawing</summary><pre>${esc(STEP_EDGES)}\n\n${esc(GHOST_EDGES)}\n\n${esc(STEP_SHIPS)}</pre></details></div>
-    <div class="proof"><span class="k">Is the stack after this step compatible?</span>${proofTable(state)}</div>`;
+    <div class="proof"><span class="k">Is every pair in the stack after this step declared compatible?</span>${proofTable(state)}</div>`;
   drawStepGraph(st, view.states[ci - 1], state, because);
 }
 
@@ -363,7 +382,7 @@ function drawStepGraph(st, before, after, because) {
     edges.push({ from: e.a, to: e.b, cls: "bad", label: "not supported", title: `${relLabel(e.a)} REQUIRES ${e.spec}` });
   }
   const order = { os: 0, runtime: 1, database: 2, framework: 3, library: 4, tool: 5 };
-  const nodes = [{ id: stepId, label: `Step ${st.n}`, sub: st.lockstep ? "lockstep" : st.untested ? "TEST" : "MOVES", col: 1, cls: "step", colCaption: "plan" }];
+  const nodes = [{ id: stepId, label: `Step ${st.n}`, sub: st.lockstep ? "lockstep" : st.untested ? "TEST" : "MOVES", col: 1, cls: "step", colCaption: "plan", optional: true }];
   const caps = { 2: "moves in", 3: "runs with", 4: "ruled out" };
   [...used].filter((n) => R.has(n)).sort((a, b) => (order[R.get(a).kind] ?? 9) - (order[R.get(b).kind] ?? 9) || a.localeCompare(b)).forEach((n) => {
     const c = col(n);

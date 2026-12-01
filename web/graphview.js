@@ -9,12 +9,19 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
  * edges: [{from, to, label?, cls?}]       cls: ok | bad | test | ships | because | tolerated
  */
 export function drawGraph(el, { nodes, edges, title }) {
-  const NODE_W = 138, NODE_H = 38, COL_GAP = 92, ROW_GAP = 12, PAD = 14;
+  // On narrow screens (phones), a compact layout without optional nodes, scaled to the width
+  const compact = (el.clientWidth || 1000) < 640;
+  if (compact) {
+    const drop = new Set(nodes.filter((n) => n.optional).map((n) => n.id));
+    nodes = nodes.filter((n) => !drop.has(n.id));
+    edges = edges.filter((e) => !drop.has(e.from) && !drop.has(e.to));
+  }
+  const NODE_W = compact ? 104 : 138, NODE_H = 38, COL_GAP = compact ? 38 : 92, ROW_GAP = 12, PAD = compact ? 6 : 14;
   const cols = [...new Set(nodes.map((n) => n.col))].sort((a, b) => a - b);
   const colIndex = new Map(cols.map((c, i) => [c, i]));
   const byCol = cols.map((c) => nodes.filter((n) => n.col === c));
   const maxRows = Math.max(1, ...byCol.map((c) => c.length));
-  const width = PAD * 2 + cols.length * NODE_W + (cols.length - 1) * COL_GAP + 64; // room for same-column curves
+  const width = PAD * 2 + cols.length * NODE_W + (cols.length - 1) * COL_GAP + (compact ? 64 : 64); // room for same-column curves and their labels
   const height = PAD * 2 + maxRows * NODE_H + (maxRows - 1) * ROW_GAP + 18;
   const pos = new Map();
   byCol.forEach((list, ci) => {
@@ -32,7 +39,7 @@ export function drawGraph(el, { nodes, edges, title }) {
     const cls = e.cls || "ok";
     let d, lx, ly;
     if (a.x === b.x) {
-      const x = a.x + NODE_W, y1 = a.y + NODE_H / 2, y2 = b.y + NODE_H / 2, bend = 46;
+      const x = a.x + NODE_W, y1 = a.y + NODE_H / 2, y2 = b.y + NODE_H / 2, bend = compact ? 28 : 46;
       d = `M${x},${y1} C${x + bend},${y1} ${x + bend},${y2} ${x},${y2}`;
       lx = x + bend * 0.75; ly = (y1 + y2) / 2;
     } else {
@@ -59,6 +66,7 @@ export function drawGraph(el, { nodes, edges, title }) {
   }
   svg += "</svg>";
   el.innerHTML = svg;
+  el.classList.toggle("fit", compact);
 }
 
 export const LEGEND = `<div class="glegend">

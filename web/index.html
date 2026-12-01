@@ -26,7 +26,8 @@
     <p>Every box below is a node in a <a href="https://relatedb.ai">Relate</a> graph running <b>inside this page</b>:
     releases of Ubuntu, Debian, Python, Node.js, PostgreSQL, Django and common packages, linked by
     <code>REQUIRES</code>, <code>COMPATIBLE_WITH</code>, <code>SHIPS</code> and <code>NEXT</code> edges from public sources.
-    Pick a stack. Each column is one deploy, and every column is a stack the graph proves compatible.
+    Pick a stack. Each column is one deploy, and in every column each pair of releases is one the packages declare
+    compatible (flags mark the steps where that isn't enough).
     Click a step to see why it has to happen there.</p>
   </section>
 
@@ -57,6 +58,7 @@
     <div class="chart-head">
       <h2 id="chart-title">Plan</h2>
       <p id="chart-goal" class="muted"></p>
+      <p id="chart-more" class="muted small" hidden>Scroll sideways for every deploy →</p>
     </div>
     <div class="chart-scroll"><div id="chart" class="chart"></div></div>
   </section>
