@@ -97,7 +97,9 @@ def _http(url: str, api: bool = False) -> bytes:
 
 
 def _skipped_dir(path: str) -> bool:
-    return any(part in SKIP_DIRS for part in path.split("/")[:-1])
+    """Dependencies, build output, and test, docs or example trees (testkit-tests/, e2e-tests/): not the deployment."""
+    return any(part in SKIP_DIRS or part.lower().startswith("test") or part.lower().endswith(("tests", "-test"))
+               for part in path.split("/")[:-1])
 
 
 def collect_files(target: str) -> tuple[dict[str, str], str, str, list[str]]:
