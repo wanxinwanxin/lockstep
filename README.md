@@ -58,7 +58,7 @@ path through them. A plan is a walk through stack states that never leaves the c
 
   | Node | What it is |
   |---|---|
-  | `Product` | Ubuntu, Debian, Python, Node.js, PostgreSQL, Django and 37 PyPI/npm packages (Flask, FastAPI, pydantic, SQLAlchemy, NumPy, pandas, scikit-learn, Celery, DRF, Wagtail, webpack, Vite, Next.js, Jest, …) |
+  | `Product` | Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django and 38 PyPI/npm packages (Flask, FastAPI, pydantic, SQLAlchemy, NumPy, pandas, scikit-learn, Celery, DRF, Wagtail, mysqlclient, webpack, Vite, Next.js, Jest, …) |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -67,7 +67,7 @@ path through them. A plan is a walk through stack states that never leaves the c
   |---|---|---|
   | `(Release)-[:REQUIRES {spec, evidence, source}]->(Product)` | a release declares a constraint on a product | PyPI wheels, classifiers, `requires_python`, `requires_dist`; npm `engines`; Django docs |
   | `(Release)-[:COMPATIBLE_WITH {evidence, source}]->(Release)` | the constraint holds for that concrete release | derived from the line above |
-  | `(OS Release)-[:SHIPS {package}]->(Release)` | Ubuntu 22.04 ships Python 3.10 and PostgreSQL 14 | Launchpad, sources.debian.org |
+  | `(OS Release)-[:SHIPS {package}]->(Release)` | Ubuntu 22.04 ships Python 3.10, PostgreSQL 14, MySQL 8.0 and MariaDB 10.6 | Launchpad, sources.debian.org |
   | `(Release)-[:NEXT]->(Release)` | the next release line of the same product | endoflife.date, registries |
   | `(Product)-[:REPLACED_BY]->(Product)` | node-sass is deprecated in favour of sass | npm, project README |
   | `(Release)-[:UNDECLARED {declared, source}]->(Release)` | allowed by the release's requirements, but newer than anything its classifiers declare | PyPI metadata |
@@ -275,7 +275,7 @@ Every `COMPATIBLE_WITH` edge says how it is known:
 | `classifier` | the package declares `Programming Language :: Python :: 3.x` / `Framework :: Django :: x.y` |
 | `requires_python`, `requires_dist` | the release metadata's version specifiers |
 | `engines` | npm `engines.node` |
-| `django-docs` | the Django release's database notes ("Django supports PostgreSQL 14 and higher") |
+| `django-docs` | the Django release's database notes ("Django supports PostgreSQL 14 and higher", "… MySQL 8.0.11 and higher") |
 | `readme-matrix`, `issue-tracker` | curated, cited facts the registries get wrong |
 | `UNDECLARED` (a separate edge type) | the package's requirements allow the release, but its classifiers stop earlier. Used only when nothing declared works, and always flagged |
 
