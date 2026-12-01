@@ -95,6 +95,7 @@ TOOLS = [
                 "until": {"type": "string", "description": "Goal date YYYY-MM-DD: nothing may reach end of life before it (default: one year from today)"},
                 "targets": {"type": "array", "items": {"type": "string"}, "description": "Extra targets like ['django=5.2']"},
                 "save": {"type": "boolean", "description": "Store the plan in the graph as Step nodes (default false)"},
+                "jump": {"type": "boolean", "description": "Allow skipping release lines that Django and Wagtail docs say to upgrade through one at a time (default false)"},
             },
             "required": ["stack"],
         },
@@ -110,7 +111,8 @@ TOOLS = [
                        "step's new releases.",
         "inputSchema": {
             "type": "object",
-            "properties": {"stack": {"type": "string"}, "n": {"type": "integer", "description": "Step number"}},
+            "properties": {"stack": {"type": "string"}, "n": {"type": "integer", "description": "Step number"},
+                           "force": {"type": "boolean", "description": "Mark it even if earlier steps in its track are not done"}},
             "required": ["stack", "n"],
         },
     },
@@ -142,11 +144,12 @@ def call_tool(name: str, args: dict, store: str):
     if name == "lockstep_why":
         return api.why(args["stack"], args["target"], store)
     if name == "lockstep_plan":
-        return api.plan(args["stack"], _date(args.get("until")), args.get("targets"), bool(args.get("save")), store)
+        return api.plan(args["stack"], _date(args.get("until")), args.get("targets"), bool(args.get("save")), store,
+                        jump=bool(args.get("jump")))
     if name == "lockstep_steps":
         return api.steps(args["stack"], store)
     if name == "lockstep_mark_done":
-        return api.done(args["stack"], int(args["n"]), store)
+        return api.done(args["stack"], int(args["n"]), store, force=bool(args.get("force")))
     if name == "lockstep_cypher":
         return api.cypher(args["query"], args.get("params"), store)
     raise KeyError(f"unknown tool {name}")

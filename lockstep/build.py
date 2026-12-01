@@ -115,6 +115,14 @@ def _add_pypi_product(g: GraphData, name: str, spec: dict) -> dict[str, dict]:
         rel["registry_source"] = c["source"]
         by_cycle[c["cycle"]] = c
     if spec.get("eol"):
+        # A split release line (3.15.1, 3.15.2) takes its dates from the line (3.15) on endoflife.date
+        lines = {r["cycle"]: r for r in g.releases_of(name) if r["cycle"] not in by_cycle}
+        for c in raw["cycles"]:
+            line = lines.get(c.get("line"))
+            if line and c["cycle"] != c.get("line"):
+                rel = g.releases[g.release_name(name, c["cycle"])]
+                for k in ("eol", "lts", "eol_source"):
+                    rel[k] = line.get(k, rel.get(k))
         # Keep only cycles PyPI has, so every release carries registry data
         for rname in [r["name"] for r in g.releases_of(name)]:
             if g.releases[rname]["cycle"] not in by_cycle:
@@ -127,12 +135,16 @@ def _add_npm_product(g: GraphData, name: str) -> dict[str, dict]:
     g.products[name]["page"] = raw["page"]
     by_cycle = {}
     for c in raw["cycles"]:
-        g.releases[g.release_name(name, c["cycle"])] = {
+        rel = g.releases.setdefault(g.release_name(name, c["cycle"]), {
             "name": g.release_name(name, c["cycle"]), "product": name, "cycle": c["cycle"],
-            "latest": c["latest"], "eol": None, "lts": False, "released": None,
-            "deprecated": c.get("deprecated"), "registry_source": c["source"],
-        }
+            "eol": None, "lts": False, "released": None,
+        })
+        rel.update({"latest": c["latest"], "deprecated": c.get("deprecated"), "registry_source": c["source"]})
         by_cycle[c["cycle"]] = c
+    # endoflife.date may list lines npm does not have (or the reverse): keep the npm ones
+    for rname in [r["name"] for r in g.releases_of(name)]:
+        if g.releases[rname]["cycle"] not in by_cycle:
+            del g.releases[rname]
     return by_cycle
 
 
@@ -238,7 +250,8 @@ def build_graph_data() -> GraphData:
     for name, spec in index.items():
         g.products[name] = {
             "name": name, "title": spec["title"], "kind": spec["kind"], "ecosystem": spec["ecosystem"],
-            "page": None,
+            "page": None, "upgrade_path": spec.get("upgrade_path") or ("next" if spec["kind"] == "os" else None),
+            "upgrade_source": spec.get("upgrade_source"),
         }
 
     # Releases with lifecycle dates (OS, runtimes, databases, Django)
@@ -387,7 +400,8 @@ LOAD_STATEMENTS = [
     ("products", """
         UNWIND $rows AS row
         CREATE (:Product {name: row.name, title: row.title, kind: row.kind,
-                          ecosystem: row.ecosystem, page: row.page})"""),
+                          ecosystem: row.ecosystem, page: row.page,
+                          upgrade_path: row.upgrade_path, upgrade_source: row.upgrade_source})"""),
     ("releases", """
         UNWIND $rows AS row
         MATCH (p:Product {name: row.product})

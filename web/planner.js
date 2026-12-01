@@ -3,8 +3,6 @@
 // and runs the same A* search. web/test/parity.mjs checks it against the Python planner.
 
 const OS_PRODUCTS = ["ubuntu", "debian"];
-const HOP = new Set(["ubuntu", "debian", "django"]);
-const LTS_HOP_PRODUCTS = new Set(["django"]);
 const LOCKSTEP_COST = 10.0; // high: a lockstep move only when no safe order of single moves exists
 const UNDECLARED_COST = 5.0; // per pair relying on an UNDECLARED edge, in relaxed mode
 const ANCHOR_KINDS = new Set(["os", "runtime", "database", "framework"]);
@@ -23,6 +21,8 @@ export const SUBGRAPH = {
   ships: `MATCH (os:Release)-[s:SHIPS]->(x:Release) WHERE os.product IN $products
           RETURN os.name AS os, x.name AS release, x.product AS product, s.package AS package, s.source AS source`,
   next: `MATCH (a:Release)-[:NEXT]->(b:Release) WHERE a.product IN $products RETURN a.name AS a, b.name AS b`,
+  products: `MATCH (p:Product) WHERE p.name IN $products
+             RETURN p.name AS name, p.title AS title, p.upgrade_path AS path, p.upgrade_source AS source`,
   undeclared: `MATCH (a:Release)-[u:UNDECLARED]->(b:Release) WHERE a.product IN $products AND b.product IN $products
                RETURN a.name AS a, b.name AS b, u.declared AS declared, u.source AS source`,
 };
@@ -59,7 +59,9 @@ export function loadSubgraph(rows, products) {
   for (const r of rows(SUBGRAPH.next, { products })) nextOf[r.a] = r.b;
   const undeclared = new Map();
   for (const r of rows(SUBGRAPH.undeclared, { products })) undeclared.set(r.a + "|" + r.b, r);
-  return { releases, byProduct, compat, requires, ships, shipInfo, nextOf, replaced, undeclared };
+  const paths = {};
+  for (const r of rows(SUBGRAPH.products, { products })) paths[r.name] = r;
+  return { releases, byProduct, compat, requires, ships, shipInfo, nextOf, replaced, undeclared, paths };
 }
 
 // Binary heap ordered by [f, staleness, counter]
@@ -94,8 +96,10 @@ const sorted = (s) => Object.fromEntries(Object.keys(s).sort().map((p) => [p, s[
 const unique = (xs) => [...new Set(xs)];
 
 export class Planner {
-  constructor(sub, stack, until, targets = {}, today = new Date().toISOString().slice(0, 10)) {
+  constructor(sub, stack, until, targets = {}, today = new Date().toISOString().slice(0, 10), opts = {}) {
     this.sub = sub;
+    // Follow each project's documented upgrade path (Django, Wagtail: one feature release at a time)
+    this.stepReleases = opts.stepReleases !== false;
     this.stack = stack; // {name, components: {product: {cycle, provided_by}}}
     this.until = until;
     this.today = today;
@@ -127,8 +131,16 @@ export class Planner {
     // When no release of a product is supported until the goal date, aim for its longest-supported one
     this.bestEol = {};
     this.notes = [];
+    const kinds = new Set(Object.values(this.start).map((r) => sub.releases[r].kind));
+    if ((kinds.has("library") || kinds.has("framework")) && !("python" in this.start)) {
+      this.notes.push("This stack has no Python version, so Python compatibility is not checked.");
+    }
+    if (kinds.has("tool") && !("nodejs" in this.start)) {
+      this.notes.push("This stack has no Node.js version, so Node.js compatibility is not checked.");
+    }
     for (const p of Object.keys(this.start).sort()) {
-      const rels = sub.byProduct[p] || [];
+      const all = sub.byProduct[p] || [];
+      const rels = all.includes(this.start[p]) ? all.slice(all.indexOf(this.start[p])) : all; // only releases it can move to
       const eols = rels.map((r) => sub.releases[r].eol);
       if (eols.length && eols.every((e) => e && e <= until)) {
         const best = eols.reduce((m, e) => (e > m ? e : m));
@@ -228,6 +240,13 @@ export class Planner {
       }
     }
     let h = must.size + (osGroup.size ? 1 : 0) + this.trapBonus(state, products, must);
+    // Release lines that must be passed one at a time each take a move of their own
+    for (const [p, t] of Object.entries(this.target)) {
+      if (products.has(p) && p in state && state[p] !== t && (OS_PRODUCTS.includes(p) || this.stepwise(p))) {
+        const rs = this.sub.byProduct[p] || [];
+        if (rs.includes(state[p]) && rs.includes(t)) h += Math.max(0, rs.indexOf(t) - rs.indexOf(state[p]) - 1);
+      }
+    }
     if (this.needUndeclared && this.undeclaredPairs(state).size === 0) h += UNDECLARED_COST;
     return h;
   }
@@ -263,11 +282,7 @@ export class Planner {
       const x = todo.pop();
       if (x === t) { hit = true; break; }
       let later = rs.slice(rs.indexOf(x) + 1);
-      if (LTS_HOP_PRODUCTS.has(p)) {
-        const hop = [];
-        for (const b of later) { hop.push(b); if (this.rel(b).lts) break; }
-        later = hop;
-      }
+      if (this.stepwise(p)) later = later.slice(0, 1);
       for (const y of later) {
         if (rs.indexOf(y) <= rs.indexOf(t) && !seen.has(y) && bridged(x, y)) { seen.add(y); todo.push(y); }
       }
@@ -323,12 +338,13 @@ export class Planner {
     let later = rs.slice(i + 1);
     const t = this.target[p];
     if (t !== undefined && rs.includes(t)) later = later.filter((b) => rs.indexOf(b) <= rs.indexOf(t));
-    if (LTS_HOP_PRODUCTS.has(p)) {
-      const out = [];
-      for (const b of later) { out.push(b); if (this.rel(b).lts) break; }
-      return out;
-    }
+    if (this.stepwise(p)) return later.slice(0, 1);
     return later;
+  }
+
+  stepwise(p) {
+    // Does this product's own documentation ask for one release line at a time?
+    return this.stepReleases && (this.sub.paths[p] || {}).path === "feature";
   }
 
   fits(state, p, b) {
@@ -355,7 +371,7 @@ export class Planner {
   candidates(state, p, a) {
     const later = this.later(p, a);
     if (!later.length) return [];
-    if (LTS_HOP_PRODUCTS.has(p)) return later;
+    if (this.stepwise(p)) return later; // just the next release line
     const picks = [];
     const fitting = later.filter((b) => this.fits(state, p, b));
     if (fitting.length) {
@@ -647,8 +663,14 @@ export class Planner {
           step.why.push(rep.note);
           step.because.push({ release: a, reason: "deprecated, replaced", source: rep.source });
         }
-        if (HOP.has(p) && b !== end[p] && idx === 0) {
-          step.why.push(`${this.rel(b).title} upgrades go one ${p === "debian" ? "release" : "LTS"} at a time, so ${this.title(b)} is a stepping stone.`);
+        if ((OS_PRODUCTS.includes(p) || this.stepwise(p)) && b !== end[p] && idx === 0) {
+          const title = this.rel(b).title;
+          if (OS_PRODUCTS.includes(p)) {
+            step.why.push(`${title} upgrades go one ${p === "debian" ? "release" : "LTS"} at a time, so ${this.title(b)} is a stepping stone.`);
+          } else {
+            step.why.push(`${title}'s docs recommend upgrading one feature release at a time, so ${this.title(b)} is a stepping stone.`);
+          }
+          step.because.push({ release: b, reason: "stepping stone on the documented upgrade path", source: (this.sub.paths[p] || {}).source || "" });
         }
       });
       for (const [, b] of step.moves) {
@@ -729,7 +751,7 @@ export class Planner {
   }
 }
 
-export function planStack(rows, stack, until, targets = {}, today) {
+export function planStack(rows, stack, until, targets = {}, today, opts = {}) {
   const sub = loadSubgraph(rows, Object.keys(stack.components));
-  return new Planner(sub, stack, until, targets, today).search();
+  return new Planner(sub, stack, until, targets, today, opts).search();
 }

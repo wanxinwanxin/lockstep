@@ -138,13 +138,11 @@ ORDER BY still_ok, release
 """
 
 
-# Lockstep traps across the whole graph: for consecutive releases a -> b of a product (or consecutive
-# LTS releases), libraries that support both a and b, but never with the same release. Moving from a
-# to b forces that library to change in the same deploy.
+# Lockstep traps across the whole graph: for adjacent releases a -> b of a product, libraries that
+# support a and support b, but never with the same release. Moving from a to b forces that library to
+# change in the same deploy.
 TRAPS = """
-MATCH (a:Release)-[:NEXT*1..6]->(b:Release)
-WHERE (EXISTS { MATCH (a)-[:NEXT]->(b) })
-   OR (a.lts AND b.lts AND NOT EXISTS { MATCH (a)-[:NEXT*1..6]->(m:Release {lts: true})-[:NEXT*1..6]->(b) })
+MATCH (a:Release)-[:NEXT]->(b:Release)
 MATCH (p:Product {name: a.product})
 MATCH (lib:Product)<-[:RELEASE_OF]-(:Release)-[:REQUIRES]->(p)
 WITH DISTINCT a, b, lib
@@ -189,6 +187,11 @@ SUBGRAPH_NEXT = """
 MATCH (a:Release)-[:NEXT]->(b:Release)
 WHERE a.product IN $products
 RETURN a.name AS a, b.name AS b
+"""
+
+SUBGRAPH_PRODUCTS = """
+MATCH (p:Product) WHERE p.name IN $products
+RETURN p.name AS name, p.title AS title, p.upgrade_path AS path, p.upgrade_source AS source
 """
 
 SUBGRAPH_UNDECLARED = """
@@ -247,7 +250,7 @@ OPTIONAL MATCH (step)-[:FROM]->(f:Release)
 OPTIONAL MATCH (step)-[:MOVES]->(t:Release)
 WITH plan, step, collect(DISTINCT f.name) AS from_releases, collect(DISTINCT t.name) AS to_releases
 RETURN plan.name AS plan, plan.goal AS goal, step.n AS n, step.action AS action, step.summary AS summary,
-       step.why AS why, step.status AS status, from_releases, to_releases
+       step.why AS why, step.status AS status, step.track AS track, from_releases, to_releases
 ORDER BY n
 """
 

@@ -104,8 +104,10 @@ def cmd_scan(args) -> None:
         print(f"  {p:<22} {c['cycle']}{extra}")
     for n in res["notes"]:
         print(dim(f"  note: {n}"))
-    if args.save:
+    if res["saved"]:
         print(green("saved ") + f"stack {res['name']} to the store" + dim(f"  (next: lockstep plan {res['name']})"))
+    elif args.save:
+        print(red("not saved: ") + "nothing in this project is in the graph's catalog")
     if args.write:
         print(green("wrote ") + args.write)
 
@@ -169,12 +171,13 @@ def cmd_why(args) -> None:
 
 
 def cmd_plan(args) -> None:
-    res = api.plan(args.stack, _date(args.until), args.target, args.save, args.store)
+    res = api.plan(args.stack, _date(args.until), args.target, args.save, args.store, jump=args.jump)
     if args.json:
         return _print_json(res)
     print(bold(f"Plan for {res['stack']}") + dim(f"  goal: {res['goal']}"))
     if not res["steps"] and not res["problems"]:
-        print(green("  nothing to do: the stack already meets the goal"))
+        caveat = " for what the graph covers (see the notes)" if res.get("notes") else ""
+        print(green(f"  nothing to do: the stack already meets the goal{caveat}"))
     track = None
     for s in res["steps"]:
         if s["track"] != track:
@@ -215,7 +218,10 @@ def cmd_steps(args) -> None:
 
 
 def cmd_done(args) -> None:
-    res = api.done(args.stack, args.n, args.store)
+    res = api.done(args.stack, args.n, args.store, force=args.force)
+    if res.get("already_done"):
+        print(dim("already done: ") + res["step"]["summary"])
+        return
     print(green("done ") + res["step"]["summary"])
     for m in res["moved"]:
         print(dim(f"  stack now uses {m['new']} instead of {m['old']}"))
@@ -293,6 +299,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--until", help="nothing may reach end of life before this date (default: one year from today)")
     p.add_argument("--target", action="append", help="also reach this release, e.g. django=5.2 (repeatable)")
     p.add_argument("--save", action="store_true", help="store the plan in the graph")
+    p.add_argument("--jump", action="store_true",
+                   help="allow skipping release lines that Django's and Wagtail's docs say to go through one at a time")
     p.add_argument("-v", "--verbose", action="store_true", help="show why each step is safe")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_plan)
@@ -305,6 +313,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("done", help="mark a step done and move the stack forward")
     p.add_argument("stack")
     p.add_argument("n", type=int)
+    p.add_argument("--force", action="store_true", help="mark it even if earlier steps are not done")
     p.set_defaults(fn=cmd_done)
 
     p = sub.add_parser("traps", help="upgrades anywhere in the graph that force a lockstep deploy")

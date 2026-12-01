@@ -34,13 +34,6 @@ from packaging.version import InvalidVersion, Version
 from . import graph as G
 from .stack import OS_PRODUCTS, Stack
 
-# Products whose upgrades must not skip a long-term-support release.
-HOP_SOURCES = {
-    "ubuntu": "https://ubuntu.com/server/docs/how-to-upgrade-your-release",
-    "debian": "https://www.debian.org/releases/stable/release-notes/ch-upgrading.en.html",
-    "django": "https://docs.djangoproject.com/en/stable/howto/upgrade-version/",
-}
-LTS_HOP_PRODUCTS = {"django"}
 # Components with lifecycles: the planner fixes a target release for these before searching
 ANCHOR_KINDS = {"os", "runtime", "database", "framework"}
 UNDECLARED_COST = 5.0  # per pair relying on an UNDECLARED edge, in relaxed mode (only when nothing declared reaches the goal)
@@ -65,6 +58,7 @@ class Subgraph:
     next_of: dict[str, str]
     replaced: dict[str, dict]
     undeclared: dict[tuple[str, str], dict] = field(default_factory=dict)
+    paths: dict[str, dict] = field(default_factory=dict)  # product -> {path, source}: upgrade rules
 
     @classmethod
     def load(cls, conn, products: list[str]) -> "Subgraph":
@@ -93,7 +87,8 @@ class Subgraph:
             ship_info[(r["os"], r["release"])] = r
         next_of = {r["a"]: r["b"] for r in G.rows(conn, G.SUBGRAPH_NEXT, {"products": products})}
         undeclared = {(r["a"], r["b"]): r for r in G.rows(conn, G.SUBGRAPH_UNDECLARED, {"products": products})}
-        return cls(releases, by_product, compat, requires, ships, ship_info, next_of, replaced, undeclared)
+        paths = {r["name"]: r for r in G.rows(conn, G.SUBGRAPH_PRODUCTS, {"products": products})}
+        return cls(releases, by_product, compat, requires, ships, ship_info, next_of, replaced, undeclared, paths)
 
 
 @dataclass
@@ -124,8 +119,11 @@ class Plan:
 
 
 class Planner:
-    def __init__(self, sub: Subgraph, stack: Stack, until: dt.date, targets: dict[str, str] | None = None):
+    def __init__(self, sub: Subgraph, stack: Stack, until: dt.date, targets: dict[str, str] | None = None,
+                 step_releases: bool = True):
         self.sub = sub
+        # Follow each project's documented upgrade path (Django, Wagtail: one feature release at a time)
+        self.step_releases = step_releases
         self.stack = stack
         self.until = until
         self.today = dt.date.today()
@@ -155,12 +153,19 @@ class Planner:
         # When no release of a product is supported until the goal date, aim for its longest-supported one
         self.best_eol: dict[str, dt.date] = {}
         self.notes: list[str] = []
+        kinds = {self.sub.releases[r]["kind"] for r in self.start.values()}
+        if kinds & {"library", "framework"} and "python" not in self.start:
+            self.notes.append("This stack has no Python version, so Python compatibility is not checked.")
+        if "tool" in kinds and "nodejs" not in self.start:
+            self.notes.append("This stack has no Node.js version, so Node.js compatibility is not checked.")
         for p in sorted(self.start):
-            eols = [self.sub.releases[r]["eol"] for r in sub.by_product.get(p, [])]
+            rs = sub.by_product.get(p, [])
+            ahead = rs[rs.index(self.start[p]):] if self.start[p] in rs else rs  # only releases it can move to
+            eols = [self.sub.releases[r]["eol"] for r in ahead]
             if eols and all(e is not None and e <= until for e in eols):
                 best = max(eols)
                 self.best_eol[p] = best
-                rel = next(r for r in sub.by_product[p] if self.sub.releases[r]["eol"] == best)
+                rel = next(r for r in ahead if self.sub.releases[r]["eol"] == best)
                 self.notes.append(f"No {self.sub.releases[rel]['title']} release is supported until {until.isoformat()} yet; "
                                   f"aiming for {self.sub.releases[rel]['title']} {self.sub.releases[rel]['cycle']}, supported until {best.isoformat()}.")
 
@@ -264,6 +269,12 @@ class Planner:
                         must.add(p)
                         break
         h = len(must) + (1 if os_group else 0) + self._trap_bonus(state, products, must)
+        # Release lines that must be passed one at a time each take a move of their own
+        for p, t in (self.target or {}).items():
+            if p in products and p in state and state[p] != t and (p in OS_PRODUCTS or self.stepwise(p)):
+                rs = self.sub.by_product.get(p, [])
+                if state[p] in rs and t in rs:
+                    h += max(0, rs.index(t) - rs.index(state[p]) - 1)
         if self.need_undeclared and not self.undeclared_pairs(state):
             h += UNDECLARED_COST  # no declared end state exists, so some move must add an undeclared pair
         return h
@@ -311,13 +322,8 @@ class Planner:
                 hit = True
                 break
             later = rs[rs.index(x) + 1:]
-            if p in LTS_HOP_PRODUCTS:
-                hop = []
-                for b in later:
-                    hop.append(b)
-                    if self.rel(b).get("lts"):
-                        break
-                later = hop
+            if self.stepwise(p):
+                later = later[:1]
             for y in later:
                 if rs.index(y) <= rs.index(t) and y not in seen and bridged(x, y):
                     seen.add(y)
@@ -387,14 +393,13 @@ class Planner:
         t = self.target.get(p) if self.target else None
         if t in rs:
             later = [b for b in later if rs.index(b) <= rs.index(t)]
-        if p in LTS_HOP_PRODUCTS:
-            out = []
-            for b in later:
-                out.append(b)
-                if self.rel(b).get("lts"):
-                    break
-            return out
+        if self.stepwise(p):
+            return later[:1]
         return later
+
+    def stepwise(self, p: str) -> bool:
+        """Does this product's own documentation ask for one release line at a time?"""
+        return self.step_releases and (self.sub.paths.get(p) or {}).get("path") == "feature"
 
     def _fits(self, state: dict[str, str], p: str, b: str) -> bool:
         """Would release b of product p keep every edge it touches? Memoized on its partners' releases."""
@@ -419,8 +424,8 @@ class Planner:
         later = self._later(p, a)
         if not later:
             return []
-        if p in LTS_HOP_PRODUCTS:
-            return later  # few, and each LTS matters
+        if self.stepwise(p):
+            return later  # just the next release line
         picks = []
         fitting = [b for b in later if self._fits(state, p, b)]
         if fitting:
@@ -771,9 +776,16 @@ class Planner:
                     rep = self.sub.replaced[p]
                     step.why.append(rep["note"])
                     step.because.append({"release": a, "reason": "deprecated, replaced", "source": rep["source"]})
-                if p in HOP_SOURCES and b != end.get(p) and idx == 0:
-                    unit = "release" if p == "debian" else "LTS"
-                    step.why.append(f"{self.rel(b)['title']} upgrades go one {unit} at a time, so {self.title(b)} is a stepping stone.")
+                if (p in OS_PRODUCTS or self.stepwise(p)) and b != end.get(p) and idx == 0:
+                    title = self.rel(b)["title"]
+                    if p in OS_PRODUCTS:
+                        unit = "release" if p == "debian" else "LTS"
+                        step.why.append(f"{title} upgrades go one {unit} at a time, so {self.title(b)} is a stepping stone.")
+                    else:
+                        step.why.append(f"{title}'s docs recommend upgrading one feature release at a time, "
+                                        f"so {self.title(b)} is a stepping stone.")
+                    step.because.append({"release": b, "reason": "stepping stone on the documented upgrade path",
+                                         "source": (self.sub.paths.get(p) or {}).get("source") or ""})
             # Safe now: every constraint touching a moved release holds in the new state
             for _, b in step.moves:
                 pb = self.product(b)
@@ -856,7 +868,8 @@ class Planner:
         return out
 
 
-def make_plan(conn, stack: Stack, until: dt.date, targets: dict[str, str] | None = None) -> Plan:
+def make_plan(conn, stack: Stack, until: dt.date, targets: dict[str, str] | None = None,
+              step_releases: bool = True) -> Plan:
     products = list(stack.components)
     sub = Subgraph.load(conn, products)
-    return Planner(sub, stack, until, targets).search()
+    return Planner(sub, stack, until, targets, step_releases=step_releases).search()

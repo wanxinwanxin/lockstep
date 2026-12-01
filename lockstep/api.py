@@ -51,6 +51,9 @@ def load_stack(conn, name: str) -> Stack:
                u.provided_by AS provided_by""", {"name": name})
     if not rows:
         names = [r["name"] for r in G.rows(conn, "MATCH (s:Stack) RETURN s.name AS name ORDER BY name")]
+        if name in names:
+            raise LookupError(f"stack {name!r} has no components the graph covers, so there is nothing to plan. "
+                              "Scan again and read its notes, or add versions in a lockstep.yml.")
         raise LookupError(f"no stack named {name!r} in the store. Stacks: {', '.join(names) or 'none'}")
     comps = {r["product"]: Component(r["cycle"], r["provided_by"] or "self") for r in rows}
     return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "")
@@ -126,13 +129,13 @@ def _save_plan(conn, plan) -> str:
     return name
 
 
-def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str]):
+def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jump: bool = False):
     from .planner import make_plan
-    return make_plan(conn, stack, until, targets)
+    return make_plan(conn, stack, until, targets, step_releases=not jump)
 
 
 def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | None = None,
-         save: bool = False, store: Path | str = STORE_DIR) -> dict:
+         save: bool = False, store: Path | str = STORE_DIR, jump: bool = False) -> dict:
     until = until or default_until()
     if isinstance(targets, dict):
         tdict = {k.lower(): str(v) for k, v in targets.items()}
@@ -140,7 +143,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         tdict = dict(parse_target(t) for t in (targets or []))
     with G.open_store(store, read_only=not save) as conn:
         st = load_stack(conn, stack)
-        p = plan_object(conn, st, until, tdict)
+        p = plan_object(conn, st, until, tdict, jump)
         saved = _save_plan(conn, p) if save and p.steps else None
     return {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
@@ -162,19 +165,38 @@ def steps(stack: str, store: Path | str = STORE_DIR) -> list[dict]:
         return _clean(G.rows(conn, G.PLAN_STEPS, {"stack": stack}))
 
 
-def done(stack: str, n: int, store: Path | str = STORE_DIR) -> dict:
+def done(stack: str, n: int, store: Path | str = STORE_DIR, force: bool = False) -> dict:
+    """Mark step n done and move the stack to its releases. Refuses out-of-order steps unless forced."""
     with G.open_store(store) as conn:
+        steps_ = G.rows(conn, G.PLAN_STEPS, {"stack": stack})
+        step = next((s for s in steps_ if s["n"] == n), None)
+        if step is None:
+            raise LookupError(f"no step {n} in the saved plan for {stack}")
+        if step["status"] == "done":
+            return {"step": {"step": f"{stack}-plan-{n}", "summary": step["summary"], "status": "done"},
+                    "moved": [], "already_done": True}
+        if not force:
+            pending = [s["n"] for s in steps_ if s["n"] < n and s["status"] != "done" and s["track"] == step["track"]]
+            if pending:
+                raise ValueError(f"steps {', '.join(map(str, pending))} come first in the {step['track']} track; "
+                                 "do them first, or pass --force")
+            uses = {r["r"] for r in G.rows(conn, "MATCH (:Stack {name: $s})-[:USES]->(r:Release) RETURN r.name AS r", {"s": stack})}
+            missing = [f for f in step["from_releases"] if f not in uses]
+            if missing:
+                raise ValueError(f"the stack no longer uses {', '.join(missing)}, which step {n} upgrades from; "
+                                 "re-plan, or pass --force")
         marked = G.rows(conn, G.MARK_STEP, {"stack": stack, "n": n, "status": "done",
                                             "today": dt.date.today().isoformat()})
-        if not marked:
-            raise LookupError(f"no step {n} in the saved plan for {stack}")
         moved = G.rows(conn, G.APPLY_STEP, {"stack": stack, "n": n})
-    return {"step": marked[0], "moved": moved}
+    return {"step": marked[0], "moved": moved, "already_done": False}
 
 
 def scan(target: str, name: str | None = None, save: bool = False, store: Path | str = STORE_DIR) -> dict:
     from .scan import scan_project
     st = scan_project(target, name=name)
+    if save and not st.components:
+        st.notes.append("nothing the graph covers was found, so the stack was not saved")
+        save = False
     if save:
         with G.open_store(store) as conn:
             G.save_stack(conn, st)

@@ -5,6 +5,8 @@
 # eol:       endoflife.date product id (release dates and end-of-life dates)
 # since:     oldest release cycle to include
 # cycle:     how releases group into cycles: minor (X.Y) or major (X)
+# upgrade_path: feature = upgrade one release line at a time, as the project's own docs recommend
+#               (upgrade_source cites them); OS releases always go to the next one
 # requires:  products this one declares constraints against; the edge source
 #            is read from the package registry (PyPI wheels, classifiers,
 #            requires_python, requires_dist; npm engines and peerDependencies)
@@ -16,11 +18,13 @@ os:
     since: "18.04"
     lts_only: true
     distro: launchpad
+    upgrade_source: https://ubuntu.com/server/docs/how-to-upgrade-your-release
   debian:
     title: Debian
     eol: debian
     since: "10"
     distro: debian
+    upgrade_source: https://www.debian.org/releases/stable/release-notes/ch-upgrading.en.html
 
 runtime:
   python:
@@ -66,6 +70,8 @@ pypi:
     kind: framework
     eol: django
     since: "1.11"
+    upgrade_path: feature
+    upgrade_source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
     requires: [python, postgresql, mysql, mariadb]
   djangorestframework:
     title: Django REST framework
@@ -109,6 +115,7 @@ pypi:
     requires: [python, django]
   numpy:
     title: NumPy
+    eol: numpy
     since: "1.16"
     requires: [python]
   pandas:
@@ -121,7 +128,11 @@ pypi:
     requires: [python]
   wagtail:
     title: Wagtail
+    kind: framework
+    eol: wagtail
     since: "2.0"
+    upgrade_path: feature
+    upgrade_source: https://docs.wagtail.org/en/stable/releases/upgrading.html
     requires: [python, django]
   channels:
     title: Django Channels
@@ -191,10 +202,12 @@ npm:
     requires: [nodejs]
   eslint:
     title: ESLint
+    eol: eslint
     since: "6"
     requires: [nodejs]
   next:
     title: Next.js
+    eol: nextjs
     since: "9"
     requires: [nodejs]
   sass:
