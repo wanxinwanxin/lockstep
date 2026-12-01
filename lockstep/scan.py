@@ -125,7 +125,10 @@ class Findings:
             return
         if self.index[product]["ecosystem"] == "pypi":
             exact = re.match(r"^\d+(\.\d+)+", version.strip().lstrip("vV=^~<>! "))
+            line = cycle
             cycle = resolve_cycle(product, exact.group(0) if exact else cycle)
+            if exact and cycle != line:
+                where = f"{where}, pins {exact.group(0)}, inside the {cycle} part of the {line} line"
         if product in self.found and not strong:
             return
         self.found[product] = (cycle, provided_by, where)
@@ -306,6 +309,12 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
             continue
         comps[product] = Component(cycle, provided_by)
         f.notes.append(f"{product} {cycle} from {where}")
+    kinds = {f.index[p]["ecosystem"] for p in comps}
+    if "pypi" in kinds and "python" not in comps:
+        f.notes.append("no Python version found (e.g. FROM python:slim), so Python compatibility is not checked; "
+                       "set it in a lockstep.yml")
+    if "npm" in kinds and "nodejs" not in comps:
+        f.notes.append("no Node.js version found, so Node.js compatibility is not checked; set it in a lockstep.yml")
     if f.unknown:
         names = sorted(f.unknown)
         f.notes.append(f"{len(names)} packages not in the catalog, not checked: " + ", ".join(names[:12]) + (" …" if len(names) > 12 else ""))

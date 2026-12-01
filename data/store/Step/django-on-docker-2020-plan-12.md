@@ -1,0 +1,29 @@
+---
+type: Step
+action: upgrade
+lockstep: false
+n: 12
+name: django-on-docker-2020-plan-12
+status: todo
+summary: "Upgrade: Django 5.1 → 5.2"
+track: server
+untested: false
+why: Django 5.1 is past end of life (2025-12-03).
+BECAUSE:
+  - reason: end of life 2025-12-03
+    source: https://endoflife.date/django
+    target: "[[Release/django-5.1]]"
+FROM:
+  - "[[Release/django-5.1]]"
+MOVES:
+  - from: django-5.1
+    lockstep: false
+    target: "[[Release/django-5.2]]"
+---
+
+Why now:
+- Django 5.1 is past end of life (2025-12-03).
+
+Safe because:
+- Django 5.2.19 supports PostgreSQL 16 (django-docs).
+- Django 5.2.19 supports Python 3.12 (classifier).

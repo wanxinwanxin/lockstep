@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "2.9"
+eol:
+  __type: date
+  value: 2020-11-02
+eol_source: https://endoflife.date/wagtail
 latest: 2.9.3
 lts: false
 name: wagtail-2.9
@@ -62,4 +66,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Wagtail 2.9, latest patch 2.9.3, released 2020-05-04.
+Wagtail 2.9, latest patch 2.9.3, released 2020-05-04, end of life 2020-11-02.

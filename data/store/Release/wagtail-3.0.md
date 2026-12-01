@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "3.0"
+eol:
+  __type: date
+  value: 2022-11-01
+eol_source: https://endoflife.date/wagtail
 latest: 3.0.3
 lts: false
 name: wagtail-3.0
@@ -59,4 +63,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 3.0, latest patch 3.0.3, released 2022-05-16.
+Wagtail 3.0, latest patch 3.0.3, released 2022-05-16, end of life 2022-11-01.

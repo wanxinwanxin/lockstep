@@ -1,27 +1,36 @@
-"""Dump the Python planner's plans for the browser parity check (web/test/parity.mjs)."""
+"""Dump the Python planner's plans for the browser parity check (web/test/parity.mjs).
+
+  python -m lockstep.parity_dump [STORE]
+
+Plans the example stacks (examples/*.yml), loaded into STORE (default data/store), so stacks a person
+scanned or progress they marked in the store do not change the result.
+"""
 from __future__ import annotations
 
 import datetime as dt
 import json
 import sys
+from pathlib import Path
 
 from . import api
 from . import graph as G
+from .catalog import ROOT, STORE_DIR
+from .stack import load_stack
 
 UNTIL = "2027-12-01"
 
 
 def main() -> None:
+    store = Path(sys.argv[1]) if len(sys.argv) > 1 else STORE_DIR
     plans = []
-    with G.open_store(read_only=True) as conn:
-        names = [r["name"] for r in G.rows(conn, "MATCH (s:Stack) RETURN s.name AS name ORDER BY name")]
-    for name in names:
-        with G.open_store(read_only=True) as conn:
-            st = api.load_stack(conn, name)
-        p = api.plan(name, dt.date.fromisoformat(UNTIL))
+    for path in sorted((ROOT / "examples").glob("*.yml")):
+        st = load_stack(path)
+        with G.open_store(store, read_only=True) as conn:
+            p = api.plan_object(conn, st, dt.date.fromisoformat(UNTIL), {})
         plans.append({
-            "stack": {"name": name, "components": {k: {"cycle": c.cycle, "provided_by": c.provided_by} for k, c in st.components.items()}},
-            "steps": p["steps"], "end": p["end"],
+            "stack": {"name": st.name, "components": {k: {"cycle": c.cycle, "provided_by": c.provided_by}
+                                                      for k, c in st.components.items()}},
+            "steps": [{"summary": s.summary, "why": s.why, "safe": s.safe} for s in p.steps], "end": p.end,
         })
     json.dump({"until": UNTIL, "today": dt.date.today().isoformat(), "plans": plans}, sys.stdout, indent=1)
 

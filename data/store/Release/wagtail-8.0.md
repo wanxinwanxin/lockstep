@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "8.0"
+eol:
+  __type: date
+  value: 2027-02-02
+eol_source: https://endoflife.date/wagtail
 latest: 8.0.1
 lts: false
 name: wagtail-8.0
@@ -53,4 +57,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 8.0, latest patch 8.0.1, released 2026-08-25.
+Wagtail 8.0, latest patch 8.0.1, released 2026-08-25, end of life 2027-02-02.

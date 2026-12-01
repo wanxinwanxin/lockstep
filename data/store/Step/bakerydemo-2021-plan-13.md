@@ -5,16 +5,16 @@ lockstep: false
 n: 13
 name: bakerydemo-2021-plan-13
 status: todo
-summary: "Upgrade: Wagtail 6.0 → 7.3"
+summary: "Upgrade: django-storages 1.12 → 1.13"
 track: server
 untested: false
 why: Keeps the later steps compatible.
 FROM:
-  - "[[Release/wagtail-6.0]]"
+  - "[[Release/django-storages-1.12]]"
 MOVES:
-  - from: wagtail-6.0
+  - from: django-storages-1.12
     lockstep: false
-    target: "[[Release/wagtail-7.3]]"
+    target: "[[Release/django-storages-1.13]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-14]]"
 ---
@@ -23,5 +23,5 @@ Why now:
 - Keeps the later steps compatible.
 
 Safe because:
-- Wagtail 7.3.4 supports Django 4.2 (classifier).
-- Wagtail 7.3.4 supports Python 3.12 (classifier).
+- django-storages 1.13.2 supports Django 3.2 (classifier).
+- django-storages 1.13.2 supports Python 3.7 (classifier).

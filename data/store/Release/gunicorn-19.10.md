@@ -17,7 +17,7 @@ COMPATIBLE_WITH:
     source: https://pypi.org/project/gunicorn/19.10.0/
     target: "[[Release/python-3.7]]"
 NEXT:
-  - "[[Release/gunicorn-20.0]]"
+  - "[[Release/gunicorn-20.0.0]]"
 RELEASE_OF:
   - "[[Product/gunicorn]]"
 REQUIRES:

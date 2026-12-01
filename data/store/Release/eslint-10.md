@@ -1,11 +1,15 @@
 ---
 type: Release
 cycle: "10"
+eol_source: https://endoflife.date/eslint
 latest: 10.16.0
 lts: false
 name: eslint-10
 product: eslint
 registry_source: https://www.npmjs.com/package/eslint/v/10.16.0
+released:
+  __type: date
+  value: 2026-02-06
 COMPATIBLE_WITH:
   - evidence: engines
     source: https://www.npmjs.com/package/eslint/v/10.16.0
@@ -31,4 +35,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-ESLint 10, latest patch 10.16.0.
+ESLint 10, latest patch 10.16.0, released 2026-02-06.

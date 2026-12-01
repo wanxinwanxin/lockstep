@@ -26,7 +26,7 @@ COMPATIBLE_WITH:
     source: https://pypi.org/project/requests/2.31.0/
     target: "[[Release/python-3.9]]"
 NEXT:
-  - "[[Release/requests-2.32]]"
+  - "[[Release/requests-2.32.4]]"
 RELEASE_OF:
   - "[[Product/requests]]"
 REQUIRES:

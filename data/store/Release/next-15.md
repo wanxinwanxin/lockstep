@@ -1,11 +1,18 @@
 ---
 type: Release
 cycle: "15"
+eol:
+  __type: date
+  value: 2027-01-31
+eol_source: https://endoflife.date/nextjs
 latest: 15.5.29
-lts: false
+lts: true
 name: next-15
 product: next
 registry_source: https://www.npmjs.com/package/next/v/15.5.29
+released:
+  __type: date
+  value: 2024-10-21
 COMPATIBLE_WITH:
   - evidence: unparsed-engines
     source: https://www.npmjs.com/package/next/v/15.5.29
@@ -75,4 +82,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-Next.js 15, latest patch 15.5.29.
+Next.js 15 (LTS), latest patch 15.5.29, released 2024-10-21, end of life 2027-01-31.

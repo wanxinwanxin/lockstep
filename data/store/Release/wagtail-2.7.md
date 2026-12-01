@@ -1,8 +1,12 @@
 ---
 type: Release
 cycle: "2.7"
+eol:
+  __type: date
+  value: 2021-02-03
+eol_source: https://endoflife.date/wagtail
 latest: 2.7.4
-lts: false
+lts: true
 name: wagtail-2.7
 product: wagtail
 registry_source: https://pypi.org/project/wagtail/2.7.4/
@@ -65,4 +69,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Wagtail 2.7, latest patch 2.7.4, released 2019-11-06.
+Wagtail 2.7 (LTS), latest patch 2.7.4, released 2019-11-06, end of life 2021-02-03.

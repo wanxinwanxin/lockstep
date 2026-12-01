@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "2.12"
+eol:
+  __type: date
+  value: 2021-08-01
+eol_source: https://endoflife.date/wagtail
 latest: 2.12.6
 lts: false
 name: wagtail-2.12
@@ -65,4 +69,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 2.12, latest patch 2.12.6, released 2021-02-02.
+Wagtail 2.12, latest patch 2.12.6, released 2021-02-02, end of life 2021-08-01.

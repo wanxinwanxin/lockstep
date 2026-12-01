@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "2.5"
+eol:
+  __type: date
+  value: 2019-11-06
+eol_source: https://endoflife.date/wagtail
 latest: 2.5.2
 lts: false
 name: wagtail-2.5
@@ -65,4 +69,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Wagtail 2.5, latest patch 2.5.2, released 2019-04-24.
+Wagtail 2.5, latest patch 2.5.2, released 2019-04-24, end of life 2019-11-06.

@@ -1,0 +1,35 @@
+---
+type: Step
+action: upgrade
+lockstep: false
+n: 11
+name: django-on-docker-2020-plan-11
+status: todo
+summary: "Upgrade: Django 5.0 → 5.1"
+track: server
+untested: false
+why: Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
+BECAUSE:
+  - reason: end of life 2025-04-02
+    source: https://endoflife.date/django
+    target: "[[Release/django-5.0]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-5.1]]"
+FROM:
+  - "[[Release/django-5.0]]"
+MOVES:
+  - from: django-5.0
+    lockstep: false
+    target: "[[Release/django-5.1]]"
+THEN:
+  - "[[Step/django-on-docker-2020-plan-12]]"
+---
+
+Why now:
+- Django 5.0 is past end of life (2025-04-02).
+- Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
+
+Safe because:
+- Django 5.1.15 supports PostgreSQL 16 (django-docs).
+- Django 5.1.15 supports Python 3.12 (classifier).

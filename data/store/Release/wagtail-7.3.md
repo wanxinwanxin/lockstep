@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "7.3"
+eol:
+  __type: date
+  value: 2026-08-25
+eol_source: https://endoflife.date/wagtail
 latest: 7.3.4
 lts: false
 name: wagtail-7.3
@@ -8,7 +12,7 @@ product: wagtail
 registry_source: https://pypi.org/project/wagtail/7.3.4/
 released:
   __type: date
-  value: 2026-02-03
+  value: 2026-02-02
 COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/wagtail/7.3.4/
@@ -56,4 +60,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 7.3, latest patch 7.3.4, released 2026-02-03.
+Wagtail 7.3, latest patch 7.3.4, released 2026-02-02, end of life 2026-08-25.

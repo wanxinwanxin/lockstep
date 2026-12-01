@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "3.0"
+cycle: 3.0.5
 latest: 3.0.5
 lts: false
-name: channels-3.0
+name: channels-3.0.5
 product: channels
 registry_source: https://pypi.org/project/channels/3.0.5/
 released:
   __type: date
-  value: 2020-10-30
+  value: 2022-06-24
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/channels/3.0.5/
@@ -89,4 +89,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django Channels 3.0, latest patch 3.0.5, released 2020-10-30.
+Django Channels 3.0.5, latest patch 3.0.5, released 2022-06-24.

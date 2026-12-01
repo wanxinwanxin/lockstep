@@ -5,28 +5,37 @@ lockstep: false
 n: 8
 name: priya-shop-plan-8
 status: todo
-summary: "Upgrade: Django 4.2 → 5.2"
+summary: "Upgrade: Django 4.1 → 4.2"
 track: server
 untested: false
-why: Django 4.2 is past end of life (2026-04-07).
+why: |-
+  Django 4.1 is past end of life (2023-12-01). Must happen before step 10: Django REST framework 3.17.2 does not support Django 4.1 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone.
 BECAUSE:
-  - reason: end of life 2026-04-07
+  - reason: end of life 2023-12-01
     source: https://endoflife.date/django
+    target: "[[Release/django-4.1]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
     target: "[[Release/django-4.2]]"
+  - reason: Django REST framework 3.17 does not support Django 4.1
+    source: https://pypi.org/project/djangorestframework/3.17.2/
+    target: "[[Release/djangorestframework-3.17]]"
 FROM:
-  - "[[Release/django-4.2]]"
+  - "[[Release/django-4.1]]"
 MOVES:
-  - from: django-4.2
+  - from: django-4.1
     lockstep: false
-    target: "[[Release/django-5.2]]"
+    target: "[[Release/django-4.2]]"
 THEN:
   - "[[Step/priya-shop-plan-9]]"
 ---
 
 Why now:
-- Django 4.2 is past end of life (2026-04-07).
+- Django 4.1 is past end of life (2023-12-01).
+- Must happen before step 10: Django REST framework 3.17.2 does not support Django 4.1 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone.
 
 Safe because:
-- Django 5.2.19 supports PostgreSQL 14 (django-docs).
-- Django 5.2.19 supports Python 3.10 (classifier).
-- Django REST framework 3.17.2 supports Django 5.2 (classifier).
+- Django 4.2.30 supports PostgreSQL 12 (django-docs).
+- Django 4.2.30 supports Python 3.8 (classifier).
+- Django REST framework 3.15.1 supports Django 4.2 (classifier).

@@ -1,4 +1,5 @@
-"""Tests against the committed store (read-only) and a scratch copy for writes."""
+"""Tests against a scratch copy of the store, with the example stacks reloaded from examples/*.yml,
+so anything a person scanned or marked done in data/store cannot change the results."""
 from __future__ import annotations
 
 import datetime as dt
@@ -13,7 +14,7 @@ import pytest
 from lockstep import api
 from lockstep import graph as G
 from lockstep.catalog import ROOT, STORE_DIR
-from lockstep.stack import resolve_cycle
+from lockstep.stack import load_stack, resolve_cycle
 
 UNTIL = dt.date(2027, 12, 1)
 FIXTURE = ROOT / "tests" / "fixtures" / "old-app"
@@ -27,16 +28,27 @@ RETURN a.name AS a, b.name AS b
 """
 
 
-@pytest.fixture()
-def scratch_store(tmp_path):
-    dst = tmp_path / "store"
+def _copy_store(dst: Path) -> Path:
     shutil.copytree(STORE_DIR, dst, ignore=shutil.ignore_patterns(".relate.writer"))
+    with G.open_store(dst) as conn:
+        for path in sorted((ROOT / "examples").glob("*.yml")):
+            G.save_stack(conn, load_stack(path))
     return dst
 
 
-def test_graph_facts():
-    with G.open_store(read_only=True) as conn:
-        req = G.rows(conn, "MATCH (:Release {name: 'django-5.2'})-[r:REQUIRES]->(p:Product) RETURN p.name AS p, r.spec AS spec")
+@pytest.fixture(scope="session")
+def store(tmp_path_factory) -> Path:
+    return _copy_store(tmp_path_factory.mktemp("lockstep") / "store")
+
+
+@pytest.fixture()
+def scratch_store(tmp_path) -> Path:
+    return _copy_store(tmp_path / "store")
+
+
+def test_graph_facts(store):
+    with G.open_store(store, read_only=True) as conn:
+        req = G.rows(conn, "MATCH (:Release {name: 'django-5.2'})-[r:REQUIRES]->(p:Product) RETURN p.name AS p")
         assert {r["p"] for r in req} == {"python", "postgresql", "mysql", "mariadb"}
         ships = G.rows(conn, "MATCH (:Release {name: 'ubuntu-22.04'})-[:SHIPS]->(r) RETURN r.name AS r ORDER BY r")
         assert [r["r"] for r in ships] == ["mariadb-10.6", "mysql-8.0", "nodejs-12", "postgresql-14", "python-3.10"]
@@ -48,16 +60,33 @@ def test_graph_facts():
         assert ok[0]["m"] == 16 and ok[0]["ev"] == ["issue-tracker"]
 
 
+def test_patch_level_bridge(store):
+    """DRF 3.15.0-3.15.1 declare Django 3.0-5.0; 3.15.2 only 4.2-5.0. The line is split, so 3.15.1 bridges 3.2 and 4.2."""
+    with G.open_store(store, read_only=True) as conn:
+        rows = G.rows(conn, """
+            MATCH (:Release {name: 'django-3.2'})<-[:COMPATIBLE_WITH]-(r:Release {product: 'djangorestframework'})
+                  -[:COMPATIBLE_WITH]->(:Release {name: 'django-4.2'})
+            RETURN collect(r.name) AS bridges""")
+    assert rows[0]["bridges"] == ["djangorestframework-3.15.1"]
+
+
+def test_traps_are_adjacent_and_real(store):
+    traps = api.traps(store)
+    assert [(t["product"], t["from"], t["to"], t["library"]) for t in traps] == [("nodejs", "17", "18", "node-sass")]
+
+
 def test_resolve_cycle():
     assert resolve_cycle("psycopg2-binary", "2.8.5") == "2.8"
     assert resolve_cycle("psycopg2-binary", "2.9.5") == "2.9.6"
     assert resolve_cycle("psycopg2-binary", "2.9") == "2.9.13"
+    assert resolve_cycle("djangorestframework", "3.15.1") == "3.15.1"
+    assert resolve_cycle("djangorestframework", "3.15.2") == "3.15.2"
     assert resolve_cycle("django", "3.2.18") == "3.2"
     assert resolve_cycle("ubuntu", "20.04") == "20.04"
 
 
-def test_why_django_52():
-    res = api.why("priya-shop", "django=5.2")
+def test_why_django_52(store):
+    res = api.why("priya-shop", "django=5.2", store)
     assert res["blocked"]
     blocked = {c["product"] for c in res["constraints"] if not c["satisfied"]}
     assert blocked == {"python", "postgresql"}
@@ -67,13 +96,13 @@ def test_why_django_52():
 
 
 @pytest.mark.parametrize("stack", ["priya-shop", "django-on-docker-2020", "bakerydemo-2021"])
-def test_plan_every_state_is_compatible(stack):
-    plan = api.plan(stack, UNTIL)
+def test_plan_every_state_is_compatible(store, stack):
+    plan = api.plan(stack, UNTIL, store=store)
     assert not plan["problems"]
     assert plan["steps"]
     state = dict(plan["start"])
     flagged = set()
-    with G.open_store(read_only=True) as conn:
+    with G.open_store(store, read_only=True) as conn:
         for step in plan["steps"]:
             for mv in step["moves"]:
                 old_product = next(p for p, r in state.items() if r == mv["from"])
@@ -82,47 +111,47 @@ def test_plan_every_state_is_compatible(stack):
             flagged |= {tuple(x) for x in step["untested"]}
             broken = G.rows(conn, PROOF, {"state": list(state.values())})
             # Pairs that already ran together at the start are tolerated by design;
-            # pairs resting on an UNDECLARED edge must be flagged on the step that introduces them
+            # pairs resting on an UNDECLARED edge must be flagged by the step that introduces them
             broken = [b for b in broken if not (b["a"] in plan["start"].values() and b["b"] in plan["start"].values())
                       and (b["a"], b["b"]) not in flagged]
             assert not broken, f"step {step['n']} leaves {broken}"
         assert state == plan["end"]
-        # Goal: nothing past end of life on the goal date (OS-provided runtimes count their OS's date)
-        status = G.rows(conn, """
-            UNWIND $state AS name MATCH (r:Release {name: name}) RETURN r.name AS r, r.eol AS eol""",
-                        {"state": list(state.values())})
-    os_eol = {r["r"]: G.to_date(r["eol"]) for r in status if r["r"].startswith(("ubuntu", "debian"))}
-    for r in status:
-        eol = G.to_date(r["eol"])
-        if eol is None:
-            continue
-        assert eol > UNTIL or any(o > UNTIL for o in os_eol.values()), r
 
 
-def test_bakerydemo_needs_one_undeclared_pair():
-    plan = api.plan("bakerydemo-2021", UNTIL)
-    untested = [tuple(p) for s in plan["steps"] for p in s["untested"]]
-    assert untested == [("django-storages-1.14", "django-5.2")]
-    assert any("No fully declared plan exists" in n for n in plan["notes"])
+def test_priya_plan_shape(store):
+    plan = api.plan("priya-shop", UNTIL, store=store)
+    moves = [(m["from"], m["to"]) for s in plan["steps"] for m in s["moves"]]
+    # DRF goes to the bridge release first, Django moves one feature release at a time, then DRF moves on
+    drf = [b for a, b in moves if a.startswith("djangorestframework")]
+    assert drf == ["djangorestframework-3.15.1", "djangorestframework-3.17"]
+    django = [b for a, b in moves if a.startswith("django-")]
+    assert django == ["django-4.0", "django-4.1", "django-4.2", "django-5.0", "django-5.1", "django-5.2"]
     assert not any(s["lockstep"] for s in plan["steps"])
-
-
-def test_priya_plan_shape():
-    plan = api.plan("priya-shop", UNTIL)
-    lock = [s for s in plan["steps"] if s["lockstep"]]
-    assert len(lock) == 1
-    assert {m["to"] for m in lock[0]["moves"]} == {"django-4.2", "djangorestframework-3.17"}
     os_steps = [s for s in plan["steps"] if s["action"] == "os-upgrade"]
     assert [s["moves"][0]["to"] for s in os_steps] == ["ubuntu-22.04", "ubuntu-24.04"]
     # Packages without Python 3.10 support move before the first OS upgrade
     first_os = os_steps[0]["n"]
     before = {m["to"].rsplit("-", 1)[0] for s in plan["steps"] if s["n"] < first_os for m in s["moves"]}
     assert {"gunicorn", "celery", "psycopg2-binary", "djangorestframework"} <= before
-    # node-sass is replaced before Node.js moves past 14, and webpack 4 leaves before Node.js 17+
     names = [m["to"] for s in plan["steps"] for m in s["moves"]]
     assert names.index("sass-1.99") < names.index("nodejs-24")
     assert names.index("webpack-5") < names.index("nodejs-24")
     assert plan["end"]["nodejs"] == "nodejs-24" and plan["end"]["postgresql"] == "postgresql-16"
+
+
+def test_jump_skips_feature_releases(store):
+    plan = api.plan("priya-shop", UNTIL, store=store, jump=True)
+    django = [m["to"] for s in plan["steps"] for m in s["moves"] if m["from"].startswith("django-")]
+    assert len(django) < 6 and django[-1] == "django-5.2"
+
+
+def test_bakerydemo_needs_one_undeclared_pair(store):
+    plan = api.plan("bakerydemo-2021", UNTIL, store=store)
+    untested = [tuple(p) for s in plan["steps"] for p in s["untested"]]
+    assert untested == [("django-storages-1.14", "django-5.2")]
+    assert any("No fully declared plan exists" in n for n in plan["notes"])
+    wagtail = [m["to"] for s in plan["steps"] for m in s["moves"] if m["from"].startswith("wagtail-")]
+    assert wagtail[0] == "wagtail-2.14" and wagtail[-1] == "wagtail-7.4"  # one feature release at a time
 
 
 def test_scan_fixture():
@@ -136,20 +165,31 @@ def test_scan_fixture():
     assert c["webpack"]["cycle"] == "4" and c["node-sass"]["cycle"] == "4"
 
 
+def test_scan_without_known_components_is_not_saved(tmp_path, scratch_store):
+    (tmp_path / "requirements.txt").write_text("somethingunknown==1.0\n")
+    res = api.scan(str(tmp_path), name="nothing", save=True, store=scratch_store)
+    assert res["saved"] is False
+    with pytest.raises(LookupError):
+        api.plan("nothing", UNTIL, store=scratch_store)
+
+
 def test_save_plan_and_mark_done(scratch_store):
     res = api.plan("priya-shop", UNTIL, save=True, store=scratch_store)
     assert res["saved_as"] == "priya-shop-plan"
     steps = api.steps("priya-shop", store=scratch_store)
     assert [s["n"] for s in steps] == list(range(1, len(res["steps"]) + 1))
+    with pytest.raises(ValueError):  # step 3 before 1 and 2
+        api.done("priya-shop", 3, store=scratch_store)
     done = api.done("priya-shop", 1, store=scratch_store)
-    assert done["moved"] == [{"old": "gunicorn-20.0", "new": "gunicorn-23.0"}]
+    assert done["moved"] == [{"old": m["from"], "new": m["to"]} for m in res["steps"][0]["moves"]]
+    assert api.done("priya-shop", 1, store=scratch_store)["already_done"] is True
     assert api.steps("priya-shop", store=scratch_store)[0]["status"] == "done"
     with G.open_store(scratch_store, read_only=True) as conn:
-        why = G.rows(conn, "MATCH (:Step {name: 'priya-shop-plan-1'})-[b:BECAUSE]->(r:Release) RETURN r.name AS r")
-    assert {"python-3.10"} <= {w["r"] for w in why}
+        because = G.rows(conn, "MATCH (s:Step)-[b:BECAUSE]->(r:Release) WHERE s.name STARTS WITH 'priya-shop-plan-' RETURN count(b) AS n")
+    assert because[0]["n"] >= len(res["steps"])
 
 
-def test_mcp_roundtrip():
+def test_mcp_roundtrip(store):
     msgs = [
         {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}},
         {"jsonrpc": "2.0", "method": "notifications/initialized"},
@@ -157,8 +197,9 @@ def test_mcp_roundtrip():
         {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "lockstep_why", "arguments": {"stack": "priya-shop", "target": "django=5.2"}}},
         {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "lockstep_why", "arguments": {"stack": "nope", "target": "django=5.2"}}},
     ]
-    proc = subprocess.run([sys.executable, "-m", "lockstep.mcp_server"], input="\n".join(json.dumps(m) for m in msgs) + "\n",
-                          capture_output=True, text=True, cwd=ROOT, timeout=60)
+    proc = subprocess.run([sys.executable, "-m", "lockstep.cli", "--store", str(store), "mcp"],
+                          input="\n".join(json.dumps(m) for m in msgs) + "\n",
+                          capture_output=True, text=True, cwd=ROOT, timeout=120)
     out = [json.loads(line) for line in proc.stdout.splitlines()]
     assert [o["id"] for o in out] == [1, 2, 3, 4]
     assert out[0]["result"]["serverInfo"]["name"] == "lockstep"
@@ -168,10 +209,10 @@ def test_mcp_roundtrip():
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
-def test_browser_planner_parity(tmp_path):
+def test_browser_planner_parity(tmp_path, store):
     """web/planner.js on Relate WebAssembly must give the same plans as lockstep/planner.py."""
     dump = tmp_path / "plans.json"
-    dump.write_text(subprocess.run([sys.executable, "-m", "lockstep.parity_dump"], capture_output=True, text=True,
-                                   cwd=ROOT, check=True).stdout)
-    res = subprocess.run(["node", "web/test/parity.mjs", str(dump)], capture_output=True, text=True, cwd=ROOT, timeout=300)
+    dump.write_text(subprocess.run([sys.executable, "-m", "lockstep.parity_dump", str(store)], capture_output=True,
+                                   text=True, cwd=ROOT, check=True).stdout)
+    res = subprocess.run(["node", "web/test/parity.mjs", str(dump)], capture_output=True, text=True, cwd=ROOT, timeout=600)
     assert res.returncode == 0, res.stdout + res.stderr

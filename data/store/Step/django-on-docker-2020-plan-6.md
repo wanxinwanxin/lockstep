@@ -5,33 +5,36 @@ lockstep: false
 n: 6
 name: django-on-docker-2020-plan-6
 status: todo
-summary: "Upgrade: Python 3.8 → 3.12"
+summary: "Upgrade: Django 4.0 → 4.1"
 track: server
 untested: false
 why: |-
-  Python 3.8 is past end of life (2024-10-07). Must happen before step 7: Django 5.2.19 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
+  Django 4.0 is past end of life (2023-04-01). Must happen before step 8: Django 4.0.10 does not support Python 3.12 (declares Python 3.8–3.10; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
 BECAUSE:
-  - reason: Django 5.2 does not support Python 3.8
-    source: https://pypi.org/project/django/5.2.19/
-    target: "[[Release/django-5.2]]"
-  - reason: end of life 2024-10-07
-    source: https://endoflife.date/python
-    target: "[[Release/python-3.8]]"
-FROM:
-  - "[[Release/python-3.8]]"
-MOVES:
-  - from: python-3.8
-    lockstep: false
+  - reason: end of life 2023-04-01
+    source: https://endoflife.date/django
+    target: "[[Release/django-4.0]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-4.1]]"
+  - reason: Django 4.0 does not support Python 3.12
+    source: https://pypi.org/project/django/4.0.10/
     target: "[[Release/python-3.12]]"
+FROM:
+  - "[[Release/django-4.0]]"
+MOVES:
+  - from: django-4.0
+    lockstep: false
+    target: "[[Release/django-4.1]]"
 THEN:
   - "[[Step/django-on-docker-2020-plan-7]]"
 ---
 
 Why now:
-- Python 3.8 is past end of life (2024-10-07).
-- Must happen before step 7: Django 5.2.19 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
+- Django 4.0 is past end of life (2023-04-01).
+- Must happen before step 8: Django 4.0.10 does not support Python 3.12 (declares Python 3.8–3.10; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
 
 Safe because:
-- Django 4.2.30 supports Python 3.12 (classifier).
-- Gunicorn 23.0.0 supports Python 3.12 (classifier).
-- psycopg2-binary 2.9.10 supports Python 3.12 (wheel).
+- Django 4.1.13 supports PostgreSQL 12 (django-docs).
+- Django 4.1.13 supports Python 3.8 (classifier).

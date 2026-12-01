@@ -1,11 +1,18 @@
 ---
 type: Release
 cycle: "9"
+eol:
+  __type: date
+  value: 2020-10-27
+eol_source: https://endoflife.date/nextjs
 latest: 9.5.5
 lts: false
 name: next-9
 product: next
 registry_source: https://www.npmjs.com/package/next/v/9.5.5
+released:
+  __type: date
+  value: 2019-07-08
 COMPATIBLE_WITH:
   - evidence: engines
     source: https://www.npmjs.com/package/next/v/9.5.5
@@ -69,4 +76,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-Next.js 9, latest patch 9.5.5.
+Next.js 9, latest patch 9.5.5, released 2019-07-08, end of life 2020-10-27.

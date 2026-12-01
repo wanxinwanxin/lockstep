@@ -5,22 +5,25 @@ lockstep: false
 n: 4
 name: django-on-docker-2020-plan-4
 status: todo
-summary: "Upgrade: Django 3.0 → 3.2"
+summary: "Upgrade: Django 3.1 → 3.2"
 track: server
 untested: false
 why: |-
-  Django 3.0 is past end of life (2021-04-06). Must happen before step 6: Django 3.0.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Django upgrades go one LTS at a time, so Django 3.2 is a stepping stone.
+  Django 3.1 is past end of life (2021-12-07). Must happen before step 8: Django 3.1.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 3.2 is a stepping stone.
 BECAUSE:
-  - reason: end of life 2021-04-06
+  - reason: end of life 2021-12-07
     source: https://endoflife.date/django
-    target: "[[Release/django-3.0]]"
-  - reason: Django 3.0 does not support Python 3.12
-    source: https://pypi.org/project/django/3.0.14/
+    target: "[[Release/django-3.1]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-3.2]]"
+  - reason: Django 3.1 does not support Python 3.12
+    source: https://pypi.org/project/django/3.1.14/
     target: "[[Release/python-3.12]]"
 FROM:
-  - "[[Release/django-3.0]]"
+  - "[[Release/django-3.1]]"
 MOVES:
-  - from: django-3.0
+  - from: django-3.1
     lockstep: false
     target: "[[Release/django-3.2]]"
 THEN:
@@ -28,10 +31,10 @@ THEN:
 ---
 
 Why now:
-- Django 3.0 is past end of life (2021-04-06).
-- Must happen before step 6: Django 3.0.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier).
-- Django upgrades go one LTS at a time, so Django 3.2 is a stepping stone.
+- Django 3.1 is past end of life (2021-12-07).
+- Must happen before step 8: Django 3.1.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 3.2 is a stepping stone.
 
 Safe because:
-- Django 3.2.25 supports PostgreSQL 16 (django-docs).
+- Django 3.2.25 supports PostgreSQL 12 (django-docs).
 - Django 3.2.25 supports Python 3.8 (classifier).

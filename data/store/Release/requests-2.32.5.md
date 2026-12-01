@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "2.32"
+cycle: 2.32.5
 latest: 2.32.5
 lts: false
-name: requests-2.32
+name: requests-2.32.5
 product: requests
 registry_source: https://pypi.org/project/requests/2.32.5/
 released:
   __type: date
-  value: 2024-05-21
+  value: 2025-08-18
 COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/requests/2.32.5/
@@ -43,4 +43,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Requests 2.32, latest patch 2.32.5, released 2024-05-21.
+Requests 2.32.5, latest patch 2.32.5, released 2025-08-18.

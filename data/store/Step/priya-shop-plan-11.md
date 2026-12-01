@@ -1,30 +1,36 @@
 ---
 type: Step
-action: replace
+action: upgrade
 lockstep: false
 n: 11
 name: priya-shop-plan-11
 status: todo
-summary: "Replace: node-sass 4 → Dart Sass (sass) 1.99"
-track: frontend build
+summary: "Upgrade: Django 4.2 → 5.0"
+track: server
 untested: false
-why: Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
+why: Django 4.2 is past end of life (2026-04-07). Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone.
 BECAUSE:
-  - reason: deprecated, replaced
-    source: https://www.npmjs.com/package/node-sass
-    target: "[[Release/node-sass-4]]"
+  - reason: end of life 2026-04-07
+    source: https://endoflife.date/django
+    target: "[[Release/django-4.2]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-5.0]]"
 FROM:
-  - "[[Release/node-sass-4]]"
+  - "[[Release/django-4.2]]"
 MOVES:
-  - from: node-sass-4
+  - from: django-4.2
     lockstep: false
-    target: "[[Release/sass-1.99]]"
+    target: "[[Release/django-5.0]]"
 THEN:
   - "[[Step/priya-shop-plan-12]]"
 ---
 
 Why now:
-- Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
+- Django 4.2 is past end of life (2026-04-07).
+- Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone.
 
 Safe because:
-- Dart Sass (sass) 1.99.0 supports Node.js 14 (engines).
+- Django 5.0.14 supports PostgreSQL 14 (django-docs).
+- Django 5.0.14 supports Python 3.10 (classifier).
+- Django REST framework 3.17.2 supports Django 5.0 (classifier).

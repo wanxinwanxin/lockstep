@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "3.15"
+cycle: 3.15.2
 latest: 3.15.2
 lts: false
-name: djangorestframework-3.15
+name: djangorestframework-3.15.2
 product: djangorestframework
 registry_source: https://pypi.org/project/djangorestframework/3.15.2/
 released:
   __type: date
-  value: 2024-03-16
+  value: 2024-06-19
 COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework/3.15.2/
@@ -68,4 +68,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django REST framework 3.15, latest patch 3.15.2, released 2024-03-16.
+Django REST framework 3.15.2, latest patch 3.15.2, released 2024-06-19.

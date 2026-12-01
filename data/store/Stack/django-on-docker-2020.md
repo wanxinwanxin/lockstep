@@ -7,7 +7,7 @@ USES:
   - provided_by: self
     target: "[[Release/django-3.0]]"
   - provided_by: self
-    target: "[[Release/gunicorn-20.0]]"
+    target: "[[Release/gunicorn-20.0.4]]"
   - provided_by: self
     target: "[[Release/postgresql-12]]"
   - provided_by: self

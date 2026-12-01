@@ -5,31 +5,36 @@ lockstep: false
 n: 2
 name: bakerydemo-2021-plan-2
 status: todo
-summary: "Upgrade: PostgreSQL 9.6 → 16"
+summary: "Upgrade: Wagtail 2.13 → 2.14"
 track: server
 untested: false
 why: |-
-  PostgreSQL 9.6 is past end of life (2021-11-11). Must happen before step 10: Django 4.2.30 does not support PostgreSQL 9.6 (declares PostgreSQL 12 and higher; evidence: django-docs).
+  Wagtail 2.13 is past end of life (2021-11-04). Must happen before step 15: Wagtail 2.13.5 does not support Django 4.0 (declares Django 2.2, 3.0, 3.1, 3.2; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 2.14 is a stepping stone.
 BECAUSE:
-  - reason: Django 4.2 does not support PostgreSQL 9.6
-    source: https://docs.djangoproject.com/en/4.2/ref/databases/#postgresql-notes
-    target: "[[Release/django-4.2]]"
-  - reason: end of life 2021-11-11
-    source: https://endoflife.date/postgresql
-    target: "[[Release/postgresql-9.6]]"
+  - reason: Wagtail 2.13 does not support Django 4.0
+    source: https://pypi.org/project/wagtail/2.13.5/
+    target: "[[Release/django-4.0]]"
+  - reason: end of life 2021-11-04
+    source: https://endoflife.date/wagtail
+    target: "[[Release/wagtail-2.13]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
+    target: "[[Release/wagtail-2.14]]"
 FROM:
-  - "[[Release/postgresql-9.6]]"
+  - "[[Release/wagtail-2.13]]"
 MOVES:
-  - from: postgresql-9.6
+  - from: wagtail-2.13
     lockstep: false
-    target: "[[Release/postgresql-16]]"
+    target: "[[Release/wagtail-2.14]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-3]]"
 ---
 
 Why now:
-- PostgreSQL 9.6 is past end of life (2021-11-11).
-- Must happen before step 10: Django 4.2.30 does not support PostgreSQL 9.6 (declares PostgreSQL 12 and higher; evidence: django-docs).
+- Wagtail 2.13 is past end of life (2021-11-04).
+- Must happen before step 15: Wagtail 2.13.5 does not support Django 4.0 (declares Django 2.2, 3.0, 3.1, 3.2; evidence: classifier).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 2.14 is a stepping stone.
 
 Safe because:
-- Django 3.1.14 supports PostgreSQL 16 (django-docs).
+- Wagtail 2.14.2 supports Django 3.1 (classifier).
+- Wagtail 2.14.2 supports Python 3.7 (classifier).

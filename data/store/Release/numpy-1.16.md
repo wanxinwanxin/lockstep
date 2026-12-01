@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "1.16"
+eol:
+  __type: date
+  value: 2021-01-13
+eol_source: https://endoflife.date/numpy
 latest: 1.16.6
 lts: false
 name: numpy-1.16
@@ -27,4 +31,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-NumPy 1.16, latest patch 1.16.6, released 2019-01-14.
+NumPy 1.16, latest patch 1.16.6, released 2019-01-14, end of life 2021-01-13.

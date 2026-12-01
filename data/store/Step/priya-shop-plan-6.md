@@ -5,27 +5,37 @@ lockstep: false
 n: 6
 name: priya-shop-plan-6
 status: todo
-summary: "Upgrade: Pillow 8.4 → 12.3"
+summary: "Upgrade: Django 3.2 → 4.0"
 track: server
 untested: false
 why: |-
-  Must happen before step 9: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel).
+  Django 3.2 is past end of life (2024-04-01). Must happen before step 10: Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone.
 BECAUSE:
-  - reason: Pillow 8.4 does not support Python 3.12
-    source: https://pypi.org/project/pillow/8.4.0/
-    target: "[[Release/python-3.12]]"
+  - reason: end of life 2024-04-01
+    source: https://endoflife.date/django
+    target: "[[Release/django-3.2]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-4.0]]"
+  - reason: Django REST framework 3.17 does not support Django 3.2
+    source: https://pypi.org/project/djangorestframework/3.17.2/
+    target: "[[Release/djangorestframework-3.17]]"
 FROM:
-  - "[[Release/pillow-8.4]]"
+  - "[[Release/django-3.2]]"
 MOVES:
-  - from: pillow-8.4
+  - from: django-3.2
     lockstep: false
-    target: "[[Release/pillow-12.3]]"
+    target: "[[Release/django-4.0]]"
 THEN:
   - "[[Step/priya-shop-plan-7]]"
 ---
 
 Why now:
-- Must happen before step 9: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel).
+- Django 3.2 is past end of life (2024-04-01).
+- Must happen before step 10: Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone.
 
 Safe because:
-- Pillow 12.3.0 supports Python 3.10 (wheel).
+- Django 4.0.10 supports PostgreSQL 12 (django-docs).
+- Django 4.0.10 supports Python 3.8 (classifier).
+- Django REST framework 3.15.1 supports Django 4.0 (classifier).

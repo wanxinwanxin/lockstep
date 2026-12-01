@@ -41,7 +41,7 @@ COMPATIBLE_WITH:
     source: https://pypi.org/project/sqlalchemy/1.2.19/
     target: "[[Release/python-3.9]]"
 NEXT:
-  - "[[Release/sqlalchemy-1.3]]"
+  - "[[Release/sqlalchemy-1.3.15]]"
 RELEASE_OF:
   - "[[Product/sqlalchemy]]"
 REQUIRES:

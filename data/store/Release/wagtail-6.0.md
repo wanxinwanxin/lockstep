@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "6.0"
+eol:
+  __type: date
+  value: 2024-08-01
+eol_source: https://endoflife.date/wagtail
 latest: 6.0.6
 lts: false
 name: wagtail-6.0
@@ -62,4 +66,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 6.0, latest patch 6.0.6, released 2024-02-07.
+Wagtail 6.0, latest patch 6.0.6, released 2024-02-07, end of life 2024-08-01.

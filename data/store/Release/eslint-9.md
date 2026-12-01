@@ -2,11 +2,18 @@
 type: Release
 cycle: "9"
 deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+eol:
+  __type: date
+  value: 2026-08-06
+eol_source: https://endoflife.date/eslint
 latest: 9.39.5
 lts: false
 name: eslint-9
 product: eslint
 registry_source: https://www.npmjs.com/package/eslint/v/9.39.5
+released:
+  __type: date
+  value: 2024-04-05
 COMPATIBLE_WITH:
   - evidence: engines
     source: https://www.npmjs.com/package/eslint/v/9.39.5
@@ -43,4 +50,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-ESLint 9, latest patch 9.39.5.
+ESLint 9, latest patch 9.39.5, released 2024-04-05, end of life 2026-08-06.

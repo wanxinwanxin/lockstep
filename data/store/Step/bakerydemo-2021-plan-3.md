@@ -5,23 +5,36 @@ lockstep: false
 n: 3
 name: bakerydemo-2021-plan-3
 status: todo
-summary: "Upgrade: django-storages 1.8 → 1.12"
+summary: "Upgrade: Wagtail 2.14 → 2.15"
 track: server
 untested: false
-why: Keeps the later steps compatible.
+why: |-
+  Wagtail 2.14 is past end of life (2022-02-07). Must happen before step 15: Wagtail 2.14.2 does not support Django 4.0 (declares Django 3.0, 3.1, 3.2; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 2.15 is a stepping stone.
+BECAUSE:
+  - reason: Wagtail 2.14 does not support Django 4.0
+    source: https://pypi.org/project/wagtail/2.14.2/
+    target: "[[Release/django-4.0]]"
+  - reason: end of life 2022-02-07
+    source: https://endoflife.date/wagtail
+    target: "[[Release/wagtail-2.14]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
+    target: "[[Release/wagtail-2.15]]"
 FROM:
-  - "[[Release/django-storages-1.8]]"
+  - "[[Release/wagtail-2.14]]"
 MOVES:
-  - from: django-storages-1.8
+  - from: wagtail-2.14
     lockstep: false
-    target: "[[Release/django-storages-1.12]]"
+    target: "[[Release/wagtail-2.15]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-4]]"
 ---
 
 Why now:
-- Keeps the later steps compatible.
+- Wagtail 2.14 is past end of life (2022-02-07).
+- Must happen before step 15: Wagtail 2.14.2 does not support Django 4.0 (declares Django 3.0, 3.1, 3.2; evidence: classifier).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 2.15 is a stepping stone.
 
 Safe because:
-- django-storages 1.12.3 supports Django 3.1 (classifier).
-- django-storages 1.12.3 supports Python 3.7 (classifier).
+- Wagtail 2.15.6 supports Django 3.1 (classifier).
+- Wagtail 2.15.6 supports Python 3.7 (classifier).

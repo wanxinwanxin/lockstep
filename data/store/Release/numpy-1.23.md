@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "1.23"
+eol:
+  __type: date
+  value: 2024-06-24
+eol_source: https://endoflife.date/numpy
 latest: 1.23.5
 lts: false
 name: numpy-1.23
@@ -33,4 +37,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-NumPy 1.23, latest patch 1.23.5, released 2022-06-22.
+NumPy 1.23, latest patch 1.23.5, released 2022-06-22, end of life 2024-06-24.

@@ -29,7 +29,7 @@ COMPATIBLE_WITH:
     source: https://pypi.org/project/django-debug-toolbar/3.1.1/
     target: "[[Release/python-3.8]]"
 NEXT:
-  - "[[Release/django-debug-toolbar-3.2]]"
+  - "[[Release/django-debug-toolbar-3.2.1]]"
 RELEASE_OF:
   - "[[Product/django-debug-toolbar]]"
 REQUIRES:

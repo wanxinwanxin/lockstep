@@ -1,45 +1,41 @@
 ---
 type: Step
-action: lockstep
-lockstep: true
+action: upgrade
+lockstep: false
 n: 7
 name: priya-shop-plan-7
 status: todo
-summary: |-
-  Upgrade: Django 3.2 → 4.2 — in lockstep with Django REST framework 3.14 → 3.17
+summary: "Upgrade: Django 4.0 → 4.1"
 track: server
 untested: false
 why: |-
-  Django 3.2 is past end of life (2024-04-01). Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone. Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1; classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; classifier) — so both change in one deploy.
+  Django 4.0 is past end of life (2023-04-01). Must happen before step 10: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
 BECAUSE:
-  - reason: end of life 2024-04-01
+  - reason: end of life 2023-04-01
     source: https://endoflife.date/django
-    target: "[[Release/django-3.2]]"
-  - reason: |-
-      Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1; classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; classifier) — so both change in one deploy.
-    source: ""
-    target: "[[Release/djangorestframework-3.14]]"
-FROM:
-  - "[[Release/django-3.2]]"
-  - "[[Release/djangorestframework-3.14]]"
-MOVES:
-  - from: django-3.2
-    lockstep: false
-    target: "[[Release/django-4.2]]"
-  - from: djangorestframework-3.14
-    lockstep: true
+    target: "[[Release/django-4.0]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-4.1]]"
+  - reason: Django REST framework 3.17 does not support Django 4.0
+    source: https://pypi.org/project/djangorestframework/3.17.2/
     target: "[[Release/djangorestframework-3.17]]"
+FROM:
+  - "[[Release/django-4.0]]"
+MOVES:
+  - from: django-4.0
+    lockstep: false
+    target: "[[Release/django-4.1]]"
 THEN:
   - "[[Step/priya-shop-plan-8]]"
 ---
 
 Why now:
-- Django 3.2 is past end of life (2024-04-01).
-- Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone.
-- Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1; classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; classifier) — so both change in one deploy.
+- Django 4.0 is past end of life (2023-04-01).
+- Must happen before step 10: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
 
 Safe because:
-- Django 4.2.30 supports PostgreSQL 14 (django-docs).
-- Django 4.2.30 supports Python 3.10 (classifier).
-- Django REST framework 3.17.2 supports Django 4.2 (classifier).
-- Django REST framework 3.17.2 supports Python 3.10 (classifier).
+- Django 4.1.13 supports PostgreSQL 12 (django-docs).
+- Django 4.1.13 supports Python 3.8 (classifier).
+- Django REST framework 3.15.1 supports Django 4.1 (classifier).

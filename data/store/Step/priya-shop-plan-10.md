@@ -5,27 +5,28 @@ lockstep: false
 n: 10
 name: priya-shop-plan-10
 status: todo
-summary: "Upgrade: webpack 4 → 5"
-track: frontend build
+summary: "Upgrade: Django REST framework 3.15.1 → 3.17"
+track: server
 untested: false
 why: |-
-  Must happen before step 12: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker).
+  Must happen before step 12: Django REST framework 3.15.1 does not support Django 5.1 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1, 4.2, 5.0; evidence: classifier).
 BECAUSE:
-  - reason: webpack 4 does not support Node.js 24
-    source: https://github.com/webpack/webpack/issues/14532
-    target: "[[Release/nodejs-24]]"
+  - reason: Django REST framework 3.15.1 does not support Django 5.1
+    source: https://pypi.org/project/djangorestframework/3.15.1/
+    target: "[[Release/django-5.1]]"
 FROM:
-  - "[[Release/webpack-4]]"
+  - "[[Release/djangorestframework-3.15.1]]"
 MOVES:
-  - from: webpack-4
+  - from: djangorestframework-3.15.1
     lockstep: false
-    target: "[[Release/webpack-5]]"
+    target: "[[Release/djangorestframework-3.17]]"
 THEN:
   - "[[Step/priya-shop-plan-11]]"
 ---
 
 Why now:
-- Must happen before step 12: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker).
+- Must happen before step 12: Django REST framework 3.15.1 does not support Django 5.1 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1, 4.2, 5.0; evidence: classifier).
 
 Safe because:
-- webpack 5.113.0 supports Node.js 14 (engines).
+- Django REST framework 3.17.2 supports Django 4.2 (classifier).
+- Django REST framework 3.17.2 supports Python 3.10 (classifier).

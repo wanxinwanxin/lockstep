@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "0.162"
+cycle: 0.162.7
 latest: 0.162.7
 lts: false
-name: fastapi-0.162
+name: fastapi-0.162.7
 product: fastapi
 registry_source: https://pypi.org/project/fastapi/0.162.7/
 released:
   __type: date
-  value: 2026-10-23
+  value: 2026-11-13
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.162.7/
@@ -58,4 +58,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-FastAPI 0.162, latest patch 0.162.7, released 2026-10-23.
+FastAPI 0.162.7, latest patch 0.162.7, released 2026-11-13.

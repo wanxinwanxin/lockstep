@@ -1,8 +1,12 @@
 ---
 type: Release
 cycle: "5.2"
+eol:
+  __type: date
+  value: 2025-05-06
+eol_source: https://endoflife.date/wagtail
 latest: 5.2.8
-lts: false
+lts: true
 name: wagtail-5.2
 product: wagtail
 registry_source: https://pypi.org/project/wagtail/5.2.8/
@@ -62,4 +66,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 5.2, latest patch 5.2.8, released 2023-11-01.
+Wagtail 5.2 (LTS), latest patch 5.2.8, released 2023-11-01, end of life 2025-05-06.

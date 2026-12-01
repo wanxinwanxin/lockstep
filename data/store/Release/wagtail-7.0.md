@@ -1,8 +1,12 @@
 ---
 type: Release
 cycle: "7.0"
+eol:
+  __type: date
+  value: 2026-11-02
+eol_source: https://endoflife.date/wagtail
 latest: 7.0.10
-lts: false
+lts: true
 name: wagtail-7.0
 product: wagtail
 registry_source: https://pypi.org/project/wagtail/7.0.10/
@@ -65,4 +69,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 7.0, latest patch 7.0.10, released 2025-05-06.
+Wagtail 7.0 (LTS), latest patch 7.0.10, released 2025-05-06, end of life 2026-11-02.

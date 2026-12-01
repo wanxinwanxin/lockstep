@@ -9,7 +9,7 @@ summary: "Upgrade: psycopg2 (source build) 2.7 → 2.9.9"
 track: server
 untested: false
 why: |-
-  Must happen before step 6: psycopg2 (source build) 2.7.7 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel).
+  Must happen before step 14: psycopg2 (source build) 2.7.7 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel).
 BECAUSE:
   - reason: psycopg2 (source build) 2.7 does not support Python 3.8
     source: https://pypi.org/project/psycopg2/2.7.7/
@@ -25,7 +25,7 @@ THEN:
 ---
 
 Why now:
-- Must happen before step 6: psycopg2 (source build) 2.7.7 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel).
+- Must happen before step 14: psycopg2 (source build) 2.7.7 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel).
 
 Safe because:
 - psycopg2 (source build) 2.9.9 supports Python 3.7 (wheel).

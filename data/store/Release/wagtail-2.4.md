@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "2.4"
+eol:
+  __type: date
+  value: 2019-08-01
+eol_source: https://endoflife.date/wagtail
 latest: "2.4"
 lts: false
 name: wagtail-2.4
@@ -62,4 +66,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Wagtail 2.4, latest patch 2.4, released 2018-12-19.
+Wagtail 2.4, latest patch 2.4, released 2018-12-19, end of life 2019-08-01.

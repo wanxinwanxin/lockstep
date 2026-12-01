@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "3.2"
+cycle: 3.2.4
 latest: 3.2.4
 lts: false
-name: django-debug-toolbar-3.2
+name: django-debug-toolbar-3.2.4
 product: django-debug-toolbar
 registry_source: https://pypi.org/project/django-debug-toolbar/3.2.4/
 released:
   __type: date
-  value: 2020-12-03
+  value: 2021-08-14
 COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-debug-toolbar/3.2.4/
@@ -89,4 +89,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-django-debug-toolbar 3.2, latest patch 3.2.4, released 2020-12-03.
+django-debug-toolbar 3.2.4, latest patch 3.2.4, released 2021-08-14.

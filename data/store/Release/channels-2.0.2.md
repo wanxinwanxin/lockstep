@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "2.0"
+cycle: 2.0.2
 latest: 2.0.2
 lts: false
-name: channels-2.0
+name: channels-2.0.2
 product: channels
 registry_source: https://pypi.org/project/channels/2.0.2/
 released:
   __type: date
-  value: 2018-02-02
+  value: 2018-02-06
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/channels/2.0.2/
@@ -101,4 +101,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Django Channels 2.0, latest patch 2.0.2, released 2018-02-02.
+Django Channels 2.0.2, latest patch 2.0.2, released 2018-02-06.

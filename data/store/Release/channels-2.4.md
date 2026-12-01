@@ -56,7 +56,7 @@ COMPATIBLE_WITH:
     source: https://pypi.org/project/channels/2.4.0/
     target: "[[Release/python-3.8]]"
 NEXT:
-  - "[[Release/channels-3.0]]"
+  - "[[Release/channels-3.0.4]]"
 RELEASE_OF:
   - "[[Product/channels]]"
 REQUIRES:

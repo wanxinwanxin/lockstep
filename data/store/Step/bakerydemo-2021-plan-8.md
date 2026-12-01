@@ -5,23 +5,36 @@ lockstep: false
 n: 8
 name: bakerydemo-2021-plan-8
 status: todo
-summary: "Upgrade: WhiteNoise 6.0 → 6.7"
+summary: "Upgrade: Wagtail 2.16 → 3.0"
 track: server
 untested: false
-why: Keeps the later steps compatible.
+why: |-
+  Wagtail 2.16 is past end of life (2022-08-01). Must happen before step 17: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone.
+BECAUSE:
+  - reason: Wagtail 2.16 does not support Django 4.1
+    source: https://pypi.org/project/wagtail/2.16.3/
+    target: "[[Release/django-4.1]]"
+  - reason: end of life 2022-08-01
+    source: https://endoflife.date/wagtail
+    target: "[[Release/wagtail-2.16]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
+    target: "[[Release/wagtail-3.0]]"
 FROM:
-  - "[[Release/whitenoise-6.0]]"
+  - "[[Release/wagtail-2.16]]"
 MOVES:
-  - from: whitenoise-6.0
+  - from: wagtail-2.16
     lockstep: false
-    target: "[[Release/whitenoise-6.7]]"
+    target: "[[Release/wagtail-3.0]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-9]]"
 ---
 
 Why now:
-- Keeps the later steps compatible.
+- Wagtail 2.16 is past end of life (2022-08-01).
+- Must happen before step 17: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone.
 
 Safe because:
-- WhiteNoise 6.7.0 supports Django 3.2 (classifier).
-- WhiteNoise 6.7.0 supports Python 3.8 (classifier).
+- Wagtail 3.0.3 supports Django 3.2 (classifier).
+- Wagtail 3.0.3 supports Python 3.7 (classifier).

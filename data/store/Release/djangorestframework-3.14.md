@@ -41,7 +41,7 @@ COMPATIBLE_WITH:
     source: https://pypi.org/project/djangorestframework/3.14.0/
     target: "[[Release/python-3.9]]"
 NEXT:
-  - "[[Release/djangorestframework-3.15]]"
+  - "[[Release/djangorestframework-3.15.1]]"
 RELEASE_OF:
   - "[[Product/djangorestframework]]"
 REQUIRES:

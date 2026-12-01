@@ -1,11 +1,18 @@
 ---
 type: Release
 cycle: "10"
+eol:
+  __type: date
+  value: 2021-06-15
+eol_source: https://endoflife.date/nextjs
 latest: 10.2.3
 lts: false
 name: next-10
 product: next
 registry_source: https://www.npmjs.com/package/next/v/10.2.3
+released:
+  __type: date
+  value: 2020-10-27
 COMPATIBLE_WITH:
   - evidence: engines
     source: https://www.npmjs.com/package/next/v/10.2.3
@@ -69,4 +76,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-Next.js 10, latest patch 10.2.3.
+Next.js 10, latest patch 10.2.3, released 2020-10-27, end of life 2021-06-15.

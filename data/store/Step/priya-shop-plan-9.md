@@ -6,50 +6,63 @@ n: 9
 name: priya-shop-plan-9
 status: todo
 summary: |-
-  Upgrade the OS: Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12
+  Upgrade the OS: Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10
 track: server
 untested: false
-why: Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01. PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
+why: |-
+  Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone. PostgreSQL 12 is past end of life (2025-05-31). Must happen before step 12: Django 5.1.15 does not support PostgreSQL 12 (declares PostgreSQL 13 and higher; evidence: django-docs). Python 3.8 is past end of life (2025-05-31). Must happen before step 10: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
 BECAUSE:
-  - reason: end of life 2027-06-01
+  - reason: Django 5.1 does not support PostgreSQL 12
+    source: https://docs.djangoproject.com/en/5.1/ref/databases/#postgresql-notes
+    target: "[[Release/django-5.1]]"
+  - reason: Django REST framework 3.17 does not support Python 3.8
+    source: https://pypi.org/project/djangorestframework/3.17.2/
+    target: "[[Release/djangorestframework-3.17]]"
+  - reason: end of life 2025-05-31
     source: https://endoflife.date/postgresql
-    target: "[[Release/postgresql-14]]"
-  - reason: end of life 2027-06-01
+    target: "[[Release/postgresql-12]]"
+  - reason: end of life 2025-05-31
     source: https://endoflife.date/python
-    target: "[[Release/python-3.10]]"
-  - reason: end of life 2027-06-01
+    target: "[[Release/python-3.8]]"
+  - reason: end of life 2025-05-31
     source: https://endoflife.date/ubuntu
+    target: "[[Release/ubuntu-20.04]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://ubuntu.com/server/docs/how-to-upgrade-your-release
     target: "[[Release/ubuntu-22.04]]"
 FROM:
-  - "[[Release/postgresql-14]]"
-  - "[[Release/python-3.10]]"
-  - "[[Release/ubuntu-22.04]]"
+  - "[[Release/postgresql-12]]"
+  - "[[Release/python-3.8]]"
+  - "[[Release/ubuntu-20.04]]"
 MOVES:
-  - from: postgresql-14
+  - from: postgresql-12
     lockstep: false
-    target: "[[Release/postgresql-16]]"
-  - from: python-3.10
+    target: "[[Release/postgresql-14]]"
+  - from: python-3.8
     lockstep: false
-    target: "[[Release/python-3.12]]"
-  - from: ubuntu-22.04
+    target: "[[Release/python-3.10]]"
+  - from: ubuntu-20.04
     lockstep: false
-    target: "[[Release/ubuntu-24.04]]"
+    target: "[[Release/ubuntu-22.04]]"
 THEN:
   - "[[Step/priya-shop-plan-10]]"
 ---
 
 Why now:
-- Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
-- PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
-- Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
+- Ubuntu 20.04 is past end of life (2025-05-31).
+- Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone.
+- PostgreSQL 12 is past end of life (2025-05-31).
+- Must happen before step 12: Django 5.1.15 does not support PostgreSQL 12 (declares PostgreSQL 13 and higher; evidence: django-docs).
+- Python 3.8 is past end of life (2025-05-31).
+- Must happen before step 10: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
 
 Safe because:
-- Ubuntu 24.04 ships PostgreSQL 16 (postgresql-16 16.2-1ubuntu4).
-- Ubuntu 24.04 ships Python 3.12 (python3-defaults 3.12.3-0ubuntu1).
-- Django 5.2.19 supports PostgreSQL 16 (django-docs).
-- Celery 5.5.3 supports Python 3.12 (classifier).
-- Django 5.2.19 supports Python 3.12 (classifier).
-- Django REST framework 3.17.2 supports Python 3.12 (classifier).
-- Gunicorn 23.0.0 supports Python 3.12 (classifier).
-- Pillow 12.3.0 supports Python 3.12 (wheel).
-- psycopg2-binary 2.9.10 supports Python 3.12 (wheel).
+- Ubuntu 22.04 ships PostgreSQL 14 (postgresql-14 14.2-1ubuntu1).
+- Ubuntu 22.04 ships Python 3.10 (python3-defaults 3.10.4-0ubuntu2).
+- Django 4.2.30 supports PostgreSQL 14 (django-docs).
+- Celery 5.5.3 supports Python 3.10 (classifier).
+- Django 4.2.30 supports Python 3.10 (classifier).
+- Django REST framework 3.15.1 supports Python 3.10 (classifier).
+- Gunicorn 23.0.0 supports Python 3.10 (classifier).
+- Pillow 10.4.0 supports Python 3.10 (wheel).
+- psycopg2-binary 2.9.10 supports Python 3.10 (wheel).

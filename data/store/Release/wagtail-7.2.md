@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "7.2"
+eol:
+  __type: date
+  value: 2026-05-04
+eol_source: https://endoflife.date/wagtail
 latest: 7.2.3
 lts: false
 name: wagtail-7.2
@@ -62,4 +66,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 7.2, latest patch 7.2.3, released 2025-11-05.
+Wagtail 7.2, latest patch 7.2.3, released 2025-11-05, end of life 2026-05-04.

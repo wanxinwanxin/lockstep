@@ -44,7 +44,7 @@ COMPATIBLE_WITH:
     source: https://pypi.org/project/fastapi/0.161.1/
     target: "[[Release/python-3.14]]"
 NEXT:
-  - "[[Release/fastapi-0.162]]"
+  - "[[Release/fastapi-0.162.5]]"
 RELEASE_OF:
   - "[[Product/fastapi]]"
 REQUIRES:

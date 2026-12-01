@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "5.1"
+eol:
+  __type: date
+  value: 2024-02-01
+eol_source: https://endoflife.date/wagtail
 latest: 5.1.3
 lts: false
 name: wagtail-5.1
@@ -59,4 +63,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 5.1, latest patch 5.1.3, released 2023-08-01.
+Wagtail 5.1, latest patch 5.1.3, released 2023-08-01, end of life 2024-02-01.

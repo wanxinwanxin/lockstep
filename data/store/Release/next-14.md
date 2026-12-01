@@ -1,11 +1,18 @@
 ---
 type: Release
 cycle: "14"
+eol:
+  __type: date
+  value: 2025-10-26
+eol_source: https://endoflife.date/nextjs
 latest: 14.2.35
-lts: false
+lts: true
 name: next-14
 product: next
 registry_source: https://www.npmjs.com/package/next/v/14.2.35
+released:
+  __type: date
+  value: 2023-10-26
 COMPATIBLE_WITH:
   - evidence: engines
     source: https://www.npmjs.com/package/next/v/14.2.35
@@ -45,4 +52,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-Next.js 14, latest patch 14.2.35.
+Next.js 14 (LTS), latest patch 14.2.35, released 2023-10-26, end of life 2025-10-26.

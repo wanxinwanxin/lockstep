@@ -5,25 +5,32 @@ lockstep: false
 n: 12
 name: priya-shop-plan-12
 status: todo
-summary: "Upgrade: Node.js 14 → 24"
-track: frontend build
+summary: "Upgrade: Django 5.0 → 5.1"
+track: server
 untested: false
-why: Node.js 14 is past end of life (2023-04-30).
+why: Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
 BECAUSE:
-  - reason: end of life 2023-04-30
-    source: https://endoflife.date/nodejs
-    target: "[[Release/nodejs-14]]"
+  - reason: end of life 2025-04-02
+    source: https://endoflife.date/django
+    target: "[[Release/django-5.0]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-5.1]]"
 FROM:
-  - "[[Release/nodejs-14]]"
+  - "[[Release/django-5.0]]"
 MOVES:
-  - from: nodejs-14
+  - from: django-5.0
     lockstep: false
-    target: "[[Release/nodejs-24]]"
+    target: "[[Release/django-5.1]]"
+THEN:
+  - "[[Step/priya-shop-plan-13]]"
 ---
 
 Why now:
-- Node.js 14 is past end of life (2023-04-30).
+- Django 5.0 is past end of life (2025-04-02).
+- Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
 
 Safe because:
-- Dart Sass (sass) 1.99.0 supports Node.js 24 (engines).
-- webpack 5.113.0 supports Node.js 24 (engines).
+- Django 5.1.15 supports PostgreSQL 14 (django-docs).
+- Django 5.1.15 supports Python 3.10 (classifier).
+- Django REST framework 3.17.2 supports Django 5.1 (classifier).

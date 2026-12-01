@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "4.2"
+eol:
+  __type: date
+  value: 2023-08-01
+eol_source: https://endoflife.date/wagtail
 latest: 4.2.4
 lts: false
 name: wagtail-4.2
@@ -8,7 +12,7 @@ product: wagtail
 registry_source: https://pypi.org/project/wagtail/4.2.4/
 released:
   __type: date
-  value: 2023-02-06
+  value: 2023-02-01
 COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/wagtail/4.2.4/
@@ -62,4 +66,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 4.2, latest patch 4.2.4, released 2023-02-06.
+Wagtail 4.2, latest patch 4.2.4, released 2023-02-01, end of life 2023-08-01.

@@ -11,7 +11,7 @@ USES:
   - provided_by: self
     target: "[[Release/djangorestframework-3.12]]"
   - provided_by: self
-    target: "[[Release/gunicorn-20.0]]"
+    target: "[[Release/gunicorn-20.0.4]]"
   - provided_by: self
     target: "[[Release/node-sass-4]]"
   - provided_by: self

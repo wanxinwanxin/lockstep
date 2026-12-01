@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "2.4"
+eol:
+  __type: date
+  value: 2027-12-21
+eol_source: https://endoflife.date/numpy
 latest: 2.4.6
 lts: false
 name: numpy-2.4
@@ -8,7 +12,7 @@ product: numpy
 registry_source: https://pypi.org/project/numpy/2.4.6/
 released:
   __type: date
-  value: 2026-01-10
+  value: 2025-12-20
 COMPATIBLE_WITH:
   - evidence: wheel
     source: https://pypi.org/project/numpy/2.4.6/
@@ -33,4 +37,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-NumPy 2.4, latest patch 2.4.6, released 2026-01-10.
+NumPy 2.4, latest patch 2.4.6, released 2025-12-20, end of life 2027-12-21.

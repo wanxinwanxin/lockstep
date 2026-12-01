@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "20.0"
+cycle: 20.0.4
 latest: 20.0.4
 lts: false
-name: gunicorn-20.0
+name: gunicorn-20.0.4
 product: gunicorn
 registry_source: https://pypi.org/project/gunicorn/20.0.4/
 released:
   __type: date
-  value: 2019-11-09
+  value: 2019-11-23
 COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/gunicorn/20.0.4/
@@ -52,4 +52,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Gunicorn 20.0, latest patch 20.0.4, released 2019-11-09.
+Gunicorn 20.0.4, latest patch 20.0.4, released 2019-11-23.

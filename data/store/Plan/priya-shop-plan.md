@@ -5,7 +5,7 @@ created:
   value: 2026-12-01
 goal: nothing past end of life on 2027-12-01, no deprecated packages
 name: priya-shop-plan
-steps: 12
+steps: 17
 until:
   __type: date
   value: 2027-12-01
@@ -20,6 +20,16 @@ HAS_STEP:
     target: "[[Step/priya-shop-plan-11]]"
   - n: 12
     target: "[[Step/priya-shop-plan-12]]"
+  - n: 13
+    target: "[[Step/priya-shop-plan-13]]"
+  - n: 14
+    target: "[[Step/priya-shop-plan-14]]"
+  - n: 15
+    target: "[[Step/priya-shop-plan-15]]"
+  - n: 16
+    target: "[[Step/priya-shop-plan-16]]"
+  - n: 17
+    target: "[[Step/priya-shop-plan-17]]"
   - n: 2
     target: "[[Step/priya-shop-plan-2]]"
   - n: 3

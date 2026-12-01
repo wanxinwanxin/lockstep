@@ -5,33 +5,39 @@ lockstep: false
 n: 15
 name: bakerydemo-2021-plan-15
 status: todo
-summary: "Upgrade: Django 4.2 → 5.2"
+summary: "Upgrade: Django 3.2 → 4.0"
 track: server
-untested: true
+untested: false
 why: |-
-  Django 4.2 is past end of life (2026-04-07). Test this step: django-storages 1.14.6 does not declare Django 5.2 (it declares Django 3.2, 4.1, 4.2, 5.0, 5.1), but its requirements allow it. No declared plan reaches the goal.
+  Django 3.2 is past end of life (2024-04-01). Must happen before step 23: Wagtail 6.0.6 does not support Django 3.2 (declares Django 4.2, 5.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone.
 BECAUSE:
-  - reason: end of life 2026-04-07
+  - reason: end of life 2024-04-01
     source: https://endoflife.date/django
-    target: "[[Release/django-4.2]]"
-  - reason: django-storages 1.14 does not declare Django 5.2; untested
-    source: https://pypi.org/project/django-storages/1.14.6/
-    target: "[[Release/django-5.2]]"
+    target: "[[Release/django-3.2]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-4.0]]"
+  - reason: Wagtail 6.0 does not support Django 3.2
+    source: https://pypi.org/project/wagtail/6.0.6/
+    target: "[[Release/wagtail-6.0]]"
 FROM:
-  - "[[Release/django-4.2]]"
+  - "[[Release/django-3.2]]"
 MOVES:
-  - from: django-4.2
+  - from: django-3.2
     lockstep: false
-    target: "[[Release/django-5.2]]"
+    target: "[[Release/django-4.0]]"
+THEN:
+  - "[[Step/bakerydemo-2021-plan-16]]"
 ---
 
 Why now:
-- Django 4.2 is past end of life (2026-04-07).
-- Test this step: django-storages 1.14.6 does not declare Django 5.2 (it declares Django 3.2, 4.1, 4.2, 5.0, 5.1), but its requirements allow it. No declared plan reaches the goal.
+- Django 3.2 is past end of life (2024-04-01).
+- Must happen before step 23: Wagtail 6.0.6 does not support Django 3.2 (declares Django 4.2, 5.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone.
 
 Safe because:
-- Django 5.2.19 supports PostgreSQL 16 (django-docs).
-- Django 5.2.19 supports Python 3.12 (classifier).
-- django-storages 1.14.6 with Django 5.2: not declared, but allowed by its requirements (test it).
-- Wagtail 7.3.4 supports Django 5.2 (classifier).
-- WhiteNoise 6.12.0 supports Django 5.2 (classifier).
+- Django 4.0.10 supports PostgreSQL 16 (django-docs).
+- Django 4.0.10 supports Python 3.8 (classifier).
+- django-storages 1.13.2 supports Django 4.0 (classifier).
+- Wagtail 4.2.4 supports Django 4.0 (classifier).
+- WhiteNoise 6.0.0 supports Django 4.0 (classifier).

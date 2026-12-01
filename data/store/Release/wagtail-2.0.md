@@ -1,6 +1,7 @@
 ---
 type: Release
 cycle: "2.0"
+eol_source: https://endoflife.date/wagtail
 latest: 2.0.2
 lts: false
 name: wagtail-2.0

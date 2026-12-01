@@ -5,27 +5,27 @@ lockstep: false
 n: 3
 name: priya-shop-plan-3
 status: todo
-summary: "Upgrade: psycopg2-binary 2.8 → 2.9.10"
+summary: "Upgrade: Celery 5.0 → 5.5"
 track: server
 untested: false
 why: |-
-  Must happen before step 5: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel).
+  Must happen before step 9: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 BECAUSE:
-  - reason: psycopg2-binary 2.8 does not support Python 3.10
-    source: https://pypi.org/project/psycopg2-binary/2.8.6/
+  - reason: Celery 5.0 does not support Python 3.10
+    source: https://pypi.org/project/celery/5.0.5/
     target: "[[Release/python-3.10]]"
 FROM:
-  - "[[Release/psycopg2-binary-2.8]]"
+  - "[[Release/celery-5.0]]"
 MOVES:
-  - from: psycopg2-binary-2.8
+  - from: celery-5.0
     lockstep: false
-    target: "[[Release/psycopg2-binary-2.9.10]]"
+    target: "[[Release/celery-5.5]]"
 THEN:
   - "[[Step/priya-shop-plan-4]]"
 ---
 
 Why now:
-- Must happen before step 5: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel).
+- Must happen before step 9: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 
 Safe because:
-- psycopg2-binary 2.9.10 supports Python 3.8 (wheel).
+- Celery 5.5.3 supports Python 3.8 (classifier).

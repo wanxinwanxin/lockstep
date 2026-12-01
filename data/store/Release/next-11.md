@@ -1,11 +1,18 @@
 ---
 type: Release
 cycle: "11"
+eol:
+  __type: date
+  value: 2022-01-27
+eol_source: https://endoflife.date/nextjs
 latest: 11.1.4
 lts: false
 name: next-11
 product: next
 registry_source: https://www.npmjs.com/package/next/v/11.1.4
+released:
+  __type: date
+  value: 2021-06-15
 COMPATIBLE_WITH:
   - evidence: engines
     source: https://www.npmjs.com/package/next/v/11.1.4
@@ -63,4 +70,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-Next.js 11, latest patch 11.1.4.
+Next.js 11, latest patch 11.1.4, released 2021-06-15, end of life 2022-01-27.

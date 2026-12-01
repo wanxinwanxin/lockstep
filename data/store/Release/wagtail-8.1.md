@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "8.1"
+eol:
+  __type: date
+  value: 2027-05-04
+eol_source: https://endoflife.date/wagtail
 latest: "8.1"
 lts: false
 name: wagtail-8.1
@@ -47,4 +51,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-Wagtail 8.1, latest patch 8.1, released 2026-11-02.
+Wagtail 8.1, latest patch 8.1, released 2026-11-02, end of life 2027-05-04.

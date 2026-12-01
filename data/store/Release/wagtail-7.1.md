@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "7.1"
+eol:
+  __type: date
+  value: 2026-02-02
+eol_source: https://endoflife.date/wagtail
 latest: 7.1.3
 lts: false
 name: wagtail-7.1
@@ -65,4 +69,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 7.1, latest patch 7.1.3, released 2025-08-04.
+Wagtail 7.1, latest patch 7.1.3, released 2025-08-04, end of life 2026-02-02.

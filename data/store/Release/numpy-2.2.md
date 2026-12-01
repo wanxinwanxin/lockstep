@@ -1,6 +1,10 @@
 ---
 type: Release
 cycle: "2.2"
+eol:
+  __type: date
+  value: 2026-12-09
+eol_source: https://endoflife.date/numpy
 latest: 2.2.6
 lts: false
 name: numpy-2.2
@@ -33,4 +37,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-NumPy 2.2, latest patch 2.2.6, released 2024-12-08.
+NumPy 2.2, latest patch 2.2.6, released 2024-12-08, end of life 2026-12-09.

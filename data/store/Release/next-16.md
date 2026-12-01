@@ -1,11 +1,18 @@
 ---
 type: Release
 cycle: "16"
+eol:
+  __type: date
+  value: 2027-10-22
+eol_source: https://endoflife.date/nextjs
 latest: 16.4.6
-lts: false
+lts: true
 name: next-16
 product: next
 registry_source: https://www.npmjs.com/package/next/v/16.4.6
+released:
+  __type: date
+  value: 2025-10-22
 COMPATIBLE_WITH:
   - evidence: engines
     source: https://www.npmjs.com/package/next/v/16.4.6
@@ -37,4 +44,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-Next.js 16, latest patch 16.4.6.
+Next.js 16 (LTS), latest patch 16.4.6, released 2025-10-22, end of life 2027-10-22.
