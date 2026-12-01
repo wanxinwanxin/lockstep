@@ -142,14 +142,42 @@
   },
   {
    "abi3": false,
-   "cycle": "3.2",
+   "cycle": "3.2.1",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "3.2",
+   "latest": "3.2.1",
+   "line": "3.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-12-03",
+   "requires_dist": [
+    "Django (>=2.2)",
+    "sqlparse (>=0.2.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-debug-toolbar/3.2.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.2.4",
    "django_classifiers": [
     "2.2",
     "3.1",
     "3.2",
     "4.0"
    ],
-   "first": "3.2",
+   "first": "3.2.2",
    "latest": "3.2.4",
    "line": "3.2",
    "python_classifiers": [
@@ -159,7 +187,7 @@
     "3.9",
     "3.10"
    ],
-   "released": "2020-12-03",
+   "released": "2021-08-14",
    "requires_dist": [],
    "requires_python": ">=3.6",
    "source": "https://pypi.org/project/django-debug-toolbar/3.2.4/",
@@ -770,6 +798,6 @@
   }
  ],
  "page": "https://pypi.org/project/django-debug-toolbar/",
- "retrieved": "2026-12-01T19:22:21+00:00",
+ "retrieved": "2026-12-01T20:00:41+00:00",
  "source": "https://pypi.org/pypi/django-debug-toolbar/json"
 }

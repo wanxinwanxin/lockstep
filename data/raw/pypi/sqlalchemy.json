@@ -16,10 +16,10 @@
   },
   {
    "abi3": false,
-   "cycle": "1.3",
+   "cycle": "1.3.15",
    "django_classifiers": [],
    "first": "1.3.0",
-   "latest": "1.3.24",
+   "latest": "1.3.15",
    "line": "1.3",
    "python_classifiers": [
     "3.4",
@@ -30,6 +30,27 @@
     "3.9"
    ],
    "released": "2019-03-04",
+   "requires_dist": [],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/sqlalchemy/1.3.15/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3.24",
+   "django_classifiers": [],
+   "first": "1.3.16",
+   "latest": "1.3.24",
+   "line": "1.3",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-04-08",
    "requires_dist": [],
    "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
    "source": "https://pypi.org/project/sqlalchemy/1.3.24/",
@@ -178,6 +199,6 @@
   }
  ],
  "page": "https://pypi.org/project/sqlalchemy/",
- "retrieved": "2026-12-01T19:22:39+00:00",
+ "retrieved": "2026-12-01T20:01:33+00:00",
  "source": "https://pypi.org/pypi/sqlalchemy/json"
 }

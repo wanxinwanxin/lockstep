@@ -323,9 +323,37 @@
   },
   {
    "abi3": false,
-   "cycle": "2.32",
+   "cycle": "2.32.4",
    "django_classifiers": [],
    "first": "2.32.2",
+   "latest": "2.32.4",
+   "line": "2.32",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-05-21",
+   "requires_dist": [
+    "charset_normalizer<4,>=2",
+    "idna<4,>=2.5",
+    "urllib3<3,>=1.21.1",
+    "certifi>=2017.4.17"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/requests/2.32.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.32.5",
+   "django_classifiers": [],
+   "first": "2.32.5",
    "latest": "2.32.5",
    "line": "2.32",
    "python_classifiers": [
@@ -336,7 +364,7 @@
     "3.13",
     "3.14"
    ],
-   "released": "2024-05-21",
+   "released": "2025-08-18",
    "requires_dist": [
     "charset_normalizer<4,>=2",
     "idna<4,>=2.5",
@@ -406,6 +434,6 @@
   }
  ],
  "page": "https://pypi.org/project/requests/",
- "retrieved": "2026-12-01T19:22:46+00:00",
+ "retrieved": "2026-12-01T20:01:45+00:00",
  "source": "https://pypi.org/pypi/requests/json"
 }

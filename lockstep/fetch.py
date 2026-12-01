@@ -24,6 +24,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
 
 from .catalog import RAW_DIR, load_catalog
@@ -124,6 +126,8 @@ _CP_TAG = re.compile(r"^cp3(\d+)$")
 def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
     url = f"https://pypi.org/pypi/{package}/json"
     project = get_json(url)
+    django_eol = RAW_DIR / "endoflife" / "django.json"
+    django_lines = [r["cycle"] for r in json.loads(django_eol.read_text())["releases"]] if django_eol.exists() else []
     by_cycle: dict[str, list[tuple[Version, str, list]]] = {}
     for version, files in project["releases"].items():
         if not files or all(f.get("yanked") for f in files):
@@ -135,7 +139,7 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
 
     cycles = []
     for key in sorted(by_cycle, key=Version):
-        groups = _split_by_support(sorted(by_cycle[key])) if cycle == "minor" else [sorted(by_cycle[key])]
+        groups = _split_by_support(package, sorted(by_cycle[key]), django_lines) if cycle == "minor" else [sorted(by_cycle[key])]
         for gi, entries in enumerate(groups):
             first_files = entries[0][2]
             latest_v, latest, files = entries[-1]
@@ -183,15 +187,75 @@ def _wheel_support(files: list) -> frozenset[int] | None:
     return frozenset(cp)
 
 
-def _split_by_support(entries: list) -> list[list]:
-    """Split one release line where a later patch drops a Python version an earlier patch had wheels for."""
+_PY_MINORS = range(0, 16)
+
+
+def _declared_support(files: list, info: dict | None, django_lines: list[str]) -> tuple:
+    """What one release declares it supports: (Python 3 minors, Django lines).
+
+    Python: binary wheels when it has any, else classifiers, else requires_python.
+    Django: classifiers when it has any, else its requires_dist specifier. None = no statement.
+    """
+    py = _wheel_support(files)
+    dj = None
+    if info is not None:
+        classifiers = info.get("classifiers") or []
+        if py is None:
+            cls = {int(m.group(1).split(".")[1]) for c in classifiers if (m := _PY_CLASSIFIER.match(c))}
+            if cls:
+                py = frozenset(cls)
+            elif info.get("requires_python"):
+                try:
+                    spec = SpecifierSet(info["requires_python"].rstrip(", "))
+                    py = frozenset(n for n in _PY_MINORS if spec.contains(f"3.{n}.0", prereleases=True))
+                except InvalidSpecifier:
+                    pass
+        djc = {m.group(1) for c in classifiers if (m := _DJ_CLASSIFIER.match(c))}
+        if djc:
+            dj = frozenset(djc)
+        else:
+            for d in info.get("requires_dist") or []:
+                try:
+                    req = Requirement(d)
+                except InvalidRequirement:
+                    continue
+                if req.name.lower() == "django" and "extra" not in str(req.marker or ""):
+                    dj = frozenset(x for x in django_lines if req.specifier.contains(f"{x}.0", prereleases=True))
+                    break
+    return py, dj
+
+
+def _covers(new: tuple, old: tuple) -> bool:
+    """Does a later patch still support everything an earlier one did? (None means it made no statement.)"""
+    return all(n is None or o is None or n >= o for n, o in zip(new, old))
+
+
+def _split_by_support(package: str, entries: list, django_lines: list[str]) -> list[list]:
+    """Split one release line wherever a later patch drops support an earlier patch declared.
+
+    Example: djangorestframework 3.15.0 and 3.15.1 declare Django 3.0-5.0, 3.15.2 only 4.2-5.0, so
+    the 3.15 line becomes two release nodes, 3.15.1 and 3.15.2. Metadata is read for the first and
+    last patch; only when the last does not cover the first is every patch read.
+    """
+    def info(version: str) -> dict:
+        return get_json(f"https://pypi.org/pypi/{package}/{version}/json")["info"]
+
+    if len(entries) == 1:
+        return [entries]
+    first = _declared_support(entries[0][2], info(entries[0][1]), django_lines)
+    last = _declared_support(entries[-1][2], info(entries[-1][1]), django_lines)
+    infos: dict[str, dict | None] = {}
+    if not _covers(last, first):
+        for e in entries:
+            infos[e[1]] = info(e[1])
+            time.sleep(0.05)
     groups: list[list] = []
-    support: frozenset[int] | None = None
+    support = None
     for entry in entries:
-        s = _wheel_support(entry[2])
-        if groups and (s is None or support is None or s >= support):
+        s = _declared_support(entry[2], infos.get(entry[1]), django_lines)
+        if groups and (support is None or _covers(s, support)):
             groups[-1].append(entry)
-            support = s if s is not None else support
+            support = tuple(n if n is not None else o for n, o in zip(s, support))
         else:
             groups.append([entry])
             support = s
@@ -423,6 +487,9 @@ def fetch_all(only: list[str] | None = None) -> None:
             print(f"PyPI: {name}")
             fetch_pypi(name, spec["since"], spec.get("cycle", "minor"))
     for name, spec in catalog["npm"].items():
+        if spec.get("eol") and wanted(name):
+            print(f"endoflife.date: {spec['eol']}")
+            fetch_endoflife(spec["eol"])
         if wanted(name):
             print(f"npm: {name}")
             fetch_npm(name, spec["since"], spec.get("cycle", "major"))

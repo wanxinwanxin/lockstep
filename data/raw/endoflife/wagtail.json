@@ -1,0 +1,772 @@
+{
+ "page": "https://endoflife.date/wagtail",
+ "releases": [
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "5.2, 6.0, 6.1",
+    "supportedPythonVersions": "3.11, 3.12, 3.13, 3.14, 3.15"
+   },
+   "cycle": "8.1",
+   "eoas": "2027-02-02",
+   "eoes": null,
+   "eol": "2027-05-04",
+   "label": "8.1",
+   "latest": "8.1",
+   "lts": false,
+   "released": "2026-11-02"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "5.2, 6.0, 6.1",
+    "supportedPythonVersions": "3.10, 3.11, 3.12, 3.13, 3.14"
+   },
+   "cycle": "8.0",
+   "eoas": "2026-11-03",
+   "eoes": null,
+   "eol": "2027-02-02",
+   "label": "8.0",
+   "latest": "8.0.1",
+   "lts": false,
+   "released": "2026-08-25"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "5.2, 6.0",
+    "supportedPythonVersions": "3.10, 3.11, 3.12, 3.13, 3.14"
+   },
+   "cycle": "7.4",
+   "eoas": "2027-11-02",
+   "eoes": null,
+   "eol": "2027-11-02",
+   "label": "7.4 (LTS)",
+   "latest": "7.4.4",
+   "lts": true,
+   "released": "2026-05-04"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "4.2, 5.2, 6.0",
+    "supportedPythonVersions": "3.10, 3.11, 3.12, 3.13, 3.14"
+   },
+   "cycle": "7.3",
+   "eoas": "2026-05-04",
+   "eoes": null,
+   "eol": "2026-08-25",
+   "label": "7.3",
+   "latest": "7.3.4",
+   "lts": false,
+   "released": "2026-02-02"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "4.2, 5.1, 5.2, 6.0",
+    "supportedPythonVersions": "3.10, 3.11, 3.12, 3.13, 3.14"
+   },
+   "cycle": "7.2",
+   "eoas": "2026-02-02",
+   "eoes": null,
+   "eol": "2026-05-04",
+   "label": "7.2",
+   "latest": "7.2.3",
+   "lts": false,
+   "released": "2025-11-05"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "4.2, 5.1, 5.2",
+    "supportedPythonVersions": "3.9, 3.10, 3.11, 3.12, 3.13"
+   },
+   "cycle": "7.1",
+   "eoas": "2025-11-05",
+   "eoes": null,
+   "eol": "2026-02-02",
+   "label": "7.1",
+   "latest": "7.1.3",
+   "lts": false,
+   "released": "2025-08-04"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "4.2, 5.1, 5.2",
+    "supportedPythonVersions": "3.9, 3.10, 3.11, 3.12, 3.13"
+   },
+   "cycle": "7.0",
+   "eoas": "2026-11-02",
+   "eoes": null,
+   "eol": "2026-11-02",
+   "label": "7.0 (LTS)",
+   "latest": "7.0.10",
+   "lts": true,
+   "released": "2025-05-06"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "4.2, 5.0, 5.1, 5.2",
+    "supportedPythonVersions": "3.9, 3.10, 3.11, 3.12, 3.13"
+   },
+   "cycle": "6.4",
+   "eoas": "2025-05-06",
+   "eoes": null,
+   "eol": "2025-08-04",
+   "label": "6.4",
+   "latest": "6.4.2",
+   "lts": false,
+   "released": "2025-02-03"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "4.2, 5.0, 5.1, 5.2[1]",
+    "supportedPythonVersions": "3.9, 3.10, 3.11, 3.12, 3.13"
+   },
+   "cycle": "6.3",
+   "eoas": "2026-05-01",
+   "eoes": null,
+   "eol": "2026-05-01",
+   "label": "6.3 (LTS)",
+   "latest": "6.3.8",
+   "lts": true,
+   "released": "2024-11-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "4.2, 5.0",
+    "supportedPythonVersions": "3.8, 3.9, 3.10, 3.11, 3.12"
+   },
+   "cycle": "6.2",
+   "eoas": "2024-11-01",
+   "eoes": null,
+   "eol": "2025-02-03",
+   "label": "6.2",
+   "latest": "6.2.4",
+   "lts": false,
+   "released": "2024-08-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "4.2, 5.0",
+    "supportedPythonVersions": "3.8, 3.9, 3.10, 3.11, 3.12"
+   },
+   "cycle": "6.1",
+   "eoas": "2024-08-01",
+   "eoes": null,
+   "eol": "2024-11-01",
+   "label": "6.1",
+   "latest": "6.1.3",
+   "lts": false,
+   "released": "2024-05-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "4.2, 5.0",
+    "supportedPythonVersions": "3.8, 3.9, 3.10, 3.11, 3.12"
+   },
+   "cycle": "6.0",
+   "eoas": "2024-05-01",
+   "eoes": null,
+   "eol": "2024-08-01",
+   "label": "6.0",
+   "latest": "6.0.6",
+   "lts": false,
+   "released": "2024-02-07"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.2, 4.1, 4.2, 5.0[1]",
+    "supportedPythonVersions": "3.8, 3.9, 3.10, 3.11, 3.12"
+   },
+   "cycle": "5.2",
+   "eoas": "2025-05-06",
+   "eoes": null,
+   "eol": "2025-05-06",
+   "label": "5.2 (LTS)",
+   "latest": "5.2.8",
+   "lts": true,
+   "released": "2023-11-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.2, 4.1, 4.2",
+    "supportedPythonVersions": "3.8, 3.9, 3.10, 3.11"
+   },
+   "cycle": "5.1",
+   "eoas": "2023-11-01",
+   "eoes": null,
+   "eol": "2024-02-01",
+   "label": "5.1",
+   "latest": "5.1.3",
+   "lts": false,
+   "released": "2023-08-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.2, 4.1, 4.2",
+    "supportedPythonVersions": "3.7, 3.8, 3.9, 3.10, 3.11"
+   },
+   "cycle": "5.0",
+   "eoas": "2023-08-01",
+   "eoes": null,
+   "eol": "2023-11-01",
+   "label": "5.0",
+   "latest": "5.0.5",
+   "lts": false,
+   "released": "2023-05-02"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.2, 4.0, 4.1",
+    "supportedPythonVersions": "3.7, 3.8, 3.9, 3.10, 3.11"
+   },
+   "cycle": "4.2",
+   "eoas": "2023-05-02",
+   "eoes": null,
+   "eol": "2023-08-01",
+   "label": "4.2",
+   "latest": "4.2.4",
+   "lts": false,
+   "released": "2023-02-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.2, 4.0, 4.1",
+    "supportedPythonVersions": "3.7, 3.8, 3.9, 3.10, 3.11"
+   },
+   "cycle": "4.1",
+   "eoas": "2024-02-01",
+   "eoes": null,
+   "eol": "2024-02-01",
+   "label": "4.1 (LTS)",
+   "latest": "4.1.9",
+   "lts": true,
+   "released": "2022-11-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.2, 4.0, 4.1",
+    "supportedPythonVersions": "3.7, 3.8, 3.9, 3.10"
+   },
+   "cycle": "4.0",
+   "eoas": "2022-11-01",
+   "eoes": null,
+   "eol": "2023-02-01",
+   "label": "4.0",
+   "latest": "4.0.4",
+   "lts": false,
+   "released": "2022-08-31"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.2, 4.0",
+    "supportedPythonVersions": "3.7, 3.8, 3.9, 3.10"
+   },
+   "cycle": "3.0",
+   "eoas": "2022-08-31",
+   "eoes": null,
+   "eol": "2022-11-01",
+   "label": "3.0",
+   "latest": "3.0.3",
+   "lts": false,
+   "released": "2022-05-16"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.2, 4.0",
+    "supportedPythonVersions": "3.7, 3.8, 3.9, 3.10"
+   },
+   "cycle": "2.16",
+   "eoas": "2022-05-01",
+   "eoes": null,
+   "eol": "2022-08-01",
+   "label": "2.16",
+   "latest": "2.16.3",
+   "lts": false,
+   "released": "2022-02-07"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.0, 3.1, 3.2",
+    "supportedPythonVersions": "3.6, 3.7, 3.8, 3.9, 3.10"
+   },
+   "cycle": "2.15",
+   "eoas": "2023-02-01",
+   "eoes": null,
+   "eol": "2023-02-01",
+   "label": "2.15 (LTS)",
+   "latest": "2.15.6",
+   "lts": true,
+   "released": "2021-11-04"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "3.0, 3.1, 3.2",
+    "supportedPythonVersions": "3.6, 3.7, 3.8, 3.9"
+   },
+   "cycle": "2.14",
+   "eoas": "2021-11-04",
+   "eoes": null,
+   "eol": "2022-02-07",
+   "label": "2.14",
+   "latest": "2.14.2",
+   "lts": false,
+   "released": "2021-08-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.2, 3.0, 3.1, 3.2",
+    "supportedPythonVersions": "3.6, 3.7, 3.8, 3.9"
+   },
+   "cycle": "2.13",
+   "eoas": "2021-08-01",
+   "eoes": null,
+   "eol": "2021-11-04",
+   "label": "2.13",
+   "latest": "2.13.5",
+   "lts": false,
+   "released": "2021-05-12"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.2, 3.0, 3.1",
+    "supportedPythonVersions": "3.6, 3.7, 3.8, 3.9"
+   },
+   "cycle": "2.12",
+   "eoas": "2021-05-12",
+   "eoes": null,
+   "eol": "2021-08-01",
+   "label": "2.12",
+   "latest": "2.12.6",
+   "lts": false,
+   "released": "2021-02-02"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.2, 3.0, 3.1",
+    "supportedPythonVersions": "3.6, 3.7, 3.8"
+   },
+   "cycle": "2.11",
+   "eoas": "2022-02-01",
+   "eoes": null,
+   "eol": "2022-02-01",
+   "label": "2.11 (LTS)",
+   "latest": "2.11.9",
+   "lts": true,
+   "released": "2020-11-02"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.2, 3.0, 3.1",
+    "supportedPythonVersions": "3.6, 3.7, 3.8"
+   },
+   "cycle": "2.10",
+   "eoas": "2020-11-01",
+   "eoes": null,
+   "eol": "2021-02-02",
+   "label": "2.10",
+   "latest": "2.10.2",
+   "lts": false,
+   "released": "2020-08-11"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.2, 3.0",
+    "supportedPythonVersions": "3.5, 3.6, 3.7, 3.8"
+   },
+   "cycle": "2.9",
+   "eoas": "2020-08-11",
+   "eoes": null,
+   "eol": "2020-11-02",
+   "label": "2.9",
+   "latest": "2.9.3",
+   "lts": false,
+   "released": "2020-05-04"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.1, 2.2, 3.0",
+    "supportedPythonVersions": "3.5, 3.6, 3.7, 3.8"
+   },
+   "cycle": "2.8",
+   "eoas": "2020-05-04",
+   "eoes": null,
+   "eol": "2020-08-11",
+   "label": "2.8",
+   "latest": "2.8.2",
+   "lts": false,
+   "released": "2020-02-03"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.0, 2.1, 2.2",
+    "supportedPythonVersions": "3.5, 3.6, 3.7, 3.8"
+   },
+   "cycle": "2.7",
+   "eoas": "2021-02-03",
+   "eoes": null,
+   "eol": "2021-02-03",
+   "label": "2.7 (LTS)",
+   "latest": "2.7.4",
+   "lts": true,
+   "released": "2019-11-06"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.0, 2.1, 2.2",
+    "supportedPythonVersions": "3.5, 3.6, 3.7"
+   },
+   "cycle": "2.6",
+   "eoas": "2019-11-01",
+   "eoes": null,
+   "eol": "2020-02-03",
+   "label": "2.6",
+   "latest": "2.6.3",
+   "lts": false,
+   "released": "2019-08-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.0, 2.1, 2.2",
+    "supportedPythonVersions": "3.4, 3.5, 3.6, 3.7"
+   },
+   "cycle": "2.5",
+   "eoas": "2019-08-01",
+   "eoes": null,
+   "eol": "2019-11-06",
+   "label": "2.5",
+   "latest": "2.5.2",
+   "lts": false,
+   "released": "2019-04-24"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "2.0, 2.1",
+    "supportedPythonVersions": "3.4, 3.5, 3.6, 3.7"
+   },
+   "cycle": "2.4",
+   "eoas": "2019-04-30",
+   "eoes": null,
+   "eol": "2019-08-01",
+   "label": "2.4",
+   "latest": "2.4",
+   "lts": false,
+   "released": "2018-12-19"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.11, 2.0, 2.1",
+    "supportedPythonVersions": "3.4, 3.5, 3.6"
+   },
+   "cycle": "2.3",
+   "eoas": "2020-02-01",
+   "eoes": null,
+   "eol": "2020-02-01",
+   "label": "2.3 (LTS)",
+   "latest": "2.3",
+   "lts": true,
+   "released": "2018-10-31"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.11, 2.0",
+    "supportedPythonVersions": "3.4, 3.5, 3.6"
+   },
+   "cycle": "2.2",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "2.2",
+   "latest": "2.2.2",
+   "lts": false,
+   "released": "2018-08-10"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.11, 2.0",
+    "supportedPythonVersions": "3.4, 3.5, 3.6"
+   },
+   "cycle": "2.1",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "2.1",
+   "latest": "2.1.3",
+   "lts": false,
+   "released": "2018-05-22"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.11, 2.0",
+    "supportedPythonVersions": "3.4, 3.5, 3.6"
+   },
+   "cycle": "2.0",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "2.0",
+   "latest": "2.0.2",
+   "lts": false,
+   "released": "2018-02-28"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.10, 1.11",
+    "supportedPythonVersions": "2.7, 3.4, 3.5, 3.6"
+   },
+   "cycle": "1.13",
+   "eoas": "2019-04-30",
+   "eoes": null,
+   "eol": "2019-04-30",
+   "label": "1.13 (LTS)",
+   "latest": "1.13.4",
+   "lts": true,
+   "released": "2017-10-31"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.10, 1.11",
+    "supportedPythonVersions": "2.7, 3.4, 3.5, 3.6"
+   },
+   "cycle": "1.12",
+   "eoas": "2018-11-30",
+   "eoes": null,
+   "eol": "2018-11-30",
+   "label": "1.12 (LTS)",
+   "latest": "1.12.6",
+   "lts": true,
+   "released": "2017-08-31"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.10, 1.11",
+    "supportedPythonVersions": "2.7, 3.4, 3.5, 3.6"
+   },
+   "cycle": "1.11",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.11",
+   "latest": "1.11.1",
+   "lts": false,
+   "released": "2017-06-30"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.10, 1.11",
+    "supportedPythonVersions": "2.7, 3.4, 3.5, 3.6"
+   },
+   "cycle": "1.10",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.10",
+   "latest": "1.10.1",
+   "lts": false,
+   "released": "2017-05-03"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.9, 1.10",
+    "supportedPythonVersions": "2.7, 3.3, 3.4, 3.5"
+   },
+   "cycle": "1.9",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.9",
+   "latest": "1.9.1",
+   "lts": false,
+   "released": "2017-02-16"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.9, 1.10",
+    "supportedPythonVersions": "2.7, 3.3, 3.4, 3.5"
+   },
+   "cycle": "1.8",
+   "eoas": "2017-08-31",
+   "eoes": null,
+   "eol": "2017-08-31",
+   "label": "1.8 (LTS)",
+   "latest": "1.8.2",
+   "lts": true,
+   "released": "2016-12-31"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.9, 1.10",
+    "supportedPythonVersions": "2.7, 3.3, 3.4, 3.5"
+   },
+   "cycle": "1.7",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.7",
+   "latest": "1.7",
+   "lts": false,
+   "released": "2016-10-20"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.9, 1.10",
+    "supportedPythonVersions": "2.7, 3.3, 3.4, 3.5"
+   },
+   "cycle": "1.6",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.6",
+   "latest": "1.6.3",
+   "lts": false,
+   "released": "2016-08-15"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.9",
+    "supportedPythonVersions": "2.7, 3.3, 3.4, 3.5"
+   },
+   "cycle": "1.5",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.5",
+   "latest": "1.5.3",
+   "lts": false,
+   "released": "2016-05-31"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.8, 1.9",
+    "supportedPythonVersions": "2.7, 3.3, 3.4, 3.5"
+   },
+   "cycle": "1.4",
+   "eoas": "2016-12-31",
+   "eoes": null,
+   "eol": "2016-12-31",
+   "label": "1.4 (LTS)",
+   "latest": "1.4.6",
+   "lts": true,
+   "released": "2016-03-31"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.7, 1.8, 1.9",
+    "supportedPythonVersions": "2.7, 3.3, 3.4, 3.5"
+   },
+   "cycle": "1.3",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.3",
+   "latest": "1.3.1",
+   "lts": false,
+   "released": "2015-12-23"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.7, 1.8",
+    "supportedPythonVersions": "2.7, 3.3, 3.4, 3.5"
+   },
+   "cycle": "1.2",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.2",
+   "latest": "1.2",
+   "lts": false,
+   "released": "2015-11-12"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.7, 1.8",
+    "supportedPythonVersions": "2.7, 3.3, 3.4"
+   },
+   "cycle": "1.1",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.1",
+   "latest": "1.1",
+   "lts": false,
+   "released": "2015-09-15"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.7, 1.8",
+    "supportedPythonVersions": "2.7, 3.3, 3.4"
+   },
+   "cycle": "1.0",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "1.0",
+   "latest": "1.0",
+   "lts": false,
+   "released": "2015-07-16"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "supportedDjangoVersions": "1.6, 1.7",
+    "supportedPythonVersions": "2.6, 2.7, 3.2, 3.3, 3.4"
+   },
+   "cycle": "0.8",
+   "eoas": "2016-03-31",
+   "eoes": null,
+   "eol": "2016-03-31",
+   "label": "0.8 (LTS)",
+   "latest": "0.8.10",
+   "lts": true,
+   "released": "2014-11-30"
+  }
+ ],
+ "retrieved": "2026-12-01T20:05:04+00:00",
+ "source": "https://endoflife.date/api/v1/products/wagtail"
+}

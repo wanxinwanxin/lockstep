@@ -1,0 +1,103 @@
+{
+ "page": "https://endoflife.date/nextjs",
+ "releases": [
+  {
+   "codename": null,
+   "custom": {},
+   "cycle": "16",
+   "eoas": "2026-10-22",
+   "eoes": null,
+   "eol": "2027-10-22",
+   "label": "16 (LTS)",
+   "latest": "16.4.6",
+   "lts": true,
+   "released": "2025-10-22"
+  },
+  {
+   "codename": null,
+   "custom": {},
+   "cycle": "15",
+   "eoas": "2025-10-22",
+   "eoes": null,
+   "eol": "2027-01-31",
+   "label": "15 (LTS)",
+   "latest": "15.5.29",
+   "lts": true,
+   "released": "2024-10-21"
+  },
+  {
+   "codename": null,
+   "custom": {},
+   "cycle": "14",
+   "eoas": "2024-10-26",
+   "eoes": null,
+   "eol": "2025-10-26",
+   "label": "14 (LTS)",
+   "latest": "14.2.35",
+   "lts": true,
+   "released": "2023-10-26"
+  },
+  {
+   "codename": null,
+   "custom": {},
+   "cycle": "13",
+   "eoas": "2023-10-25",
+   "eoes": null,
+   "eol": "2024-12-21",
+   "label": "13",
+   "latest": "13.5.11",
+   "lts": false,
+   "released": "2022-10-25"
+  },
+  {
+   "codename": null,
+   "custom": {},
+   "cycle": "12",
+   "eoas": "2022-10-26",
+   "eoes": null,
+   "eol": "2022-11-21",
+   "label": "12",
+   "latest": "12.3.7",
+   "lts": false,
+   "released": "2021-10-26"
+  },
+  {
+   "codename": null,
+   "custom": {},
+   "cycle": "11",
+   "eoas": "2022-01-27",
+   "eoes": null,
+   "eol": "2022-01-27",
+   "label": "11",
+   "latest": "11.1.4",
+   "lts": false,
+   "released": "2021-06-15"
+  },
+  {
+   "codename": null,
+   "custom": {},
+   "cycle": "10",
+   "eoas": "2021-06-15",
+   "eoes": null,
+   "eol": "2021-06-15",
+   "label": "10",
+   "latest": "10.2.3",
+   "lts": false,
+   "released": "2020-10-27"
+  },
+  {
+   "codename": null,
+   "custom": {},
+   "cycle": "9",
+   "eoas": "2020-10-27",
+   "eoes": null,
+   "eol": "2020-10-27",
+   "label": "9",
+   "latest": "9.5.5",
+   "lts": false,
+   "released": "2019-07-08"
+  }
+ ],
+ "retrieved": "2026-12-01T20:06:02+00:00",
+ "source": "https://endoflife.date/api/v1/products/nextjs"
+}

@@ -1,0 +1,147 @@
+{
+ "page": "https://endoflife.date/eslint",
+ "releases": [
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": "Tidelift"
+   },
+   "cycle": "10",
+   "eoas": null,
+   "eoes": null,
+   "eol": null,
+   "label": "10",
+   "latest": "10.16.0",
+   "lts": false,
+   "released": "2026-02-06"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": "Tidelift"
+   },
+   "cycle": "9",
+   "eoas": "2025-11-14",
+   "eoes": null,
+   "eol": "2026-08-06",
+   "label": "9",
+   "latest": "9.39.5",
+   "lts": false,
+   "released": "2024-04-05"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": "HeroDevs"
+   },
+   "cycle": "8",
+   "eoas": "2024-04-05",
+   "eoes": null,
+   "eol": "2024-10-05",
+   "label": "8",
+   "latest": "8.57.1",
+   "lts": false,
+   "released": "2021-10-09"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": null
+   },
+   "cycle": "7",
+   "eoas": "2021-10-09",
+   "eoes": null,
+   "eol": "2022-04-09",
+   "label": "7",
+   "latest": "7.32.0",
+   "lts": false,
+   "released": "2020-05-08"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": null
+   },
+   "cycle": "6",
+   "eoas": "2020-05-08",
+   "eoes": null,
+   "eol": "2020-11-08",
+   "label": "6",
+   "latest": "6.8.0",
+   "lts": false,
+   "released": "2019-06-21"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": null
+   },
+   "cycle": "5",
+   "eoas": "2019-06-21",
+   "eoes": null,
+   "eol": "2019-12-21",
+   "label": "5",
+   "latest": "5.16.0",
+   "lts": false,
+   "released": "2018-06-22"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": null
+   },
+   "cycle": "4",
+   "eoas": "2018-06-22",
+   "eoes": null,
+   "eol": "2018-12-22",
+   "label": "4",
+   "latest": "4.19.1",
+   "lts": false,
+   "released": "2017-06-11"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": null
+   },
+   "cycle": "3",
+   "eoas": "2017-06-11",
+   "eoes": null,
+   "eol": "2017-12-11",
+   "label": "3",
+   "latest": "3.19.0",
+   "lts": false,
+   "released": "2016-07-01"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": null
+   },
+   "cycle": "2",
+   "eoas": "2016-07-01",
+   "eoes": null,
+   "eol": "2017-01-01",
+   "label": "2",
+   "latest": "2.13.1",
+   "lts": false,
+   "released": "2016-02-12"
+  },
+  {
+   "codename": null,
+   "custom": {
+    "eoesProvider": null
+   },
+   "cycle": "1",
+   "eoas": "2016-02-12",
+   "eoes": null,
+   "eol": "2016-08-12",
+   "label": "1",
+   "latest": "1.10.3",
+   "lts": false,
+   "released": "2015-07-31"
+  }
+ ],
+ "retrieved": "2026-12-01T20:06:02+00:00",
+ "source": "https://endoflife.date/api/v1/products/eslint"
+}
