@@ -1,0 +1,31 @@
+# The six eval tasks. See PROTOCOL.md.
+T1:
+  source: tests/fixtures/old-app
+  year: 2020
+  deployment: >-
+    It runs on an Ubuntu 20.04 server. Python 3.8 and PostgreSQL 12 are installed from Ubuntu's apt packages and must
+    keep coming from them, so they change only when Ubuntu is upgraded. Node.js 14 builds the frontend
+T2:
+  source: testdrivenio/django-on-docker@19554beaf1
+  year: 2020
+  deployment: It runs in Docker; the base images in its Dockerfiles and compose file set the Python and database versions
+T3:
+  source: wagtail/bakerydemo@7803f451d2
+  year: 2021
+  deployment: It runs in Docker; the base images in its Dockerfile and compose file set the Python and database versions
+T4:
+  source: testdrivenio/flask-on-docker@957eb97a1c
+  year: 2020
+  deployment: >-
+    It runs in Docker; the base images in its Dockerfiles and compose file set the Debian, Python and database versions
+T5:
+  source: testdrivenio/flask-react-aws@aa77294b5d
+  year: 2021
+  deployment: >-
+    It runs in Docker; the base images in its Dockerfiles set the Debian, Python and Node.js versions, and the database
+    version
+T6:
+  source: testdrivenio/django-celery-project@c8d516ac6e
+  year: 2021
+  deployment: >-
+    It runs in Docker; the base images in its Dockerfiles and compose file set the Debian, Python and database versions

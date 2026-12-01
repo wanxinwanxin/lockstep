@@ -29,7 +29,7 @@ INTERESTING = re.compile(
     r"\.nvmrc|\.node-version|Dockerfile[^/]*|(docker-)?compose[^/]*\.ya?ml|lockstep\.ya?ml)$"
 )
 SKIP_DIRS = {"node_modules", ".venv", "venv", ".git", "dist", "build", "site-packages", "__pycache__", ".tox"}
-MAX_DEPTH = 3
+MAX_DEPTH = 4
 
 # Packages that share a release line (and constraints) with a catalog product
 ALIASES = {"psycopg-binary": "psycopg", "psycopg-c": "psycopg"}
