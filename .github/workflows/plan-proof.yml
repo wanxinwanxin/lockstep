@@ -1,7 +1,10 @@
-# Proof by installing: deploy every intermediate stack of Lockstep's plan for a real 2020 repo,
-# testdrivenio/django-on-docker@19554beaf1, and run it. One job per deploy, each on the step's own Python and
-# PostgreSQL: install the planned pins, Django's system checks, migrations on a fresh database, two pages
-# served by gunicorn. A last job tries the end state in one deploy on the start's Python, which should fail.
+# Proof by installing: deploy every intermediate stack of Lockstep's plans for two real repos and run it, one job per
+# stack, each in the official python:<version> image the repos deployed on, with a postgres:<version> service:
+#   testdrivenio/django-on-docker@19554beaf1 (2020): install the planned pins, Django's checks, migrations, two pages
+#     served by gunicorn.
+#   wagtail/bakerydemo@7803f451d2 (2021): the planned pins in a fresh site from that Wagtail's own template (checks,
+#     migrations, home page, admin login); and, reported only, the 2021 app's own code unchanged on the same stack.
+# A last job per repo tries the end state in one deploy on the start's Python, which should fail.
 name: Plan proof
 
 on:
@@ -25,12 +28,13 @@ jobs:
           python-version: "3.12"
       - run: pip install -e .
       - id: states
-        run: echo "matrix=$(python proof/plan_states.py django-on-docker-2020 --until 2027-12-01)" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python proof/plan_states.py django-on-docker-2020 bakerydemo-2021 --until 2027-12-01)" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: plan
     runs-on: ubuntu-latest
-    name: ${{ matrix.label }}
+    name: ${{ matrix.check }} ${{ matrix.label }}
+    container: python:${{ matrix.python }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -41,32 +45,32 @@ jobs:
           POSTGRES_USER: hello
           POSTGRES_PASSWORD: hello
           POSTGRES_DB: hello
-        ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - name: Check out the app as it was in 2020
+      - name: Check out the app as it was
         run: |
-          git clone -q https://github.com/testdrivenio/django-on-docker /tmp/app
-          git -C /tmp/app checkout -q 19554beaf1
+          git clone -q https://github.com/${{ matrix.repo }} /tmp/app
+          git -C /tmp/app checkout -q ${{ matrix.ref }}
       - name: Deploy this stack and run it
         env:
+          ID: ${{ matrix.id }}
+          STACK: ${{ matrix.stack }}
           N: ${{ matrix.n }}
           LABEL: ${{ matrix.label }}
           PY: ${{ matrix.python }}
           PG: ${{ matrix.postgresql }}
           PINS: ${{ matrix.pins }}
           EXPECT: ${{ matrix.expect }}
-          DB: postgres
           APP: /tmp/app
-          OUT: ${{ github.workspace }}/result-${{ matrix.n }}.json
-        run: proof/deploy_check.sh
+          PGHOST: postgres
+          OUT: ${{ github.workspace }}/result-${{ matrix.id }}.json
+        run: bash proof/check_${{ matrix.check }}.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: result-${{ matrix.n }}
-          path: result-${{ matrix.n }}.json
+          name: result-${{ matrix.id }}
+          path: result-${{ matrix.id }}.json
           if-no-files-found: ignore
 
   summary:
