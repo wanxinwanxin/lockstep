@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "2.9"
+cycle: 2.9.13
 latest: 2.9.13
 lts: false
-name: psycopg2-binary-2.9
+name: psycopg2-binary-2.9.13
 product: psycopg2-binary
 registry_source: https://pypi.org/project/psycopg2-binary/2.9.13/
 released:
   __type: date
-  value: 2021-06-16
+  value: 2026-09-09
 COMPATIBLE_WITH:
   - evidence: wheel
     source: https://pypi.org/project/psycopg2-binary/2.9.13/
@@ -37,4 +37,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-psycopg2-binary 2.9, latest patch 2.9.13, released 2021-06-16.
+psycopg2-binary 2.9.13, latest patch 2.9.13, released 2026-09-09.

@@ -2,6 +2,8 @@
 
 **The upgrade order your stack can actually take, and the Relate graph path that explains every step.**
 
+**Live explorer, with Relate running in your browser tab (WebAssembly, nothing to install): https://wanxinwanxin.github.io/lockstep/**
+
 ```
 $ lockstep why priya-shop django=5.2
 django-5.2 on stack priya-shop: blocked
@@ -23,7 +25,8 @@ new versions are. The hard part is the **order**:
 - Django 5.2 needs Python 3.10+ and PostgreSQL 14+.
 - This server takes Python and PostgreSQL from Ubuntu, and Ubuntu 20.04 ships 3.8 and 12. So the OS has to move first.
 - Ubuntu upgrades go one LTS at a time.
-- Celery 5.0, Gunicorn 20.0 and DRF 3.12 do not declare Python 3.10, so they have to move before the OS does.
+- Celery 5.0, Gunicorn 20.0 and DRF 3.12 do not declare Python 3.10, and psycopg2-binary 2.8 has no Python 3.10 wheel.
+  So they have to move before the OS does.
 - DRF 3.12 does not declare Django 4.2, and DRF 3.15 requires Django 4.2 or newer. Neither can move first, so the two
   have to change **in lockstep**, in the same deploy.
 - webpack 4 breaks on Node.js 17 and later (its `engines` field doesn't say so; the webpack issue tracker does).
@@ -80,7 +83,7 @@ python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Re
 .venv/bin/lockstep plan priya-shop --until 2027-12-01 -v # the safe order, with reasons and evidence
 ```
 
-First result: an 11-step plan with two lockstep steps, each step explained (see [the example below](#the-plan-for-priya-shop)).
+First result: a 12-step plan with one lockstep step, each step explained (see [the example below](#the-plan-for-priya-shop)).
 
 Try it on your own project (a directory, or any public GitHub repo at a ref):
 
@@ -144,17 +147,18 @@ Add a product by adding a few lines to [`data/catalog.yml`](data/catalog.yml).
 
 | # | Step | Why now |
 |---|---|---|
-| 1 | Gunicorn 20.0 → 23.0 | Gunicorn 20.0.4 does not declare Python 3.10, which arrives in step 4 |
-| 2 | Celery 5.0 → 5.5 | Celery 5.0.5 declares Python 3.6–3.8 only |
-| 3 | DRF 3.12 → 3.14 | DRF 3.12.4 declares Python up to 3.9 |
-| 4 | **Ubuntu 20.04 → 22.04** (Python 3.8 → 3.10, PostgreSQL 12 → 14), **in lockstep with** psycopg2-binary 2.8 → 2.9 | Ubuntu 20.04 is past end of life; psycopg2-binary 2.8.6 has no Python 3.10 wheel |
-| 5 | **Django 3.2 → 4.2, in lockstep with** DRF 3.14 → 3.17 | DRF 3.14 does not declare Django 4.2, and DRF 3.17 does not declare Django 3.2 |
-| 6 | Django 4.2 → 5.2 | Django 4.2 reached end of life on 2026-04-07 |
-| 7 | Pillow 8.4 → 12.3 | Pillow 8.4.0 has no Python 3.12 wheel, which arrives in step 8 |
-| 8 | Ubuntu 22.04 → 24.04 (Python 3.10 → 3.12, PostgreSQL 14 → 16) | Ubuntu 22.04 reaches end of life before the goal date |
-| 9 | Replace node-sass 4 with sass 1.99 | node-sass is deprecated, and no release supports Node.js 21+ |
-| 10 | webpack 4 → 5 | webpack 4 fails on Node.js 17+ ([webpack#14532](https://github.com/webpack/webpack/issues/14532)) |
-| 11 | Node.js 14 → 24 | Node.js 14 reached end of life on 2023-04-30 |
+| 1 | Gunicorn 20.0 → 23.0 | Gunicorn 20.0.4 declares Python 3.6–3.8, and Python 3.10 arrives in step 5 |
+| 2 | Celery 5.0 → 5.5 | Celery 5.0.5 declares Python 3.6–3.8 |
+| 3 | psycopg2-binary 2.8 → 2.9.10 | psycopg2-binary 2.8.6 has no Python 3.10 wheel; 2.9.10 has wheels for 3.8 to 3.13, so it fits both sides of step 5 |
+| 4 | DRF 3.12 → 3.14 | DRF 3.12.4 declares Python up to 3.9 |
+| 5 | **Ubuntu 20.04 → 22.04** (Python 3.8 → 3.10, PostgreSQL 12 → 14) | Ubuntu 20.04 is past end of life; upgrades go one LTS at a time |
+| 6 | **Django 3.2 → 4.2, in lockstep with DRF 3.14 → 3.17** | DRF 3.14 does not declare Django 4.2, and DRF 3.17 does not declare Django 3.2: neither can go first |
+| 7 | Django 4.2 → 5.2 | Django 4.2 reached end of life on 2026-04-07 |
+| 8 | Pillow 8.4 → 12.3 | Pillow 8.4.0 has no Python 3.12 wheel, and Python 3.12 arrives in step 9 |
+| 9 | Ubuntu 22.04 → 24.04 (Python 3.10 → 3.12, PostgreSQL 14 → 16) | Ubuntu 22.04 reaches end of life before the goal date |
+| 10 | Replace node-sass 4 with sass 1.99 | node-sass is deprecated, and no release supports Node.js 21+ |
+| 11 | webpack 4 → 5 | webpack 4 fails on Node.js 17+ ([webpack#14532](https://github.com/webpack/webpack/issues/14532)) |
+| 12 | Node.js 14 → 24 | Node.js 14 reached end of life on 2023-04-30 |
 
 ## How the planner works
 

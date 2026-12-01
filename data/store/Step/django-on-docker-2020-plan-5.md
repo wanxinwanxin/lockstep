@@ -1,38 +1,36 @@
 ---
 type: Step
-action: lockstep
-lockstep: true
+action: upgrade
+lockstep: false
 n: 5
 name: django-on-docker-2020-plan-5
 status: todo
-summary: "Upgrade: psycopg2-binary 2.8 → 2.9 — in lockstep with Python 3.8 → 3.12"
+summary: "Upgrade: Django 3.2 → 4.2"
 track: server
 why: |-
-  Python 3.8 is past end of life (2024-10-07). Lockstep: psycopg2-binary 2.9.13 does not support Python 3.8 (declares Python 3.10–3.15; wheel) — so both change in one deploy.
+  Django 3.2 is past end of life (2024-04-01). Must happen before step 6: Django 3.2.25 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone.
 BECAUSE:
-  - reason: |-
-      Lockstep: psycopg2-binary 2.9.13 does not support Python 3.8 (declares Python 3.10–3.15; wheel) — so both change in one deploy.
-    source: ""
-    target: "[[Release/python-3.8]]"
-FROM:
-  - "[[Release/psycopg2-binary-2.8]]"
-  - "[[Release/python-3.8]]"
-MOVES:
-  - from: psycopg2-binary-2.8
-    lockstep: false
-    target: "[[Release/psycopg2-binary-2.9]]"
-  - from: python-3.8
-    lockstep: true
+  - reason: end of life 2024-04-01
+    source: https://endoflife.date/django
+    target: "[[Release/django-3.2]]"
+  - reason: Django 3.2 does not support Python 3.12
+    source: https://pypi.org/project/django/3.2.25/
     target: "[[Release/python-3.12]]"
+FROM:
+  - "[[Release/django-3.2]]"
+MOVES:
+  - from: django-3.2
+    lockstep: false
+    target: "[[Release/django-4.2]]"
 THEN:
   - "[[Step/django-on-docker-2020-plan-6]]"
 ---
 
 Why now:
-- Python 3.8 is past end of life (2024-10-07).
-- Lockstep: psycopg2-binary 2.9.13 does not support Python 3.8 (declares Python 3.10–3.15; wheel) — so both change in one deploy.
+- Django 3.2 is past end of life (2024-04-01).
+- Must happen before step 6: Django 3.2.25 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier).
+- Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone.
 
 Safe because:
-- psycopg2-binary 2.9.13 supports Python 3.12 (wheel).
-- Django 4.2.30 supports Python 3.12 (classifier).
-- Gunicorn 23.0.0 supports Python 3.12 (classifier).
+- Django 4.2.30 supports Python 3.8 (classifier).
+- Django 4.2.30 supports PostgreSQL 16 (django-docs).

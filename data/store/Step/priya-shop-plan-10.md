@@ -1,30 +1,29 @@
 ---
 type: Step
-action: upgrade
+action: replace
 lockstep: false
 n: 10
 name: priya-shop-plan-10
 status: todo
-summary: "Upgrade: webpack 4 → 5"
+summary: "Replace: node-sass 4 → Dart Sass (sass) 1.99"
 track: frontend build
-why: |-
-  Must happen before step 11: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker).
+why: Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
 BECAUSE:
-  - reason: webpack 4 does not support Node.js 24
-    source: https://github.com/webpack/webpack/issues/14532
-    target: "[[Release/nodejs-24]]"
+  - reason: deprecated, replaced
+    source: https://www.npmjs.com/package/node-sass
+    target: "[[Release/node-sass-4]]"
 FROM:
-  - "[[Release/webpack-4]]"
+  - "[[Release/node-sass-4]]"
 MOVES:
-  - from: webpack-4
+  - from: node-sass-4
     lockstep: false
-    target: "[[Release/webpack-5]]"
+    target: "[[Release/sass-1.99]]"
 THEN:
   - "[[Step/priya-shop-plan-11]]"
 ---
 
 Why now:
-- Must happen before step 11: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker).
+- Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
 
 Safe because:
-- webpack 5.113.0 supports Node.js 14 (engines).
+- Dart Sass (sass) 1.99.0 supports Node.js 14 (engines).

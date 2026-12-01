@@ -5,27 +5,26 @@ lockstep: false
 n: 3
 name: priya-shop-plan-3
 status: todo
-summary: "Upgrade: Django REST framework 3.12 → 3.14"
+summary: "Upgrade: psycopg2-binary 2.8 → 2.9.10"
 track: server
 why: |-
-  Must happen before step 4: Django REST framework 3.12.4 does not support Python 3.10 (declares Python 3.6–3.9; evidence: classifier).
+  Must happen before step 5: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel).
 BECAUSE:
-  - reason: Django REST framework 3.12 does not support Python 3.10
-    source: https://pypi.org/project/djangorestframework/3.12.4/
+  - reason: psycopg2-binary 2.8 does not support Python 3.10
+    source: https://pypi.org/project/psycopg2-binary/2.8.6/
     target: "[[Release/python-3.10]]"
 FROM:
-  - "[[Release/djangorestframework-3.12]]"
+  - "[[Release/psycopg2-binary-2.8]]"
 MOVES:
-  - from: djangorestframework-3.12
+  - from: psycopg2-binary-2.8
     lockstep: false
-    target: "[[Release/djangorestframework-3.14]]"
+    target: "[[Release/psycopg2-binary-2.9.10]]"
 THEN:
   - "[[Step/priya-shop-plan-4]]"
 ---
 
 Why now:
-- Must happen before step 4: Django REST framework 3.12.4 does not support Python 3.10 (declares Python 3.6–3.9; evidence: classifier).
+- Must happen before step 5: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel).
 
 Safe because:
-- Django REST framework 3.14.0 supports Python 3.8 (classifier).
-- Django REST framework 3.14.0 supports Django 3.2 (classifier).
+- psycopg2-binary 2.9.10 supports Python 3.8 (wheel).

@@ -8,7 +8,7 @@ status: todo
 summary: "Upgrade: Celery 5.0 → 5.5"
 track: server
 why: |-
-  Must happen before step 4: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
+  Must happen before step 5: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 BECAUSE:
   - reason: Celery 5.0 does not support Python 3.10
     source: https://pypi.org/project/celery/5.0.5/
@@ -24,7 +24,7 @@ THEN:
 ---
 
 Why now:
-- Must happen before step 4: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
+- Must happen before step 5: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 
 Safe because:
 - Celery 5.5.3 supports Python 3.8 (classifier).

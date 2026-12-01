@@ -5,24 +5,26 @@ lockstep: false
 n: 11
 name: priya-shop-plan-11
 status: todo
-summary: "Upgrade: Node.js 14 → 24"
+summary: "Upgrade: webpack 4 → 5"
 track: frontend build
-why: Node.js 14 is past end of life (2023-04-30).
+why: |-
+  Must happen before step 12: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker).
 BECAUSE:
-  - reason: end of life 2023-04-30
-    source: https://endoflife.date/nodejs
-    target: "[[Release/nodejs-14]]"
-FROM:
-  - "[[Release/nodejs-14]]"
-MOVES:
-  - from: nodejs-14
-    lockstep: false
+  - reason: webpack 4 does not support Node.js 24
+    source: https://github.com/webpack/webpack/issues/14532
     target: "[[Release/nodejs-24]]"
+FROM:
+  - "[[Release/webpack-4]]"
+MOVES:
+  - from: webpack-4
+    lockstep: false
+    target: "[[Release/webpack-5]]"
+THEN:
+  - "[[Step/priya-shop-plan-12]]"
 ---
 
 Why now:
-- Node.js 14 is past end of life (2023-04-30).
+- Must happen before step 12: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker).
 
 Safe because:
-- Dart Sass (sass) 1.99.0 supports Node.js 24 (engines).
-- webpack 5.113.0 supports Node.js 24 (engines).
+- webpack 5.113.0 supports Node.js 14 (engines).

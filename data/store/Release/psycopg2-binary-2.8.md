@@ -23,7 +23,7 @@ COMPATIBLE_WITH:
     source: https://pypi.org/project/psycopg2-binary/2.8.6/
     target: "[[Release/python-3.9]]"
 NEXT:
-  - "[[Release/psycopg2-binary-2.9]]"
+  - "[[Release/psycopg2-binary-2.9.6]]"
 RELEASE_OF:
   - "[[Product/psycopg2-binary]]"
 REQUIRES:

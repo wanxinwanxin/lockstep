@@ -8,7 +8,7 @@ status: todo
 summary: "Upgrade: PostgreSQL 12 → 16"
 track: server
 why: |-
-  PostgreSQL 12 is past end of life (2024-11-21). Must happen before step 6: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
+  PostgreSQL 12 is past end of life (2024-11-21). Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
 BECAUSE:
   - reason: Django 5.2 does not support PostgreSQL 12
     source: https://docs.djangoproject.com/en/5.2/ref/databases/#postgresql-notes
@@ -28,7 +28,7 @@ THEN:
 
 Why now:
 - PostgreSQL 12 is past end of life (2024-11-21).
-- Must happen before step 6: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
+- Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
 
 Safe because:
 - Django 3.0.14 supports PostgreSQL 16 (django-docs).

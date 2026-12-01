@@ -1,44 +1,64 @@
 ---
 type: Step
-action: lockstep
-lockstep: true
+action: os-upgrade
+lockstep: false
 n: 5
 name: priya-shop-plan-5
 status: todo
 summary: |-
-  Upgrade: Django 3.2 → 4.2 — in lockstep with Django REST framework 3.14 → 3.17
+  Upgrade the OS: Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10
 track: server
 why: |-
-  Django 3.2 is past end of life (2024-04-01). Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone. Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0–4.1 (Django 3.0, 3.1, 3.2, 4.0, 4.1); classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2–6.0 (Django 4.2, 5.0, 5.1, 5.2, 6.0); classifier) — so both change in one deploy.
+  Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone. PostgreSQL 12 is past end of life (2025-05-31). Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs). Python 3.8 is past end of life (2025-05-31). Must happen before step 6: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
 BECAUSE:
-  - reason: end of life 2024-04-01
-    source: https://endoflife.date/django
-    target: "[[Release/django-3.2]]"
-  - reason: |-
-      Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0–4.1 (Django 3.0, 3.1, 3.2, 4.0, 4.1); classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2–6.0 (Django 4.2, 5.0, 5.1, 5.2, 6.0); classifier) — so both change in one deploy.
-    source: ""
-    target: "[[Release/djangorestframework-3.14]]"
-FROM:
-  - "[[Release/django-3.2]]"
-  - "[[Release/djangorestframework-3.14]]"
-MOVES:
-  - from: django-3.2
-    lockstep: false
-    target: "[[Release/django-4.2]]"
-  - from: djangorestframework-3.14
-    lockstep: true
+  - reason: Django 5.2 does not support PostgreSQL 12
+    source: https://docs.djangoproject.com/en/5.2/ref/databases/#postgresql-notes
+    target: "[[Release/django-5.2]]"
+  - reason: Django REST framework 3.17 does not support Python 3.8
+    source: https://pypi.org/project/djangorestframework/3.17.2/
     target: "[[Release/djangorestframework-3.17]]"
+  - reason: end of life 2025-05-31
+    source: https://endoflife.date/postgresql
+    target: "[[Release/postgresql-12]]"
+  - reason: end of life 2025-05-31
+    source: https://endoflife.date/python
+    target: "[[Release/python-3.8]]"
+  - reason: end of life 2025-05-31
+    source: https://endoflife.date/ubuntu
+    target: "[[Release/ubuntu-20.04]]"
+FROM:
+  - "[[Release/postgresql-12]]"
+  - "[[Release/python-3.8]]"
+  - "[[Release/ubuntu-20.04]]"
+MOVES:
+  - from: postgresql-12
+    lockstep: false
+    target: "[[Release/postgresql-14]]"
+  - from: python-3.8
+    lockstep: false
+    target: "[[Release/python-3.10]]"
+  - from: ubuntu-20.04
+    lockstep: false
+    target: "[[Release/ubuntu-22.04]]"
 THEN:
   - "[[Step/priya-shop-plan-6]]"
 ---
 
 Why now:
-- Django 3.2 is past end of life (2024-04-01).
-- Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone.
-- Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0–4.1 (Django 3.0, 3.1, 3.2, 4.0, 4.1); classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2–6.0 (Django 4.2, 5.0, 5.1, 5.2, 6.0); classifier) — so both change in one deploy.
+- Ubuntu 20.04 is past end of life (2025-05-31).
+- Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone.
+- PostgreSQL 12 is past end of life (2025-05-31).
+- Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
+- Python 3.8 is past end of life (2025-05-31).
+- Must happen before step 6: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
 
 Safe because:
-- Django 4.2.30 supports Python 3.10 (classifier).
-- Django 4.2.30 supports PostgreSQL 14 (django-docs).
-- Django REST framework 3.17.2 supports Django 4.2 (classifier).
-- Django REST framework 3.17.2 supports Python 3.10 (classifier).
+- Ubuntu 22.04 ships PostgreSQL 14 (postgresql-14 14.2-1ubuntu1).
+- Ubuntu 22.04 ships Python 3.10 (python3-defaults 3.10.4-0ubuntu2).
+- Django 3.2.25 supports PostgreSQL 14 (django-docs).
+- Celery 5.5.3 supports Python 3.10 (classifier).
+- Django 3.2.25 supports Python 3.10 (classifier).
+- Django REST framework 3.14.0 supports Python 3.10 (classifier).
+- Gunicorn 23.0.0 supports Python 3.10 (classifier).
+- Pillow 8.4.0 supports Python 3.10 (wheel).
+- psycopg2-binary 2.9.10 supports Python 3.10 (wheel).
