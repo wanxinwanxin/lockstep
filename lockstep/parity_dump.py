@@ -1,9 +1,9 @@
 """Dump the Python planner's plans for the browser parity check (web/test/parity.mjs).
 
-  python -m lockstep.parity_dump [STORE]
+  python -m lockstep.parity_dump [STORE] [STACK.yml ...]
 
-Plans the example stacks (examples/*.yml), loaded into STORE (default data/store), so stacks a person
-scanned or progress they marked in the store do not change the result.
+Plans the example stacks (examples/*.yml) and any extra stack files, against STORE (default data/store).
+Stacks come from the files, so stacks a person scanned or progress they marked in the store do not change the result.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ UNTIL = "2027-12-01"
 def main() -> None:
     store = Path(sys.argv[1]) if len(sys.argv) > 1 else STORE_DIR
     plans = []
-    for path in sorted((ROOT / "examples").glob("*.yml")):
+    for path in sorted((ROOT / "examples").glob("*.yml")) + [Path(p) for p in sys.argv[2:]]:
         st = load_stack(path)
         with G.open_store(store, read_only=True) as conn:
             p = api.plan_object(conn, st, dt.date.fromisoformat(UNTIL), {})

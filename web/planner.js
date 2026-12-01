@@ -5,6 +5,13 @@
 const OS_PRODUCTS = ["ubuntu", "debian"];
 const LOCKSTEP_COST = 10.0; // high: a lockstep move only when no safe order of single moves exists
 const UNDECLARED_COST = 5.0; // per pair relying on an UNDECLARED edge, in relaxed mode
+// A* budgets: an exact search for the fewest deploys, then a weighted one (f = g + w*h) when it runs out
+// Budgets count expanded states and generated successors (the real work); bakerydemo needs 16k and 165k.
+const EXACT_STATES = 20000;
+const MAX_SUCCESSORS = 200000;
+const FAST_SUCCESSORS = 150000;
+const FAST_STATES = 20000;
+const FAST_WEIGHTS = [3.0, 8.0]; // tried in turn: closer to the shortest plan first, then greedier
 const ANCHOR_KINDS = new Set(["os", "runtime", "database", "framework"]);
 
 export const SUBGRAPH = {
@@ -115,6 +122,8 @@ export class Planner {
     for (const a of Object.values(this.start)) for (const b of Object.values(this.start)) if (a !== b) this.observed.add(a + "|" + b);
     // Relaxed mode also accepts UNDECLARED edges; on only for tracks with no fully declared goal state
     this.relaxed = false;
+    this.allowedUndeclared = null;
+    this.riskScale = 1;
     this.needUndeclared = false;
     this.target = {};
     // Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
@@ -155,7 +164,10 @@ export class Planner {
   product(n) { return this.sub.releases[n].product; }
   pairOk(a, b) {
     const k = a + "|" + b;
-    return this.sub.compat.has(k) || this.observed.has(k) || (this.relaxed && this.sub.undeclared.has(k));
+    if (this.sub.compat.has(k) || this.observed.has(k)) return true;
+    if (!this.relaxed || !this.sub.undeclared.has(k)) return false;
+    // In relaxed mode, undeclared support is used only between the products the end state needs it for
+    return this.allowedUndeclared === null || this.allowedUndeclared.has(this.product(a) + "|" + this.product(b));
   }
   declaredOk(a, b) { const k = a + "|" + b; return this.sub.compat.has(k) || this.observed.has(k); }
   undeclaredPairs(state) {
@@ -412,12 +424,12 @@ export class Planner {
 
   *finish(action, moved, next, fixed, track, prev) {
     if (!this.shipsOk(next, track)) return;
-    if (this.touchedOk(next, fixed)) { yield [action, moved, next, 1.0 + this.undeclaredCost(prev, next), moved.length]; return; }
+    if (this.touchedOk(next, fixed)) { yield [action, moved, next, 1.0 + this.riskScale * this.undeclaredCost(prev, next), moved.length]; return; }
     const repaired = this.repair(next, fixed, track);
     if (!repaired) return;
     const [state, extra] = repaired;
     if (this.brokenEdges(state).length) return;
-    const cost = 1.0 + LOCKSTEP_COST * extra.length + this.undeclaredCost(prev, state);
+    const cost = 1.0 + this.riskScale * (LOCKSTEP_COST * extra.length + this.undeclaredCost(prev, state));
     yield [action === "upgrade" ? "lockstep" : action, [...moved, ...extra], state, cost, moved.length];
   }
 
@@ -480,6 +492,7 @@ export class Planner {
       osOptions = rs.includes(start[osP]) ? rs.slice(rs.indexOf(start[osP])) : [start[osP]];
     }
     for (const osRel of osOptions) {
+      if (osP && this.unmet({ [osP]: osRel }, new Set([osP])).length) continue; // this OS release is itself past end of life by the goal date
       const domains = {};
       for (const p of products) {
         if (p === osP) { domains[p] = [osRel]; continue; }
@@ -517,14 +530,21 @@ export class Planner {
     return false;
   }
 
-  searchTrack(start, track, maxStates) {
+  searchTrack(start, track, maxStates, weight = 1, maxWork = MAX_SUCCESSORS) {
+    // A weighted search scales the heuristic; scale the risk costs (lockstep, undeclared pairs) the same way,
+    // so it still prefers a few more deploys over a riskier one
+    this.riskScale = weight;
+    try { return this.aStar(start, track, maxStates, weight, maxWork); } finally { this.riskScale = 1; }
+  }
+
+  aStar(start, track, maxStates, weight, maxWork) {
     let counter = 0;
     const k0 = keyOf(start);
     const heap = new Heap();
-    heap.push([this.heuristic(start, track), this.staleness(start), counter++, 0, k0, start]);
+    heap.push([weight * this.heuristic(start, track), this.staleness(start), counter++, 0, k0, start]);
     const cameFrom = new Map([[k0, null]]);
     const g = new Map([[k0, 0]]);
-    let explored = 0;
+    let explored = 0, work = 0;
     while (heap.size) {
       const [, , , gc, k, raw] = heap.pop();
       const state = sorted(raw);
@@ -540,25 +560,33 @@ export class Planner {
         }
         return [chain.reverse(), explored];
       }
-      if (explored > maxStates) break;
+      if (explored > maxStates || work > maxWork) break;
       for (const [action, moved, next, cost, nPrimary] of this.moves(state, track)) {
+        work++;
         const nk = keyOf(next), ng = gc + cost;
         if (ng < (g.get(nk) ?? Infinity)) {
           g.set(nk, ng);
           cameFrom.set(nk, [k, state, action, moved, nPrimary]);
-          heap.push([ng + this.heuristic(next, track), this.staleness(next), counter++, ng, nk, next]);
+          heap.push([ng + weight * this.heuristic(next, track), this.staleness(next), counter++, ng, nk, next]);
         }
       }
     }
     return [null, explored];
   }
 
-  search(maxStates = 50000) {
+  allowUndeclared(allowed) {
+    const same = allowed === this.allowedUndeclared ||
+      (allowed && this.allowedUndeclared && allowed.size === this.allowedUndeclared.size && [...allowed].every((x) => this.allowedUndeclared.has(x)));
+    if (!same) { this.allowedUndeclared = allowed; this.fitsMemo = new Map(); }
+  }
+
+  search(maxStates = EXACT_STATES) {
     let state = { ...this.start };
     const states = [{ ...state }];
     const steps = [], problems = [];
     let explored = 0;
     let usedRelaxed = false;
+    let approximate = false;
     for (const track of this.tracks()) {
       if (!this.unmet(state, track).length) continue;
       let chain = null, strictGoal = null;
@@ -569,16 +597,31 @@ export class Planner {
         if (!relaxed) strictGoal = goal;
         if (!goal) continue;
         this.needUndeclared = relaxed && !strictGoal;
-        // Aim the lifecycle components at the chosen end state; fall back to an open search
-        this.target = Object.fromEntries(Object.entries(goal).filter(([p]) => this.anchored(p)));
-        let n;
-        [chain, n] = this.searchTrack(state, track, maxStates);
-        explored += n;
-        if (!chain) {
-          this.target = {};
-          [chain, n] = this.searchTrack(state, track, maxStates);
-          explored += n;
+        // Undeclared support only between the products the end state needs it for; if no plan exists
+        // that way, anywhere (a last, weighted search)
+        let allowedOptions = [null];
+        if (this.needUndeclared) {
+          const need = new Set([...this.undeclaredPairs(goal).values()].map(([a, b]) => this.product(a) + "|" + this.product(b)));
+          allowedOptions = need.size ? [need, null] : [null];
         }
+        const aim = Object.fromEntries(Object.entries(goal).filter(([p]) => this.anchored(p)));
+        for (let i = 0; i < allowedOptions.length; i++) {
+          this.allowUndeclared(allowedOptions[i]);
+          // Aim the lifecycle components at the chosen end state: the exact search first; if it runs
+          // out of budget, weighted ones; then an open (untargeted) weighted search.
+          const attempts = i === 0 ? [[aim, maxStates, 1.0, MAX_SUCCESSORS]] : [];
+          for (const w of FAST_WEIGHTS) attempts.push([aim, FAST_STATES, w, FAST_SUCCESSORS]);
+          attempts.push([{}, FAST_STATES, FAST_WEIGHTS[FAST_WEIGHTS.length - 1], FAST_SUCCESSORS]);
+          for (const [target, nStates, weight, work] of attempts) {
+            this.target = target;
+            let n;
+            [chain, n] = this.searchTrack(state, track, nStates, weight, work);
+            explored += n;
+            if (chain) { approximate = approximate || weight !== 1.0; break; }
+          }
+          if (chain) break;
+        }
+        this.allowUndeclared(null);
         this.target = {};
         this.needUndeclared = false;
         if (chain) { usedRelaxed = usedRelaxed || relaxed; break; }
@@ -595,6 +638,10 @@ export class Planner {
                    end: problems.length ? null : state, steps, problems, explored, states, notes: [...this.notes] };
     this.relaxed = usedRelaxed; // explain with the rules the plan was found under
     this.explain(plan, states);
+    if (approximate) {
+      plan.notes.push("The shortest-plan search ran out of budget on this stack, so this plan comes from a faster " +
+                      "search: every deploy is still checked, but a plan with fewer deploys may exist.");
+    }
     const untested = plan.steps.filter((s) => s.untested.length);
     if (untested.length) {
       const pairs = [...new Set(untested.flatMap((s) => s.untested.map(([a, b]) => `${this.exact(a)} with ${this.title(b)}`)))].sort();

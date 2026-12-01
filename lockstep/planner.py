@@ -36,7 +36,16 @@ from .stack import OS_PRODUCTS, Stack
 
 # Components with lifecycles: the planner fixes a target release for these before searching
 ANCHOR_KINDS = {"os", "runtime", "database", "framework"}
-UNDECLARED_COST = 5.0  # per pair relying on an UNDECLARED edge, in relaxed mode (only when nothing declared reaches the goal)
+UNDECLARED_COST = 5.0
+# A* budgets. The exact search finds the fewest deploys; when it runs out of states (stacks with many libraries
+# that can move in any order), a weighted search (f = g + w*h) finds a valid plan that may be a little longer.
+# Budgets count expanded states and generated successors (the real work); bakerydemo, the largest example,
+# needs 16k states and 165k successors exactly.
+EXACT_STATES = 20_000
+MAX_SUCCESSORS = 200_000
+FAST_STATES = 20_000
+FAST_SUCCESSORS = 150_000
+FAST_WEIGHTS = (3.0, 8.0)  # tried in turn: closer to the shortest plan first, then greedier  # per pair relying on an UNDECLARED edge, in relaxed mode (only when nothing declared reaches the goal)
 LOCKSTEP_COST = 10.0  # high: a lockstep move only when no safe order of single moves exists
 
 
@@ -139,6 +148,8 @@ class Planner:
         self.observed = {(a, b) for a in self.start.values() for b in self.start.values() if a != b}
         # Relaxed mode also accepts UNDECLARED edges; on only for tracks with no fully declared goal state
         self.relaxed = False
+        self.allowed_undeclared: set[tuple[str, str]] | None = None
+        self.risk_scale = 1.0
         self.need_undeclared = False
         self.target: dict[str, str] = {}
         # Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
@@ -150,6 +161,7 @@ class Planner:
                     self.partners.setdefault(pa, set()).add(q)
                     self.partners.setdefault(q, set()).add(pa)
         self._fits_memo: dict = {}
+        self._partner_list: dict = {}
         # When no release of a product is supported until the goal date, aim for its longest-supported one
         self.best_eol: dict[str, dt.date] = {}
         self.notes: list[str] = []
@@ -178,7 +190,12 @@ class Planner:
         return self.sub.releases[name]["product"]
 
     def pair_ok(self, a: str, b: str) -> bool:
-        return (a, b) in self.sub.compat or (a, b) in self.observed or (self.relaxed and (a, b) in self.sub.undeclared)
+        if (a, b) in self.sub.compat or (a, b) in self.observed:
+            return True
+        if not self.relaxed or (a, b) not in self.sub.undeclared:
+            return False
+        # In relaxed mode, undeclared support is used only between the products the end state needs it for
+        return self.allowed_undeclared is None or (self.product(a), self.product(b)) in self.allowed_undeclared
 
     def declared_ok(self, a: str, b: str) -> bool:
         return (a, b) in self.sub.compat or (a, b) in self.observed
@@ -403,13 +420,18 @@ class Planner:
 
     def _fits(self, state: dict[str, str], p: str, b: str) -> bool:
         """Would release b of product p keep every edge it touches? Memoized on its partners' releases."""
-        partners = tuple(sorted((q, state[q]) for q in self.partners.get(p, ()) if q in state and q != p))
-        key = (self.relaxed, b, partners)
+        plist = self._partner_list.get(p)
+        if plist is None:
+            plist = self._partner_list[p] = tuple(sorted(q for q in self.partners.get(p, ()) if q != p))
+        key = (self.relaxed, b, tuple(state.get(q) for q in plist))
         hit = self._fits_memo.get(key)
         if hit is None:
             hit = True
             reqs = self.sub.requires.get(b, {})
-            for q, c in partners:
+            for q in plist:
+                c = state.get(q)
+                if c is None:
+                    continue
                 if (q in reqs and not self.pair_ok(b, c)) or (p in self.sub.requires.get(c, {}) and not self.pair_ok(c, b)):
                     hit = False
                     break
@@ -527,7 +549,7 @@ class Planner:
         if not self.ships_ok(new, track):
             return
         if self._touched_ok(new, fixed):
-            yield action, moved, new, 1.0 + self._undeclared_cost(prev, new), len(moved)
+            yield action, moved, new, 1.0 + self.risk_scale * self._undeclared_cost(prev, new), len(moved)
             return
         repaired = self._repair(new, fixed, track)
         if repaired is None:
@@ -535,7 +557,7 @@ class Planner:
         state, extra = repaired
         if self.broken_edges(state):
             return
-        cost = 1.0 + LOCKSTEP_COST * len(extra) + self._undeclared_cost(prev, state)
+        cost = 1.0 + self.risk_scale * (LOCKSTEP_COST * len(extra) + self._undeclared_cost(prev, state))
         yield ("lockstep" if action == "upgrade" else action), moved + extra, state, cost, len(moved)
 
     def _undeclared_cost(self, prev: dict[str, str], new: dict[str, str]) -> float:
@@ -562,6 +584,8 @@ class Planner:
             rs = self.sub.by_product.get(os_p, [])
             os_options = [r for r in rs[rs.index(start[os_p]):]] if start[os_p] in rs else [start[os_p]]
         for os_rel in os_options:
+            if os_p and self.unmet({os_p: os_rel}, {os_p}):
+                continue  # this OS release is itself past end of life by the goal date
             domains: dict[str, list[str]] = {}
             for p in products:
                 if p == os_p:
@@ -599,14 +623,26 @@ class Planner:
                 del chosen[p]
         return False
 
-    def _search_track(self, start: dict[str, str], track: set[str], max_states: int):
+    def _search_track(self, start: dict[str, str], track: set[str], max_states: int, weight: float = 1.0,
+                      max_work: int | None = None):
+        max_work = MAX_SUCCESSORS if max_work is None else max_work
+        # A weighted search scales the heuristic; scale the risk costs (lockstep, undeclared pairs) the same way,
+        # so it still prefers a few more deploys over a riskier one
+        self.risk_scale = weight
+        try:
+            return self._a_star(start, track, max_states, weight, max_work)
+        finally:
+            self.risk_scale = 1.0
+
+    def _a_star(self, start: dict[str, str], track: set[str], max_states: int, weight: float, max_work: int):
         key = lambda s: tuple(sorted(s.items()))
         counter = itertools.count()
         k0 = key(start)
-        open_heap = [(self.heuristic(start, track), self.staleness(start), next(counter), 0.0, k0)]
+        open_heap = [(weight * self.heuristic(start, track), self.staleness(start), next(counter), 0.0, k0)]
         came_from: dict[tuple, tuple | None] = {k0: None}
         g_cost = {k0: 0.0}
         explored = 0
+        work = 0
         while open_heap:
             f, stale, _, g, k = heapq.heappop(open_heap)
             if g > g_cost.get(k, float("inf")):
@@ -621,24 +657,31 @@ class Planner:
                     k = prev
                 chain.reverse()
                 return chain, explored
-            if explored > max_states:
+            if explored > max_states or work > max_work:
                 break
             for action, moved, new, cost, n_primary in self.moves(state, track):
+                work += 1
                 nk = key(new)
                 ng = g + cost
                 if ng < g_cost.get(nk, float("inf")):
                     g_cost[nk] = ng
                     came_from[nk] = (k, action, moved, n_primary)
-                    heapq.heappush(open_heap, (ng + self.heuristic(new, track), self.staleness(new), next(counter), ng, nk))
+                    heapq.heappush(open_heap, (ng + weight * self.heuristic(new, track), self.staleness(new), next(counter), ng, nk))
         return None, explored
 
-    def search(self, max_states: int = 50_000) -> Plan:
+    def _allow_undeclared(self, allowed: set[tuple[str, str]] | None) -> None:
+        if allowed != self.allowed_undeclared:
+            self.allowed_undeclared = allowed
+            self._fits_memo.clear()
+
+    def search(self, max_states: int = EXACT_STATES) -> Plan:
         state = dict(self.start)
         states = [dict(state)]
         steps: list[Step] = []
         explored = 0
         problems = []
         used_relaxed = False
+        approximate = False
         for track in self.tracks():
             if not self.unmet(state, track):
                 continue
@@ -654,14 +697,30 @@ class Planner:
                 if goal is None:
                     continue
                 self.need_undeclared = relaxed and strict_goal is None
-                # Aim the lifecycle components at the chosen end state; fall back to an open search
-                self.target = {p: r for p, r in goal.items() if self.anchored(p)}
-                chain, n = self._search_track(state, track, max_states)
-                explored += n
-                if chain is None:
-                    self.target = {}
-                    chain, n = self._search_track(state, track, max_states)
-                    explored += n
+                # Undeclared support only between the products the end state needs it for; if no plan exists
+                # that way, anywhere (a last, weighted search)
+                allowed_options: list = [None]
+                if self.need_undeclared:
+                    need = {(self.product(a), self.product(b)) for a, b in self.undeclared_pairs(goal)}
+                    allowed_options = [need, None] if need else [None]
+                aim = {p: r for p, r in goal.items() if self.anchored(p)}
+                for i, allowed in enumerate(allowed_options):
+                    self._allow_undeclared(allowed)
+                    # Aim the lifecycle components at the chosen end state: the exact search first; if it runs
+                    # out of budget, weighted ones; then an open (untargeted) weighted search.
+                    attempts = [(aim, max_states, 1.0, MAX_SUCCESSORS)] if i == 0 else []
+                    attempts += [(aim, FAST_STATES, w, FAST_SUCCESSORS) for w in FAST_WEIGHTS]
+                    attempts += [({}, FAST_STATES, FAST_WEIGHTS[-1], FAST_SUCCESSORS)]
+                    for target, n_states, weight, work in attempts:
+                        self.target = target
+                        chain, n = self._search_track(state, track, n_states, weight, work)
+                        explored += n
+                        if chain is not None:
+                            approximate = approximate or weight != 1.0
+                            break
+                    if chain is not None:
+                        break
+                self._allow_undeclared(None)
                 self.target = {}
                 self.need_undeclared = False
                 if chain is not None:
@@ -679,6 +738,9 @@ class Planner:
                     state if not problems else None, steps, problems, explored, notes=list(self.notes))
         self.relaxed = used_relaxed  # explain with the rules the plan was found under
         self._explain(plan, states)
+        if approximate:
+            plan.notes.append("The shortest-plan search ran out of budget on this stack, so this plan comes from a faster "
+                              "search: every deploy is still checked, but a plan with fewer deploys may exist.")
         untested = [s for s in plan.steps if s.untested]
         if untested:
             pairs = sorted({f"{self.exact(a)} with {self.title(b)}" for s in untested for a, b in s.untested})

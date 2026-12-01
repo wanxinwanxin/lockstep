@@ -1,0 +1,20 @@
+name: wger-2.0
+description: scanned from https://github.com/wger-project/wger/tree/2.0
+source: https://github.com/wger-project/wger/tree/2.0
+components:
+  django: '3.1'
+  django-storages: '1.11'
+  pillow: '8.2'
+  matplotlib: '3.1'
+  django-cors-headers: '3.0'
+  django-filter: '2.4'
+  djangorestframework: '3.12'
+  gunicorn: '20.1'
+  ubuntu: '20.04'
+  python:
+    cycle: '3.8'
+    provided_by: os
+  nodejs:
+    cycle: '10'
+    provided_by: os
+  postgresql: '12'

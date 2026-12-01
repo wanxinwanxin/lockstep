@@ -124,6 +124,15 @@ def test_plan_every_state_is_compatible(store, stack):
     _assert_every_state_compatible(store, api.plan(stack, UNTIL, store=store))
 
 
+def test_weighted_fallback_still_plans_safely(store, monkeypatch):
+    """When the shortest-plan search runs out of budget (PostHog 1.10.0: 15 components), a weighted search plans."""
+    from lockstep import planner as P
+    monkeypatch.setattr(P, "MAX_SUCCESSORS", 50)
+    plan = api.plan("priya-shop", UNTIL, store=store)
+    _assert_every_state_compatible(store, plan)
+    assert any("faster search" in n for n in plan["notes"])
+
+
 def test_priya_plan_shape(store):
     plan = api.plan("priya-shop", UNTIL, store=store)
     moves = [(m["from"], m["to"]) for s in plan["steps"] for m in s["moves"]]
@@ -263,9 +272,11 @@ def test_mcp_roundtrip(store):
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
 def test_browser_planner_parity(tmp_path, store):
-    """web/planner.js on Relate WebAssembly must give the same plans as lockstep/planner.py."""
+    """web/planner.js on Relate WebAssembly must give the same plans as lockstep/planner.py.
+    The two scanned repos take the fallbacks: PostHog the weighted search, wger also the restricted relaxed mode."""
     dump = tmp_path / "plans.json"
-    dump.write_text(subprocess.run([sys.executable, "-m", "lockstep.parity_dump", str(store)], capture_output=True,
+    extra = [str(p) for p in sorted((ROOT / "tests" / "fixtures" / "stacks").glob("*.yml"))]
+    dump.write_text(subprocess.run([sys.executable, "-m", "lockstep.parity_dump", str(store), *extra], capture_output=True,
                                    text=True, cwd=ROOT, check=True).stdout)
     res = subprocess.run(["node", "web/test/parity.mjs", str(dump)], capture_output=True, text=True, cwd=ROOT, timeout=600)
     assert res.returncode == 0, res.stdout + res.stderr
