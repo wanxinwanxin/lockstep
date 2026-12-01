@@ -3,39 +3,76 @@
 Works on a local directory or on a public GitHub repository at a ref
 (`owner/repo@ref`, or a github.com URL). Reads:
 
-  requirements*.txt, pyproject.toml, Pipfile     Python packages, requires-python
-  runtime.txt, .python-version                   Python version
-  package.json, .nvmrc, .node-version            npm packages, Node.js version
-  Dockerfile*, docker-compose*.yml, compose*.yml base images: OS, Python, Node.js, PostgreSQL
-  lockstep.yml                                   explicit overrides (a stack file)
+  requirements*.txt, pyproject.toml (PEP 621, Poetry),  Python packages, requires-python
+  setup.cfg, Pipfile
+  poetry.lock, Pipfile.lock, package-lock.json,        exact versions for packages the manifests give as ranges
+  yarn.lock
+  runtime.txt, .python-version                         Python version
+  package.json, .nvmrc, .node-version                  npm packages, Node.js version
+  Dockerfile*, *.Dockerfile, Containerfile,            base images (OS, Python, Node.js, databases), packages
+  docker-compose*.yml, compose*.yml                    installed with apt or pip
+  lockstep.yml                                         explicit overrides (a stack file)
+
+Anything it cannot use (another ecosystem's manifest, an image outside the catalog, a range or an unpinned
+package) becomes one note saying what was skipped and why.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import tomllib
+import urllib.error
 import urllib.request
+from configparser import ConfigParser, Error as ConfigError
 from pathlib import Path
 
 import yaml
 from packaging.requirements import InvalidRequirement, Requirement
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
 
-from .catalog import product_index
+from .catalog import RAW_DIR, product_index
 from .stack import Component, Stack, known_cycles, resolve_cycle
 
 INTERESTING = re.compile(
-    r"(^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|pyproject\.toml|Pipfile|runtime\.txt|\.python-version|package\.json|"
-    r"\.nvmrc|\.node-version|Dockerfile[^/]*|(docker-)?compose[^/]*\.ya?ml|lockstep\.ya?ml)$"
+    r"(^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|pyproject\.toml|setup\.cfg|Pipfile|Pipfile\.lock|poetry\.lock|"
+    r"runtime\.txt|\.python-version|package\.json|package-lock\.json|yarn\.lock|\.nvmrc|\.node-version|"
+    r"Dockerfile[^/]*|[^/]+\.Dockerfile|Containerfile|(docker-)?compose[^/]*\.ya?ml|lockstep\.ya?ml)$"
 )
-SKIP_DIRS = {"node_modules", ".venv", "venv", ".git", "dist", "build", "site-packages", "__pycache__", ".tox"}
-MAX_DEPTH = 4
+# Manifests of ecosystems outside the catalog: noted, never fetched or read
+OTHER_ECOSYSTEMS = {
+    "Gemfile": "Ruby", "go.mod": "Go", "pom.xml": "Java (Maven)", "build.gradle": "Java/Kotlin (Gradle)",
+    "build.gradle.kts": "Kotlin (Gradle)", "composer.json": "PHP", "Cargo.toml": "Rust", "mix.exs": "Elixir",
+    "pubspec.yaml": "Dart", "Package.swift": "Swift", "deps.edn": "Clojure", "project.clj": "Clojure",
+}
+SKIP_DIRS = {"node_modules", ".venv", "venv", ".git", "dist", "build", "site-packages", "__pycache__", ".tox",
+             "tests", "test", "testing", "fixtures", "examples", "example", "samples", "docs", "vendor", "third_party"}
+MAX_DEPTH = 5
 
 # Packages that share a release line (and constraints) with a catalog product
 ALIASES = {"psycopg-binary": "psycopg", "psycopg-c": "psycopg"}
 
-DEBIAN_CODENAMES = {"buster": "10", "bullseye": "11", "bookworm": "12", "trixie": "13"}
-UBUNTU_CODENAMES = {"bionic": "18.04", "focal": "20.04", "jammy": "22.04", "noble": "24.04", "resolute": "26.04"}
+DEBIAN_CODENAMES = {"stretch": "9", "buster": "10", "bullseye": "11", "bookworm": "12", "trixie": "13"}
+UBUNTU_CODENAMES = {"xenial": "16.04", "bionic": "18.04", "focal": "20.04", "jammy": "22.04", "noble": "24.04",
+                    "resolute": "26.04"}
+NODE_CODENAMES = {"argon": "4", "boron": "6", "carbon": "8", "dubnium": "10", "erbium": "12", "fermium": "14",
+                  "gallium": "16", "hydrogen": "18", "iron": "20", "jod": "22", "krypton": "24"}
+IMAGES = {"python": "python", "node": "nodejs", "postgres": "postgresql", "mysql": "mysql", "mariadb": "mariadb"}
+# non-official images whose tag starts with a catalog product's version
+VENDOR_IMAGES = {"postgis/postgis": "postgresql", "bitnami/postgresql": "postgresql", "bitnami/mysql": "mysql",
+                 "bitnami/mariadb": "mariadb", "bitnami/python": "python", "bitnami/node": "nodejs",
+                 "circleci/python": "python", "circleci/node": "nodejs", "cimg/python": "python", "cimg/node": "nodejs"}
+# apt package -> catalog product it provides
+APT = {"python3": "python", "postgresql": "postgresql", "nodejs": "nodejs", "mysql-server": "mysql",
+       "mariadb-server": "mariadb",
+       # these depend on the OS's default python3 / nodejs, so installing them installs it too
+       "python3-pip": "python", "python3-venv": "python", "python3-dev": "python", "python3-wheel": "python",
+       "python3-setuptools": "python", "python3-full": "python", "python-is-python3": "python", "npm": "nodejs"}
+
+
+class ScanError(ValueError):
+    """A problem the user can act on (repo not found, rate limit, not a directory): printed as one line."""
 
 
 # --------------------------------------------------------------------------
@@ -49,42 +86,82 @@ def _github_ref(spec: str) -> tuple[str, str, str] | None:
     return m.group(1), m.group(2), m.group(3) or m.group(4) or "HEAD"
 
 
-def _http(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "lockstep/0.1"})
+def _http(url: str, api: bool = False) -> bytes:
+    headers = {"User-Agent": "lockstep/0.1"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if api and token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read()
 
 
-def collect_files(target: str) -> tuple[dict[str, str], str, str]:
-    """Return ({relative path: text}, stack name, source description)."""
+def _skipped_dir(path: str) -> bool:
+    return any(part in SKIP_DIRS for part in path.split("/")[:-1])
+
+
+def collect_files(target: str) -> tuple[dict[str, str], str, str, list[str]]:
+    """Return ({relative path: text}, stack name, source description, notes)."""
+    notes: list[str] = []
+    other: dict[str, str] = {}
     gh = _github_ref(target)
     if gh:
         owner, repo, ref = gh
-        tree = json.loads(_http(f"https://api.github.com/repos/{owner}/{repo}/git/trees/{ref}?recursive=1"))
+        try:
+            tree = json.loads(_http(f"https://api.github.com/repos/{owner}/{repo}/git/trees/{ref}?recursive=1", api=True))
+        except urllib.error.HTTPError as exc:
+            if exc.code in (404, 409, 422):
+                raise ScanError(f"{owner}/{repo}@{ref}: not found on GitHub. Check the repository and the branch, tag "
+                                "or commit; for a private repository, clone it and scan the directory") from None
+            if exc.code in (403, 429):
+                raise ScanError("GitHub API rate limit reached (60 requests an hour without a token). Set GITHUB_TOKEN, "
+                                "or clone the repository and scan the directory") from None
+            raise ScanError(f"GitHub answered HTTP {exc.code} for {owner}/{repo}@{ref}; clone it and scan the directory") from None
+        except (urllib.error.URLError, TimeoutError) as exc:
+            raise ScanError(f"could not reach GitHub ({getattr(exc, 'reason', exc)}); clone the repository and scan "
+                            "the directory") from None
+        if tree.get("truncated"):
+            notes.append("the repository is too big for one GitHub file listing, so some files may be missing; "
+                         "clone it and scan the directory")
         files = {}
         for entry in tree.get("tree", []):
             path = entry["path"]
-            if entry["type"] != "blob" or path.count("/") >= MAX_DEPTH or not INTERESTING.search(path):
+            if entry["type"] != "blob" or path.count("/") >= MAX_DEPTH or _skipped_dir(path):
                 continue
-            if any(part in SKIP_DIRS for part in path.split("/")):
+            base = path.rsplit("/", 1)[-1]
+            if base in OTHER_ECOSYSTEMS:
+                other.setdefault(OTHER_ECOSYSTEMS[base], path)
                 continue
-            files[path] = _http(f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}").decode("utf-8", "replace")
-        return files, repo, f"https://github.com/{owner}/{repo}/tree/{ref}"
-    root = Path(target).resolve()
-    if not root.is_dir():
-        raise SystemExit(f"{target}: not a directory or a GitHub owner/repo@ref")
-    files = {}
-    for path in root.rglob("*"):
-        rel = path.relative_to(root).as_posix()
-        if path.is_dir() or rel.count("/") >= MAX_DEPTH or not INTERESTING.search(rel):
-            continue
-        if any(part in SKIP_DIRS for part in rel.split("/")):
-            continue
-        try:
-            files[rel] = path.read_text()
-        except (UnicodeDecodeError, OSError):
-            continue
-    return files, root.name, str(root)
+            if not INTERESTING.search(path):
+                continue
+            try:
+                files[path] = _http(f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}").decode("utf-8", "replace")
+            except (urllib.error.URLError, TimeoutError):
+                notes.append(f"{path}: could not be downloaded; skipped")
+        name, source = repo, f"https://github.com/{owner}/{repo}/tree/{ref}"
+    else:
+        root = Path(target).resolve()
+        if not root.is_dir():
+            raise ScanError(f"{target}: not a directory, and not a GitHub owner/repo@ref")
+        files = {}
+        for path in root.rglob("*"):
+            rel = path.relative_to(root).as_posix()
+            if path.is_dir() or rel.count("/") >= MAX_DEPTH or _skipped_dir(rel):
+                continue
+            if path.name in OTHER_ECOSYSTEMS:
+                other.setdefault(OTHER_ECOSYSTEMS[path.name], rel)
+                continue
+            if not INTERESTING.search(rel):
+                continue
+            try:
+                files[rel] = path.read_text()
+            except (UnicodeDecodeError, OSError):
+                notes.append(f"{rel}: not readable as text; skipped")
+        name, source = root.name, str(root)
+    for eco, path in sorted(other.items()):
+        notes.append(f"{path}: {eco} is outside the catalog (Python and Node.js projects, their OS, runtimes and "
+                     "databases); not read")
+    return files, name, source, notes
 
 
 # --------------------------------------------------------------------------
@@ -95,8 +172,20 @@ class Findings:
     def __init__(self) -> None:
         self.index = product_index()
         self.found: dict[str, tuple[str, str, str]] = {}  # product -> (cycle, provided_by, where)
+        self.strong: set[str] = set()                     # products with an exact pin
         self.notes: list[str] = []
         self.unknown: set[str] = set()
+        self.loose: dict[str, tuple[str, str]] = {}       # product -> (spec, where): a range, lowest version assumed
+        self.unpinned: dict[str, str] = {}                # product -> where: no version at all
+        self.locked: dict[str, tuple[str, str]] = {}      # name -> (version, lock file)
+        self.other_images: set[str] = set()
+        self.unparsed: list[str] = []
+        self._noted: set = set()
+
+    def note_once(self, key, text: str) -> None:
+        if key not in self._noted:
+            self._noted.add(key)
+            self.notes.append(text)
 
     def cycle_of(self, product: str, version: str) -> str | None:
         """The graph's release line for a version: the longest prefix the graph knows (9.6 before 9, 3.12 before 3)."""
@@ -129,88 +218,241 @@ class Findings:
             cycle = resolve_cycle(product, exact.group(0) if exact else cycle)
             if exact and cycle != line:
                 where = f"{where}, pins {exact.group(0)}, inside the {cycle} part of the {line} line"
-        if product in self.found and not strong:
+        if product in self.found and not strong and product in self.strong:
+            return
+        if product in self.found and not strong and product not in self.loose and product not in self.unpinned:
             return
         self.found[product] = (cycle, provided_by, where)
+        self.unpinned.pop(product, None)
+        if strong:
+            self.strong.add(product)
+            self.loose.pop(product, None)
+
+    def spans_lines(self, product: str, spec: SpecifierSet, low: str) -> bool:
+        """Does the range allow a release in a later line than its lower bound (requests>=2.20, pillow~=8.2)?"""
+        try:
+            v = Version(low)
+        except InvalidVersion:
+            return True
+        nxt = f"{v.major + 1}" if self.index[product]["cycle"] == "major" else f"{v.major}.{v.minor + 1}"
+        return spec.contains(nxt, prereleases=False)
+
+
+def _norm(name: str) -> str:
+    name = name.lower().replace("_", "-").replace(".", "-")
+    return ALIASES.get(name, name)
+
+
+def _from_specifier(f: Findings, name: str, spec: SpecifierSet, where: str) -> None:
+    """Record a PyPI product from a version specifier: an exact pin, a pinned line, a range, or nothing."""
+    if name not in f.index or f.index[name]["ecosystem"] != "pypi":
+        f.unknown.add(name)
+        return
+    exact = [s.version for s in spec if s.operator in ("==", "===") and "*" not in s.version]
+    if exact:
+        f.add(name, exact[0], where)
+        return
+    wild = [s.version.removesuffix(".*") for s in spec if s.operator == "==" and s.version.endswith(".*")]
+    lows = wild or [s.version for s in spec if s.operator in ("~=", ">=", ">")]
+    if not lows:
+        if name not in f.found:
+            f.unpinned.setdefault(name, where)
+        return
+    if name in f.strong:
+        return
+    f.add(name, lows[0], where, strong=False)
+    if not wild and f.spans_lines(name, spec, lows[0]):
+        f.loose[name] = (str(spec), where)
 
 
 def _python_req(f: Findings, req_text: str, where: str) -> None:
     try:
         req = Requirement(req_text)
     except InvalidRequirement:
+        f.unparsed.append(where)
         return
-    name = req.name.lower().replace("_", "-")
-    name = ALIASES.get(name, name)
-    if name not in f.index or f.index[name]["ecosystem"] != "pypi":
-        f.unknown.add(name)
-        return
-    pinned = [s.version for s in req.specifier if s.operator in ("==", "===", "~=", ">=")]
-    if pinned:
-        exact = [s.version for s in req.specifier if s.operator in ("==", "===")]
-        f.add(name, (exact or pinned)[0], where, strong=bool(exact))
+    _from_specifier(f, _norm(req.name), req.specifier, where)
+
+
+def _logical_lines(text: str) -> list[str]:
+    """Lines with backslash continuations joined (pip-compile --generate-hashes, multi-line RUN)."""
+    return re.sub(r"\\\s*\n", " ", text).splitlines()
 
 
 def parse_requirements(f: Findings, path: str, text: str) -> None:
-    for line in text.splitlines():
-        line = line.split("#", 1)[0].strip()
-        if not line or line.startswith(("-", "git+", "http")):
+    for line in _logical_lines(text):
+        line = re.split(r"\s#|^#", line, maxsplit=1)[0].strip()
+        line = re.split(r"\s+--?[a-z]", line, maxsplit=1)[0].strip()  # --hash=..., --install-option
+        if not line or line.startswith(("-", "git+", "http", ".", "/")):
             continue
         _python_req(f, line, path)
+
+
+def _poetry_spec(spec: str) -> SpecifierSet | None:
+    """Poetry constraint (^1.2, ~1.2, 1.2.3, >=1,<2, *) as a PEP 440 specifier set."""
+    out = []
+    for part in [p.strip() for p in spec.split(",") if p.strip()]:
+        if part == "*":
+            continue
+        m = re.match(r"^(\^|~(?!=))\s*(\d+(?:\.\d+)*)", part)
+        if m:
+            nums = [int(x) for x in m.group(2).split(".")]
+            if m.group(1) == "^":
+                i = next((k for k, n in enumerate(nums) if n), len(nums) - 1)
+            else:
+                i = 1 if len(nums) > 1 else 0
+            upper = nums[: i + 1]
+            upper[i] += 1
+            out += [f">={m.group(2)}", "<" + ".".join(map(str, upper))]
+        elif re.match(r"^\d", part):
+            out.append("==" + part)
+        else:
+            out.append(part)
+    try:
+        return SpecifierSet(",".join(out))
+    except InvalidSpecifier:
+        return None
 
 
 def parse_pyproject(f: Findings, path: str, text: str) -> None:
     try:
         doc = tomllib.loads(text)
-    except tomllib.TOMLDecodeError:
+    except tomllib.TOMLDecodeError as exc:
+        f.notes.append(f"{path}: not valid TOML ({exc}); skipped")
         return
     proj = doc.get("project", {})
     for dep in proj.get("dependencies", []):
         _python_req(f, dep, path)
     rp = proj.get("requires-python")
-    poetry = doc.get("tool", {}).get("poetry", {}).get("dependencies", {})
-    for name, spec in poetry.items():
-        if name.lower() == "python":
-            rp = rp or (spec if isinstance(spec, str) else None)
-            continue
-        if isinstance(spec, dict):
-            spec = spec.get("version", "")
-        if isinstance(spec, str):
-            m = re.search(r"\d+(\.\d+)*", spec)
-            if m:
-                f.add(name.lower(), m.group(0), path, strong=spec.strip().startswith(("=", "==")) or spec[0].isdigit())
+    poetry = doc.get("tool", {}).get("poetry", {})
+    groups = [poetry.get("dependencies", {}), poetry.get("dev-dependencies", {})]
+    groups += [g.get("dependencies", {}) for g in (poetry.get("group") or {}).values() if isinstance(g, dict)]
+    for deps in groups:
+        for name, spec in deps.items():
+            if name.lower() == "python":
+                rp = rp or (spec if isinstance(spec, str) else None)
+                continue
+            if isinstance(spec, list):  # multiple constraints: take the first
+                spec = spec[0] if spec else ""
+            if isinstance(spec, dict):
+                if "version" not in spec:  # git, path or url dependency
+                    continue
+                spec = spec["version"]
+            ss = _poetry_spec(spec) if isinstance(spec, str) else None
+            if ss is None:
+                f.unparsed.append(path)
+                continue
+            _from_specifier(f, _norm(name), ss, path)
     if rp:
         m = re.search(r"3\.\d+", rp)
         if m:
             f.add("python", m.group(0), path + " (requires-python)", strong=False)
 
 
+def parse_setup_cfg(f: Findings, path: str, text: str) -> None:
+    cp = ConfigParser()
+    try:
+        cp.read_string(text)
+    except ConfigError:
+        f.notes.append(f"{path}: not a valid setup.cfg; skipped")
+        return
+    for line in cp.get("options", "install_requires", fallback="").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            _python_req(f, line, path)
+
+
 def parse_pipfile(f: Findings, path: str, text: str) -> None:
     try:
         doc = tomllib.loads(text)
-    except tomllib.TOMLDecodeError:
+    except tomllib.TOMLDecodeError as exc:
+        f.notes.append(f"{path}: not valid TOML ({exc}); skipped")
         return
     for section in ("packages", "dev-packages"):
         for name, spec in (doc.get(section) or {}).items():
             if isinstance(spec, dict):
-                spec = spec.get("version", "")
-            if isinstance(spec, str) and re.search(r"\d", spec):
-                f.add(name.lower(), re.search(r"\d+(\.\d+)*", spec).group(0), path, strong=spec.startswith("=="))
+                if "version" not in spec:
+                    continue
+                spec = spec["version"]
+            if not isinstance(spec, str):
+                continue
+            try:
+                ss = SpecifierSet("" if spec.strip() == "*" else spec)
+            except InvalidSpecifier:
+                f.unparsed.append(path)
+                continue
+            _from_specifier(f, _norm(name), ss, path)
     pv = (doc.get("requires") or {}).get("python_version")
     if pv:
         f.add("python", str(pv), path)
 
 
+def parse_lock(f: Findings, path: str, text: str) -> None:
+    """Exact versions from a lock file. Used only for packages a manifest names without an exact pin."""
+    base = path.rsplit("/", 1)[-1]
+    found: dict[str, str] = {}
+    try:
+        if base == "poetry.lock":
+            for pkg in tomllib.loads(text).get("package", []):
+                found[_norm(pkg["name"])] = pkg["version"]
+        elif base == "Pipfile.lock":
+            doc = json.loads(text)
+            for section in ("default", "develop"):
+                for name, rec in (doc.get(section) or {}).items():
+                    v = str(rec.get("version", "")).lstrip("=")
+                    if v:
+                        found[_norm(name)] = v
+        elif base == "package-lock.json":
+            doc = json.loads(text)
+            for key, rec in (doc.get("packages") or {}).items():
+                if key.count("node_modules/") == 1 and rec.get("version"):
+                    found[key.removeprefix("node_modules/")] = rec["version"]
+            for name, rec in (doc.get("dependencies") or {}).items():
+                if isinstance(rec, dict) and rec.get("version"):
+                    found.setdefault(name, rec["version"])
+        elif base == "yarn.lock":
+            for m in re.finditer(r'^"?(@?[^@\s"]+)@[^\n]*:\n(?:\s+[^\n]*\n)*?\s+version:? "?([^"\s]+)"?', text, re.M):
+                found.setdefault(m.group(1), m.group(2))
+    except (tomllib.TOMLDecodeError, json.JSONDecodeError, KeyError, AttributeError) as exc:
+        f.notes.append(f"{path}: could not read this lock file ({type(exc).__name__}); skipped")
+        return
+    for name, version in found.items():
+        f.locked.setdefault(name, (version, path))
+
+
 def _image(f: Findings, image: str, where: str) -> None:
     image = image.strip().strip('"\'')
-    if "/" in image.split(":")[0] and not image.startswith("library/"):
+    if not image or image.lower() == "scratch":
         return
-    name, _, tag = image.removeprefix("library/").partition(":")
+    repo_part, _, tag = image.removeprefix("docker.io/").removeprefix("library/").partition(":")
     tag = tag.split("@")[0]
-    if not tag:
+    if repo_part in VENDOR_IMAGES and re.match(r"^\d", tag):
+        f.add(VENDOR_IMAGES[repo_part], tag, f"{where} (image {image})", provided_by="self")
         return
-    if name in ("python", "node", "postgres", "mysql", "mariadb"):
-        product = {"python": "python", "node": "nodejs", "postgres": "postgresql", "mysql": "mysql", "mariadb": "mariadb"}[name]
-        f.add(product, tag, f"{where} (image {image})", provided_by="self")
+    if "/" in repo_part:
+        # not an official image; some name the runtime in the tag (tiangolo/uvicorn-gunicorn-fastapi:python3.8)
+        m = re.search(r"python-?(3\.\d+)", tag)
+        if m:
+            f.add("python", m.group(1), f"{where} (image {image}, its tag names Python {m.group(1)})", strong=False)
+        else:
+            f.other_images.add(image)
+        return
+    name = repo_part
+    if name in IMAGES:
+        product = IMAGES[name]
+        version = NODE_CODENAMES.get(tag.split("-")[0], tag) if product == "nodejs" else tag
+        if not re.match(r"^\d", version):
+            f.note_once(("img", image), f"{where}: image {image} names no {f.index[product]['title']} version; "
+                        "not checked (set it in lockstep.yml)")
+            return
+        f.add(product, version, f"{where} (image {image})", provided_by="self")
+        if product in ("python", "nodejs"):
+            if "alpine" in tag:
+                f.note_once(("img", image), f"{where}: image {image} is Alpine Linux, which is outside the catalog "
+                            "(Ubuntu and Debian); the OS is not checked")
+            elif not any(code in tag for code in DEBIAN_CODENAMES):
+                f.note_once(("img", image), f"{where}: image {image} doesn't name its Debian release (it changes as "
+                            "the image is rebuilt), so the OS is not checked; a tag like …-bookworm pins it")
         for code, number in DEBIAN_CODENAMES.items():
             if code in tag:
                 f.add("debian", number, f"{where} (image {image})", provided_by="os")
@@ -219,28 +461,60 @@ def _image(f: Findings, image: str, where: str) -> None:
     elif name == "debian":
         number = DEBIAN_CODENAMES.get(tag.split("-")[0], tag)
         f.add("debian", number, f"{where} (image {image})", provided_by="os")
+    else:
+        f.other_images.add(image)
 
 
 def parse_dockerfile(f: Findings, path: str, text: str) -> None:
-    for line in text.splitlines():
-        m = re.match(r"^\s*FROM\s+(?:--platform=\S+\s+)?(\S+)", line, re.I)
-        if m and "$" not in m.group(1):
-            _image(f, m.group(1), path)
-    if re.search(r"apt(-get)?\s+install[^\n]*\bpython3\b", text) and "python" not in f.found:
-        f.notes.append(f"{path}: Python comes from the OS packages")
-        f.found["python"] = ("?", "os", path)
-    for pkg, product in (("postgresql", "postgresql"), ("mysql-server", "mysql"), ("mariadb-server", "mariadb")):
-        if re.search(rf"apt(-get)?\s+install[^\n]*\b{pkg}\b", text) and product not in f.found:
-            f.found[product] = ("?", "os", path)
+    args: dict[str, str] = {}
+    stages: set[str] = set()
+    lines = _logical_lines(text)
+    for line in lines:
+        m = re.match(r"^\s*ARG\s+(\w+)=(\S+)", line, re.I)
+        if m:
+            args[m.group(1)] = m.group(2).strip('"\'')
+        m = re.match(r"^\s*FROM\s+(?:--platform=\S+\s+)?(\S+)(?:\s+AS\s+(\S+))?", line, re.I)
+        if m:
+            image = re.sub(r"\$\{?(\w+)\}?", lambda a: args.get(a.group(1), a.group(0)), m.group(1))
+            if m.group(2):
+                stages.add(m.group(2).lower())
+            if image.lower() in stages:
+                continue  # an earlier build stage, not an image
+            if "$" in image:
+                f.notes.append(f"{path}: FROM {m.group(1)} depends on a build argument with no default; skipped")
+            else:
+                _image(f, image, path)
+    for line in lines:
+        m = re.search(r"\bapt(?:-get)?\s+install\b(.*)", line)
+        if m:
+            for pkg in re.findall(r"(?<![\w.-])([a-z0-9][a-z0-9.+-]*)", m.group(1).split("&&")[0]):
+                pv = re.fullmatch(r"python(3\.\d+)", pkg)
+                dbv = re.fullmatch(r"(postgresql|mariadb-server|mysql-server)-(\d+(?:\.\d+)?)", pkg)
+                if pv and "python" not in f.found:
+                    f.add("python", pv.group(1), f"{path} (apt install {pkg})", provided_by="os")
+                elif dbv and APT[dbv.group(1)] not in f.found:
+                    f.add(APT[dbv.group(1)], dbv.group(2), f"{path} (apt install {pkg})", provided_by="os")
+                elif pkg in APT and APT[pkg] not in f.found:
+                    f.found[APT[pkg]] = ("?", "os", f"{path} (apt install {pkg})")
+        m = re.search(r"\bpip3?\s+install\b(.*)", line)
+        if m:
+            for tok in m.group(1).split("&&")[0].split():
+                tok = tok.strip("'\"")
+                if "==" in tok and not tok.startswith("-"):
+                    _python_req(f, tok, f"{path} (pip install)")
 
 
 def parse_compose(f: Findings, path: str, text: str) -> None:
     try:
         doc = yaml.safe_load(text) or {}
     except yaml.YAMLError:
+        f.notes.append(f"{path}: not valid YAML (often a template); skipped")
         return
-    for svc in (doc.get("services") or {}).values():
+    services = doc.get("services") if isinstance(doc, dict) else None
+    for svc in (services or {}).values() if isinstance(services, dict) else []:
         if isinstance(svc, dict) and isinstance(svc.get("image"), str):
+            if "$" in svc["image"]:
+                continue
             _image(f, svc["image"], path)
 
 
@@ -248,6 +522,9 @@ def parse_package_json(f: Findings, path: str, text: str) -> None:
     try:
         doc = json.loads(text)
     except json.JSONDecodeError:
+        f.notes.append(f"{path}: not valid JSON; skipped")
+        return
+    if not isinstance(doc, dict):
         return
     for section in ("dependencies", "devDependencies"):
         for name, spec in (doc.get(section) or {}).items():
@@ -255,9 +532,13 @@ def parse_package_json(f: Findings, path: str, text: str) -> None:
                 f.unknown.add(name)
             elif f.index[name]["ecosystem"] == "npm" and isinstance(spec, str):
                 m = re.search(r"\d+(\.\d+)*", spec)
-                if m:
-                    f.add(name, m.group(0), path)
-    node = (doc.get("engines") or {}).get("node")
+                if not m or spec.strip() in ("*", "latest", "x") or spec.startswith(("http", "git", "file:")):
+                    f.unpinned.setdefault(name, path)
+                    continue
+                f.add(name, m.group(0), path, strong=not spec.strip().startswith(">"))
+                if spec.strip().startswith(">") and "<" not in spec:
+                    f.loose[name] = (spec, path)
+    node = (doc.get("engines") or {}).get("node") if isinstance(doc.get("engines"), dict) else None
     if isinstance(node, str):
         m = re.search(r"\d+", node)
         if m:
@@ -265,20 +546,45 @@ def parse_package_json(f: Findings, path: str, text: str) -> None:
 
 
 def parse_version_file(f: Findings, path: str, text: str) -> None:
-    value = text.strip().splitlines()[0] if text.strip() else ""
+    value = text.strip().splitlines()[0].strip() if text.strip() else ""
     if path.endswith("runtime.txt"):
-        value = value.removeprefix("python-")
-        f.add("python", value, path)
+        f.add("python", value.removeprefix("python-"), path)
     elif path.endswith(".python-version"):
-        f.add("python", value, path)
+        if re.match(r"^\d", value):
+            f.add("python", value, path)
+        elif value:
+            f.notes.append(f"{path}: '{value}' is not a CPython version; not checked")
     else:
-        f.add("nodejs", value.lstrip("v"), path)
+        v = value.lstrip("v")
+        v = NODE_CODENAMES.get(v.removeprefix("lts/").lower(), v)
+        if re.match(r"^\d", v):
+            f.add("nodejs", v, path)
+        elif value:
+            f.notes.append(f"{path}: '{value}' means whichever Node.js is current, so no version is checked; "
+                           "pin a major (e.g. 20)")
+
+
+def _os_ships(os_product: str, os_cycle: str, product: str) -> str | None:
+    """The version of a runtime or database the OS release installs by default (python3 on Ubuntu 20.04: 3.8)."""
+    try:
+        if os_product == "ubuntu":
+            series = {v: k for k, v in UBUNTU_CODENAMES.items()}.get(os_cycle)
+            rec = json.loads((RAW_DIR / "distro" / "ubuntu.json").read_text())["series"].get(series or "", {})
+        else:
+            doc = json.loads((RAW_DIR / "distro" / "debian.json").read_text())
+            suite = {v: k for k, v in doc["suite_versions"].items()}.get(os_cycle)
+            rec = doc["suites"].get(suite or "", {})
+    except (OSError, KeyError, json.JSONDecodeError):
+        return None
+    versions = (rec.get(product) or {}).get("versions") or []
+    return versions[0] if versions else None
 
 
 def scan_project(target: str | Path, name: str | None = None) -> Stack:
-    files, default_name, source = collect_files(str(target))
+    files, default_name, source, early = collect_files(str(target))
     f = Findings()
     override = None
+    locks = []
     for path in sorted(files, key=lambda p: (p.count("/"), p)):
         text = files[path]
         base = path.rsplit("/", 1)[-1]
@@ -286,9 +592,13 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
             parse_requirements(f, path, text)
         elif base == "pyproject.toml":
             parse_pyproject(f, path, text)
+        elif base == "setup.cfg":
+            parse_setup_cfg(f, path, text)
         elif base == "Pipfile":
             parse_pipfile(f, path, text)
-        elif base.startswith("Dockerfile"):
+        elif base in ("poetry.lock", "Pipfile.lock", "package-lock.json", "yarn.lock"):
+            locks.append(path)
+        elif base.startswith("Dockerfile") or base.endswith(".Dockerfile") or base == "Containerfile":
             parse_dockerfile(f, path, text)
         elif re.match(r"(docker-)?compose.*\.ya?ml$", base):
             parse_compose(f, path, text)
@@ -298,38 +608,72 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
             parse_version_file(f, path, text)
         elif base.startswith("lockstep.y"):
             override = yaml.safe_load(text) or {}
+    for path in locks:
+        parse_lock(f, path, files[path])
+    # a lock file settles what a manifest left open (a range or no version)
+    for product in sorted(set(f.loose) | set(f.unpinned)):
+        if product in f.locked:
+            version, lock = f.locked[product]
+            f.add(product, version, f"{lock} (locks {version})")
+
+    # runtimes installed with apt come from the OS release: python3 on Ubuntu 20.04 is Python 3.8
+    os_found = next(((p, f.found[p][0]) for p in ("ubuntu", "debian") if p in f.found and f.found[p][0] != "?"), None)
+    for product, (cycle, provided_by, where) in list(f.found.items()):
+        if cycle == "?" and os_found:
+            shipped = _os_ships(os_found[0], os_found[1], product)
+            if shipped:
+                f.found[product] = (shipped, "os", f"{where}, which {f.index[os_found[0]]['title']} {os_found[1]} ships")
+
     comps = {}
+    notes = list(early)
     for product, (cycle, provided_by, where) in f.found.items():
         if cycle == "?":
             continue
         known = known_cycles(product)
         if known and cycle not in known:
             oldest = min(known, key=lambda c: Version(c))
-            f.notes.append(f"{product} {cycle} ({where}) is not in the graph (it covers {oldest} and later); left out")
+            notes.append(f"{product} {cycle} ({where}) is not in the graph (it covers {oldest} and later); left out")
             continue
         comps[product] = Component(cycle, provided_by)
-        f.notes.append(f"{product} {cycle} from {where}")
+        notes.append(f"{product} {cycle} from {where}")
+    for product, (spec, where) in sorted(f.loose.items()):
+        if product in comps:
+            notes.append(f"{product}: {where} gives a range ({spec}), not a version; assumed {comps[product].cycle}, "
+                         "the oldest it allows (pin it, or commit a lock file)")
+    if f.unpinned:
+        names = sorted(f.unpinned)
+        notes.append(f"{len(names)} packages in the catalog have no version ({', '.join(f'{n} in {f.unpinned[n]}' for n in names[:6])}"
+                     f"{' …' if len(names) > 6 else ''}); left out (pin them, or commit a lock file)")
     kinds = {f.index[p]["ecosystem"] for p in comps}
     if "pypi" in kinds and "python" not in comps:
-        f.notes.append("no Python version found (e.g. FROM python:slim), so Python compatibility is not checked; "
-                       "set it in a lockstep.yml")
+        notes.append("no Python version found (e.g. FROM python:slim), so Python compatibility is not checked; "
+                     "set it in a lockstep.yml")
     if "npm" in kinds and "nodejs" not in comps:
-        f.notes.append("no Node.js version found, so Node.js compatibility is not checked; set it in a lockstep.yml")
+        notes.append("no Node.js version found, so Node.js compatibility is not checked; set it in a lockstep.yml")
     if f.unknown:
         names = sorted(f.unknown)
-        f.notes.append(f"{len(names)} packages not in the catalog, not checked: " + ", ".join(names[:12]) + (" …" if len(names) > 12 else ""))
+        notes.append(f"{len(names)} packages not in the catalog, not checked: " + ", ".join(names[:12]) + (" …" if len(names) > 12 else ""))
+    if f.other_images:
+        imgs = sorted(f.other_images)
+        notes.append(f"{len(imgs)} images outside the catalog, not checked: " + ", ".join(imgs[:8]) + (" …" if len(imgs) > 8 else ""))
+    if f.unparsed:
+        where = sorted(set(f.unparsed))
+        notes.append(f"{len(f.unparsed)} requirement lines could not be parsed, skipped ({', '.join(where[:4])})")
     os_present = any(p in comps for p in ("ubuntu", "debian"))
     for product, (cycle, provided_by, where) in f.found.items():
         if cycle == "?" and provided_by == "os":
-            f.notes.append(f"{product} comes from the OS packages ({where}); set its version in lockstep.yml")
+            notes.append(f"{product} comes from the OS packages ({where}), but the OS release is unknown; set its "
+                         "version in lockstep.yml")
     if override:
         for product, value in (override.get("components") or {}).items():
             if isinstance(value, dict):
                 comps[product] = Component(str(value["cycle"]), value.get("provided_by", "self"))
             else:
                 comps[product] = Component(str(value), "os" if product in ("ubuntu", "debian") else "self")
-        f.notes.append("applied lockstep.yml overrides")
-    if not os_present:
-        f.notes.append("no OS found (the image or host OS is outside the catalog); runtimes are treated as self-installed")
+        notes.append("applied lockstep.yml overrides")
+    if comps and not os_present:
+        notes.append("no Ubuntu or Debian release found (the base image or host OS is outside the catalog, or "
+                     "unnamed); runtimes are treated as self-installed")
+    notes += [n for n in f.notes if n not in notes]
     return Stack(name=name or override and override.get("name") or default_name, components=comps,
-                 description=f"scanned from {source}", source=source, notes=f.notes)
+                 description=f"scanned from {source}", source=source, notes=notes)

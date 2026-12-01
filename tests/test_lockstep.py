@@ -98,9 +98,7 @@ def test_why_django_52(store):
     assert any(d["release"] == "djangorestframework-3.12" and not d["still_ok"] for d in res["dependents"])
 
 
-@pytest.mark.parametrize("stack", ["priya-shop", "django-on-docker-2020", "bakerydemo-2021"])
-def test_plan_every_state_is_compatible(store, stack):
-    plan = api.plan(stack, UNTIL, store=store)
+def _assert_every_state_compatible(store, plan):
     assert not plan["problems"]
     assert plan["steps"]
     state = dict(plan["start"])
@@ -119,6 +117,11 @@ def test_plan_every_state_is_compatible(store, stack):
                       and (b["a"], b["b"]) not in flagged]
             assert not broken, f"step {step['n']} leaves {broken}"
         assert state == plan["end"]
+
+
+@pytest.mark.parametrize("stack", ["priya-shop", "django-on-docker-2020", "bakerydemo-2021"])
+def test_plan_every_state_is_compatible(store, stack):
+    _assert_every_state_compatible(store, api.plan(stack, UNTIL, store=store))
 
 
 def test_priya_plan_shape(store):
@@ -174,6 +177,53 @@ def test_scan_without_known_components_is_not_saved(tmp_path, scratch_store):
     assert res["saved"] is False
     with pytest.raises(LookupError):
         api.plan("nothing", UNTIL, store=scratch_store)
+
+
+def test_scan_real_repo_shapes(tmp_path):
+    """Shapes seen in real repos (CTFd, PostHog, wger, Dispatch, a Poetry app): hashes, ranges, unpinned packages,
+    lock files, apt-installed Python, named Dockerfiles, build stages, vendor images, other ecosystems."""
+    (tmp_path / "requirements.txt").write_text(
+        "Django==3.1.6 \\\n    --hash=sha256:aaa \\\n    --hash=sha256:bbb\n"
+        "requests>=2.20.0  # a range\n"
+        "djangorestframework~=3.12.1\n"
+        "celery\n")
+    (tmp_path / "pyproject.toml").write_text('[tool.poetry.dependencies]\npython = "^3.8"\npydantic = "^1.6"\n')
+    (tmp_path / "poetry.lock").write_text('[[package]]\nname = "pydantic"\nversion = "1.8.2"\n')
+    (tmp_path / "production.Dockerfile").write_text(
+        "FROM ubuntu:20.04 AS base\nRUN apt-get update && apt-get install -y \\\n"
+        "    --no-install-recommends python3 \\\n    python3-pip\nFROM base\n")
+    (tmp_path / "docker-compose.yml").write_text(
+        "services:\n  db:\n    image: postgis/postgis:12-3.0\n  cache:\n    image: redis:6\n")
+    (tmp_path / "pom.xml").write_text("<project/>")
+    res = api.scan(str(tmp_path), name="mixed")
+    c, notes = res["components"], " | ".join(res["notes"])
+    assert c["django"]["cycle"] == "3.1"                       # hashes on continuation lines
+    assert c["djangorestframework"]["cycle"] == "3.12"         # ~=3.12.1 pins the 3.12 line
+    assert c["requests"]["cycle"] == "2.20" and "requirements.txt gives a range (>=2.20.0)" in notes
+    assert c["pydantic"]["cycle"] == "1.8" and "poetry.lock (locks 1.8.2)" in notes
+    assert c["ubuntu"]["cycle"] == "20.04" and c["python"] == {"cycle": "3.8", "provided_by": "os"}
+    assert c["postgresql"]["cycle"] == "12"                    # postgis/postgis:12-3.0
+    assert "celery" not in c and "celery in requirements.txt" in notes
+    assert "images outside the catalog, not checked: redis:6 " in notes + " "  # the build stage "base" is not one
+    assert "pom.xml: Java (Maven) is outside the catalog" in notes
+
+
+def test_scan_errors_are_one_line(monkeypatch):
+    import urllib.error
+    from lockstep import scan as S
+
+    def answer(code):
+        def fail(url, api=False):
+            raise urllib.error.HTTPError(url, code, "error", {}, None)
+        return fail
+    monkeypatch.setattr(S, "_http", answer(404))
+    with pytest.raises(S.ScanError, match="not found on GitHub"):
+        S.scan_project("someone/no-such-repo@v1")
+    monkeypatch.setattr(S, "_http", answer(403))
+    with pytest.raises(S.ScanError, match="rate limit"):
+        S.scan_project("someone/repo")
+    out = subprocess.run([sys.executable, "-m", "lockstep.cli", "scan", "/no/such/dir"], capture_output=True, text=True)
+    assert out.returncode == 2 and "Traceback" not in out.stderr and len(out.stderr.strip().splitlines()) == 1
 
 
 def test_save_plan_and_mark_done(scratch_store):
