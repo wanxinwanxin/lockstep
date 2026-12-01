@@ -3,11 +3,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 node_modules/
-# Relate runtime files (lock and writer markers); the store itself is committed
-data/store/.relate.lock
-data/store/.relate.writer
+# Relate writer markers are recreated at open. The .relate.lock files are NOT ignored:
+# they carry the store's role markers ("RELATE-LOCK-v1 root" / "wal"), and a clone
+# without them fails to open ("ambiguous legacy storage role").
+.relate.writer
 *.auth-token
 .env
-data/store/.relate/wal/.relate.lock
-data/store/.relate/wal/.relate.writer
 *.egg-info/
