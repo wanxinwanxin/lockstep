@@ -117,6 +117,17 @@ RETURN os.name AS os_release, os.product AS os_product, os.cycle AS os_cycle, al
 ORDER BY os.released
 """
 
+# If the stack takes the target's product from its OS: which OS releases ship the target?
+SHIPPED_BY = """
+MATCH (s:Stack {name: $stack})-[u:USES {provided_by: 'os'}]->(:Release)-[:RELEASE_OF]->(p:Product)<-[:RELEASE_OF]-(t:Release {name: $target})
+MATCH (s)-[:USES]->(cur_os:Release)-[:SHIPS]->(:Release)-[:RELEASE_OF]->(p)
+OPTIONAL MATCH (os:Release)-[sh:SHIPS]->(t)
+WHERE os.product = cur_os.product
+RETURN cur_os.name AS stack_os, os.name AS os_release, sh.package AS package, sh.source AS source,
+       os = cur_os AS current_os
+ORDER BY os.released
+"""
+
 # Which releases would a given move break? (the reverse view: who depends on this product)
 DEPENDENTS = """
 MATCH (s:Stack {name: $stack})-[:USES]->(a:Release)-[req:REQUIRES]->(:Product {name: $product})
