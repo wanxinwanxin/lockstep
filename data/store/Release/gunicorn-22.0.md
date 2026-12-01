@@ -1,0 +1,42 @@
+---
+type: Release
+cycle: "22.0"
+latest: 22.0.0
+lts: false
+name: gunicorn-22.0
+product: gunicorn
+registry_source: https://pypi.org/project/gunicorn/22.0.0/
+released:
+  __type: date
+  value: 2024-04-16
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/gunicorn-23.0]]"
+RELEASE_OF:
+  - "[[Product/gunicorn]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    spec: Python 3.7–3.12
+    target: "[[Product/python]]"
+---
+
+Gunicorn 22.0, latest patch 22.0.0, released 2024-04-16.

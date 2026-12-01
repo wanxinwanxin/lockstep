@@ -1,0 +1,61 @@
+---
+type: Release
+cycle: "23.4"
+latest: "23.4"
+lts: false
+name: django-filter-23.4
+product: django-filter
+registry_source: https://pypi.org/project/django-filter/23.4/
+released:
+  __type: date
+  value: 2023-11-20
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/django-3.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/django-4.0]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/django-4.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/django-4.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/django-5.0]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/django-filter-23.5]]"
+RELEASE_OF:
+  - "[[Product/django-filter]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    spec: Django 3.2–5.0 (Django 3.2, 4.0, 4.1, 4.2, 5.0)
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-filter/23.4/
+    spec: Python 3.7–3.12
+    target: "[[Product/python]]"
+---
+
+django-filter 23.4, latest patch 23.4, released 2023-11-20.

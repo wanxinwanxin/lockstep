@@ -1,0 +1,33 @@
+---
+type: Release
+cycle: "1.22"
+latest: 1.22.4
+lts: false
+name: numpy-1.22
+product: numpy
+registry_source: https://pypi.org/project/numpy/1.22.4/
+released:
+  __type: date
+  value: 2021-12-31
+COMPATIBLE_WITH:
+  - evidence: wheel
+    source: https://pypi.org/project/numpy/1.22.4/
+    target: "[[Release/python-3.10]]"
+  - evidence: wheel
+    source: https://pypi.org/project/numpy/1.22.4/
+    target: "[[Release/python-3.8]]"
+  - evidence: wheel
+    source: https://pypi.org/project/numpy/1.22.4/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/numpy-1.23]]"
+RELEASE_OF:
+  - "[[Product/numpy]]"
+REQUIRES:
+  - evidence: wheel
+    source: https://pypi.org/project/numpy/1.22.4/
+    spec: Python 3.8–3.10
+    target: "[[Product/python]]"
+---
+
+NumPy 1.22, latest patch 1.22.4, released 2021-12-31.

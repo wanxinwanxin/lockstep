@@ -1,0 +1,415 @@
+"""Build the Lockstep compatibility graph from data/raw/ into a Relate store.
+
+Graph model
+-----------
+(:Product {name, title, kind, ecosystem, page})
+(:Release {name, product, cycle, latest, released, eol, lts, codename, body})
+(:Release)-[:RELEASE_OF]->(:Product)
+(:Release)-[:NEXT]->(:Release)                 next cycle of the same product
+(:Release)-[:SHIPS {package, source}]->(:Release)
+                                               an OS release ships a runtime or database
+(:Release)-[:REQUIRES {spec, evidence, source}]->(:Product)
+                                               a release declares a constraint on a product
+(:Release)-[:COMPATIBLE_WITH {evidence, source}]->(:Release)
+                                               the constraint holds for that concrete release
+(:Product)-[:REPLACED_BY {note, source}]->(:Product)
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+from pathlib import Path
+
+import semantic_version
+import yaml
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
+from packaging.version import InvalidVersion, Version
+
+from .catalog import CURATED_DIR, RAW_DIR, STORE_DIR, load_catalog, product_index
+
+
+def _v(s: str) -> Version:
+    try:
+        return Version(s)
+    except InvalidVersion:
+        return Version("0")
+
+
+def _load(path: Path) -> dict:
+    return json.loads(path.read_text())
+
+
+def _range_text(cycles: list[str]) -> str:
+    if not cycles:
+        return "none"
+    cycles = sorted(set(cycles), key=_v)
+    return cycles[0] if len(cycles) == 1 else f"{cycles[0]}–{cycles[-1]}"
+
+
+class GraphData:
+    """Collects nodes and edges in plain Python before one bulk load."""
+
+    def __init__(self) -> None:
+        self.products: dict[str, dict] = {}
+        self.releases: dict[str, dict] = {}
+        self.next: list[dict] = []
+        self.ships: list[dict] = []
+        self.requires: list[dict] = []
+        self.compat: list[dict] = []
+        self.replaced_by: list[dict] = []
+
+    def release_name(self, product: str, cycle: str) -> str:
+        return f"{product}-{cycle}"
+
+    def releases_of(self, product: str) -> list[dict]:
+        rs = [r for r in self.releases.values() if r["product"] == product]
+        return sorted(rs, key=lambda r: _v(r["cycle"]))
+
+
+# --------------------------------------------------------------------------
+# Nodes
+# --------------------------------------------------------------------------
+
+def _add_eol_product(g: GraphData, name: str, spec: dict) -> None:
+    raw = _load(RAW_DIR / "endoflife" / f"{spec['eol']}.json")
+    g.products[name]["page"] = raw["page"]
+    for r in raw["releases"]:
+        cyc = r["cycle"]
+        if _v(cyc) < _v(spec["since"]):
+            continue
+        if spec.get("lts_only") and not r["lts"]:
+            continue
+        rel = g.releases.setdefault(g.release_name(name, cyc), {
+            "name": g.release_name(name, cyc), "product": name, "cycle": cyc,
+        })
+        rel.update({
+            "latest": r["latest"] or rel.get("latest"),
+            "released": r["released"],
+            "eol": r["eol"],
+            "lts": r["lts"],
+            "codename": r.get("codename"),
+            "eol_source": raw["page"],
+        })
+
+
+def _add_pypi_product(g: GraphData, name: str, spec: dict) -> dict[str, dict]:
+    raw = _load(RAW_DIR / "pypi" / f"{name}.json")
+    g.products[name]["page"] = raw["page"]
+    by_cycle = {}
+    for c in raw["cycles"]:
+        rel = g.releases.setdefault(g.release_name(name, c["cycle"]), {
+            "name": g.release_name(name, c["cycle"]), "product": name, "cycle": c["cycle"],
+            "eol": None, "lts": False,
+        })
+        # endoflife.date (when present) owns dates; PyPI fills the gaps
+        rel.setdefault("released", c["released"])
+        rel["latest"] = c["latest"]
+        rel["registry_source"] = c["source"]
+        by_cycle[c["cycle"]] = c
+    if spec.get("eol"):
+        # Keep only cycles PyPI has, so every release carries registry data
+        for rname in [r["name"] for r in g.releases_of(name)]:
+            if g.releases[rname]["cycle"] not in by_cycle:
+                del g.releases[rname]
+    return by_cycle
+
+
+def _add_npm_product(g: GraphData, name: str) -> dict[str, dict]:
+    raw = _load(RAW_DIR / "npm" / f"{name}.json")
+    g.products[name]["page"] = raw["page"]
+    by_cycle = {}
+    for c in raw["cycles"]:
+        g.releases[g.release_name(name, c["cycle"])] = {
+            "name": g.release_name(name, c["cycle"]), "product": name, "cycle": c["cycle"],
+            "latest": c["latest"], "eol": None, "lts": False, "released": None,
+            "deprecated": c.get("deprecated"), "registry_source": c["source"],
+        }
+        by_cycle[c["cycle"]] = c
+    return by_cycle
+
+
+# --------------------------------------------------------------------------
+# Edges
+# --------------------------------------------------------------------------
+
+def _python_compat(c: dict, py: dict) -> tuple[bool, str]:
+    """Does a PyPI release cycle support a Python cycle? Returns (ok, evidence)."""
+    cyc = py["cycle"]
+    major, minor = (int(x) for x in cyc.split("."))
+    spec = c.get("requires_python")
+    if spec:
+        try:
+            if not SpecifierSet(spec.rstrip(", ")).contains(py.get("latest") or f"{cyc}.0", prereleases=True):
+                return False, "requires_python"
+        except InvalidSpecifier:
+            pass
+    cp = sorted(int(t[3:]) for t in c.get("wheel_tags", []) if t.startswith("cp3") and t[3:].isdigit())
+    if cp and major == 3:
+        if c.get("abi3"):
+            return minor >= cp[0], "wheel"
+        return minor in cp, "wheel"
+    classifiers = c.get("python_classifiers") or []
+    if classifiers:
+        return cyc in classifiers, "classifier"
+    return True, "requires_python"
+
+
+def _req_compat(c: dict, target_product: str, target: dict) -> tuple[bool, str, str] | None:
+    """Does a PyPI release's requires_dist accept a release of another PyPI product?"""
+    if target_product == "django" and c.get("django_classifiers"):
+        return target["cycle"] in c["django_classifiers"], "classifier", "Django " + ", ".join(c["django_classifiers"])
+    specs = []
+    for d in c.get("requires_dist") or []:
+        try:
+            req = Requirement(d)
+        except InvalidRequirement:
+            continue
+        if req.name.lower().replace("_", "-") == target_product:
+            specs.append(req.specifier)
+    if not specs:
+        return None
+    version = target.get("latest") or f"{target['cycle']}.0"
+    ok = any(s.contains(version, prereleases=True) for s in specs)
+    return ok, "requires_dist", " or ".join(str(s) or "any" for s in specs)
+
+
+def _node_compat(engines: str | None, node: dict) -> tuple[bool, str]:
+    if not engines:
+        return True, "no-engines-field"
+    version = node.get("latest") or f"{node['cycle']}.0.0"
+    try:
+        return semantic_version.NpmSpec(engines).match(semantic_version.Version(version)), "engines"
+    except ValueError:
+        return True, "unparsed-engines"
+
+
+def _add_requires(g: GraphData, a: dict, product: str, spec: str, evidence: str, source: str) -> None:
+    g.requires.append({"from": a["name"], "to": product, "spec": spec, "evidence": evidence, "source": source})
+
+
+def _add_compat(g: GraphData, a: dict, b: dict, evidence: str, source: str) -> None:
+    g.compat.append({"from": a["name"], "to": b["name"], "evidence": evidence, "source": source})
+
+
+def build_graph_data() -> GraphData:
+    catalog = load_catalog()
+    index = product_index(catalog)
+    g = GraphData()
+    for name, spec in index.items():
+        g.products[name] = {
+            "name": name, "title": spec["title"], "kind": spec["kind"], "ecosystem": spec["ecosystem"],
+            "page": None,
+        }
+
+    # Releases with lifecycle dates (OS, runtimes, databases, Django)
+    for name, spec in index.items():
+        if spec.get("eol"):
+            _add_eol_product(g, name, spec)
+    pypi = {name: _add_pypi_product(g, name, spec) for name, spec in catalog["pypi"].items()}
+    npm = {name: _add_npm_product(g, name) for name in catalog["npm"]}
+
+    # NEXT chains
+    for name in index:
+        rs = g.releases_of(name)
+        for a, b in zip(rs, rs[1:]):
+            g.next.append({"from": a["name"], "to": b["name"]})
+
+    # OS SHIPS runtime/database
+    ubuntu = _load(RAW_DIR / "distro" / "ubuntu.json")
+    for rel in g.releases_of("ubuntu"):
+        series = (rel.get("codename") or "").split(" ")[0].lower()
+        for product, rec in (ubuntu["series"].get(series) or {}).items():
+            for ver, pkg in zip(rec["versions"], rec["packages"]):
+                target = g.release_name(product, ver)
+                if target in g.releases:
+                    g.ships.append({"from": rel["name"], "to": target, "package": pkg, "source": rec["source"]})
+    debian = _load(RAW_DIR / "distro" / "debian.json")
+    by_number = {v: k for k, v in debian["suite_versions"].items()}
+    for rel in g.releases_of("debian"):
+        suite = by_number.get(rel["cycle"])
+        for product, rec in (debian["suites"].get(suite) or {}).items():
+            for ver, pkg in zip(rec["versions"], rec["packages"]):
+                target = g.release_name(product, ver)
+                if target in g.releases:
+                    g.ships.append({"from": rel["name"], "to": target, "package": pkg, "source": rec["source"]})
+
+    pythons = g.releases_of("python")
+    nodes = g.releases_of("nodejs")
+
+    # PyPI constraints
+    for name, cycles in pypi.items():
+        wants = index[name].get("requires", [])
+        for cyc, c in cycles.items():
+            a = g.releases.get(g.release_name(name, cyc))
+            if a is None:
+                continue
+            src = c["source"]
+            if "python" in wants:
+                ok_cycles, evidence = [], "requires_python"
+                for py in pythons:
+                    ok, ev = _python_compat(c, py)
+                    if ok:
+                        ok_cycles.append(py["cycle"])
+                        _add_compat(g, a, py, ev, src)
+                    evidence = ev if ev != "requires_python" else evidence
+                spec_text = f"Python {_range_text(ok_cycles)}"
+                _add_requires(g, a, "python", spec_text, evidence, src)
+            for other in wants:
+                if other in ("python", "postgresql", "nodejs") or other not in pypi:
+                    continue
+                ok_cycles, evidence, spec_text = [], None, None
+                for b in g.releases_of(other):
+                    res = _req_compat(c, other, b)
+                    if res is None:
+                        continue
+                    ok, evidence, spec_text = res
+                    if ok:
+                        ok_cycles.append(b["cycle"])
+                        _add_compat(g, a, b, evidence, src)
+                if evidence:
+                    _add_requires(g, a, other, f"{index[other]['title']} {_range_text(ok_cycles)} ({spec_text})", evidence, src)
+
+    # Django -> PostgreSQL floors from the Django docs
+    floors = _load(RAW_DIR / "docs" / "django-postgresql.json")["floors"]
+    for cyc, f in floors.items():
+        a = g.releases.get(g.release_name("django", cyc))
+        if a is None:
+            continue
+        floor = _v(f["postgresql_min"])
+        _add_requires(g, a, "postgresql", f"PostgreSQL {f['postgresql_min']} and higher", "django-docs", f["source"])
+        for pg in g.releases_of("postgresql"):
+            if _v(pg["cycle"]) >= floor:
+                _add_compat(g, a, pg, "django-docs", f["source"])
+
+    # npm engines -> Node.js
+    curated = {}
+    for path in sorted(CURATED_DIR.glob("*.yml")):
+        doc = yaml.safe_load(path.read_text())
+        curated[doc["product"]] = doc
+    for name, cycles in npm.items():
+        cur = curated.get(name)
+        for cyc, c in cycles.items():
+            a = g.releases[g.release_name(name, cyc)]
+            ok_cycles = []
+            if cur and cyc in cur.get("compat", {}):
+                allowed = set(cur["compat"][cyc])
+                for node in nodes:
+                    if node["cycle"] in allowed:
+                        ok_cycles.append(node["cycle"])
+                        _add_compat(g, a, node, cur["evidence"], cur["source"])
+                _add_requires(g, a, "nodejs", f"Node.js {', '.join(sorted(allowed, key=_v))}", cur["evidence"], cur["source"])
+                continue
+            evidence = "engines"
+            for node in nodes:
+                ok, evidence = _node_compat(c.get("engines_node"), node)
+                if ok:
+                    ok_cycles.append(node["cycle"])
+                    _add_compat(g, a, node, evidence, c["source"])
+            _add_requires(g, a, "nodejs", f"Node.js {c.get('engines_node') or 'any'} (engines)", evidence, c["source"])
+    for name, cur in curated.items():
+        rb = cur.get("replaced_by")
+        if rb:
+            g.replaced_by.append({"from": name, "to": rb["product"], "note": rb["note"], "source": rb["source"]})
+
+    # Human-readable body for each release (shown in the markdown vault)
+    for rel in g.releases.values():
+        title = g.products[rel["product"]]["title"]
+        bits = [f"{title} {rel['cycle']}" + (" (LTS)" if rel.get("lts") else "")]
+        if rel.get("latest"):
+            bits.append(f"latest patch {rel['latest']}")
+        if rel.get("released"):
+            bits.append(f"released {rel['released']}")
+        if rel.get("eol"):
+            bits.append(f"end of life {rel['eol']}")
+        rel["body"] = ", ".join(bits) + "."
+    return g
+
+
+# --------------------------------------------------------------------------
+# Load into Relate
+# --------------------------------------------------------------------------
+
+LOAD_STATEMENTS = [
+    ("products", """
+        UNWIND $rows AS row
+        CREATE (:Product {name: row.name, title: row.title, kind: row.kind,
+                          ecosystem: row.ecosystem, page: row.page})"""),
+    ("releases", """
+        UNWIND $rows AS row
+        MATCH (p:Product {name: row.product})
+        CREATE (r:Release {name: row.name, product: row.product, cycle: row.cycle,
+                           latest: row.latest, lts: coalesce(row.lts, false),
+                           codename: row.codename, body: row.body,
+                           eol_source: row.eol_source, registry_source: row.registry_source,
+                           deprecated: row.deprecated,
+                           released: CASE WHEN row.released IS NULL THEN null ELSE date(row.released) END,
+                           eol: CASE WHEN row.eol IS NULL THEN null ELSE date(row.eol) END})
+        CREATE (r)-[:RELEASE_OF]->(p)"""),
+    ("next", """
+        UNWIND $rows AS row
+        MATCH (a:Release {name: row.from}), (b:Release {name: row.to})
+        CREATE (a)-[:NEXT]->(b)"""),
+    ("ships", """
+        UNWIND $rows AS row
+        MATCH (a:Release {name: row.from}), (b:Release {name: row.to})
+        CREATE (a)-[:SHIPS {package: row.package, source: row.source}]->(b)"""),
+    ("requires", """
+        UNWIND $rows AS row
+        MATCH (a:Release {name: row.from}), (p:Product {name: row.to})
+        CREATE (a)-[:REQUIRES {spec: row.spec, evidence: row.evidence, source: row.source}]->(p)"""),
+    ("compat", """
+        UNWIND $rows AS row
+        MATCH (a:Release {name: row.from}), (b:Release {name: row.to})
+        CREATE (a)-[:COMPATIBLE_WITH {evidence: row.evidence, source: row.source}]->(b)"""),
+    ("replaced_by", """
+        UNWIND $rows AS row
+        MATCH (a:Product {name: row.from}), (b:Product {name: row.to})
+        CREATE (a)-[:REPLACED_BY {note: row.note, source: row.source}]->(b)"""),
+]
+
+SCHEMA = [
+    "CREATE CONSTRAINT product_name IF NOT EXISTS FOR (p:Product) REQUIRE p.name IS UNIQUE",
+    "CREATE CONSTRAINT release_name IF NOT EXISTS FOR (r:Release) REQUIRE r.name IS UNIQUE",
+]
+
+
+def load_into(conn, g: GraphData) -> dict[str, int]:
+    for stmt in SCHEMA:
+        try:
+            conn.execute(stmt)
+        except Exception:
+            pass  # constraints are a nicety; markdown stores key by name anyway
+    rows = {
+        "products": list(g.products.values()),
+        "releases": list(g.releases.values()),
+        "next": g.next,
+        "ships": g.ships,
+        "requires": g.requires,
+        "compat": g.compat,
+        "replaced_by": g.replaced_by,
+    }
+    counts = {}
+    for key, stmt in LOAD_STATEMENTS:
+        batch = rows[key]
+        for i in range(0, len(batch), 500):
+            conn.execute(stmt, {"rows": batch[i:i + 500]})
+        counts[key] = len(batch)
+    return counts
+
+
+def build_store(store: Path = STORE_DIR, keep_stacks: bool = True) -> dict[str, int]:
+    """Rebuild the knowledge part of the store; stacks and plans are re-added by the caller."""
+    import relate
+
+    g = build_graph_data()
+    if store.exists():
+        shutil.rmtree(store)
+    os.environ["RELATE_SNAPSHOT_FORMAT"] = "markdown"
+    conn = relate.connect(str(store))
+    try:
+        counts = load_into(conn, g)
+    finally:
+        conn.close()
+    return counts

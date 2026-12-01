@@ -1,0 +1,57 @@
+---
+type: Release
+cycle: "6.1"
+eol:
+  __type: date
+  value: 2027-12-31
+eol_source: https://endoflife.date/django
+latest: 6.1.3
+lts: false
+name: django-6.1
+product: django
+registry_source: https://pypi.org/project/django/6.1.3/
+released:
+  __type: date
+  value: 2026-08-05
+COMPATIBLE_WITH:
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-15]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-16]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-17]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-18]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-19]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django/6.1.3/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django/6.1.3/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django/6.1.3/
+    target: "[[Release/python-3.14]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django/6.1.3/
+    target: "[[Release/python-3.15]]"
+RELEASE_OF:
+  - "[[Product/django]]"
+REQUIRES:
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/6.1/ref/databases/#postgresql-notes
+    spec: PostgreSQL 15 and higher
+    target: "[[Product/postgresql]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django/6.1.3/
+    spec: Python 3.12–3.15
+    target: "[[Product/python]]"
+---
+
+Django 6.1, latest patch 6.1.3, released 2026-08-05, end of life 2027-12-31.

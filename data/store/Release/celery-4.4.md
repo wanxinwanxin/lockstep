@@ -1,0 +1,33 @@
+---
+type: Release
+cycle: "4.4"
+latest: 4.4.7
+lts: false
+name: celery-4.4
+product: celery
+registry_source: https://pypi.org/project/celery/4.4.7/
+released:
+  __type: date
+  value: 2019-12-16
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/celery/4.4.7/
+    target: "[[Release/python-3.6]]"
+  - evidence: classifier
+    source: https://pypi.org/project/celery/4.4.7/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/celery/4.4.7/
+    target: "[[Release/python-3.8]]"
+NEXT:
+  - "[[Release/celery-5.0]]"
+RELEASE_OF:
+  - "[[Product/celery]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/celery/4.4.7/
+    spec: Python 3.6–3.8
+    target: "[[Product/python]]"
+---
+
+Celery 4.4, latest patch 4.4.7, released 2019-12-16.

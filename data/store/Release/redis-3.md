@@ -1,0 +1,33 @@
+---
+type: Release
+cycle: "3"
+latest: 3.5.3
+lts: false
+name: redis-3
+product: redis
+registry_source: https://pypi.org/project/redis/3.5.3/
+released:
+  __type: date
+  value: 2018-11-15
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/redis/3.5.3/
+    target: "[[Release/python-3.6]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/3.5.3/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/3.5.3/
+    target: "[[Release/python-3.8]]"
+NEXT:
+  - "[[Release/redis-4]]"
+RELEASE_OF:
+  - "[[Product/redis]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/redis/3.5.3/
+    spec: Python 3.6–3.8
+    target: "[[Product/python]]"
+---
+
+redis-py 3, latest patch 3.5.3, released 2018-11-15.
