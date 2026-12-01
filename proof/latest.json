@@ -1,0 +1,13 @@
+{
+ "repo": "testdrivenio/django-on-docker@19554beaf1",
+ "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46764935384",
+ "deployed": 13,
+ "stacks": 13,
+ "naive": "fails to install: Django 5.2 needs Python 3.10+",
+ "first_run": {
+  "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46763491955",
+  "deployed": 12,
+  "stacks": 13,
+  "found": "psycopg2 2.9 breaks Django 3.0 (Django ticket #32856), which neither package declares"
+ }
+}
