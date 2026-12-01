@@ -112,7 +112,8 @@ def _save_plan(conn, plan) -> str:
     for s in plan.steps:
         body = "\n".join(["Why now:"] + [f"- {w}" for w in s.why] + ["", "Safe because:"] + [f"- {w}" for w in s.safe])
         steps.append({"n": s.n, "action": s.action, "summary": s.summary, "why": " ".join(s.why), "body": body,
-                      "moves": [{"from": a, "to": b} for a, b in s.moves]})
+                      "track": s.track, "lockstep": s.n_primary < len(s.moves),
+                      "moves": [{"from": a, "to": b, "lockstep": i >= s.n_primary} for i, (a, b) in enumerate(s.moves)]})
     conn.execute(G.SAVE_PLAN, {"stack": plan.stack, "name": name, "created": dt.date.today().isoformat(),
                                "goal": goal_text(plan), "until": plan.until.isoformat(), "steps": steps})
     links = [{"step": f"{name}-{s.n}", "release": b["release"], "reason": b["reason"], "source": b["source"]}

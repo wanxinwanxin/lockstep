@@ -1,11 +1,13 @@
 ---
 type: Step
 action: os-upgrade
+lockstep: false
 n: 8
 name: priya-shop-plan-8
 status: todo
 summary: |-
   Upgrade the OS: Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12
+track: server
 why: Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01. PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
 BECAUSE:
   - reason: end of life 2027-06-01
@@ -23,10 +25,13 @@ FROM:
   - "[[Release/ubuntu-22.04]]"
 MOVES:
   - from: postgresql-14
+    lockstep: false
     target: "[[Release/postgresql-16]]"
   - from: python-3.10
+    lockstep: false
     target: "[[Release/python-3.12]]"
   - from: ubuntu-22.04
+    lockstep: false
     target: "[[Release/ubuntu-24.04]]"
 THEN:
   - "[[Step/priya-shop-plan-9]]"

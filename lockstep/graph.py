@@ -196,12 +196,13 @@ CREATE (plan:Plan {name: $name, created: date($created), goal: $goal, until: dat
 WITH plan
 UNWIND $steps AS st
 CREATE (plan)-[:HAS_STEP {n: st.n}]->(step:Step {name: $name + '-' + toString(st.n), n: st.n,
-        action: st.action, summary: st.summary, why: st.why, status: 'todo', body: st.body})
+        action: st.action, summary: st.summary, why: st.why, status: 'todo', body: st.body,
+        track: st.track, lockstep: st.lockstep})
 WITH step, st
 UNWIND st.moves AS mv
 MATCH (f:Release {name: mv.from}), (t:Release {name: mv.to})
 CREATE (step)-[:FROM]->(f)
-CREATE (step)-[:MOVES {from: mv.from}]->(t)
+CREATE (step)-[:MOVES {from: mv.from, lockstep: mv.lockstep}]->(t)
 """
 
 LINK_STEP_REASONS = """

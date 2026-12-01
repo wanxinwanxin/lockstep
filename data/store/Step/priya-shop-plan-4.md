@@ -1,11 +1,13 @@
 ---
 type: Step
 action: os-upgrade
+lockstep: true
 n: 4
 name: priya-shop-plan-4
 status: todo
 summary: |-
   Upgrade the OS: Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10 — in lockstep with psycopg2-binary 2.8 → 2.9
+track: server
 why: |-
   Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone. PostgreSQL 12 is past end of life (2025-05-31). Must happen before step 6: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs). Python 3.8 is past end of life (2025-05-31). Must happen before step 5: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier). Lockstep: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; wheel); psycopg2-binary 2.9.13 does not support Python 3.8 (declares Python 3.10–3.15; wheel) — so both change in one deploy.
 BECAUSE:
@@ -35,12 +37,16 @@ FROM:
   - "[[Release/ubuntu-20.04]]"
 MOVES:
   - from: postgresql-12
+    lockstep: false
     target: "[[Release/postgresql-14]]"
   - from: psycopg2-binary-2.8
+    lockstep: true
     target: "[[Release/psycopg2-binary-2.9]]"
   - from: python-3.8
+    lockstep: false
     target: "[[Release/python-3.10]]"
   - from: ubuntu-20.04
+    lockstep: false
     target: "[[Release/ubuntu-22.04]]"
 THEN:
   - "[[Step/priya-shop-plan-5]]"

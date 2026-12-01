@@ -1,10 +1,12 @@
 ---
 type: Step
 action: upgrade
+lockstep: false
 n: 2
 name: priya-shop-plan-2
 status: todo
 summary: "Upgrade: Celery 5.0 → 5.5"
+track: server
 why: |-
   Must happen before step 4: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 BECAUSE:
@@ -15,6 +17,7 @@ FROM:
   - "[[Release/celery-5.0]]"
 MOVES:
   - from: celery-5.0
+    lockstep: false
     target: "[[Release/celery-5.5]]"
 THEN:
   - "[[Step/priya-shop-plan-3]]"

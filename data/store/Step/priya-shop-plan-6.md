@@ -1,10 +1,12 @@
 ---
 type: Step
 action: upgrade
+lockstep: false
 n: 6
 name: priya-shop-plan-6
 status: todo
 summary: "Upgrade: Django 4.2 → 5.2"
+track: server
 why: Django 4.2 is past end of life (2026-04-07).
 BECAUSE:
   - reason: end of life 2026-04-07
@@ -14,6 +16,7 @@ FROM:
   - "[[Release/django-4.2]]"
 MOVES:
   - from: django-4.2
+    lockstep: false
     target: "[[Release/django-5.2]]"
 THEN:
   - "[[Step/priya-shop-plan-7]]"

@@ -1,10 +1,12 @@
 ---
 type: Step
 action: upgrade
+lockstep: false
 n: 11
 name: priya-shop-plan-11
 status: todo
 summary: "Upgrade: Node.js 14 → 24"
+track: frontend build
 why: Node.js 14 is past end of life (2023-04-30).
 BECAUSE:
   - reason: end of life 2023-04-30
@@ -14,6 +16,7 @@ FROM:
   - "[[Release/nodejs-14]]"
 MOVES:
   - from: nodejs-14
+    lockstep: false
     target: "[[Release/nodejs-24]]"
 ---
 

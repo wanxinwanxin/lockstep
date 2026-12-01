@@ -1,10 +1,12 @@
 ---
 type: Step
 action: upgrade
+lockstep: false
 n: 3
 name: django-on-docker-2020-plan-3
 status: todo
 summary: "Upgrade: Django 3.0 → 3.2"
+track: server
 why: |-
   Django 3.0 is past end of life (2021-04-06). Must happen before step 5: Django 3.0.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Django upgrades go one LTS at a time, so Django 3.2 is a stepping stone.
 BECAUSE:
@@ -18,6 +20,7 @@ FROM:
   - "[[Release/django-3.0]]"
 MOVES:
   - from: django-3.0
+    lockstep: false
     target: "[[Release/django-3.2]]"
 THEN:
   - "[[Step/django-on-docker-2020-plan-4]]"

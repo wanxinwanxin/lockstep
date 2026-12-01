@@ -1,10 +1,12 @@
 ---
 type: Step
 action: upgrade
+lockstep: false
 n: 7
 name: priya-shop-plan-7
 status: todo
 summary: "Upgrade: Pillow 8.4 → 12.3"
+track: server
 why: |-
   Must happen before step 8: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel).
 BECAUSE:
@@ -15,6 +17,7 @@ FROM:
   - "[[Release/pillow-8.4]]"
 MOVES:
   - from: pillow-8.4
+    lockstep: false
     target: "[[Release/pillow-12.3]]"
 THEN:
   - "[[Step/priya-shop-plan-8]]"
