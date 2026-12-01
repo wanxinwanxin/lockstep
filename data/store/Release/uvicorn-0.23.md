@@ -1,0 +1,36 @@
+---
+type: Release
+cycle: "0.23"
+latest: 0.23.2
+lts: false
+name: uvicorn-0.23
+product: uvicorn
+registry_source: https://pypi.org/project/uvicorn/0.23.2/
+released:
+  __type: date
+  value: 2023-07-15
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.23.2/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.23.2/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.23.2/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.23.2/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/uvicorn-0.24]]"
+RELEASE_OF:
+  - "[[Product/uvicorn]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.23.2/
+    spec: Python 3.8–3.11
+    target: "[[Product/python]]"
+---
+
+Uvicorn 0.23, latest patch 0.23.2, released 2023-07-15.

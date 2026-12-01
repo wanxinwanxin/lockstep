@@ -1,0 +1,39 @@
+---
+type: Release
+cycle: "5.0"
+latest: 5.0.8
+lts: false
+name: redis-5.0
+product: redis
+registry_source: https://pypi.org/project/redis/5.0.8/
+released:
+  __type: date
+  value: 2023-08-15
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/redis/5.0.8/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/5.0.8/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/5.0.8/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/5.0.8/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/5.0.8/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/redis-5.1]]"
+RELEASE_OF:
+  - "[[Product/redis]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/redis/5.0.8/
+    spec: Python 3.7–3.11
+    target: "[[Product/python]]"
+---
+
+redis-py 5.0, latest patch 5.0.8, released 2023-08-15.

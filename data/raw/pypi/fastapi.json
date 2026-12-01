@@ -1,0 +1,1862 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.100",
+   "django_classifiers": [],
+   "first": "0.100.0",
+   "latest": "0.100.1",
+   "line": "0.100",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-07-07",
+   "requires_dist": [
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,<3.0.0,>=1.7.4",
+    "starlette<0.28.0,>=0.27.0",
+    "typing-extensions>=4.5.0"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/fastapi/0.100.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.101",
+   "django_classifiers": [],
+   "first": "0.101.0",
+   "latest": "0.101.1",
+   "line": "0.101",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-08-04",
+   "requires_dist": [
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "starlette<0.28.0,>=0.27.0",
+    "typing-extensions>=4.5.0"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/fastapi/0.101.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.102",
+   "django_classifiers": [],
+   "first": "0.102.0",
+   "latest": "0.102.0",
+   "line": "0.102",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-08-25",
+   "requires_dist": [
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "starlette<0.28.0,>=0.27.0",
+    "typing-extensions>=4.5.0"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/fastapi/0.102.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.103",
+   "django_classifiers": [],
+   "first": "0.103.0",
+   "latest": "0.103.2",
+   "line": "0.103",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-08-26",
+   "requires_dist": [
+    "anyio<4.0.0,>=3.7.1",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "starlette<0.28.0,>=0.27.0",
+    "typing-extensions>=4.5.0"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/fastapi/0.103.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.104",
+   "django_classifiers": [],
+   "first": "0.104.0",
+   "latest": "0.104.1",
+   "line": "0.104",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-10-18",
+   "requires_dist": [
+    "anyio<4.0.0,>=3.7.1",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "starlette<0.28.0,>=0.27.0",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.104.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.105",
+   "django_classifiers": [],
+   "first": "0.105.0",
+   "latest": "0.105.0",
+   "line": "0.105",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-12-12",
+   "requires_dist": [
+    "anyio<4.0.0,>=3.7.1",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "starlette<0.28.0,>=0.27.0",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.105.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.106",
+   "django_classifiers": [],
+   "first": "0.106.0",
+   "latest": "0.106.0",
+   "line": "0.106",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-12-25",
+   "requires_dist": [
+    "anyio<4.0.0,>=3.7.1",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "starlette<0.28.0,>=0.27.0",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.106.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.107",
+   "django_classifiers": [],
+   "first": "0.107.0",
+   "latest": "0.107.0",
+   "line": "0.107",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-12-26",
+   "requires_dist": [
+    "anyio<4.0.0,>=3.7.1",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "starlette<0.29.0,>=0.28.0",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.107.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.108",
+   "django_classifiers": [],
+   "first": "0.108.0",
+   "latest": "0.108.0",
+   "line": "0.108",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-12-26",
+   "requires_dist": [
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "starlette<0.33.0,>=0.29.0",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.108.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.109",
+   "django_classifiers": [],
+   "first": "0.109.0",
+   "latest": "0.109.2",
+   "line": "0.109",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-01-11",
+   "requires_dist": [
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "starlette<0.37.0,>=0.36.3",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.109.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.110",
+   "django_classifiers": [],
+   "first": "0.110.0",
+   "latest": "0.110.3",
+   "line": "0.110",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-02-24",
+   "requires_dist": [
+    "starlette<0.38.0,>=0.37.2",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.110.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.111",
+   "django_classifiers": [],
+   "first": "0.111.0",
+   "latest": "0.111.1",
+   "line": "0.111",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-05-03",
+   "requires_dist": [
+    "starlette<0.38.0,>=0.37.2",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0",
+    "fastapi-cli>=0.0.2",
+    "httpx>=0.23.0",
+    "jinja2>=2.11.2",
+    "python-multipart>=0.0.7",
+    "email_validator>=2.0.0",
+    "uvicorn[standard]>=0.12.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.111.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.112",
+   "django_classifiers": [],
+   "first": "0.112.0",
+   "latest": "0.112.4",
+   "line": "0.112",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-08-02",
+   "requires_dist": [
+    "starlette<0.39.0,>=0.37.2",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.112.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.113",
+   "django_classifiers": [],
+   "first": "0.113.0",
+   "latest": "0.113.0",
+   "line": "0.113",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-09-05",
+   "requires_dist": [
+    "starlette<0.39.0,>=0.37.2",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.113.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.114",
+   "django_classifiers": [],
+   "first": "0.114.0",
+   "latest": "0.114.2",
+   "line": "0.114",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-09-06",
+   "requires_dist": [
+    "starlette<0.39.0,>=0.37.2",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.114.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.115",
+   "django_classifiers": [],
+   "first": "0.115.0",
+   "latest": "0.115.14",
+   "line": "0.115",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-09-17",
+   "requires_dist": [
+    "starlette<0.47.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.115.14/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.116",
+   "django_classifiers": [],
+   "first": "0.116.0",
+   "latest": "0.116.2",
+   "line": "0.116",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-07-07",
+   "requires_dist": [
+    "starlette<0.49.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.116.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.117",
+   "django_classifiers": [],
+   "first": "0.117.0",
+   "latest": "0.117.1",
+   "line": "0.117",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-09-20",
+   "requires_dist": [
+    "starlette<0.49.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.117.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.118",
+   "django_classifiers": [],
+   "first": "0.118.0",
+   "latest": "0.118.3",
+   "line": "0.118",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-09-29",
+   "requires_dist": [
+    "starlette<0.49.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.118.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.119",
+   "django_classifiers": [],
+   "first": "0.119.0",
+   "latest": "0.119.1",
+   "line": "0.119",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-10-11",
+   "requires_dist": [
+    "starlette<0.49.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.119.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.120",
+   "django_classifiers": [],
+   "first": "0.120.0",
+   "latest": "0.120.4",
+   "line": "0.120",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-10-23",
+   "requires_dist": [
+    "starlette<0.50.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.120.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.121",
+   "django_classifiers": [],
+   "first": "0.121.0",
+   "latest": "0.121.3",
+   "line": "0.121",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-03",
+   "requires_dist": [
+    "starlette<0.51.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.121.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.122",
+   "django_classifiers": [],
+   "first": "0.122.0",
+   "latest": "0.122.1",
+   "line": "0.122",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-24",
+   "requires_dist": [
+    "starlette<0.51.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.122.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.123",
+   "django_classifiers": [],
+   "first": "0.123.0",
+   "latest": "0.123.10",
+   "line": "0.123",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-30",
+   "requires_dist": [
+    "starlette<0.51.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.123.10/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.124",
+   "django_classifiers": [],
+   "first": "0.124.0",
+   "latest": "0.124.4",
+   "line": "0.124",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-06",
+   "requires_dist": [
+    "starlette<0.51.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fastapi/0.124.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.125",
+   "django_classifiers": [],
+   "first": "0.125.0",
+   "latest": "0.125.0",
+   "line": "0.125",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-17",
+   "requires_dist": [
+    "starlette<0.51.0,>=0.40.0",
+    "pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4",
+    "typing-extensions>=4.8.0",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/fastapi/0.125.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.126",
+   "django_classifiers": [],
+   "first": "0.126.0",
+   "latest": "0.126.0",
+   "line": "0.126",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-20",
+   "requires_dist": [
+    "starlette<0.51.0,>=0.40.0",
+    "pydantic>=2.7.0",
+    "typing-extensions>=4.8.0",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/fastapi/0.126.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.127",
+   "django_classifiers": [],
+   "first": "0.127.0",
+   "latest": "0.127.1",
+   "line": "0.127",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-21",
+   "requires_dist": [
+    "starlette<0.51.0,>=0.40.0",
+    "pydantic>=2.7.0",
+    "typing-extensions>=4.8.0",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/fastapi/0.127.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.128",
+   "django_classifiers": [],
+   "first": "0.128.0",
+   "latest": "0.128.8",
+   "line": "0.128",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-27",
+   "requires_dist": [
+    "starlette<1.0.0,>=0.40.0",
+    "pydantic>=2.7.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/fastapi/0.128.8/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.129",
+   "django_classifiers": [],
+   "first": "0.129.0",
+   "latest": "0.129.2",
+   "line": "0.129",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-12",
+   "requires_dist": [
+    "starlette<1.0.0,>=0.40.0",
+    "pydantic>=2.7.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.129.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.130",
+   "django_classifiers": [],
+   "first": "0.130.0",
+   "latest": "0.130.0",
+   "line": "0.130",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-22",
+   "requires_dist": [
+    "starlette<1.0.0,>=0.40.0",
+    "pydantic>=2.7.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.130.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.131",
+   "django_classifiers": [],
+   "first": "0.131.0",
+   "latest": "0.131.0",
+   "line": "0.131",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-22",
+   "requires_dist": [
+    "starlette<1.0.0,>=0.40.0",
+    "pydantic>=2.7.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.131.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.132",
+   "django_classifiers": [],
+   "first": "0.132.0",
+   "latest": "0.132.1",
+   "line": "0.132",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-23",
+   "requires_dist": [
+    "starlette<1.0.0,>=0.40.0",
+    "pydantic>=2.7.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.132.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.133",
+   "django_classifiers": [],
+   "first": "0.133.0",
+   "latest": "0.133.1",
+   "line": "0.133",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-24",
+   "requires_dist": [
+    "starlette>=0.40.0",
+    "pydantic>=2.7.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.133.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.134",
+   "django_classifiers": [],
+   "first": "0.134.0",
+   "latest": "0.134.0",
+   "line": "0.134",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-27",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.7.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.134.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.135",
+   "django_classifiers": [],
+   "first": "0.135.0",
+   "latest": "0.135.4",
+   "line": "0.135",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-03-01",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.135.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.136",
+   "django_classifiers": [],
+   "first": "0.136.0",
+   "latest": "0.136.3",
+   "line": "0.136",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-04-16",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.136.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.137",
+   "django_classifiers": [],
+   "first": "0.137.0",
+   "latest": "0.137.2",
+   "line": "0.137",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-14",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.137.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.138",
+   "django_classifiers": [],
+   "first": "0.138.0",
+   "latest": "0.138.2",
+   "line": "0.138",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-20",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.138.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.139",
+   "django_classifiers": [],
+   "first": "0.139.0",
+   "latest": "0.139.2",
+   "line": "0.139",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-01",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.139.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.140",
+   "django_classifiers": [],
+   "first": "0.140.0",
+   "latest": "0.140.13",
+   "line": "0.140",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-24",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.140.13/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.141",
+   "django_classifiers": [],
+   "first": "0.141.0",
+   "latest": "0.141.1",
+   "line": "0.141",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-29",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.141.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.142",
+   "django_classifiers": [],
+   "first": "0.142.0",
+   "latest": "0.142.4",
+   "line": "0.142",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-09-29",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.142.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.143",
+   "django_classifiers": [],
+   "first": "0.143.0",
+   "latest": "0.143.5",
+   "line": "0.143",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-08",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.143.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.144",
+   "django_classifiers": [],
+   "first": "0.144.0",
+   "latest": "0.144.0",
+   "line": "0.144",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-18",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.144.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.145",
+   "django_classifiers": [],
+   "first": "0.145.0",
+   "latest": "0.145.0",
+   "line": "0.145",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-18",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.145.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.146",
+   "django_classifiers": [],
+   "first": "0.146.0",
+   "latest": "0.146.0",
+   "line": "0.146",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-18",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.146.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.147",
+   "django_classifiers": [],
+   "first": "0.147.0",
+   "latest": "0.147.0",
+   "line": "0.147",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-19",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.147.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.148",
+   "django_classifiers": [],
+   "first": "0.148.0",
+   "latest": "0.148.0",
+   "line": "0.148",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-19",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.148.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.149",
+   "django_classifiers": [],
+   "first": "0.149.0",
+   "latest": "0.149.0",
+   "line": "0.149",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-19",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.149.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.150",
+   "django_classifiers": [],
+   "first": "0.150.0",
+   "latest": "0.150.0",
+   "line": "0.150",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-19",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.150.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.151",
+   "django_classifiers": [],
+   "first": "0.151.0",
+   "latest": "0.151.0",
+   "line": "0.151",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-20",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.151.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.152",
+   "django_classifiers": [],
+   "first": "0.152.0",
+   "latest": "0.152.0",
+   "line": "0.152",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-20",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.152.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.153",
+   "django_classifiers": [],
+   "first": "0.153.0",
+   "latest": "0.153.0",
+   "line": "0.153",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-20",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.153.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.154",
+   "django_classifiers": [],
+   "first": "0.154.0",
+   "latest": "0.154.0",
+   "line": "0.154",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-20",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.154.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.155",
+   "django_classifiers": [],
+   "first": "0.155.0",
+   "latest": "0.155.0",
+   "line": "0.155",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-20",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.155.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.156",
+   "django_classifiers": [],
+   "first": "0.156.0",
+   "latest": "0.156.8",
+   "line": "0.156",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-20",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.156.8/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.157",
+   "django_classifiers": [],
+   "first": "0.157.0",
+   "latest": "0.157.0",
+   "line": "0.157",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-21",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.157.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.158",
+   "django_classifiers": [],
+   "first": "0.158.0",
+   "latest": "0.158.2",
+   "line": "0.158",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-21",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.158.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.159",
+   "django_classifiers": [],
+   "first": "0.159.0",
+   "latest": "0.159.1",
+   "line": "0.159",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-21",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.159.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.160",
+   "django_classifiers": [],
+   "first": "0.160.0",
+   "latest": "0.160.0",
+   "line": "0.160",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-22",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.160.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.161",
+   "django_classifiers": [],
+   "first": "0.161.0",
+   "latest": "0.161.1",
+   "line": "0.161",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-10-22",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fastapi/0.161.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.162",
+   "django_classifiers": [],
+   "first": "0.162.0",
+   "latest": "0.162.7",
+   "line": "0.162",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-23",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "anyio>=4.1.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/fastapi/0.162.7/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.163",
+   "django_classifiers": [],
+   "first": "0.163.0",
+   "latest": "0.163.2",
+   "line": "0.163",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-11-14",
+   "requires_dist": [
+    "starlette>=0.46.0",
+    "anyio>=4.1.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/fastapi/0.163.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.164",
+   "django_classifiers": [],
+   "first": "0.164.0",
+   "latest": "0.164.0",
+   "line": "0.164",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-11-18",
+   "requires_dist": [
+    "starlette>=1.6.0",
+    "anyio>=4.1.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/fastapi/0.164.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.165",
+   "django_classifiers": [],
+   "first": "0.165.0",
+   "latest": "0.165.0",
+   "line": "0.165",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-11-18",
+   "requires_dist": [
+    "starlette>=1.6.0",
+    "anyio>=4.1.0",
+    "pydantic>=2.9.0",
+    "typing-extensions>=4.8.0",
+    "typing-inspection>=0.4.2",
+    "annotated-doc>=0.0.2",
+    "opentelemetry-api>=1.44.0"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/fastapi/0.165.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/fastapi/",
+ "retrieved": "2026-12-01T19:17:40+00:00",
+ "source": "https://pypi.org/pypi/fastapi/json"
+}

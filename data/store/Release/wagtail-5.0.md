@@ -1,0 +1,52 @@
+---
+type: Release
+cycle: "5.0"
+latest: 5.0.5
+lts: false
+name: wagtail-5.0
+product: wagtail
+registry_source: https://pypi.org/project/wagtail/5.0.5/
+released:
+  __type: date
+  value: 2023-05-02
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/django-3.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/django-4.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/django-4.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/wagtail-5.1]]"
+RELEASE_OF:
+  - "[[Product/wagtail]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    spec: Django 3.2, 4.1, 4.2
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/wagtail/5.0.5/
+    spec: Python 3.7–3.11
+    target: "[[Product/python]]"
+---
+
+Wagtail 5.0, latest patch 5.0.5, released 2023-05-02.

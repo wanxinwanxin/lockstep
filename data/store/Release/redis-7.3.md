@@ -1,0 +1,39 @@
+---
+type: Release
+cycle: "7.3"
+latest: 7.3.1
+lts: false
+name: redis-7.3
+product: redis
+registry_source: https://pypi.org/project/redis/7.3.1/
+released:
+  __type: date
+  value: 2026-03-06
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/redis/7.3.1/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/7.3.1/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/7.3.1/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/7.3.1/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/redis/7.3.1/
+    target: "[[Release/python-3.14]]"
+NEXT:
+  - "[[Release/redis-7.4]]"
+RELEASE_OF:
+  - "[[Product/redis]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/redis/7.3.1/
+    spec: Python 3.10–3.14
+    target: "[[Product/python]]"
+---
+
+redis-py 7.3, latest patch 7.3.1, released 2026-03-06.

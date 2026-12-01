@@ -1,0 +1,42 @@
+---
+type: Release
+cycle: "2.32"
+latest: 2.32.5
+lts: false
+name: requests-2.32
+product: requests
+registry_source: https://pypi.org/project/requests/2.32.5/
+released:
+  __type: date
+  value: 2024-05-21
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/requests/2.32.5/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/requests/2.32.5/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/requests/2.32.5/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/requests/2.32.5/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/requests/2.32.5/
+    target: "[[Release/python-3.14]]"
+  - evidence: classifier
+    source: https://pypi.org/project/requests/2.32.5/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/requests-2.33]]"
+RELEASE_OF:
+  - "[[Product/requests]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/requests/2.32.5/
+    spec: Python 3.9–3.14
+    target: "[[Product/python]]"
+---
+
+Requests 2.32, latest patch 2.32.5, released 2024-05-21.

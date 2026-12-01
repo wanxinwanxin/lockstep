@@ -7,6 +7,7 @@
   lockstep steps priya-shop                  the saved plan and its progress
   lockstep done priya-shop 1                 mark step 1 done and move the stack forward
   lockstep scan owner/repo@ref --save        read a project (local dir or GitHub) into a stack
+  lockstep traps                             upgrades anywhere in the graph that force a lockstep deploy
   lockstep query "MATCH ..."                 any Cypher against the store
 """
 from __future__ import annotations
@@ -220,6 +221,15 @@ def cmd_done(args) -> None:
         print(dim(f"  stack now uses {m['new']} instead of {m['old']}"))
 
 
+def cmd_traps(args) -> None:
+    rows = api.traps(args.store)
+    if args.json:
+        return _print_json(rows)
+    print(bold("Lockstep traps") + dim("  (upgrades that force a library to change in the same deploy)"))
+    for r in rows:
+        print(f"  {r['product']} {r['from']} → {r['to']}: no {r['library']} release supports both")
+
+
 def cmd_query(args) -> None:
     _print_json(api.cypher(args.cypher, store=args.store, write=args.write))
 
@@ -296,6 +306,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("stack")
     p.add_argument("n", type=int)
     p.set_defaults(fn=cmd_done)
+
+    p = sub.add_parser("traps", help="upgrades anywhere in the graph that force a lockstep deploy")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_traps)
 
     p = sub.add_parser("query", help="run Cypher against the store (JSON out)")
     p.add_argument("cypher")

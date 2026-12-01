@@ -1,0 +1,39 @@
+---
+type: Release
+cycle: "0.34"
+latest: 0.34.3
+lts: false
+name: uvicorn-0.34
+product: uvicorn
+registry_source: https://pypi.org/project/uvicorn/0.34.3/
+released:
+  __type: date
+  value: 2024-12-15
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.34.3/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.34.3/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.34.3/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.34.3/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.34.3/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/uvicorn-0.35]]"
+RELEASE_OF:
+  - "[[Product/uvicorn]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.34.3/
+    spec: Python 3.9–3.13
+    target: "[[Product/python]]"
+---
+
+Uvicorn 0.34, latest patch 0.34.3, released 2024-12-15.

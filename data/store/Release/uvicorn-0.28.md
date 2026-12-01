@@ -1,0 +1,39 @@
+---
+type: Release
+cycle: "0.28"
+latest: 0.28.1
+lts: false
+name: uvicorn-0.28
+product: uvicorn
+registry_source: https://pypi.org/project/uvicorn/0.28.1/
+released:
+  __type: date
+  value: 2024-03-09
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.28.1/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.28.1/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.28.1/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.28.1/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.28.1/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/uvicorn-0.29]]"
+RELEASE_OF:
+  - "[[Product/uvicorn]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/uvicorn/0.28.1/
+    spec: Python 3.8–3.12
+    target: "[[Product/python]]"
+---
+
+Uvicorn 0.28, latest patch 0.28.1, released 2024-03-09.

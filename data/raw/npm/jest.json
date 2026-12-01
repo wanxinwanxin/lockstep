@@ -1,0 +1,69 @@
+{
+ "cycles": [
+  {
+   "cycle": "25",
+   "deprecated": null,
+   "engines_node": ">= 8.3",
+   "first": "25.0.0",
+   "latest": "25.5.4",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/jest/v/25.5.4"
+  },
+  {
+   "cycle": "26",
+   "deprecated": null,
+   "engines_node": ">= 10.14.2",
+   "first": "26.0.0",
+   "latest": "26.6.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/jest/v/26.6.3"
+  },
+  {
+   "cycle": "27",
+   "deprecated": null,
+   "engines_node": "^10.13.0 || ^12.13.0 || ^14.15.0 || >=15.0.0",
+   "first": "27.0.0",
+   "latest": "27.5.1",
+   "peer": {
+    "node-notifier": "^8.0.1 || ^9.0.0 || ^10.0.0"
+   },
+   "source": "https://www.npmjs.com/package/jest/v/27.5.1"
+  },
+  {
+   "cycle": "28",
+   "deprecated": null,
+   "engines_node": "^12.13.0 || ^14.15.0 || ^16.10.0 || >=17.0.0",
+   "first": "28.0.0",
+   "latest": "28.1.3",
+   "peer": {
+    "node-notifier": "^8.0.1 || ^9.0.0 || ^10.0.0"
+   },
+   "source": "https://www.npmjs.com/package/jest/v/28.1.3"
+  },
+  {
+   "cycle": "29",
+   "deprecated": null,
+   "engines_node": "^14.15.0 || ^16.10.0 || >=18.0.0",
+   "first": "29.0.0",
+   "latest": "29.7.0",
+   "peer": {
+    "node-notifier": "^8.0.1 || ^9.0.0 || ^10.0.0"
+   },
+   "source": "https://www.npmjs.com/package/jest/v/29.7.0"
+  },
+  {
+   "cycle": "30",
+   "deprecated": null,
+   "engines_node": "^18.14.0 || ^20.0.0 || ^22.0.0 || >=24.0.0",
+   "first": "30.0.0",
+   "latest": "30.5.2",
+   "peer": {
+    "node-notifier": "^8.0.1 || ^9.0.0 || ^10.0.0"
+   },
+   "source": "https://www.npmjs.com/package/jest/v/30.5.2"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/jest",
+ "retrieved": "2026-12-01T19:17:54+00:00",
+ "source": "https://registry.npmjs.org/jest"
+}

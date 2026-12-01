@@ -1,0 +1,55 @@
+---
+type: Release
+cycle: "5.1"
+latest: 5.1.0
+lts: false
+name: django-debug-toolbar-5.1
+product: django-debug-toolbar
+registry_source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+released:
+  __type: date
+  value: 2025-03-20
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    target: "[[Release/django-4.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    target: "[[Release/django-5.0]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    target: "[[Release/django-5.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    target: "[[Release/django-5.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/django-debug-toolbar-5.2]]"
+RELEASE_OF:
+  - "[[Product/django-debug-toolbar]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    spec: Django 4.2, 5.0, 5.1, 5.2
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-debug-toolbar/5.1.0/
+    spec: Python 3.9–3.13
+    target: "[[Product/python]]"
+---
+
+django-debug-toolbar 5.1, latest patch 5.1.0, released 2025-03-20.

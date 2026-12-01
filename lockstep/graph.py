@@ -138,6 +138,24 @@ ORDER BY still_ok, release
 """
 
 
+# Lockstep traps across the whole graph: for consecutive releases a -> b of a product (or consecutive
+# LTS releases), libraries that support both a and b, but never with the same release. Moving from a
+# to b forces that library to change in the same deploy.
+TRAPS = """
+MATCH (a:Release)-[:NEXT*1..6]->(b:Release)
+WHERE (EXISTS { MATCH (a)-[:NEXT]->(b) })
+   OR (a.lts AND b.lts AND NOT EXISTS { MATCH (a)-[:NEXT*1..6]->(m:Release {lts: true})-[:NEXT*1..6]->(b) })
+MATCH (p:Product {name: a.product})
+MATCH (lib:Product)<-[:RELEASE_OF]-(:Release)-[:REQUIRES]->(p)
+WITH DISTINCT a, b, lib
+WHERE EXISTS { MATCH (lib)<-[:RELEASE_OF]-(:Release)-[:COMPATIBLE_WITH]->(a) }
+  AND EXISTS { MATCH (lib)<-[:RELEASE_OF]-(:Release)-[:COMPATIBLE_WITH]->(b) }
+  AND NOT EXISTS { MATCH (a)<-[:COMPATIBLE_WITH]-(r:Release)-[:COMPATIBLE_WITH]->(b) WHERE r.product = lib.name }
+RETURN a.product AS product, a.cycle AS from, b.cycle AS to, lib.name AS library
+ORDER BY product, from, library
+"""
+
+
 # --------------------------------------------------------------------------
 # Planner input: the compatibility subgraph around a stack's products
 # --------------------------------------------------------------------------

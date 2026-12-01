@@ -1,0 +1,333 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.24",
+   "django_classifiers": [],
+   "first": "0.24.0",
+   "latest": "0.24.2",
+   "line": "0.24",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-12-22",
+   "requires_dist": [
+    "numpy (>=1.13.3)",
+    "scipy (>=0.19.1)",
+    "joblib (>=0.11)",
+    "threadpoolctl (>=2.0.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/scikit-learn/0.24.2/",
+   "wheel_tags": [
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [],
+   "first": "1.0",
+   "latest": "1.0.2",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-09-24",
+   "requires_dist": [
+    "numpy (>=1.14.6)",
+    "scipy (>=1.1.0)",
+    "joblib (>=0.11)",
+    "threadpoolctl (>=2.0.0)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/scikit-learn/1.0.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [],
+   "first": "1.1.0",
+   "latest": "1.1.3",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-05-12",
+   "requires_dist": [
+    "numpy (>=1.17.3)",
+    "scipy (>=1.3.2)",
+    "joblib (>=1.0.0)",
+    "threadpoolctl (>=2.0.0)"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/scikit-learn/1.1.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.2",
+   "django_classifiers": [],
+   "first": "1.2.0",
+   "latest": "1.2.2",
+   "line": "1.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-12-08",
+   "requires_dist": [
+    "numpy (>=1.17.3)",
+    "scipy (>=1.3.2)",
+    "joblib (>=1.1.1)",
+    "threadpoolctl (>=2.0.0)"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/scikit-learn/1.2.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3",
+   "django_classifiers": [],
+   "first": "1.3.0",
+   "latest": "1.3.2",
+   "line": "1.3",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-06-30",
+   "requires_dist": [
+    "numpy <2.0,>=1.17.3",
+    "scipy >=1.5.0",
+    "joblib >=1.1.1",
+    "threadpoolctl >=2.0.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/scikit-learn/1.3.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4",
+   "django_classifiers": [],
+   "first": "1.4.0",
+   "latest": "1.4.2",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-01-18",
+   "requires_dist": [
+    "numpy>=1.19.5",
+    "scipy>=1.6.0",
+    "joblib>=1.2.0",
+    "threadpoolctl>=2.0.0"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/scikit-learn/1.4.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.5",
+   "django_classifiers": [],
+   "first": "1.5.0",
+   "latest": "1.5.2",
+   "line": "1.5",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-05-21",
+   "requires_dist": [
+    "numpy>=1.19.5",
+    "scipy>=1.6.0",
+    "joblib>=1.2.0",
+    "threadpoolctl>=3.1.0"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/scikit-learn/1.5.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.6",
+   "django_classifiers": [],
+   "first": "1.6.0",
+   "latest": "1.6.1",
+   "line": "1.6",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-12-09",
+   "requires_dist": [
+    "numpy>=1.19.5",
+    "scipy>=1.6.0",
+    "joblib>=1.2.0",
+    "threadpoolctl>=3.1.0"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/scikit-learn/1.6.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.7",
+   "django_classifiers": [],
+   "first": "1.7.0",
+   "latest": "1.7.2",
+   "line": "1.7",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-06-05",
+   "requires_dist": [
+    "numpy>=1.22.0",
+    "scipy>=1.8.0",
+    "joblib>=1.2.0",
+    "threadpoolctl>=3.1.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/scikit-learn/1.7.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.8",
+   "django_classifiers": [],
+   "first": "1.8.0",
+   "latest": "1.8.0",
+   "line": "1.8",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-10",
+   "requires_dist": [
+    "numpy>=1.24.1",
+    "scipy>=1.10.0",
+    "joblib>=1.3.0",
+    "threadpoolctl>=3.2.0"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/scikit-learn/1.8.0/",
+   "wheel_tags": [
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.9",
+   "django_classifiers": [],
+   "first": "1.9.0",
+   "latest": "1.9.1",
+   "line": "1.9",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-02",
+   "requires_dist": [
+    "numpy>=1.24.1",
+    "scipy>=1.10.0",
+    "joblib>=1.4.0",
+    "narwhals>=2.0.1",
+    "threadpoolctl>=3.5.0"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/scikit-learn/1.9.1/",
+   "wheel_tags": [
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/scikit-learn/",
+ "retrieved": "2026-12-01T19:17:53+00:00",
+ "source": "https://pypi.org/pypi/scikit-learn/json"
+}

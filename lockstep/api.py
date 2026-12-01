@@ -152,6 +152,11 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
     }
 
 
+def traps(store: Path | str = STORE_DIR) -> list[dict]:
+    with G.open_store(store, read_only=True) as conn:
+        return _clean(G.rows(conn, G.TRAPS))
+
+
 def steps(stack: str, store: Path | str = STORE_DIR) -> list[dict]:
     with G.open_store(store, read_only=True) as conn:
         return _clean(G.rows(conn, G.PLAN_STEPS, {"stack": stack}))

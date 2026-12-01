@@ -81,7 +81,6 @@ pypi:
     requires: [python]
   django-cors-headers:
     title: django-cors-headers
-    cycle: major
     since: "3"
     requires: [python, django]
   django-filter:
@@ -98,9 +97,64 @@ pypi:
     requires: [python, numpy]
   redis:
     title: redis-py
-    cycle: major
     since: "3"
     requires: [python]
+  wagtail:
+    title: Wagtail
+    since: "2.15"
+    requires: [python, django]
+  channels:
+    title: Django Channels
+    since: "3"
+    requires: [python, django]
+  whitenoise:
+    title: WhiteNoise
+    since: "5"
+    requires: [python, django]
+  django-storages:
+    title: django-storages
+    since: "1.10"
+    requires: [python, django]
+  django-debug-toolbar:
+    title: django-debug-toolbar
+    since: "3.2"
+    requires: [python, django]
+  flask:
+    title: Flask
+    since: "1.1"
+    requires: [python]
+  fastapi:
+    title: FastAPI
+    since: "0.100"
+    requires: [python, pydantic]
+  pydantic:
+    title: pydantic
+    since: "1.10"
+    requires: [python]
+  sqlalchemy:
+    title: SQLAlchemy
+    since: "1.3"
+    requires: [python]
+  uvicorn:
+    title: Uvicorn
+    since: "0.20"
+    requires: [python]
+  requests:
+    title: Requests
+    since: "2.25"
+    requires: [python]
+  scipy:
+    title: SciPy
+    since: "1.5"
+    requires: [python, numpy]
+  scikit-learn:
+    title: scikit-learn
+    since: "0.24"
+    requires: [python, numpy, scipy]
+  matplotlib:
+    title: Matplotlib
+    since: "3.3"
+    requires: [python, numpy]
 
 npm:
   webpack:
@@ -130,5 +184,21 @@ npm:
     requires: [nodejs]
   node-sass:
     title: node-sass
+    since: "4"
+    requires: [nodejs]
+  react-scripts:
+    title: Create React App (react-scripts)
+    since: "3"
+    requires: [nodejs]
+  jest:
+    title: Jest
+    since: "25"
+    requires: [nodejs]
+  prettier:
+    title: Prettier
+    since: "2"
+    requires: [nodejs]
+  express:
+    title: Express
     since: "4"
     requires: [nodejs]

@@ -415,7 +415,18 @@ RETURN st.name AS step, m.from AS from, t.name AS to, st.summary AS summary`],
 WHERE NOT (r)-[:COMPATIBLE_WITH]->(:Release {name: 'python-3.12'})
 RETURN r.name AS release, req.spec AS supports
 ORDER BY release`],
-  ["Why is step 4 there?", `MATCH (s:Step {name: 'priya-shop-plan-4'})-[b:BECAUSE]->(r:Release)
+  ["Lockstep traps in the whole graph", `MATCH (a:Release)-[:NEXT*1..6]->(b:Release)
+WHERE (EXISTS { MATCH (a)-[:NEXT]->(b) })
+   OR (a.lts AND b.lts AND NOT EXISTS { MATCH (a)-[:NEXT*1..6]->(m:Release {lts: true})-[:NEXT*1..6]->(b) })
+MATCH (p:Product {name: a.product})
+MATCH (lib:Product)<-[:RELEASE_OF]-(:Release)-[:REQUIRES]->(p)
+WITH DISTINCT a, b, lib
+WHERE EXISTS { MATCH (lib)<-[:RELEASE_OF]-(:Release)-[:COMPATIBLE_WITH]->(a) }
+  AND EXISTS { MATCH (lib)<-[:RELEASE_OF]-(:Release)-[:COMPATIBLE_WITH]->(b) }
+  AND NOT EXISTS { MATCH (a)<-[:COMPATIBLE_WITH]-(r:Release)-[:COMPATIBLE_WITH]->(b) WHERE r.product = lib.name }
+RETURN a.product AS product, a.cycle AS from, b.cycle AS to, lib.name AS library
+ORDER BY product, from, library`],
+  ["Why is step 6 there?", `MATCH (s:Step {name: 'priya-shop-plan-6'})-[b:BECAUSE]->(r:Release)
 RETURN r.name AS because_of, b.reason AS reason, b.source AS source`],
   ["Supported today, per product", `MATCH (r:Release)-[:RELEASE_OF]->(p:Product)
 WHERE r.eol IS NOT NULL AND r.eol > date()

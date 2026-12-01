@@ -1,0 +1,42 @@
+---
+type: Release
+cycle: "2.13"
+latest: 2.13.5
+lts: false
+name: pydantic-2.13
+product: pydantic
+registry_source: https://pypi.org/project/pydantic/2.13.5/
+released:
+  __type: date
+  value: 2026-04-13
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic/2.13.5/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic/2.13.5/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic/2.13.5/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic/2.13.5/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic/2.13.5/
+    target: "[[Release/python-3.14]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic/2.13.5/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/pydantic-2.14]]"
+RELEASE_OF:
+  - "[[Product/pydantic]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic/2.13.5/
+    spec: Python 3.9–3.14
+    target: "[[Product/python]]"
+---
+
+pydantic 2.13, latest patch 2.13.5, released 2026-04-13.

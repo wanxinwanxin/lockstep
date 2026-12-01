@@ -58,7 +58,7 @@ path through them. A plan is a walk through stack states that never leaves the c
 
   | Node | What it is |
   |---|---|
-  | `Product` | Ubuntu, Debian, Python, Node.js, PostgreSQL, Django and 19 PyPI/npm packages |
+  | `Product` | Ubuntu, Debian, Python, Node.js, PostgreSQL, Django and 37 PyPI/npm packages (Flask, FastAPI, pydantic, SQLAlchemy, NumPy, pandas, scikit-learn, Celery, DRF, Wagtail, webpack, Vite, Next.js, Jest, …) |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -150,6 +150,32 @@ files, and mark the step done."* It loaded the skill, called `lockstep_scan`, `l
 `lockstep_plan` (save), edited `requirements.txt` for step 1 only (`gunicorn==20.0.4` → `23.0.0`), and called
 `lockstep_mark_done`. It also flagged that the scanner had treated `psycopg2` as `psycopg2-binary`. That was a real
 modeling shortcut, and it is now fixed: `psycopg2` is its own product.
+
+### Cypher worth trying
+
+```bash
+.venv/bin/lockstep traps     # upgrades anywhere in the graph that force a lockstep deploy
+```
+
+`traps` runs one Cypher query over the whole graph. For consecutive releases `a → b` of any product (or consecutive LTS
+releases), it finds libraries that have releases supporting `a` and releases supporting `b`, but no single release
+supporting both:
+
+```cypher
+MATCH (a:Release)-[:NEXT*1..6]->(b:Release)
+WHERE (EXISTS { MATCH (a)-[:NEXT]->(b) })
+   OR (a.lts AND b.lts AND NOT EXISTS { MATCH (a)-[:NEXT*1..6]->(m:Release {lts: true})-[:NEXT*1..6]->(b) })
+MATCH (p:Product {name: a.product})
+MATCH (lib:Product)<-[:RELEASE_OF]-(:Release)-[:REQUIRES]->(p)
+WITH DISTINCT a, b, lib
+WHERE EXISTS { MATCH (lib)<-[:RELEASE_OF]-(:Release)-[:COMPATIBLE_WITH]->(a) }
+  AND EXISTS { MATCH (lib)<-[:RELEASE_OF]-(:Release)-[:COMPATIBLE_WITH]->(b) }
+  AND NOT EXISTS { MATCH (a)<-[:COMPATIBLE_WITH]-(r:Release)-[:COMPATIBLE_WITH]->(b) WHERE r.product = lib.name }
+RETURN a.product AS product, a.cycle AS from, b.cycle AS to, lib.name AS library
+```
+
+Today it finds Django 3.2 → 4.2 and 4.1 → 4.2 with Django REST framework, and Node.js 17 → 18 with node-sass. The
+explorer's Cypher console has this query and five more as one-click samples.
 
 ### Rebuild the graph from the public sources
 

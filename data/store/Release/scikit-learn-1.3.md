@@ -1,0 +1,116 @@
+---
+type: Release
+cycle: "1.3"
+latest: 1.3.2
+lts: false
+name: scikit-learn-1.3
+product: scikit-learn
+registry_source: https://pypi.org/project/scikit-learn/1.3.2/
+released:
+  __type: date
+  value: 2023-06-30
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.18]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.19]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.20]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.21]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.22]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.23]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.24]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.25]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.26]]"
+  - evidence: wheel
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/python-3.10]]"
+  - evidence: wheel
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/python-3.11]]"
+  - evidence: wheel
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/python-3.12]]"
+  - evidence: wheel
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/python-3.8]]"
+  - evidence: wheel
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.18]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/scipy-1.9]]"
+NEXT:
+  - "[[Release/scikit-learn-1.4]]"
+RELEASE_OF:
+  - "[[Product/scikit-learn]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    spec: NumPy 1.18–1.26 (<2.0,>=1.17.3)
+    target: "[[Product/numpy]]"
+  - evidence: wheel
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    spec: Python 3.8–3.12
+    target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
+    spec: SciPy 1.5–1.18 (>=1.5.0)
+    target: "[[Product/scipy]]"
+---
+
+scikit-learn 1.3, latest patch 1.3.2, released 2023-06-30.

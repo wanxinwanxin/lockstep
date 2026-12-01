@@ -1,0 +1,938 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "2.15",
+   "django_classifiers": [
+    "3.0",
+    "3.1",
+    "3.2"
+   ],
+   "first": "2.15",
+   "latest": "2.15.6",
+   "line": "2.15",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-11-04",
+   "requires_dist": [
+    "Django (<3.3,>=3.0)",
+    "django-modelcluster (<6.0,>=5.2)",
+    "django-taggit (<2.0,>=1.0)",
+    "django-treebeard (!=4.5,<5.0,>=4.2.0)",
+    "djangorestframework (<4.0,>=3.11.1)",
+    "django-filter (<22,>=2.2)",
+    "draftjs-exporter (<3.0,>=2.1.5)",
+    "Pillow (<10.0.0,>=4.0.0)",
+    "beautifulsoup4 (<4.10,>=4.8)",
+    "html5lib (<2,>=0.999)",
+    "Willow (<1.5,>=1.4)",
+    "requests (<3.0,>=2.11.1)",
+    "l18n (>=2018.5)",
+    "xlsxwriter (<4.0,>=1.2.8)",
+    "tablib[xls,xlsx] (>=0.14.0)",
+    "anyascii (>=0.1.5)",
+    "telepath (<1,>=0.1.1)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/wagtail/2.15.6/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.16",
+   "django_classifiers": [
+    "3.2",
+    "4.0"
+   ],
+   "first": "2.16",
+   "latest": "2.16.3",
+   "line": "2.16",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-02-07",
+   "requires_dist": [
+    "Django (<4.1,>=3.2)",
+    "django-modelcluster (<6.0,>=5.2)",
+    "django-taggit (<3.0,>=2.0)",
+    "django-treebeard (<5.0,>=4.5.1)",
+    "djangorestframework (<4.0,>=3.11.1)",
+    "django-filter (<22,>=2.2)",
+    "draftjs-exporter (<3.0,>=2.1.5)",
+    "Pillow (<10.0.0,>=4.0.0)",
+    "beautifulsoup4 (<4.10,>=4.8)",
+    "html5lib (<2,>=0.999)",
+    "Willow (<1.5,>=1.4)",
+    "requests (<3.0,>=2.11.1)",
+    "l18n (>=2018.5)",
+    "xlsxwriter (<4.0,>=1.2.8)",
+    "tablib[xls,xlsx] (>=0.14.0)",
+    "anyascii (>=0.1.5)",
+    "telepath (<1,>=0.1.1)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/wagtail/2.16.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.0",
+   "django_classifiers": [
+    "3.2",
+    "4.0"
+   ],
+   "first": "3.0",
+   "latest": "3.0.3",
+   "line": "3.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-05-16",
+   "requires_dist": [
+    "Django (<4.1,>=3.2)",
+    "django-modelcluster (<7.0,>=6.0)",
+    "django-permissionedforms (<1.0,>=0.1)",
+    "django-taggit (<3.0,>=2.0)",
+    "django-treebeard (<5.0,>=4.5.1)",
+    "djangorestframework (<4.0,>=3.11.1)",
+    "django-filter (<22,>=2.2)",
+    "draftjs-exporter (<3.0,>=2.1.5)",
+    "Pillow (<10.0.0,>=4.0.0)",
+    "beautifulsoup4 (<4.10,>=4.8)",
+    "html5lib (<2,>=0.999)",
+    "Willow (<1.5,>=1.4)",
+    "requests (<3.0,>=2.11.1)",
+    "l18n (>=2018.5)",
+    "xlsxwriter (<4.0,>=1.2.8)",
+    "tablib[xls,xlsx] (>=0.14.0)",
+    "anyascii (>=0.1.5)",
+    "telepath (<1,>=0.1.1)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/wagtail/3.0.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.0",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "4.0",
+   "latest": "4.0.4",
+   "line": "4.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-31",
+   "requires_dist": [
+    "Django (<4.2,>=3.2)",
+    "django-modelcluster (<7.0,>=6.0)",
+    "django-permissionedforms (<1.0,>=0.1)",
+    "django-taggit (<4.0,>=2.0)",
+    "django-treebeard (<5.0,>=4.5.1)",
+    "djangorestframework (<4.0,>=3.11.1)",
+    "django-filter (<23,>=2.2)",
+    "draftjs-exporter (<3.0,>=2.1.5)",
+    "Pillow (<10.0.0,>=4.0.0)",
+    "beautifulsoup4 (<4.12,>=4.8)",
+    "html5lib (<2,>=0.999)",
+    "Willow (<1.5,>=1.4)",
+    "requests (<3.0,>=2.11.1)",
+    "l18n (>=2018.5)",
+    "xlsxwriter (<4.0,>=1.2.8)",
+    "tablib[xls,xlsx] (>=0.14.0)",
+    "anyascii (>=0.1.5)",
+    "telepath (<1,>=0.1.1)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/wagtail/4.0.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.1",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "4.1",
+   "latest": "4.1.9",
+   "line": "4.1",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-11-01",
+   "requires_dist": [
+    "Django (<4.2,>=3.2)",
+    "django-modelcluster (<7.0,>=6.0)",
+    "django-permissionedforms (<1.0,>=0.1)",
+    "django-taggit (<4.0,>=2.0)",
+    "django-treebeard (<5.0,>=4.5.1)",
+    "djangorestframework (<4.0,>=3.11.1)",
+    "django-filter (<23,>=2.2)",
+    "draftjs-exporter (<3.0,>=2.1.5)",
+    "Pillow (<11.0.0,>=6.0.0)",
+    "Willow (<1.7,>=1.4)",
+    "beautifulsoup4 (<4.12,>=4.8)",
+    "html5lib (<2,>=0.999)",
+    "requests (<3.0,>=2.11.1)",
+    "l18n (>=2018.5)",
+    "openpyxl (<4.0,>=3.0.10)",
+    "anyascii (>=0.1.5)",
+    "telepath (<1,>=0.1.1)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/wagtail/4.1.9/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.2",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "4.2",
+   "latest": "4.2.4",
+   "line": "4.2",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-02-06",
+   "requires_dist": [
+    "Django (<4.2,>=3.2)",
+    "django-modelcluster (<7.0,>=6.0)",
+    "django-permissionedforms (<1.0,>=0.1)",
+    "django-taggit (<4.0,>=2.0)",
+    "django-treebeard (<5.0,>=4.5.1)",
+    "djangorestframework (<4.0,>=3.11.1)",
+    "django-filter (<23,>=2.2)",
+    "draftjs-exporter (<3.0,>=2.1.5)",
+    "Pillow (<10.0.0,>=4.0.0)",
+    "beautifulsoup4 (<4.12,>=4.8)",
+    "html5lib (<2,>=0.999)",
+    "Willow (<1.5,>=1.4)",
+    "requests (<3.0,>=2.11.1)",
+    "l18n (>=2018.5)",
+    "openpyxl (<4.0,>=3.0.10)",
+    "anyascii (>=0.1.5)",
+    "telepath (<1,>=0.1.1)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/wagtail/4.2.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.0",
+   "django_classifiers": [
+    "3.2",
+    "4.1",
+    "4.2"
+   ],
+   "first": "5.0",
+   "latest": "5.0.5",
+   "line": "5.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-05-02",
+   "requires_dist": [
+    "Django (<4.3,>=3.2)",
+    "django-modelcluster (<7.0,>=6.0)",
+    "django-permissionedforms (<1.0,>=0.1)",
+    "django-taggit (<4.0,>=2.0)",
+    "django-treebeard (<5.0,>=4.5.1)",
+    "djangorestframework (<4.0,>=3.11.1)",
+    "django-filter (<23,>=2.2)",
+    "draftjs-exporter (<3.0,>=2.1.5)",
+    "Pillow (<11.0.0,>=9.1.0)",
+    "Willow (<1.7,>=1.5)",
+    "beautifulsoup4 (<4.12,>=4.8)",
+    "html5lib (<2,>=0.999)",
+    "requests (<3.0,>=2.11.1)",
+    "l18n (>=2018.5)",
+    "openpyxl (<4.0,>=3.0.10)",
+    "anyascii (>=0.1.5)",
+    "telepath (<1,>=0.1.1)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/wagtail/5.0.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.1",
+   "django_classifiers": [
+    "3.2",
+    "4.1",
+    "4.2"
+   ],
+   "first": "5.1",
+   "latest": "5.1.3",
+   "line": "5.1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-08-01",
+   "requires_dist": [
+    "Django (<4.3,>=3.2)",
+    "django-modelcluster (<7.0,>=6.0)",
+    "django-permissionedforms (<1.0,>=0.1)",
+    "django-taggit (<5.0,>=2.0)",
+    "django-treebeard (<5.0,>=4.5.1)",
+    "djangorestframework (<4.0,>=3.11.1)",
+    "django-filter (<24,>=2.2)",
+    "draftjs-exporter (<3.0,>=2.1.5)",
+    "Pillow (<11.0.0,>=9.1.0)",
+    "beautifulsoup4 (<4.12,>=4.8)",
+    "html5lib (<2,>=0.999)",
+    "Willow[heif] (<1.7,>=1.6.2)",
+    "requests (<3.0,>=2.11.1)",
+    "l18n (>=2018.5)",
+    "openpyxl (<4.0,>=3.0.10)",
+    "anyascii (>=0.1.5)",
+    "telepath (<1,>=0.1.1)"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/wagtail/5.1.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.2",
+   "django_classifiers": [
+    "3.2",
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "first": "5.2",
+   "latest": "5.2.8",
+   "line": "5.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-11-01",
+   "requires_dist": [
+    "Django<5.1,>=3.2",
+    "django-modelcluster<7.0,>=6.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<5.0,>=2.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.11.1",
+    "django-filter<24,>=23.3",
+    "draftjs-exporter<3.0,>=2.1.5",
+    "Pillow<11.0.0,>=9.1.0",
+    "beautifulsoup4<4.12,>=4.8",
+    "html5lib<2,>=0.999",
+    "Willow[heif]<1.7,>=1.6.2",
+    "requests<3.0,>=2.11.1",
+    "l18n>=2018.5",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/wagtail/5.2.8/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.0",
+   "django_classifiers": [
+    "4.2",
+    "5.0"
+   ],
+   "first": "6.0",
+   "latest": "6.0.6",
+   "line": "6.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-02-07",
+   "requires_dist": [
+    "Django<6.0,>=4.2",
+    "django-modelcluster<7.0,>=6.2.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<5.1,>=4.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.11.1",
+    "django-filter<24,>=23.3",
+    "draftjs-exporter<6.0,>=2.1.5",
+    "Pillow<11.0.0,>=9.1.0",
+    "beautifulsoup4<4.13,>=4.8",
+    "html5lib<2,>=0.999",
+    "Willow[heif]<2,>=1.6.2",
+    "requests<3.0,>=2.11.1",
+    "l18n>=2018.5",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/wagtail/6.0.6/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.1",
+   "django_classifiers": [
+    "4.2",
+    "5.0"
+   ],
+   "first": "6.1",
+   "latest": "6.1.3",
+   "line": "6.1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-05-01",
+   "requires_dist": [
+    "Django<6.0,>=4.2",
+    "django-modelcluster<7.0,>=6.2.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<5.1,>=4.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.15.1",
+    "django-filter<25,>=23.3",
+    "draftjs-exporter<6.0,>=2.1.5",
+    "Pillow<11.0.0,>=9.1.0",
+    "beautifulsoup4<4.13,>=4.8",
+    "Willow[heif]<2,>=1.8.0",
+    "requests<3.0,>=2.11.1",
+    "l18n>=2018.5",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/wagtail/6.1.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.2",
+   "django_classifiers": [
+    "4.2",
+    "5.0"
+   ],
+   "first": "6.2",
+   "latest": "6.2.4",
+   "line": "6.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-08-01",
+   "requires_dist": [
+    "Django<5.2,>=4.2",
+    "django-modelcluster<7.0,>=6.2.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<5.1,>=5.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.15.1",
+    "django-filter<25,>=23.3",
+    "draftjs_exporter<6.0,>=2.1.5",
+    "Pillow<11.0.0,>=9.1.0",
+    "beautifulsoup4<4.13,>=4.8",
+    "Willow[heif]<2,>=1.8.0",
+    "requests<3.0,>=2.11.1",
+    "l18n>=2018.5",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/wagtail/6.2.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.3",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1"
+   ],
+   "first": "6.3",
+   "latest": "6.3.8",
+   "line": "6.3",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-11-01",
+   "requires_dist": [
+    "Django<6.0,>=4.2",
+    "django-modelcluster<7.0,>=6.2.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<6.2,>=5.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.15.1",
+    "django-filter>=23.3",
+    "draftjs_exporter<6.0,>=2.1.5",
+    "Pillow>=9.1.0",
+    "beautifulsoup4<4.13,>=4.8",
+    "Willow[heif]<2,>=1.11.0",
+    "requests<3.0,>=2.11.1",
+    "l18n>=2018.5",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/wagtail/6.3.8/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.4",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1"
+   ],
+   "first": "6.4",
+   "latest": "6.4.2",
+   "line": "6.4",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-02-03",
+   "requires_dist": [
+    "Django<6.0,>=4.2",
+    "django-modelcluster<7.0,>=6.2.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<7,>=5.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.15.1",
+    "django-filter>=23.3",
+    "draftjs_exporter<6.0,>=2.1.5",
+    "Pillow<12.0.0,>=9.1.0",
+    "beautifulsoup4<5,>=4.8",
+    "Willow[heif]<2,>=1.10.0",
+    "requests<3.0,>=2.11.1",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1",
+    "django-tasks<0.7,>=0.6.1"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/wagtail/6.4.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7.0",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "7.0",
+   "latest": "7.0.10",
+   "line": "7.0",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-05-06",
+   "requires_dist": [
+    "Django>=4.2",
+    "django-modelcluster<7.0,>=6.2.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<7,>=5.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.15.1",
+    "django-filter>=23.3",
+    "draftjs_exporter<6.0,>=2.1.5",
+    "Pillow>=9.1.0",
+    "beautifulsoup4<5,>=4.8",
+    "Willow[heif]<2,>=1.11.0",
+    "requests<3.0,>=2.11.1",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1",
+    "django-tasks<0.8,>=0.7"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/wagtail/7.0.10/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7.1",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "7.1",
+   "latest": "7.1.3",
+   "line": "7.1",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-08-04",
+   "requires_dist": [
+    "Django>=4.2",
+    "django-modelcluster<7.0,>=6.2.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<7,>=5.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.15.1",
+    "django-filter>=23.3",
+    "draftjs_exporter<6.0,>=2.1.5",
+    "Pillow<12.0.0,>=9.1.0",
+    "beautifulsoup4<5,>=4.8",
+    "Willow[heif]<2,>=1.11.0",
+    "requests<3.0,>=2.11.1",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1",
+    "django-tasks<0.9,>=0.8"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/wagtail/7.1.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7.2",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "7.2",
+   "latest": "7.2.3",
+   "line": "7.2",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-05",
+   "requires_dist": [
+    "Django>=4.2",
+    "django-modelcluster<7.0,>=6.2.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<7,>=5.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.15.1",
+    "django-filter>=23.3",
+    "draftjs_exporter<6.0,>=2.1.5",
+    "Pillow>=9.1.0",
+    "beautifulsoup4<5,>=4.8",
+    "Willow[heif]<2,>=1.11.0",
+    "requests<3.0,>=2.11.1",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1",
+    "django-tasks<0.10,>=0.8",
+    "modelsearch<1.2,>=1.1"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/wagtail/7.2.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7.3",
+   "django_classifiers": [
+    "4.2",
+    "5.2",
+    "6.0"
+   ],
+   "first": "7.3",
+   "latest": "7.3.4",
+   "line": "7.3",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-03",
+   "requires_dist": [
+    "Django>=4.2",
+    "django-modelcluster<7.0,>=6.4.1",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<7,>=5.0",
+    "django-treebeard<5.0,>=4.5.1",
+    "djangorestframework<4.0,>=3.15.1",
+    "django-filter>=23.3",
+    "draftjs_exporter<6.0,>=2.1.5",
+    "Pillow>=9.1.0",
+    "beautifulsoup4<5,>=4.8",
+    "Willow[heif]<2,>=1.11.0",
+    "requests<3.0,>=2.11.1",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1",
+    "django-tasks<0.13,>=0.9",
+    "modelsearch<1.3,>=1.1"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/wagtail/7.3.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7.4",
+   "django_classifiers": [
+    "5.2",
+    "6.0"
+   ],
+   "first": "7.4",
+   "latest": "7.4.4",
+   "line": "7.4",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-05-05",
+   "requires_dist": [
+    "Django>=5.2",
+    "django-modelcluster<7.0,>=6.5",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<7,>=5.0",
+    "django-treebeard<6.0,>=4.8",
+    "djangorestframework<4.0,>=3.15.1",
+    "django-filter>=23.3",
+    "draftjs_exporter<6.0,>=2.1.5",
+    "Pillow>=9.1.0",
+    "beautifulsoup4<5,>=4.13.3",
+    "Willow[heif]<2,>=1.11.0",
+    "requests<3.0,>=2.11.1",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1",
+    "django-tasks<0.13,>=0.9",
+    "modelsearch<1.4,>=1.3"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/wagtail/7.4.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "8.0",
+   "django_classifiers": [
+    "5.2",
+    "6.0",
+    "6.1"
+   ],
+   "first": "8.0",
+   "latest": "8.0.1",
+   "line": "8.0",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-08-25",
+   "requires_dist": [
+    "Django>=5.2",
+    "django-modelcluster<7.0,>=6.5",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<7,>=5.0",
+    "django-treebeard<6.0,>=4.8",
+    "djangorestframework<4.0,>=3.18.0",
+    "django-ninja<2.0,>=1.6.3",
+    "pydantic<3,>=2",
+    "django-filter>=23.3",
+    "draftjs_exporter<8.0,>=7.1.0",
+    "Pillow>=9.1.0",
+    "beautifulsoup4<5,>=4.13.3",
+    "Willow[heif]<2,>=1.11.0",
+    "requests<3.0,>=2.11.1",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1",
+    "django-tasks<0.13,>=0.9",
+    "modelsearch<1.4,>=1.3.2",
+    "swapper<2,>=1.4"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/wagtail/8.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "8.1",
+   "django_classifiers": [
+    "5.2",
+    "6.0",
+    "6.1"
+   ],
+   "first": "8.1",
+   "latest": "8.1",
+   "line": "8.1",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-11-02",
+   "requires_dist": [
+    "Django>=5.2",
+    "django-modelcluster<7.0,>=6.5",
+    "django-permissionedforms<1.0,>=0.1",
+    "django-taggit<7,>=5.0",
+    "django-treebeard<6.0,>=4.8",
+    "djangorestframework<4.0,>=3.18.0",
+    "django-ninja<2.0,>=1.6.3",
+    "pydantic<3,>=2",
+    "django-filter>=23.3",
+    "draftjs_exporter<8.0,>=7.3.0",
+    "Pillow>=9.1.0",
+    "beautifulsoup4<5,>=4.13.3",
+    "Willow[heif]<2,>=1.11.0",
+    "requests<3.0,>=2.11.1",
+    "openpyxl<4.0,>=3.0.10",
+    "anyascii>=0.1.5",
+    "telepath<1,>=0.3.1",
+    "laces<0.2,>=0.1",
+    "django-tasks<0.13,>=0.9",
+    "modelsearch<1.4,>=1.3.2",
+    "swapper<2,>=1.4"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/wagtail/8.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/wagtail/",
+ "retrieved": "2026-12-01T19:17:28+00:00",
+ "source": "https://pypi.org/pypi/wagtail/json"
+}
