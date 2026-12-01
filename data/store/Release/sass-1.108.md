@@ -1,9 +1,9 @@
 ---
 type: Release
-cycle: "1"
+cycle: "1.108"
 latest: 1.108.2
 lts: false
-name: sass-1
+name: sass-1.108
 product: sass
 registry_source: https://www.npmjs.com/package/sass/v/1.108.2
 COMPATIBLE_WITH:
@@ -37,4 +37,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-Dart Sass (sass) 1, latest patch 1.108.2.
+Dart Sass (sass) 1.108, latest patch 1.108.2.

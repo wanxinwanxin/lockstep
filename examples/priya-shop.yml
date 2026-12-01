@@ -1,0 +1,18 @@
+# Priya's shop: a Django + Celery backend with a webpack/node-sass frontend build,
+# deployed in 2020 on an Ubuntu 20.04 VM with Python and PostgreSQL from apt.
+name: priya-shop
+description: Django 3.2 shop on Ubuntu 20.04, set up in 2020 and never upgraded
+source: examples/priya-shop.yml
+components:
+  ubuntu: "20.04"
+  python: {cycle: "3.8", provided_by: os}
+  postgresql: {cycle: "12", provided_by: os}
+  django: "3.2"
+  djangorestframework: "3.12"
+  celery: "5.0"
+  pillow: "8.4"
+  psycopg2-binary: "2.8"
+  gunicorn: "20.0"
+  nodejs: "14"
+  webpack: "4"
+  node-sass: "4"
