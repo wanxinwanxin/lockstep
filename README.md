@@ -136,7 +136,27 @@ Try it on your own project (a directory, or any public GitHub repo at a ref):
 
 `scan --save`, `plan --save` and `done` write to the store in `data/store` (that is the point: plans and progress
 persist). To keep the committed store pristine, copy it first and pass `--store /tmp/my-store`.
-Scanning a GitHub repo needs the network (the GitHub API); everything else runs offline.
+Scanning a GitHub repo needs the network (the GitHub API, 60 requests an hour without a token; set `GITHUB_TOKEN` for
+more); everything else runs offline.
+
+### Try it on other repos
+
+Six real repos from 2020–21 that were not used to build Lockstep, scanned the way you would scan yours. Each row is
+the real result of `lockstep scan <repo> --save` and `lockstep plan <name> --until 2027-12-01`, on a copy of the store.
+
+| Repo, as of | What the scan reads | The plan |
+|---|---|---|
+| **Flask:** `CTFd/CTFd@2.5.0` (June 2020) | Python 3.7 (an Alpine image, so the OS is not checked), Flask 1.1, SQLAlchemy 1.3, Gunicorn 19.10, redis-py 3.3, MariaDB 10.4, webpack 4, node-sass 4. `requests>=2.20.0` is flagged as a range | 11 deploys, under 1 s. Python stops at 3.8 on the way to 3.12, because no redis-py release declares both 3.7 and 3.12: redis-py moves 5.0 → 6.1 in between. node-sass is replaced by Dart Sass |
+| **FastAPI:** `Netflix/dispatch@v20200702` (July 2020) | Python 3.8 on Debian 10 (`python:3.8-buster`), Node.js 12 (`.nvmrc`), TypeScript 3 and ESLint 6 from the Vue frontend. FastAPI, SQLAlchemy, Uvicorn and four more are unpinned, so they are listed and left out | 5 deploys, 1 s: Debian 10 → 11 → 12 (one release at a time), Node.js 12 → 24, ESLint 6 → 10, Python 3.8 → 3.12 |
+| **Django + Celery:** `PostHog/posthog@1.10.0` (July 2020) | 15 components: Python 3.8 (from `production.Dockerfile`), Django 3.0, Celery 4.4, DRF 3.11, NumPy 1.18, pandas 1.0, psycopg2-binary 2.8, webpack 4, … | 33 deploys, 15 s. Django one feature release at a time, DRF through the 3.15.1 bridge, and pandas reaches 2.3 before NumPy 2.0 (pandas before 2.2.2 breaks on NumPy 2's ABI). Too big for the shortest-plan search, so a faster search found it, and the plan says so |
+| **Express:** `sahat/hackathon-starter@6.0.0` (January 2020) | Node.js 12 (`node:12-slim`), Express 4, node-sass 4, ESLint 6. The `mongo:3.6` image is outside the catalog, and the scan says so | 3 deploys: replace node-sass with Dart Sass first (node-sass 4 runs on Node.js 14 at most), then Node.js 12 → 24, then ESLint 6 → 10. Express 4 stays |
+| **Ranges:** `wger-project/wger@2.0` (May 2021) | `Django~=3.1.8` pins the 3.1 line. `pillow~=8.2`, `djangorestframework~=3.12` and `django-cors-headers>=3.0` are ranges: each is flagged, and the oldest version it allows is assumed. Python 3.8 and Node.js 10 come from Ubuntu 20.04's apt (`python3-pip`, `nodejs`) | 24 deploys, 15 s. Each Ubuntu upgrade (20.04 → 22.04 → 24.04) carries Python and Node.js with it. One TEST step: django-storages 1.14 doesn't declare Django 5.2, as in bakerydemo. Found by the faster search |
+| **Poetry:** `nsidnev/fastapi-realworld-example-app@9f1be60d9e` (February 2021) | `pyproject.toml` caret ranges, settled by `poetry.lock` (`pydantic = "^1.6"` is locked at 1.7.3); Python 3.8, PostgreSQL 11 | 6 deploys, under 1 s: FastAPI 0.61 → 0.124, Uvicorn 0.13 → 0.33, pydantic 1.7 → 2.10, psycopg2-binary 2.8.6 → 2.9.10, then Python 3.8 → 3.12 and PostgreSQL 11 → 16 |
+
+What the scanner can't use, it names in one line instead of guessing: a range or an unpinned package (a committed
+`poetry.lock`, `Pipfile.lock`, `package-lock.json` or `yarn.lock` settles it), an image or a base OS outside the
+catalog, and other ecosystems. `neo4j/neo4j-java-driver@5.0` gives *"bundle/pom.xml: Java (Maven) is outside the
+catalog … not read"* and saves nothing. A repo that doesn't exist, or GitHub's rate limit, is one line too.
 
 Query the same store with Cypher, from Python (`lockstep query`) or with the Relate CLI:
 
@@ -245,8 +265,10 @@ Add a product by adding a few lines to [`data/catalog.yml`](data/catalog.yml).
 The tests cover graph facts, the `why` query, the scanner, saving a plan and marking steps done, and an MCP round trip.
 For all three example stacks they also re-check every intermediate stack of the plan with an independent Cypher query
 against the store; any pair resting on an `UNDECLARED` edge must be flagged by the step that introduces it. A
-regression test pins the DRF 3.15.1 bridge. If Node.js is installed, they run the browser planner parity check too
-(16 tests in all). Tests work on a scratch copy of the store, so your own scans and `done` marks don't affect them.
+regression test pins the DRF 3.15.1 bridge. Others pin the NumPy 2 fact, the faster-search fallback, and the shapes
+real repos threw at the scanner (hashes, ranges, lock files, apt-installed Python, named Dockerfiles). If Node.js is
+installed, they run the browser planner parity check too, on the three examples and on the PostHog and wger stacks
+(20 tests in all). Tests work on a scratch copy of the store, so your own scans and `done` marks don't affect them.
 
 ## Where the data lives
 
@@ -254,8 +276,9 @@ regression test pins the DRF 3.15.1 bridge. If Node.js is installed, they run th
   `Step/` hold one file per node. `.relate/` holds Relate's manifest, schema and write-ahead log. Open it with
   `relate -d data/store`, or with `relate.connect("data/store")` in Python.
 - `data/raw/`: the cited extracts of every public API response the graph is built from, with retrieval timestamps.
-- `data/curated/`: the two facts that registries get wrong, each with its source: node-sass's real Node.js support matrix
-  (from its README) and webpack 4's Node.js 16 ceiling (from webpack issue #14532).
+- `data/curated/`: the three facts that registries get wrong, each with its source: node-sass's real Node.js support
+  matrix (from its README), webpack 4's Node.js 16 ceiling (from webpack issue #14532), and NumPy 2's ABI break for
+  pandas before 2.2.2, Matplotlib before 3.8.4 and scikit-learn before 1.4.2 (from numpy/numpy#26191).
 - `data/catalog.yml`: which products the graph covers.
 - `examples/`: the three example stacks. `priya-shop` is an illustrative 2020 VM deployment. The other two were scanned
   from real public repos as they were in 2020 and 2021: `testdrivenio/django-on-docker@19554beaf1` and
@@ -268,7 +291,7 @@ regression test pins the DRF 3.15.1 bridge. If Node.js is installed, they run th
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. The [agent eval](experiments/agent-eval/RESULTS.md) runs it on five real 2020–21 repos, including one where the honest answer is "test this pair". 16 tests. |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. The [agent eval](experiments/agent-eval/RESULTS.md) runs it on five real 2020–21 repos, including one where the honest answer is "test this pair"; [six more](#try-it-on-other-repos) were scanned and planned cold. 20 tests. |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Measured: with Lockstep, Claude Code made 5 of 6 safe plans against 3 of 6, with 0 broken intermediate stacks against 1, for half the cost ([results](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Clone, `pip install -e .`, and run: no keys, no network, the store is in the repo. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |
@@ -316,6 +339,10 @@ regression test pins the DRF 3.15.1 bridge. If Node.js is installed, they run th
    requirements allow a newer release that its classifiers don't declare. Each step that relies on one is marked
    **TEST**, and the plan says which pair to test, or which package to replace.
 7. Products that share no edges (the Python server and the Node.js frontend build) are planned as separate tracks.
+   When the exact search runs out of its budget (stacks with a dozen libraries that can move in any order), a weighted
+   search (A* with the heuristic counted three, then eight times) finds a plan. Lockstep and TEST moves are weighted
+   the same, so it still avoids them, and the plan says a shorter one may exist. `UNDECLARED` edges are used only
+   between the products the end state needs them for.
 8. Each step is explained by replaying the plan: if this release had stayed, which later step would have broken which
    edge? And for a library that stops short of its newest release: which edge rules out the next one?
 9. `--save` writes the plan into the graph as `Step` nodes. `lockstep done` marks a step done (in order, unless
