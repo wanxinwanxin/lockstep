@@ -1,16 +1,691 @@
 {
  "cycles": [
   {
-   "cycle": "1",
+   "cycle": "1.32",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.32.0",
+   "latest": "1.32.13",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.32.13"
+  },
+  {
+   "cycle": "1.33",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.33.0",
+   "latest": "1.33.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.33.0"
+  },
+  {
+   "cycle": "1.34",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.34.0",
+   "latest": "1.34.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.34.1"
+  },
+  {
+   "cycle": "1.35",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.35.0",
+   "latest": "1.35.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.35.2"
+  },
+  {
+   "cycle": "1.36",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.36.0",
+   "latest": "1.36.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.36.0"
+  },
+  {
+   "cycle": "1.37",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.37.0",
+   "latest": "1.37.5",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.37.5"
+  },
+  {
+   "cycle": "1.38",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.38.0",
+   "latest": "1.38.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.38.2"
+  },
+  {
+   "cycle": "1.39",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.39.0",
+   "latest": "1.39.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.39.2"
+  },
+  {
+   "cycle": "1.40",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.40.0",
+   "latest": "1.40.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.40.1"
+  },
+  {
+   "cycle": "1.41",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.41.0",
+   "latest": "1.41.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.41.1"
+  },
+  {
+   "cycle": "1.42",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.42.0",
+   "latest": "1.42.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.42.1"
+  },
+  {
+   "cycle": "1.43",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.43.2",
+   "latest": "1.43.5",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.43.5"
+  },
+  {
+   "cycle": "1.44",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.44.0",
+   "latest": "1.44.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.44.0"
+  },
+  {
+   "cycle": "1.45",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.45.0",
+   "latest": "1.45.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.45.2"
+  },
+  {
+   "cycle": "1.46",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.46.0",
+   "latest": "1.46.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.46.0"
+  },
+  {
+   "cycle": "1.47",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.47.0",
+   "latest": "1.47.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.47.0"
+  },
+  {
+   "cycle": "1.48",
+   "deprecated": null,
+   "engines_node": ">=8.9.0",
+   "first": "1.48.0",
+   "latest": "1.48.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.48.0"
+  },
+  {
+   "cycle": "1.49",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.49.0",
+   "latest": "1.49.11",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.49.11"
+  },
+  {
+   "cycle": "1.50",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.50.0",
+   "latest": "1.50.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.50.1"
+  },
+  {
+   "cycle": "1.51",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.51.0",
+   "latest": "1.51.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.51.0"
+  },
+  {
+   "cycle": "1.52",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.52.0",
+   "latest": "1.52.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.52.3"
+  },
+  {
+   "cycle": "1.53",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.53.0",
+   "latest": "1.53.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.53.0"
+  },
+  {
+   "cycle": "1.54",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.54.0",
+   "latest": "1.54.9",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.54.9"
+  },
+  {
+   "cycle": "1.55",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.55.0",
+   "latest": "1.55.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.55.0"
+  },
+  {
+   "cycle": "1.56",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.56.0",
+   "latest": "1.56.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.56.2"
+  },
+  {
+   "cycle": "1.57",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.57.0",
+   "latest": "1.57.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.57.1"
+  },
+  {
+   "cycle": "1.58",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.58.0",
+   "latest": "1.58.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.58.3"
+  },
+  {
+   "cycle": "1.59",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.59.0",
+   "latest": "1.59.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.59.3"
+  },
+  {
+   "cycle": "1.60",
+   "deprecated": null,
+   "engines_node": ">=12.0.0",
+   "first": "1.60.0",
+   "latest": "1.60.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.60.0"
+  },
+  {
+   "cycle": "1.61",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.61.0",
+   "latest": "1.61.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.61.0"
+  },
+  {
+   "cycle": "1.62",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.62.0",
+   "latest": "1.62.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.62.1"
+  },
+  {
+   "cycle": "1.63",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.63.0",
+   "latest": "1.63.6",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.63.6"
+  },
+  {
+   "cycle": "1.64",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.64.0",
+   "latest": "1.64.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.64.2"
+  },
+  {
+   "cycle": "1.65",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.65.0",
+   "latest": "1.65.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.65.1"
+  },
+  {
+   "cycle": "1.66",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.66.0",
+   "latest": "1.66.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.66.1"
+  },
+  {
+   "cycle": "1.67",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.67.0",
+   "latest": "1.67.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.67.0"
+  },
+  {
+   "cycle": "1.68",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.68.0",
+   "latest": "1.68.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.68.0"
+  },
+  {
+   "cycle": "1.69",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.69.0",
+   "latest": "1.69.7",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.69.7"
+  },
+  {
+   "cycle": "1.70",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.70.0",
+   "latest": "1.70.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.70.0"
+  },
+  {
+   "cycle": "1.71",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.71.0",
+   "latest": "1.71.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.71.1"
+  },
+  {
+   "cycle": "1.72",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.72.0",
+   "latest": "1.72.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.72.0"
+  },
+  {
+   "cycle": "1.74",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.74.1",
+   "latest": "1.74.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.74.1"
+  },
+  {
+   "cycle": "1.75",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.75.0",
+   "latest": "1.75.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.75.0"
+  },
+  {
+   "cycle": "1.76",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.76.0",
+   "latest": "1.76.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.76.0"
+  },
+  {
+   "cycle": "1.77",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.77.0",
+   "latest": "1.77.8",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.77.8"
+  },
+  {
+   "cycle": "1.78",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.78.0",
+   "latest": "1.78.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.78.0"
+  },
+  {
+   "cycle": "1.79",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.79.0",
+   "latest": "1.79.6",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.79.6"
+  },
+  {
+   "cycle": "1.80",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.80.0",
+   "latest": "1.80.7",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.80.7"
+  },
+  {
+   "cycle": "1.81",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.81.0",
+   "latest": "1.81.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.81.1"
+  },
+  {
+   "cycle": "1.82",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.82.0",
+   "latest": "1.82.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.82.0"
+  },
+  {
+   "cycle": "1.83",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.83.0",
+   "latest": "1.83.4",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.83.4"
+  },
+  {
+   "cycle": "1.84",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.84.0",
+   "latest": "1.84.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.84.0"
+  },
+  {
+   "cycle": "1.85",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.85.0",
+   "latest": "1.85.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.85.1"
+  },
+  {
+   "cycle": "1.86",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.86.0",
+   "latest": "1.86.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.86.3"
+  },
+  {
+   "cycle": "1.87",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.87.0",
+   "latest": "1.87.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.87.0"
+  },
+  {
+   "cycle": "1.88",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.88.0",
+   "latest": "1.88.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.88.0"
+  },
+  {
+   "cycle": "1.89",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.89.0",
+   "latest": "1.89.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.89.2"
+  },
+  {
+   "cycle": "1.90",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.90.0",
+   "latest": "1.90.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.90.0"
+  },
+  {
+   "cycle": "1.91",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.91.0",
+   "latest": "1.91.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.91.0"
+  },
+  {
+   "cycle": "1.92",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.92.0",
+   "latest": "1.92.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.92.1"
+  },
+  {
+   "cycle": "1.93",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.93.0",
+   "latest": "1.93.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.93.3"
+  },
+  {
+   "cycle": "1.94",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.94.0",
+   "latest": "1.94.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.94.3"
+  },
+  {
+   "cycle": "1.95",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.95.0",
+   "latest": "1.95.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.95.1"
+  },
+  {
+   "cycle": "1.96",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.96.0",
+   "latest": "1.96.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.96.0"
+  },
+  {
+   "cycle": "1.97",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.97.0",
+   "latest": "1.97.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.97.3"
+  },
+  {
+   "cycle": "1.98",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.98.0",
+   "latest": "1.98.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.98.0"
+  },
+  {
+   "cycle": "1.99",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "1.99.0",
+   "latest": "1.99.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.99.0"
+  },
+  {
+   "cycle": "1.100",
    "deprecated": null,
    "engines_node": ">=20.19.0",
-   "first": "1.0.0",
+   "first": "1.100.0",
+   "latest": "1.100.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.100.0"
+  },
+  {
+   "cycle": "1.101",
+   "deprecated": null,
+   "engines_node": ">=20.19.0",
+   "first": "1.101.0",
+   "latest": "1.101.7",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.101.7"
+  },
+  {
+   "cycle": "1.102",
+   "deprecated": null,
+   "engines_node": ">=20.19.0",
+   "first": "1.102.0",
+   "latest": "1.102.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.102.0"
+  },
+  {
+   "cycle": "1.103",
+   "deprecated": null,
+   "engines_node": ">=20.19.0",
+   "first": "1.103.0",
+   "latest": "1.103.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.103.1"
+  },
+  {
+   "cycle": "1.104",
+   "deprecated": null,
+   "engines_node": ">=20.19.0",
+   "first": "1.104.0",
+   "latest": "1.104.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.104.1"
+  },
+  {
+   "cycle": "1.105",
+   "deprecated": null,
+   "engines_node": ">=20.19.0",
+   "first": "1.105.0",
+   "latest": "1.105.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.105.2"
+  },
+  {
+   "cycle": "1.106",
+   "deprecated": null,
+   "engines_node": ">=20.19.0",
+   "first": "1.106.0",
+   "latest": "1.106.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.106.1"
+  },
+  {
+   "cycle": "1.107",
+   "deprecated": null,
+   "engines_node": ">=20.19.0",
+   "first": "1.107.0",
+   "latest": "1.107.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.107.1"
+  },
+  {
+   "cycle": "1.108",
+   "deprecated": null,
+   "engines_node": ">=20.19.0",
+   "first": "1.108.0",
    "latest": "1.108.2",
    "peer": {},
    "source": "https://www.npmjs.com/package/sass/v/1.108.2"
   }
  ],
  "page": "https://www.npmjs.com/package/sass",
- "retrieved": "2026-12-01T18:16:10+00:00",
+ "retrieved": "2026-12-01T18:26:27+00:00",
  "source": "https://registry.npmjs.org/sass"
 }

@@ -1,0 +1,10 @@
+# webpack 4 hashes with MD4 through Node's OpenSSL. Node.js 17 moved to
+# OpenSSL 3, which disables MD4, so webpack 4 builds fail on Node 17 and later
+# with "error:0308010C:digital envelope routines::unsupported". The npm
+# `engines` field (">=6.11.5") does not say so. The webpack maintainers:
+# "We will not update that in webpack 4." (workaround: NODE_OPTIONS=--openssl-legacy-provider)
+product: webpack
+source: https://github.com/webpack/webpack/issues/14532
+evidence: issue-tracker
+compat:
+  "4": ["8", "9", "10", "11", "12", "13", "14", "15", "16"]

@@ -121,7 +121,8 @@ npm:
     requires: [nodejs]
   sass:
     title: Dart Sass (sass)
-    since: "1"
+    cycle: minor
+    since: "1.32"
     requires: [nodejs]
   node-sass:
     title: node-sass

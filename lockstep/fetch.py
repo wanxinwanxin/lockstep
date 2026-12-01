@@ -171,12 +171,12 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
 # npm
 # --------------------------------------------------------------------------
 
-def fetch_npm(package: str, since: str) -> None:
+def fetch_npm(package: str, since: str, cycle: str = "major") -> None:
     url = f"https://registry.npmjs.org/{package}"
     doc = get_json(url, accept="application/vnd.npm.install-v1+json")
     by_major: dict[str, list[tuple[Version, str, dict]]] = {}
     for version, meta in doc["versions"].items():
-        key = _cycle_key(version, "major")
+        key = _cycle_key(version, cycle)
         if key is None or not _ge(key, since):
             continue
         by_major.setdefault(key, []).append((Version(version), version, meta))
@@ -362,7 +362,7 @@ def fetch_all(only: list[str] | None = None) -> None:
     for name, spec in catalog["npm"].items():
         if wanted(name):
             print(f"npm: {name}")
-            fetch_npm(name, spec["since"])
+            fetch_npm(name, spec["since"], spec.get("cycle", "major"))
     if wanted("ubuntu"):
         print("Launchpad: Ubuntu packages")
         fetch_ubuntu_ships(catalog)
