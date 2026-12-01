@@ -37,9 +37,12 @@ def scratch_store(tmp_path):
 def test_graph_facts():
     with G.open_store(read_only=True) as conn:
         req = G.rows(conn, "MATCH (:Release {name: 'django-5.2'})-[r:REQUIRES]->(p:Product) RETURN p.name AS p, r.spec AS spec")
-        assert {r["p"] for r in req} == {"python", "postgresql"}
+        assert {r["p"] for r in req} == {"python", "postgresql", "mysql", "mariadb"}
         ships = G.rows(conn, "MATCH (:Release {name: 'ubuntu-22.04'})-[:SHIPS]->(r) RETURN r.name AS r ORDER BY r")
-        assert [r["r"] for r in ships] == ["nodejs-12", "postgresql-14", "python-3.10"]
+        assert [r["r"] for r in ships] == ["mariadb-10.6", "mysql-8.0", "nodejs-12", "postgresql-14", "python-3.10"]
+        # "Django supports MySQL 8.0.11 and higher" covers the whole 8.0 line
+        ok = G.rows(conn, "MATCH (:Release {name: 'django-5.2'})-[:COMPATIBLE_WITH]->(m:Release {product: 'mysql'}) RETURN collect(m.cycle) AS m")
+        assert "8.0" in ok[0]["m"] and "5.7" not in ok[0]["m"]
         # webpack 4's Node.js ceiling comes from the curated, cited fact, not from npm engines
         ok = G.rows(conn, "MATCH (:Release {name: 'webpack-4'})-[c:COMPATIBLE_WITH]->(n:Release) RETURN max(toInteger(n.cycle)) AS m, collect(DISTINCT c.evidence) AS ev")
         assert ok[0]["m"] == 16 and ok[0]["ev"] == ["issue-tracker"]
