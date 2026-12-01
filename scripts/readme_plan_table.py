@@ -1,4 +1,4 @@
-"""Regenerate the priya-shop plan table in README.md from `lockstep plan --json`, so the two never drift.
+"""Regenerate the priya-shop plan table in docs/planner.md from `lockstep plan --json`, so the two never drift.
 
   .venv/bin/python scripts/readme_plan_table.py
 """
@@ -21,8 +21,8 @@ for st in plan["steps"]:
     summ = st["summary"].replace("Upgrade: ", "").replace("Upgrade the OS: ", "**OS:** ").replace("Replace: ", "Replace ")
     rows.append(f"| {st['n']} | {summ} | {cell} |")
 table = ("| # | Step | Why now (first reason; `lockstep plan -v` shows them all) |\n|---|---|---|\n" + "\n".join(rows) + "\n\n")
-readme = (ROOT / "README.md").read_text()
+readme = (ROOT / "docs" / "planner.md").read_text()
 start = readme.index("| # | Step | Why now")
 end = readme.index("## How the planner works")
-(ROOT / "README.md").write_text(readme[:start] + table + readme[end:])
+(ROOT / "docs" / "planner.md").write_text(readme[:start] + table + readme[end:])
 print(f"{len(plan['steps'])} steps written")
