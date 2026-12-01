@@ -17,7 +17,9 @@ get_pages() {  # GET each path with Django's test client; all must answer 200
   PAGES="$*" $py manage.py shell -c "
 import os, sys
 from django.test import Client
-codes = {p: Client().get(p).status_code for p in os.environ['PAGES'].split()}
+codes = {}
+for page in os.environ['PAGES'].split():  # a loop, not a comprehension: Django < 3.2's shell -c can't see imports there
+    codes[page] = Client().get(page).status_code
 print(codes)
 sys.exit(0 if all(c == 200 for c in codes.values()) else 1)" 2>&1 | tail -3
 }
