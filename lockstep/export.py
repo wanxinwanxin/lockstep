@@ -15,7 +15,7 @@ from . import api
 from . import graph as G
 
 LABELS = ["Product", "Release", "Stack", "Plan", "Step"]
-REL_TYPES = ["RELEASE_OF", "NEXT", "SHIPS", "REQUIRES", "COMPATIBLE_WITH", "REPLACED_BY", "USES",
+REL_TYPES = ["RELEASE_OF", "NEXT", "SHIPS", "REQUIRES", "COMPATIBLE_WITH", "UNDECLARED", "REPLACED_BY", "USES",
              "FOR", "HAS_STEP", "FROM", "MOVES", "BECAUSE", "THEN"]
 
 

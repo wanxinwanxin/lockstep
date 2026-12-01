@@ -41,7 +41,10 @@ HOP_SOURCES = {
     "django": "https://docs.djangoproject.com/en/stable/howto/upgrade-version/",
 }
 LTS_HOP_PRODUCTS = {"django"}
-LOCKSTEP_COST = 1.5
+# Components with lifecycles: the planner fixes a target release for these before searching
+ANCHOR_KINDS = {"os", "runtime", "database", "framework"}
+UNDECLARED_COST = 5.0  # per pair relying on an UNDECLARED edge, in relaxed mode (only when nothing declared reaches the goal)
+LOCKSTEP_COST = 10.0  # high: a lockstep move only when no safe order of single moves exists
 
 
 def _v(s: str) -> Version:
@@ -61,6 +64,7 @@ class Subgraph:
     ship_info: dict[tuple[str, str], dict]
     next_of: dict[str, str]
     replaced: dict[str, dict]
+    undeclared: dict[tuple[str, str], dict] = field(default_factory=dict)
 
     @classmethod
     def load(cls, conn, products: list[str]) -> "Subgraph":
@@ -88,7 +92,8 @@ class Subgraph:
             ships.setdefault(r["os"], {}).setdefault(r["product"], []).append(r["release"])
             ship_info[(r["os"], r["release"])] = r
         next_of = {r["a"]: r["b"] for r in G.rows(conn, G.SUBGRAPH_NEXT, {"products": products})}
-        return cls(releases, by_product, compat, requires, ships, ship_info, next_of, replaced)
+        undeclared = {(r["a"], r["b"]): r for r in G.rows(conn, G.SUBGRAPH_UNDECLARED, {"products": products})}
+        return cls(releases, by_product, compat, requires, ships, ship_info, next_of, replaced, undeclared)
 
 
 @dataclass
@@ -97,6 +102,7 @@ class Step:
     action: str                      # "upgrade" | "os-upgrade" | "replace" | "lockstep"
     moves: list[tuple[str, str]]     # (from release, to release)
     track: str = ""
+    untested: list[tuple[str, str]] = field(default_factory=list)  # pairs relying on UNDECLARED edges
     n_primary: int = 1               # moves[n_primary:] ride along in lockstep
     summary: str = ""
     why: list[str] = field(default_factory=list)
@@ -133,6 +139,19 @@ class Planner:
             raise ValueError(f"releases not in the graph: {', '.join(missing)}")
         # Pairs that already run together in production count as compatible
         self.observed = {(a, b) for a in self.start.values() for b in self.start.values() if a != b}
+        # Relaxed mode also accepts UNDECLARED edges; on only for tracks with no fully declared goal state
+        self.relaxed = False
+        self.need_undeclared = False
+        self.target: dict[str, str] = {}
+        # Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
+        self.partners: dict[str, set[str]] = {}
+        for a, reqs in sub.requires.items():
+            pa = sub.releases[a]["product"] if a in sub.releases else None
+            for q in reqs:
+                if pa:
+                    self.partners.setdefault(pa, set()).add(q)
+                    self.partners.setdefault(q, set()).add(pa)
+        self._fits_memo: dict = {}
         # When no release of a product is supported until the goal date, aim for its longest-supported one
         self.best_eol: dict[str, dt.date] = {}
         self.notes: list[str] = []
@@ -154,7 +173,20 @@ class Planner:
         return self.sub.releases[name]["product"]
 
     def pair_ok(self, a: str, b: str) -> bool:
+        return (a, b) in self.sub.compat or (a, b) in self.observed or (self.relaxed and (a, b) in self.sub.undeclared)
+
+    def declared_ok(self, a: str, b: str) -> bool:
         return (a, b) in self.sub.compat or (a, b) in self.observed
+
+    def undeclared_pairs(self, state: dict[str, str]) -> set[tuple[str, str]]:
+        """Pairs in a state that only an UNDECLARED edge allows."""
+        out = set()
+        for p, a in state.items():
+            for q in self.sub.requires.get(a, {}):
+                b = state.get(q)
+                if b is not None and not self.declared_ok(a, b) and (a, b) in self.sub.undeclared:
+                    out.add((a, b))
+        return out
 
     def broken_edges(self, state: dict[str, str], touched: set[str] | None = None) -> list[tuple[str, str]]:
         """(release, other) pairs whose REQUIRES edge is not met. Only edges touching `touched` if given."""
@@ -206,10 +238,92 @@ class Planner:
                 out.append(p)
         return out
 
+    def anchored(self, p: str) -> bool:
+        rs = self.sub.by_product.get(p)
+        return bool(rs) and self.rel(rs[0])["kind"] in ANCHOR_KINDS
+
     def heuristic(self, state: dict[str, str], products: set[str]) -> int:
+        """Admissible: components that must still move at least once (the OS and what it provides count once)."""
         unmet = self.unmet(state, products)
-        os_group = [p for p in unmet if p in OS_PRODUCTS or self.provided.get(p) == "os"]
-        return len([p for p in unmet if p not in os_group]) + (1 if os_group else 0)
+        os_group = {p for p in unmet if p in OS_PRODUCTS or self.provided.get(p) == "os"}
+        must = {p for p in unmet if p not in os_group}
+        if self.target:
+            for p, t in self.target.items():
+                if p in products and p in state and state[p] != t:
+                    if p in OS_PRODUCTS or self.provided.get(p) == "os":
+                        os_group.add(p)
+                    else:
+                        must.add(p)
+            # A library that cannot run with a target release has to move too
+            for p, a in state.items():
+                if p not in products or p in self.target or p in must:
+                    continue
+                for q, t in self.target.items():
+                    if q in state and ((q in self.sub.requires.get(a, {}) and not self.pair_ok(a, t)) or
+                                       (p in self.sub.requires.get(t, {}) and not self.pair_ok(t, a))):
+                        must.add(p)
+                        break
+        h = len(must) + (1 if os_group else 0) + self._trap_bonus(state, products, must)
+        if self.need_undeclared and not self.undeclared_pairs(state):
+            h += UNDECLARED_COST  # no declared end state exists, so some move must add an undeclared pair
+        return h
+
+    def _trap_bonus(self, state: dict[str, str], products: set[str], must: set[str]) -> float:
+        """Unavoidable lockstep moves still ahead, as extra cost (keeps the heuristic admissible).
+
+        For a product P moving to its target, and a library L that requires P: if no chain of P's allowed
+        moves from its current release to the target has, at every hop, one L release supporting both
+        ends, then L must change in the same deploy as P at some hop: a lockstep costing LOCKSTEP_COST.
+        """
+        if not self.target:
+            return 0.0
+        bonus = 0.0
+        for p, t in self.target.items():
+            if p not in products or p not in state or state[p] == t or p in OS_PRODUCTS or self.provided.get(p) == "os":
+                continue
+            for lib in self.partners.get(p, ()):
+                if lib not in state or lib not in products or self.anchored(lib) or lib in self.sub.replaced:
+                    continue
+                if not self._crossable(p, state[p], t, lib):
+                    bonus += LOCKSTEP_COST - (1 if lib in must else 0)
+        return bonus
+
+    def _crossable(self, p: str, a: str, t: str, lib: str) -> bool:
+        key = ("cross", self.relaxed, p, a, t, lib)
+        hit = self._fits_memo.get(key)
+        if hit is not None:
+            return hit
+        libs = self.sub.by_product.get(lib, [])
+
+        def bridged(x: str, y: str) -> bool:
+            need_x = any(p in self.sub.requires.get(r, {}) for r in libs)
+            if not need_x:
+                return True
+            return any((self.pair_ok(r, x) or p not in self.sub.requires.get(r, {})) and
+                       (self.pair_ok(r, y) or p not in self.sub.requires.get(r, {})) for r in libs)
+
+        rs = self.sub.by_product.get(p, [])
+        seen, todo = {a}, [a]
+        hit = False
+        while todo:
+            x = todo.pop()
+            if x == t:
+                hit = True
+                break
+            later = rs[rs.index(x) + 1:]
+            if p in LTS_HOP_PRODUCTS:
+                hop = []
+                for b in later:
+                    hop.append(b)
+                    if self.rel(b).get("lts"):
+                        break
+                later = hop
+            for y in later:
+                if rs.index(y) <= rs.index(t) and y not in seen and bridged(x, y):
+                    seen.add(y)
+                    todo.append(y)
+        self._fits_memo[key] = hit
+        return hit
 
     def staleness(self, state: dict[str, str]) -> int:
         """Tie-breaker: libraries and tools prefer their newest release; OS, runtimes,
@@ -270,6 +384,9 @@ class Planner:
         if a not in rs:
             return []
         later = rs[rs.index(a) + 1:]
+        t = self.target.get(p) if self.target else None
+        if t in rs:
+            later = [b for b in later if rs.index(b) <= rs.index(t)]
         if p in LTS_HOP_PRODUCTS:
             out = []
             for b in later:
@@ -280,9 +397,22 @@ class Planner:
         return later
 
     def _fits(self, state: dict[str, str], p: str, b: str) -> bool:
-        trial = dict(state)
-        trial[p] = b
-        return not self.broken_edges(trial, {p})
+        """Would release b of product p keep every edge it touches? Memoized on its partners' releases."""
+        partners = tuple(sorted((q, state[q]) for q in self.partners.get(p, ()) if q in state and q != p))
+        key = (self.relaxed, b, partners)
+        hit = self._fits_memo.get(key)
+        if hit is None:
+            hit = True
+            reqs = self.sub.requires.get(b, {})
+            for q, c in partners:
+                if (q in reqs and not self.pair_ok(b, c)) or (p in self.sub.requires.get(c, {}) and not self.pair_ok(c, b)):
+                    hit = False
+                    break
+            self._fits_memo[key] = hit
+        return hit
+
+    def _touched_ok(self, state: dict[str, str], touched: set[str]) -> bool:
+        return all(self._fits(state, p, state[p]) for p in touched if p in state)
 
     def _candidates(self, state: dict[str, str], p: str, a: str) -> list[str]:
         """A few useful targets for bumping p: the newest release that fits now, and the newest overall."""
@@ -345,7 +475,7 @@ class Planner:
                 continue
             if p in OS_PRODUCTS:
                 nxt = self.sub.next_of.get(a)
-                if not nxt:
+                if not nxt or (self.target and p in self.target and a == self.target[p]):
                     continue
                 new = dict(state)
                 new[p] = nxt
@@ -366,14 +496,14 @@ class Planner:
                 if not ok:
                     continue
                 inherent = {self.product(b) for _, b in moved}
-                yield from self._finish("os-upgrade", moved, new, inherent, track)
+                yield from self._finish("os-upgrade", moved, new, inherent, track, state)
                 continue
             if self.provided.get(p) == "os":
                 continue  # moves only with its OS
             for b in self._candidates(state, p, a):
                 new = dict(state)
                 new[p] = b
-                yield from self._finish("upgrade", [(a, b)], new, {p}, track)
+                yield from self._finish("upgrade", [(a, b)], new, {p}, track, state)
             rep = self.sub.replaced.get(p)
             if rep and rep["replacement"] not in state:
                 q = rep["replacement"]
@@ -386,13 +516,13 @@ class Planner:
                     new = dict(state)
                     del new[p]
                     new[q] = b
-                    yield from self._finish("replace", [(a, b)], new, {q}, track | {q})
+                    yield from self._finish("replace", [(a, b)], new, {q}, track | {q}, state)
 
-    def _finish(self, action, moved, new, fixed, track):
+    def _finish(self, action, moved, new, fixed, track, prev):
         if not self.ships_ok(new, track):
             return
-        if not self.broken_edges(new, fixed):
-            yield action, moved, new, 1.0, len(moved)
+        if self._touched_ok(new, fixed):
+            yield action, moved, new, 1.0 + self._undeclared_cost(prev, new), len(moved)
             return
         repaired = self._repair(new, fixed, track)
         if repaired is None:
@@ -400,9 +530,69 @@ class Planner:
         state, extra = repaired
         if self.broken_edges(state):
             return
-        yield ("lockstep" if action == "upgrade" else action), moved + extra, state, 1.0 + LOCKSTEP_COST * len(extra), len(moved)
+        cost = 1.0 + LOCKSTEP_COST * len(extra) + self._undeclared_cost(prev, state)
+        yield ("lockstep" if action == "upgrade" else action), moved + extra, state, cost, len(moved)
+
+    def _undeclared_cost(self, prev: dict[str, str], new: dict[str, str]) -> float:
+        if not self.relaxed or not self.sub.undeclared:
+            return 0.0
+        return UNDECLARED_COST * len(self.undeclared_pairs(new) - self.undeclared_pairs(prev))
 
     # ------------------------------------------------------------------ search
+
+    def goal_feasible(self, start: dict[str, str], track: set[str]) -> bool:
+        return self.goal_target(start, track) is not None
+
+    def goal_target(self, start: dict[str, str], track: set[str]) -> dict[str, str] | None:
+        """An end state for this track that meets the goal under the current edge rules, or None.
+
+        A small constraint search over end states only (no ordering). Lifecycle components prefer the
+        smallest jump, libraries the newest release. It decides whether the plan needs UNDECLARED edges,
+        and its lifecycle choices become the search's targets.
+        """
+        products = sorted(p for p in track if p in start)
+        os_p = self.os_product if self.os_product in products else None
+        os_options = [None]
+        if os_p:
+            rs = self.sub.by_product.get(os_p, [])
+            os_options = [r for r in rs[rs.index(start[os_p]):]] if start[os_p] in rs else [start[os_p]]
+        for os_rel in os_options:
+            domains: dict[str, list[str]] = {}
+            for p in products:
+                if p == os_p:
+                    domains[p] = [os_rel]
+                    continue
+                rs = self.sub.by_product.get(p, [])
+                later = rs[rs.index(start[p]):] if start[p] in rs else [start[p]]
+                if p in self.sub.replaced:
+                    later = self.sub.by_product.get(self.sub.replaced[p]["replacement"], [])
+                if self.provided.get(p) == "os" and os_rel:
+                    later = [r for r in later if r in self.sub.ships.get(os_rel, {}).get(p, [])]
+                trial_os = {os_p: os_rel} if os_p else {}
+                ok = [r for r in later if not self.unmet({**trial_os, **{self.product(r): r}}, {self.product(r)})]
+                # preference order, tried first to last
+                domains[p] = ok if self.anchored(p) else list(reversed(ok))
+            if any(not d for d in domains.values()):
+                continue
+            order = sorted(domains, key=lambda p: (not self.anchored(p), len(domains[p]), p))
+            chosen: dict[str, str] = {}
+            if self._assign(order, domains, chosen):
+                return chosen
+        return None
+
+    def _assign(self, order: list[str], domains: dict[str, list[str]], chosen: dict[str, str]) -> bool:
+        if len(chosen) == len(order):
+            return True
+        p = order[len(chosen)]
+        for r in domains[p]:
+            ok = all(self.pair_ok(r, c) or self.product(c) not in self.sub.requires.get(r, {}) for c in chosen.values()) and \
+                 all(self.pair_ok(c, r) or self.product(r) not in self.sub.requires.get(c, {}) for c in chosen.values())
+            if ok:
+                chosen[p] = r
+                if self._assign(order, domains, chosen):
+                    return True
+                del chosen[p]
+        return False
 
     def _search_track(self, start: dict[str, str], track: set[str], max_states: int):
         key = lambda s: tuple(sorted(s.items()))
@@ -443,11 +633,35 @@ class Planner:
         steps: list[Step] = []
         explored = 0
         problems = []
+        used_relaxed = False
         for track in self.tracks():
             if not self.unmet(state, track):
                 continue
-            chain, n = self._search_track(state, track, max_states)
-            explored += n
+            chain = None
+            strict_goal = None
+            for relaxed in (False, True):
+                if relaxed and not self.sub.undeclared:
+                    break
+                self.relaxed = relaxed
+                goal = self.goal_target(state, track)
+                if not relaxed:
+                    strict_goal = goal
+                if goal is None:
+                    continue
+                self.need_undeclared = relaxed and strict_goal is None
+                # Aim the lifecycle components at the chosen end state; fall back to an open search
+                self.target = {p: r for p, r in goal.items() if self.anchored(p)}
+                chain, n = self._search_track(state, track, max_states)
+                explored += n
+                if chain is None:
+                    self.target = {}
+                    chain, n = self._search_track(state, track, max_states)
+                    explored += n
+                self.target = {}
+                self.need_undeclared = False
+                if chain is not None:
+                    used_relaxed = used_relaxed or relaxed
+                    break
             if chain is None:
                 problems.extend(self._diagnose(state, track))
                 continue
@@ -458,7 +672,16 @@ class Planner:
                 states.append(dict(state))
         plan = Plan(self.stack.name, self.until, self.targets, dict(self.start),
                     state if not problems else None, steps, problems, explored, notes=list(self.notes))
+        self.relaxed = used_relaxed  # explain with the rules the plan was found under
         self._explain(plan, states)
+        untested = [s for s in plan.steps if s.untested]
+        if untested:
+            pairs = sorted({f"{self.exact(a)} with {self.title(b)}" for s in untested for a, b in s.untested})
+            which = (f"Step {untested[0].n} relies" if len(untested) == 1
+                     else f"Steps {', '.join(str(s.n) for s in untested)} rely")
+            plan.notes.append(f"No fully declared plan exists. {which} on {len(pairs)} pair{'s' if len(pairs) > 1 else ''} "
+                              f"no release declares: {'; '.join(pairs)}. Test {'it' if len(untested) == 1 else 'them'}, "
+                              "or replace the package.")
         return plan
 
     def _track_label(self, track: set[str]) -> str:
@@ -490,7 +713,15 @@ class Planner:
         c = self.sub.compat.get((a, b))
         if c:
             return c["evidence"], c["source"]
+        if (a, b) in self.sub.undeclared and (a, b) not in self.observed:
+            return "undeclared", self.sub.undeclared[(a, b)].get("source") or ""
         return "runs today", "your current stack"
+
+    def _safe_line(self, a: str, b: str) -> str:
+        ev, _src = self._edge_text(a, b)
+        if ev == "undeclared":
+            return f"{self.exact(a)} with {self.title(b)}: not declared, but allowed by its requirements (test it)."
+        return f"{self.exact(a)} supports {self.title(b)} ({ev})."
 
     def _explain(self, plan: Plan, states: list[dict]) -> None:
         end = states[-1]
@@ -549,20 +780,25 @@ class Planner:
                 for q, req in self.sub.requires.get(b, {}).items():
                     other = after.get(q)
                     if other:
-                        ev, _src = self._edge_text(b, other)
-                        step.safe.append(f"{self.exact(b)} supports {self.title(other)} ({ev}).")
+                        step.safe.append(self._safe_line(b, other))
                 for q, c in after.items():
                     if q == pb:
                         continue
                     if self.sub.requires.get(c, {}).get(pb):
-                        ev, _src = self._edge_text(c, b)
-                        step.safe.append(f"{self.exact(c)} supports {self.title(b)} ({ev}).")
+                        step.safe.append(self._safe_line(c, b))
                 if step.action == "os-upgrade" and pb in OS_PRODUCTS:
                     for q, rel in after.items():
                         if self.provided.get(q) == "os" and q not in OS_PRODUCTS:
                             info = self.sub.ship_info.get((b, rel))
                             if info:
                                 step.safe.append(f"{self.title(b)} ships {self.title(rel)} ({info['package']}).")
+            for a, b in sorted(self.undeclared_pairs(after) - self.undeclared_pairs(before)):
+                u = self.sub.undeclared[(a, b)]
+                step.untested.append((a, b))
+                step.why.append(f"Test this step: {self.exact(a)} does not declare {self.title(b)} (it declares {u['declared']}), "
+                                f"but its requirements allow it. No declared plan reaches the goal.")
+                step.because.append({"release": b, "reason": f"{self.title(a)} does not declare {self.title(b)}; untested",
+                                     "source": u.get("source") or ""})
             if not step.why:
                 step.why.append("Keeps the later steps compatible.")
             step.why = list(dict.fromkeys(step.why))

@@ -13,6 +13,11 @@ Graph model
 (:Release)-[:COMPATIBLE_WITH {evidence, source}]->(:Release)
                                                the constraint holds for that concrete release
 (:Product)-[:REPLACED_BY {note, source}]->(:Product)
+(:Release)-[:UNDECLARED {declared, source}]->(:Release)
+                                               the release's metadata allows the other release, but its
+                                               classifiers do not declare it (newer than anything declared).
+                                               The planner uses these only when no fully declared plan exists,
+                                               and flags each step that relies on one.
 """
 from __future__ import annotations
 
@@ -59,6 +64,7 @@ class GraphData:
         self.requires: list[dict] = []
         self.compat: list[dict] = []
         self.replaced_by: list[dict] = []
+        self.undeclared: list[dict] = []
 
     def release_name(self, product: str, cycle: str) -> str:
         return f"{product}-{cycle}"
@@ -154,6 +160,38 @@ def _python_compat(c: dict, py: dict) -> tuple[bool, str]:
     if classifiers:
         return cyc in classifiers, "classifier"
     return True, "requires_python"
+
+
+def _python_undeclared(c: dict, py: dict) -> bool:
+    """Not declared by classifiers, but newer than every declared Python and allowed by requires_python
+    (pure-Python releases only: a binary package without a wheel cannot be installed)."""
+    classifiers = c.get("python_classifiers") or []
+    if not classifiers or any(t.startswith("cp3") for t in c.get("wheel_tags", [])):
+        return False
+    if _v(py["cycle"]) <= max(_v(x) for x in classifiers):
+        return False
+    spec = c.get("requires_python")
+    if spec:
+        try:
+            return SpecifierSet(spec.rstrip(", ")).contains(py.get("latest") or f"{py['cycle']}.0", prereleases=True)
+        except InvalidSpecifier:
+            return True
+    return True
+
+
+def _django_undeclared(c: dict, target: dict) -> bool:
+    """Django release newer than every declared one, and allowed by requires_dist."""
+    declared = c.get("django_classifiers") or []
+    if not declared or _v(target["cycle"]) <= max(_v(x) for x in declared):
+        return False
+    for d in c.get("requires_dist") or []:
+        try:
+            req = Requirement(d)
+        except InvalidRequirement:
+            continue
+        if req.name.lower() == "django":
+            return req.specifier.contains(target.get("latest") or f"{target['cycle']}.0", prereleases=True)
+    return True
 
 
 def _req_compat(c: dict, target_product: str, target: dict) -> tuple[bool, str, str] | None:
@@ -253,6 +291,9 @@ def build_graph_data() -> GraphData:
                     if ok:
                         ok_cycles.append(py["cycle"])
                         _add_compat(g, a, py, ev, src)
+                    elif _python_undeclared(c, py):
+                        g.undeclared.append({"from": a["name"], "to": py["name"], "source": src,
+                                             "declared": "Python " + ", ".join(c["python_classifiers"])})
                     evidence = ev if ev != "requires_python" else evidence
                 spec_text = f"Python {_range_text(ok_cycles)}"
                 _add_requires(g, a, "python", spec_text, evidence, src)
@@ -268,6 +309,8 @@ def build_graph_data() -> GraphData:
                     if ok:
                         ok_cycles.append(b["cycle"])
                         _add_compat(g, a, b, evidence, src)
+                    elif other == "django" and _django_undeclared(c, b):
+                        g.undeclared.append({"from": a["name"], "to": b["name"], "source": src, "declared": spec_text})
                 if evidence == "classifier":
                     _add_requires(g, a, other, spec_text, evidence, src)  # "Django 4.2, 5.0, 5.1"
                 elif evidence:
@@ -365,6 +408,10 @@ LOAD_STATEMENTS = [
         UNWIND $rows AS row
         MATCH (a:Release {name: row.from}), (b:Release {name: row.to})
         CREATE (a)-[:COMPATIBLE_WITH {evidence: row.evidence, source: row.source}]->(b)"""),
+    ("undeclared", """
+        UNWIND $rows AS row
+        MATCH (a:Release {name: row.from}), (b:Release {name: row.to})
+        CREATE (a)-[:UNDECLARED {declared: row.declared, source: row.source}]->(b)"""),
     ("replaced_by", """
         UNWIND $rows AS row
         MATCH (a:Product {name: row.from}), (b:Product {name: row.to})
@@ -391,6 +438,7 @@ def load_into(conn, g: GraphData) -> dict[str, int]:
         "requires": g.requires,
         "compat": g.compat,
         "replaced_by": g.replaced_by,
+        "undeclared": g.undeclared,
     }
     counts = {}
     for key, stmt in LOAD_STATEMENTS:

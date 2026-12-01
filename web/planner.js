@@ -5,7 +5,9 @@
 const OS_PRODUCTS = ["ubuntu", "debian"];
 const HOP = new Set(["ubuntu", "debian", "django"]);
 const LTS_HOP_PRODUCTS = new Set(["django"]);
-const LOCKSTEP_COST = 1.5;
+const LOCKSTEP_COST = 10.0; // high: a lockstep move only when no safe order of single moves exists
+const UNDECLARED_COST = 5.0; // per pair relying on an UNDECLARED edge, in relaxed mode
+const ANCHOR_KINDS = new Set(["os", "runtime", "database", "framework"]);
 
 export const SUBGRAPH = {
   replaced: `MATCH (a:Product)-[r:REPLACED_BY]->(b:Product) WHERE a.name IN $products
@@ -21,6 +23,8 @@ export const SUBGRAPH = {
   ships: `MATCH (os:Release)-[s:SHIPS]->(x:Release) WHERE os.product IN $products
           RETURN os.name AS os, x.name AS release, x.product AS product, s.package AS package, s.source AS source`,
   next: `MATCH (a:Release)-[:NEXT]->(b:Release) WHERE a.product IN $products RETURN a.name AS a, b.name AS b`,
+  undeclared: `MATCH (a:Release)-[u:UNDECLARED]->(b:Release) WHERE a.product IN $products AND b.product IN $products
+               RETURN a.name AS a, b.name AS b, u.declared AS declared, u.source AS source`,
 };
 
 export function cmpVersion(a, b) {
@@ -53,7 +57,9 @@ export function loadSubgraph(rows, products) {
   }
   const nextOf = {};
   for (const r of rows(SUBGRAPH.next, { products })) nextOf[r.a] = r.b;
-  return { releases, byProduct, compat, requires, ships, shipInfo, nextOf, replaced };
+  const undeclared = new Map();
+  for (const r of rows(SUBGRAPH.undeclared, { products })) undeclared.set(r.a + "|" + r.b, r);
+  return { releases, byProduct, compat, requires, ships, shipInfo, nextOf, replaced, undeclared };
 }
 
 // Binary heap ordered by [f, staleness, counter]
@@ -103,6 +109,21 @@ export class Planner {
     if (missing.length) throw new Error("releases not in the graph: " + missing.join(", "));
     this.observed = new Set();
     for (const a of Object.values(this.start)) for (const b of Object.values(this.start)) if (a !== b) this.observed.add(a + "|" + b);
+    // Relaxed mode also accepts UNDECLARED edges; on only for tracks with no fully declared goal state
+    this.relaxed = false;
+    this.needUndeclared = false;
+    this.target = {};
+    // Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
+    this.partners = {};
+    for (const [a, reqs] of Object.entries(sub.requires)) {
+      const pa = sub.releases[a] ? sub.releases[a].product : null;
+      if (!pa) continue;
+      for (const q of Object.keys(reqs)) {
+        (this.partners[pa] ||= new Set()).add(q);
+        (this.partners[q] ||= new Set()).add(pa);
+      }
+    }
+    this.fitsMemo = new Map();
     // When no release of a product is supported until the goal date, aim for its longest-supported one
     this.bestEol = {};
     this.notes = [];
@@ -120,7 +141,23 @@ export class Planner {
 
   rel(n) { return this.sub.releases[n]; }
   product(n) { return this.sub.releases[n].product; }
-  pairOk(a, b) { return this.sub.compat.has(a + "|" + b) || this.observed.has(a + "|" + b); }
+  pairOk(a, b) {
+    const k = a + "|" + b;
+    return this.sub.compat.has(k) || this.observed.has(k) || (this.relaxed && this.sub.undeclared.has(k));
+  }
+  declaredOk(a, b) { const k = a + "|" + b; return this.sub.compat.has(k) || this.observed.has(k); }
+  undeclaredPairs(state) {
+    // Pairs in a state that only an UNDECLARED edge allows, as [a, b] sorted like Python tuples
+    const out = new Map();
+    for (const a of Object.values(state)) {
+      for (const q of Object.keys(this.sub.requires[a] || {})) {
+        const b = state[q];
+        if (b !== undefined && !this.declaredOk(a, b) && this.sub.undeclared.has(a + "|" + b)) out.set(a + "|" + b, [a, b]);
+      }
+    }
+    return out;
+  }
+  anchored(p) { const rs = this.sub.byProduct[p]; return !!(rs && rs.length && ANCHOR_KINDS.has(this.rel(rs[0]).kind)); }
 
   brokenEdges(state, touched = null) {
     const out = [];
@@ -171,9 +208,72 @@ export class Planner {
   }
 
   heuristic(state, products) {
+    // Admissible: components that must still move at least once (the OS and what it provides count once)
     const unmet = this.unmet(state, products);
-    const osGroup = unmet.filter((p) => OS_PRODUCTS.includes(p) || this.provided[p] === "os");
-    return unmet.filter((p) => !osGroup.includes(p)).length + (osGroup.length ? 1 : 0);
+    const osGroup = new Set(unmet.filter((p) => OS_PRODUCTS.includes(p) || this.provided[p] === "os"));
+    const must = new Set(unmet.filter((p) => !osGroup.has(p)));
+    const tk = Object.keys(this.target);
+    if (tk.length) {
+      for (const [p, t] of Object.entries(this.target)) {
+        if (products.has(p) && p in state && state[p] !== t) {
+          if (OS_PRODUCTS.includes(p) || this.provided[p] === "os") osGroup.add(p); else must.add(p);
+        }
+      }
+      for (const [p, a] of Object.entries(state)) {
+        if (!products.has(p) || p in this.target || must.has(p)) continue;
+        for (const [q, t] of Object.entries(this.target)) {
+          if (q in state && ((q in (this.sub.requires[a] || {}) && !this.pairOk(a, t)) ||
+                             (p in (this.sub.requires[t] || {}) && !this.pairOk(t, a)))) { must.add(p); break; }
+        }
+      }
+    }
+    let h = must.size + (osGroup.size ? 1 : 0) + this.trapBonus(state, products, must);
+    if (this.needUndeclared && this.undeclaredPairs(state).size === 0) h += UNDECLARED_COST;
+    return h;
+  }
+
+  trapBonus(state, products, must) {
+    // Unavoidable lockstep moves still ahead, as extra cost (keeps the heuristic admissible)
+    if (!Object.keys(this.target).length) return 0;
+    let bonus = 0;
+    for (const [p, t] of Object.entries(this.target)) {
+      if (!products.has(p) || !(p in state) || state[p] === t || OS_PRODUCTS.includes(p) || this.provided[p] === "os") continue;
+      for (const lib of this.partners[p] || []) {
+        if (!(lib in state) || !products.has(lib) || this.anchored(lib) || lib in this.sub.replaced) continue;
+        if (!this.crossable(p, state[p], t, lib)) bonus += LOCKSTEP_COST - (must.has(lib) ? 1 : 0);
+      }
+    }
+    return bonus;
+  }
+
+  crossable(p, a, t, lib) {
+    const key = ["cross", this.relaxed, p, a, t, lib].join("|");
+    const memo = this.fitsMemo.get(key);
+    if (memo !== undefined) return memo;
+    const libs = this.sub.byProduct[lib] || [];
+    const req = (r) => p in (this.sub.requires[r] || {});
+    const bridged = (x, y) => {
+      if (!libs.some(req)) return true;
+      return libs.some((r) => (this.pairOk(r, x) || !req(r)) && (this.pairOk(r, y) || !req(r)));
+    };
+    const rs = this.sub.byProduct[p] || [];
+    const seen = new Set([a]), todo = [a];
+    let hit = false;
+    while (todo.length) {
+      const x = todo.pop();
+      if (x === t) { hit = true; break; }
+      let later = rs.slice(rs.indexOf(x) + 1);
+      if (LTS_HOP_PRODUCTS.has(p)) {
+        const hop = [];
+        for (const b of later) { hop.push(b); if (this.rel(b).lts) break; }
+        later = hop;
+      }
+      for (const y of later) {
+        if (rs.indexOf(y) <= rs.indexOf(t) && !seen.has(y) && bridged(x, y)) { seen.add(y); todo.push(y); }
+      }
+    }
+    this.fitsMemo.set(key, hit);
+    return hit;
   }
 
   staleness(state) {
@@ -220,7 +320,9 @@ export class Planner {
     const rs = this.sub.byProduct[p] || [];
     const i = rs.indexOf(a);
     if (i < 0) return [];
-    const later = rs.slice(i + 1);
+    let later = rs.slice(i + 1);
+    const t = this.target[p];
+    if (t !== undefined && rs.includes(t)) later = later.filter((b) => rs.indexOf(b) <= rs.indexOf(t));
     if (LTS_HOP_PRODUCTS.has(p)) {
       const out = [];
       for (const b of later) { out.push(b); if (this.rel(b).lts) break; }
@@ -230,8 +332,24 @@ export class Planner {
   }
 
   fits(state, p, b) {
-    const trial = { ...state, [p]: b };
-    return this.brokenEdges(trial, new Set([p])).length === 0;
+    // Would release b of product p keep every edge it touches? Memoized on its partners' releases.
+    const partners = [...(this.partners[p] || [])].filter((q) => q in state && q !== p).sort().map((q) => [q, state[q]]);
+    const key = (this.relaxed ? "R" : "S") + "|" + b + "|" + partners.map(([q, c]) => q + "=" + c).join(",");
+    let hit = this.fitsMemo.get(key);
+    if (hit === undefined) {
+      hit = true;
+      const reqs = this.sub.requires[b] || {};
+      for (const [q, c] of partners) {
+        if ((q in reqs && !this.pairOk(b, c)) || (p in (this.sub.requires[c] || {}) && !this.pairOk(c, b))) { hit = false; break; }
+      }
+      this.fitsMemo.set(key, hit);
+    }
+    return hit;
+  }
+
+  touchedOk(state, touched) {
+    for (const p of touched) if (p in state && !this.fits(state, p, state[p])) return false;
+    return true;
   }
 
   candidates(state, p, a) {
@@ -276,14 +394,23 @@ export class Planner {
     return null;
   }
 
-  *finish(action, moved, next, fixed, track) {
+  *finish(action, moved, next, fixed, track, prev) {
     if (!this.shipsOk(next, track)) return;
-    if (!this.brokenEdges(next, fixed).length) { yield [action, moved, next, 1.0, moved.length]; return; }
+    if (this.touchedOk(next, fixed)) { yield [action, moved, next, 1.0 + this.undeclaredCost(prev, next), moved.length]; return; }
     const repaired = this.repair(next, fixed, track);
     if (!repaired) return;
     const [state, extra] = repaired;
     if (this.brokenEdges(state).length) return;
-    yield [action === "upgrade" ? "lockstep" : action, [...moved, ...extra], state, 1.0 + LOCKSTEP_COST * extra.length, moved.length];
+    const cost = 1.0 + LOCKSTEP_COST * extra.length + this.undeclaredCost(prev, state);
+    yield [action === "upgrade" ? "lockstep" : action, [...moved, ...extra], state, cost, moved.length];
+  }
+
+  undeclaredCost(prev, next) {
+    if (!this.relaxed || !this.sub.undeclared.size) return 0;
+    const before = this.undeclaredPairs(prev);
+    let n = 0;
+    for (const k of this.undeclaredPairs(next).keys()) if (!before.has(k)) n++;
+    return UNDECLARED_COST * n;
   }
 
   *moves(state, track) {
@@ -292,7 +419,7 @@ export class Planner {
       if (a === undefined) continue;
       if (OS_PRODUCTS.includes(p)) {
         const nxt = this.sub.nextOf[a];
-        if (!nxt) continue;
+        if (!nxt || (p in this.target && a === this.target[p])) continue;
         const next = { ...state, [p]: nxt };
         const moved = [[a, nxt]];
         const shipped = this.sub.ships[nxt] || {};
@@ -307,11 +434,11 @@ export class Planner {
           }
         }
         if (!ok) continue;
-        yield* this.finish("os-upgrade", moved, next, new Set(moved.map(([, b]) => this.product(b))), track);
+        yield* this.finish("os-upgrade", moved, next, new Set(moved.map(([, b]) => this.product(b))), track, state);
         continue;
       }
       if (this.provided[p] === "os") continue;
-      for (const b of this.candidates(state, p, a)) yield* this.finish("upgrade", [[a, b]], { ...state, [p]: b }, new Set([p]), track);
+      for (const b of this.candidates(state, p, a)) yield* this.finish("upgrade", [[a, b]], { ...state, [p]: b }, new Set([p]), track, state);
       const rep = this.sub.replaced[p];
       if (rep && !(rep.replacement in state)) {
         const q = rep.replacement;
@@ -321,10 +448,57 @@ export class Planner {
         const picks = unique([...(fitting.length ? [fitting[fitting.length - 1]] : []), ...options.slice(-1)]);
         for (const b of picks) {
           const next = { ...state }; delete next[p]; next[q] = b;
-          yield* this.finish("replace", [[a, b]], next, new Set([q]), new Set([...track, q]));
+          yield* this.finish("replace", [[a, b]], next, new Set([q]), new Set([...track, q]), state);
         }
       }
     }
+  }
+
+  goalTarget(start, track) {
+    // An end state for this track that meets the goal under the current edge rules, or null
+    const products = [...track].filter((p) => p in start).sort();
+    const osP = products.includes(this.osProduct) ? this.osProduct : null;
+    let osOptions = [null];
+    if (osP) {
+      const rs = this.sub.byProduct[osP] || [];
+      osOptions = rs.includes(start[osP]) ? rs.slice(rs.indexOf(start[osP])) : [start[osP]];
+    }
+    for (const osRel of osOptions) {
+      const domains = {};
+      for (const p of products) {
+        if (p === osP) { domains[p] = [osRel]; continue; }
+        const rs = this.sub.byProduct[p] || [];
+        let later = rs.includes(start[p]) ? rs.slice(rs.indexOf(start[p])) : [start[p]];
+        if (p in this.sub.replaced) later = this.sub.byProduct[this.sub.replaced[p].replacement] || [];
+        if (this.provided[p] === "os" && osRel) later = later.filter((r) => ((this.sub.ships[osRel] || {})[p] || []).includes(r));
+        const trialOs = osP ? { [osP]: osRel } : {};
+        const ok = later.filter((r) => !this.unmet({ ...trialOs, [this.product(r)]: r }, new Set([this.product(r)])).length);
+        domains[p] = this.anchored(p) ? ok : [...ok].reverse();
+      }
+      if (Object.values(domains).some((d) => !d.length)) continue;
+      const order = Object.keys(domains).sort((x, y) =>
+        (this.anchored(x) ? 0 : 1) - (this.anchored(y) ? 0 : 1) || domains[x].length - domains[y].length || (x < y ? -1 : x > y ? 1 : 0));
+      const chosen = {};
+      if (this.assign(order, domains, chosen)) return chosen;
+    }
+    return null;
+  }
+
+  assign(order, domains, chosen) {
+    const n = Object.keys(chosen).length;
+    if (n === order.length) return true;
+    const p = order[n];
+    for (const r of domains[p]) {
+      const vals = Object.values(chosen);
+      const ok = vals.every((c) => this.pairOk(r, c) || !(this.product(c) in (this.sub.requires[r] || {}))) &&
+                 vals.every((c) => this.pairOk(c, r) || !(this.product(r) in (this.sub.requires[c] || {})));
+      if (ok) {
+        chosen[p] = r;
+        if (this.assign(order, domains, chosen)) return true;
+        delete chosen[p];
+      }
+    }
+    return false;
   }
 
   searchTrack(start, track, maxStates) {
@@ -368,21 +542,50 @@ export class Planner {
     const states = [{ ...state }];
     const steps = [], problems = [];
     let explored = 0;
+    let usedRelaxed = false;
     for (const track of this.tracks()) {
       if (!this.unmet(state, track).length) continue;
-      const [chain, n] = this.searchTrack(state, track, maxStates);
-      explored += n;
+      let chain = null, strictGoal = null;
+      for (const relaxed of [false, true]) {
+        if (relaxed && !this.sub.undeclared.size) break;
+        this.relaxed = relaxed;
+        const goal = this.goalTarget(state, track);
+        if (!relaxed) strictGoal = goal;
+        if (!goal) continue;
+        this.needUndeclared = relaxed && !strictGoal;
+        // Aim the lifecycle components at the chosen end state; fall back to an open search
+        this.target = Object.fromEntries(Object.entries(goal).filter(([p]) => this.anchored(p)));
+        let n;
+        [chain, n] = this.searchTrack(state, track, maxStates);
+        explored += n;
+        if (!chain) {
+          this.target = {};
+          [chain, n] = this.searchTrack(state, track, maxStates);
+          explored += n;
+        }
+        this.target = {};
+        this.needUndeclared = false;
+        if (chain) { usedRelaxed = usedRelaxed || relaxed; break; }
+      }
       if (!chain) { problems.push(...this.diagnose(state, track)); continue; }
       const label = this.osProduct && track.has(this.osProduct) || track.has("python") ? "server" : track.has("nodejs") ? "frontend build" : [...track].sort().join(", ");
       for (const [action, moved, nPrimary, next] of chain) {
-        steps.push({ n: steps.length + 1, action, moves: moved, track: label, nPrimary, why: [], safe: [], because: [] });
+        steps.push({ n: steps.length + 1, action, moves: moved, track: label, nPrimary, why: [], safe: [], because: [], untested: [] });
         state = next;
         states.push({ ...state });
       }
     }
     const plan = { stack: this.stack.name, until: this.until, targets: this.targets, start: { ...this.start },
                    end: problems.length ? null : state, steps, problems, explored, states, notes: [...this.notes] };
+    this.relaxed = usedRelaxed; // explain with the rules the plan was found under
     this.explain(plan, states);
+    const untested = plan.steps.filter((s) => s.untested.length);
+    if (untested.length) {
+      const pairs = [...new Set(untested.flatMap((s) => s.untested.map(([a, b]) => `${this.exact(a)} with ${this.title(b)}`)))].sort();
+      const which = untested.length === 1 ? `Step ${untested[0].n} relies` : `Steps ${untested.map((s) => s.n).join(", ")} rely`;
+      plan.notes.push(`No fully declared plan exists. ${which} on ${pairs.length} pair${pairs.length > 1 ? "s" : ""} ` +
+                      `no release declares: ${pairs.join("; ")}. Test ${untested.length === 1 ? "it" : "them"}, or replace the package.`);
+    }
     return plan;
   }
 
@@ -395,7 +598,17 @@ export class Planner {
     return eol <= this.today ? `${this.title(n)} is past end of life (${eol}).`
       : `${this.title(n)} reaches end of life on ${eol}, before your goal date ${this.until}.`;
   }
-  edgeText(a, b) { const c = this.sub.compat.get(a + "|" + b); return c ? c.evidence : "runs today"; }
+  edgeText(a, b) {
+    const c = this.sub.compat.get(a + "|" + b);
+    if (c) return c.evidence;
+    if (this.sub.undeclared.has(a + "|" + b) && !this.observed.has(a + "|" + b)) return "undeclared";
+    return "runs today";
+  }
+  safeLine(a, b) {
+    const ev = this.edgeText(a, b);
+    if (ev === "undeclared") return `${this.exact(a)} with ${this.title(b)}: not declared, but allowed by its requirements (test it).`;
+    return `${this.exact(a)} supports ${this.title(b)} (${ev}).`;
+  }
 
   explain(plan, states) {
     const end = states[states.length - 1];
@@ -442,11 +655,11 @@ export class Planner {
         const pb = this.product(b);
         for (const q of Object.keys(this.sub.requires[b] || {})) {
           const other = after[q];
-          if (other) step.safe.push(`${this.exact(b)} supports ${this.title(other)} (${this.edgeText(b, other)}).`);
+          if (other) step.safe.push(this.safeLine(b, other));
         }
         for (const [q, c] of Object.entries(after)) {
           if (q === pb) continue;
-          if ((this.sub.requires[c] || {})[pb]) step.safe.push(`${this.exact(c)} supports ${this.title(b)} (${this.edgeText(c, b)}).`);
+          if ((this.sub.requires[c] || {})[pb]) step.safe.push(this.safeLine(c, b));
         }
         if (step.action === "os-upgrade" && OS_PRODUCTS.includes(pb)) {
           for (const [q, rel] of Object.entries(after)) {
@@ -456,6 +669,15 @@ export class Planner {
             }
           }
         }
+      }
+      const pb = this.undeclaredPairs(before);
+      const newPairs = [...this.undeclaredPairs(after).entries()].filter(([k]) => !pb.has(k)).map(([, v]) => v)
+        .sort(([a1, b1], [a2, b2]) => (a1 < a2 ? -1 : a1 > a2 ? 1 : b1 < b2 ? -1 : b1 > b2 ? 1 : 0));
+      for (const [a, b] of newPairs) {
+        const u = this.sub.undeclared.get(a + "|" + b);
+        step.untested.push([a, b]);
+        step.why.push(`Test this step: ${this.exact(a)} does not declare ${this.title(b)} (it declares ${u.declared}), but its requirements allow it. No declared plan reaches the goal.`);
+        step.because.push({ release: b, reason: `${this.title(a)} does not declare ${this.title(b)}; untested`, source: u.source || "" });
       }
       if (!step.why.length) step.why.push("Keeps the later steps compatible.");
       step.why = unique(step.why);

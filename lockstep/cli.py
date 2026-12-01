@@ -180,7 +180,7 @@ def cmd_plan(args) -> None:
         if s["track"] != track:
             track = s["track"]
             print(cyan(f"\n  [{track}]"))
-        tag = yellow("  LOCKSTEP") if s["lockstep"] else ""
+        tag = (yellow("  LOCKSTEP") if s["lockstep"] else "") + (red("  TEST: undeclared pair") if s.get("untested") else "")
         print(f"  {bold(str(s['n']) + '.')} {s['summary']}{tag}")
         for w in s["why"]:
             print(f"      {dim('why:')} {w}")

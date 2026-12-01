@@ -112,7 +112,7 @@ def _save_plan(conn, plan) -> str:
     for s in plan.steps:
         body = "\n".join(["Why now:"] + [f"- {w}" for w in s.why] + ["", "Safe because:"] + [f"- {w}" for w in s.safe])
         steps.append({"n": s.n, "action": s.action, "summary": s.summary, "why": " ".join(s.why), "body": body,
-                      "track": s.track, "lockstep": s.n_primary < len(s.moves),
+                      "track": s.track, "lockstep": s.n_primary < len(s.moves), "untested": bool(s.untested),
                       "moves": [{"from": a, "to": b, "lockstep": i >= s.n_primary} for i, (a, b) in enumerate(s.moves)]})
     conn.execute(G.SAVE_PLAN, {"stack": plan.stack, "name": name, "created": dt.date.today().isoformat(),
                                "goal": goal_text(plan), "until": plan.until.isoformat(), "steps": steps})
@@ -146,7 +146,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
         "problems": p.problems, "notes": p.notes, "saved_as": saved,
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
-                   "lockstep": s.n_primary < len(s.moves),
+                   "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
                    "moves": [{"from": a, "to": b} for a, b in s.moves], "why": s.why, "safe": s.safe,
                    "because": s.because} for s in p.steps],
     }

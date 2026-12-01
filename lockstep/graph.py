@@ -191,6 +191,12 @@ WHERE a.product IN $products
 RETURN a.name AS a, b.name AS b
 """
 
+SUBGRAPH_UNDECLARED = """
+MATCH (a:Release)-[u:UNDECLARED]->(b:Release)
+WHERE a.product IN $products AND b.product IN $products
+RETURN a.name AS a, b.name AS b, u.declared AS declared, u.source AS source
+"""
+
 SUBGRAPH_REPLACED = """
 MATCH (a:Product)-[r:REPLACED_BY]->(b:Product)
 WHERE a.name IN $products
@@ -215,7 +221,7 @@ WITH plan
 UNWIND $steps AS st
 CREATE (plan)-[:HAS_STEP {n: st.n}]->(step:Step {name: $name + '-' + toString(st.n), n: st.n,
         action: st.action, summary: st.summary, why: st.why, status: 'todo', body: st.body,
-        track: st.track, lockstep: st.lockstep})
+        track: st.track, lockstep: st.lockstep, untested: st.untested})
 WITH step, st
 UNWIND st.moves AS mv
 MATCH (f:Release {name: mv.from}), (t:Release {name: mv.to})
