@@ -393,16 +393,14 @@ RETURN p.name AS product, r.spec AS requires, r.evidence AS evidence, r.source A
   ["Which OS ships which Python?", `MATCH (os:Release)-[s:SHIPS]->(py:Release {product: 'python'})
 RETURN os.name AS os, py.cycle AS python, s.package AS package
 ORDER BY os.released`],
-  ["Lockstep pairs in the saved plans", `MATCH (st:Step)-[m:MOVES]->(t:Release)
-WHERE m.lockstep
-RETURN st.name AS step, m.from AS from, t.name AS to, st.summary AS summary`],
+  ["Which DRF release bridges Django 3.2 and 4.2?", `MATCH (:Release {name: 'django-3.2'})<-[:COMPATIBLE_WITH]-(r:Release {product: 'djangorestframework'})
+      -[:COMPATIBLE_WITH]->(:Release {name: 'django-4.2'})
+RETURN r.name AS bridge, r.latest AS latest_patch, r.registry_source AS source`],
   ["Packages with no CPython 3.12 wheel", `MATCH (r:Release)-[req:REQUIRES {evidence: 'wheel'}]->(:Product {name: 'python'})
 WHERE NOT (r)-[:COMPATIBLE_WITH]->(:Release {name: 'python-3.12'})
 RETURN r.name AS release, req.spec AS supports
 ORDER BY release`],
-  ["Lockstep traps in the whole graph", `MATCH (a:Release)-[:NEXT*1..6]->(b:Release)
-WHERE (EXISTS { MATCH (a)-[:NEXT]->(b) })
-   OR (a.lts AND b.lts AND NOT EXISTS { MATCH (a)-[:NEXT*1..6]->(m:Release {lts: true})-[:NEXT*1..6]->(b) })
+  ["Lockstep traps in the whole graph", `MATCH (a:Release)-[:NEXT]->(b:Release)
 MATCH (p:Product {name: a.product})
 MATCH (lib:Product)<-[:RELEASE_OF]-(:Release)-[:REQUIRES]->(p)
 WITH DISTINCT a, b, lib
@@ -411,7 +409,8 @@ WHERE EXISTS { MATCH (lib)<-[:RELEASE_OF]-(:Release)-[:COMPATIBLE_WITH]->(a) }
   AND NOT EXISTS { MATCH (a)<-[:COMPATIBLE_WITH]-(r:Release)-[:COMPATIBLE_WITH]->(b) WHERE r.product = lib.name }
 RETURN a.product AS product, a.cycle AS from, b.cycle AS to, lib.name AS library
 ORDER BY product, from, library`],
-  ["Why is the lockstep step there?", `MATCH (s:Step {lockstep: true})-[b:BECAUSE]->(r:Release)
+  ["Why does priya-shop's DRF step stop at 3.15.1?", `MATCH (s:Step)-[m:MOVES]->(:Release {name: 'djangorestframework-3.15.1'})
+MATCH (s)-[b:BECAUSE]->(r:Release)
 RETURN s.name AS step, r.name AS because_of, b.reason AS reason, b.source AS source`],
   ["Supported today, per product", `MATCH (r:Release)-[:RELEASE_OF]->(p:Product)
 WHERE r.eol IS NOT NULL AND r.eol > date()

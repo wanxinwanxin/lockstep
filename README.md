@@ -3,18 +3,19 @@
 **The upgrade order your stack can actually take, and the Relate graph path that explains every step.**
 
 **Live explorer, with Relate running in your browser tab (WebAssembly, nothing to install): https://wanxinwanxin.github.io/lockstep/**
+· **Demo video (93 s): [`video/demo.mp4`](video/demo.mp4)**
 
-[![The lockstep chart: one column per deploy, one row per component; step 7 moves Django and Django REST framework together](docs/img/chart.png)](https://wanxinwanxin.github.io/lockstep/?step=7)
+[![The plan chart: one column per deploy, one row per component, each column a stack the graph proves compatible](docs/img/chart.png)](https://wanxinwanxin.github.io/lockstep/?step=5)
 
 ```
-$ lockstep why priya-shop django=5.2
+$ lockstep why priya-shop django=5.2                       (source URLs trimmed)
 django-5.2 on stack priya-shop: blocked
-  ✗ needs PostgreSQL 14 and higher; you run PostgreSQL 12   [django-docs]
-      your PostgreSQL comes from the OS: Ubuntu 22.04 is the first release that ships PostgreSQL 14
-  ✗ needs Python 3.10–3.14; you run Python 3.8              [classifier]
-      your Python comes from the OS: Ubuntu 22.04 is the first release that ships Python 3.10
+  ✗ needs PostgreSQL 14 and higher; you run PostgreSQL 12  [django-docs]
+      your PostgreSQL comes from the OS: Ubuntu 22.04 is the first release that ships PostgreSQL 14 (postgresql-14 14.2-1ubuntu1)
+  ✗ needs Python 3.10–3.14; you run Python 3.8  [classifier]
+      your Python comes from the OS: Ubuntu 22.04 is the first release that ships Python 3.10 (python3-defaults 3.10.4-0ubuntu2)
   and moving to it would break:
-  ✗ djangorestframework-3.12 declares Django 2.2–3.1        [classifier]
+  ✗ djangorestframework-3.12 declares Django 2.2, 3.0, 3.1  [classifier]
 ```
 
 ## Use case
@@ -22,25 +23,30 @@ django-5.2 on stack priya-shop: blocked
 An app that went live in 2020 and was never upgraded now runs on releases that are past end of life:
 Ubuntu 20.04, Python 3.8, Django 3.2, PostgreSQL 12, Node.js 14. Its maintainer (or the coding agent
 they hand the job to) wants to get back to supported versions. The hard part is not knowing *what* the
-new versions are. The hard part is the **order**:
+new versions are. The hard part is the **order**, and which releases to pass through:
 
 - Django 5.2 needs Python 3.10+ and PostgreSQL 14+.
-- This server takes Python and PostgreSQL from Ubuntu, and Ubuntu 20.04 ships 3.8 and 12. So the OS has to move first.
-- Ubuntu upgrades go one LTS at a time.
-- Celery 5.0, Gunicorn 20.0 and DRF 3.12 do not declare Python 3.10, and psycopg2-binary 2.8 has no Python 3.10 wheel.
-  So they have to move before the OS does.
-- DRF 3.14 (the newest DRF that still runs on Python 3.8 next to Django 3.2) does not declare Django 4.2, and the DRF
-  releases that do declare Django 4.2 do not declare Django 3.2. Neither can move first, so the two have to change
-  **in lockstep**, in the same deploy.
-- webpack 4 breaks on Node.js 17 and later (its `engines` field doesn't say so; the webpack issue tracker does).
+- This server takes Python and PostgreSQL from Ubuntu, and Ubuntu 20.04 ships 3.8 and 12. So the OS has to move, and
+  Ubuntu upgrades go one LTS at a time.
+- Pillow 8.4, Gunicorn 20.0, Celery 5.0 and psycopg2-binary 2.8 don't declare the new Pythons, so they move first. Each
+  one moves to the newest release that still runs on Python 3.8 *and* on what comes next.
+- Django's own docs recommend going through each feature release, so 3.2 → 4.0 → 4.1 → 4.2 → 5.0 → 5.1 → 5.2.
+- Django REST framework is the subtle one. DRF 3.15.**2** requires Django 4.2+. DRF 3.15.**1** still runs on Django 3.2
+  *and* 4.2, so it is the bridge. Upgrade DRF to "latest" first and the deploy breaks; upgrade Django first and DRF 3.12
+  breaks. Lockstep picks 3.15.1, and says why not 3.15.2.
+- webpack 4 breaks on Node.js 17 and later (its `engines` field doesn't say so; the webpack issue tracker does), and
+  node-sass is deprecated. Both have to go before Node.js moves.
 
 A coding agent asked to "upgrade to supported versions" usually discovers these one failed `pip install` at a time.
-Lockstep answers the question up front. It finds the plan with the fewest deploys in which **every intermediate stack is
-compatible**, and it explains each step with the graph edges that force its position.
+Lockstep answers up front. It finds the plan with the fewest deploys in which **every intermediate stack is compatible**,
+and it explains each step with the graph edges that force it, including why a library stops short of its newest
+release. When no safe order of single upgrades exists, two components must change **in lockstep**, in one deploy (in
+this graph: node-sass across Node.js 17 → 18). The planner finds those too.
 
-The relationships *are* the product. "Supports", "ships", "requires", "next release" and "replaced by" are edges between
-release nodes, from public sources, each edge carrying its evidence and source URL. A "why is this blocked?" answer is a
-path through them. A plan is a walk through stack states that never leaves the compatible part of the graph.
+The relationships *are* the product. "Requires", "compatible with", "ships", "next release" and "replaced by" are edges
+between release nodes, from public sources, each edge carrying its evidence and source URL. A "why is this blocked?"
+answer is a path through them. A plan is a walk through stack states that never leaves the compatible part of the
+graph.
 
 ## How it uses Relate
 
@@ -52,7 +58,7 @@ path through them. A plan is a walk through stack states that never leaves the c
   - You can inspect the store on GitHub without installing anything, e.g. [`data/store/Release/django-3.2.md`](data/store/Release/django-3.2.md).
   - You can review it in a pull request. Correcting a compatibility fact is a one-line PR.
   - A saved plan is also browsable: each step is a node whose `BECAUSE` links point at the releases that force it, e.g.
-    the lockstep step [`data/store/Step/priya-shop-plan-7.md`](data/store/Step/priya-shop-plan-7.md).
+    the DRF bridge step [`data/store/Step/priya-shop-plan-5.md`](data/store/Step/priya-shop-plan-5.md).
   - A directory, unlike `:memory:`, persists. Plans and progress (`lockstep done`) survive between agent sessions.
 - **What the graph models:**
 
@@ -87,7 +93,8 @@ python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Re
 .venv/bin/lockstep plan priya-shop --until 2027-12-01 -v # the safe order, with reasons and evidence
 ```
 
-First result: a 12-step plan with one lockstep step, each step explained (see [the example below](#the-plan-for-priya-shop)).
+First result: a 17-step plan, each step explained (see [the example below](#the-plan-for-priya-shop)).
+`--jump` gives a shorter plan that skips the Django feature releases the Django docs recommend going through.
 
 Try it on your own project (a directory, or any public GitHub repo at a ref):
 
@@ -97,6 +104,10 @@ Try it on your own project (a directory, or any public GitHub repo at a ref):
 .venv/bin/lockstep steps dod
 .venv/bin/lockstep done dod 1        # after step 1 is deployed and tested
 ```
+
+`scan --save`, `plan --save` and `done` write to the store in `data/store` (that is the point: plans and progress
+persist). To keep the committed store pristine, copy it first and pass `--store /tmp/my-store`.
+Scanning a GitHub repo needs the network (the GitHub API); everything else runs offline.
 
 Query the same store with Cypher, from Python (`lockstep query`) or with the Relate CLI:
 
@@ -117,8 +128,8 @@ Open https://wanxinwanxin.github.io/lockstep/ (or serve `web/` locally: `python3
 The page loads Relate's WebAssembly build, loads the graph into it (`web/graph.json`, exported from `data/store` with
 `lockstep export-web`), and then works only with Cypher in the tab:
 
-- the lockstep chart of each saved plan, and for each step its reasons, `BECAUSE` edges and a live query proving the
-  stack after the step is compatible
+- the plan chart of each saved plan (one column per deploy), and for each step its reasons, `BECAUSE` edges and a live
+  query proving the stack after the step is compatible
 - **✎ Edit stack** and **Plan in this tab**: pick your own versions and goal date, and `web/planner.js` plans the stack
   in the browser. It is a port of the Python planner over the same Cypher. `web/test/parity.mjs` (run by `pytest`)
   checks that both give identical plans.
@@ -158,14 +169,12 @@ modeling shortcut, and it is now fixed: `psycopg2` is its own product.
 .venv/bin/lockstep traps     # upgrades anywhere in the graph that force a lockstep deploy
 ```
 
-`traps` runs one Cypher query over the whole graph. For consecutive releases `a → b` of any product (or consecutive LTS
-releases), it finds libraries that have releases supporting `a` and releases supporting `b`, but no single release
-supporting both:
+`traps` runs one Cypher query over the whole graph. For adjacent releases `a → b` of any product, it finds libraries
+that have releases supporting `a` and releases supporting `b`, but no single release supporting both, so crossing from
+`a` to `b` forces that library to change in the same deploy:
 
 ```cypher
-MATCH (a:Release)-[:NEXT*1..6]->(b:Release)
-WHERE (EXISTS { MATCH (a)-[:NEXT]->(b) })
-   OR (a.lts AND b.lts AND NOT EXISTS { MATCH (a)-[:NEXT*1..6]->(m:Release {lts: true})-[:NEXT*1..6]->(b) })
+MATCH (a:Release)-[:NEXT]->(b:Release)
 MATCH (p:Product {name: a.product})
 MATCH (lib:Product)<-[:RELEASE_OF]-(:Release)-[:REQUIRES]->(p)
 WITH DISTINCT a, b, lib
@@ -175,8 +184,16 @@ WHERE EXISTS { MATCH (lib)<-[:RELEASE_OF]-(:Release)-[:COMPATIBLE_WITH]->(a) }
 RETURN a.product AS product, a.cycle AS from, b.cycle AS to, lib.name AS library
 ```
 
-Today it finds Django 3.2 → 4.2 and 4.1 → 4.2 with Django REST framework, and Node.js 17 → 18 with node-sass. The
-explorer's Cypher console has this query and five more as one-click samples.
+With release lines split at patch level (below), it finds one: Node.js 17 → 18 with node-sass. The opposite question,
+which release *bridges* two releases, is a two-hop pattern:
+
+```cypher
+MATCH (:Release {name: 'django-3.2'})<-[:COMPATIBLE_WITH]-(r:Release {product: 'djangorestframework'})
+      -[:COMPATIBLE_WITH]->(:Release {name: 'django-4.2'})
+RETURN r.name, r.latest          // djangorestframework-3.15.1, the only bridge
+```
+
+The explorer's Cypher console has these and five more as one-click samples.
 
 ### Rebuild the graph from the public sources
 
@@ -195,8 +212,9 @@ Add a product by adding a few lines to [`data/catalog.yml`](data/catalog.yml).
 
 The tests cover graph facts, the `why` query, the scanner, saving a plan and marking steps done, and an MCP round trip.
 For all three example stacks they also re-check every intermediate stack of the plan with an independent Cypher query
-against the store; any pair resting on an `UNDECLARED` edge must be flagged by the step that introduces it. If Node.js
-is installed, they run the browser planner parity check too (12 tests in all).
+against the store; any pair resting on an `UNDECLARED` edge must be flagged by the step that introduces it. A
+regression test pins the DRF 3.15.1 bridge. If Node.js is installed, they run the browser planner parity check too
+(16 tests in all). Tests work on a scratch copy of the store, so your own scans and `done` marks don't affect them.
 
 ## Where the data lives
 
@@ -217,30 +235,35 @@ is installed, they run the browser planner parity check too (12 tests in all).
 
 | Criterion | Where to look |
 |---|---|
-| Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
+| Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
 | Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. Tested against two real old repos (`testdrivenio/django-on-docker@19554beaf1`, `wagtail/bakerydemo@7803f451d2`), including a case where the honest answer is "test this pair". |
-| Usefulness | Every app ages onto end-of-life releases. The hard part, and the part coding agents fail at, is the order. See [the plan for priya-shop](#the-plan-for-priya-shop). |
+| Usefulness | Every app ages onto end-of-life releases. The hard part, and the part coding agents fail at, is the order and the bridge releases (DRF 3.15.1, not 3.15.2). See [the plan for priya-shop](#the-plan-for-priya-shop). |
 | Documentation and reproducibility | Clone, `pip install -e .`, and run: no keys, no network, the store is in the repo. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
-| Creativity | Upgrades as a walk through compatible stack states; *lockstep* steps found by the search; OS-provided runtimes that move only with their OS. |
+| Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |
 
 ## The plan for priya-shop
 
 `lockstep plan priya-shop --until 2027-12-01` (goal: nothing past end of life before 2027-12-01, no deprecated packages):
 
-| # | Step | Why now |
+| # | Step | Why now (first reason; `lockstep plan -v` shows them all) |
 |---|---|---|
-| 1 | Gunicorn 20.0 → 23.0 | Gunicorn 20.0.4 declares Python 3.6–3.8, and Python 3.10 arrives in step 5 |
-| 2 | Celery 5.0 → 5.5 | Celery 5.0.5 declares Python 3.6–3.8 |
-| 3 | psycopg2-binary 2.8 → 2.9.10 | psycopg2-binary 2.8.6 has no Python 3.10 wheel; 2.9.10 has wheels for 3.8 to 3.13, so it fits both sides of step 5 |
-| 4 | DRF 3.12 → 3.14 | DRF 3.12.4 declares Python up to 3.9 |
-| 5 | **Ubuntu 20.04 → 22.04** (Python 3.8 → 3.10, PostgreSQL 12 → 14) | Ubuntu 20.04 is past end of life; upgrades go one LTS at a time |
-| 6 | Pillow 8.4 → 12.3 | Pillow 8.4.0 has no Python 3.12 wheel, and Python 3.12 arrives in step 9 |
-| 7 | **Django 3.2 → 4.2, in lockstep with DRF 3.14 → 3.17** | DRF 3.14 does not declare Django 4.2, and DRF 3.17 does not declare Django 3.2: neither can go first |
-| 8 | Django 4.2 → 5.2 | Django 4.2 reached end of life on 2026-04-07 |
-| 9 | Ubuntu 22.04 → 24.04 (Python 3.10 → 3.12, PostgreSQL 14 → 16) | Ubuntu 22.04 reaches end of life before the goal date |
-| 10 | webpack 4 → 5 | webpack 4 fails on Node.js 17+ ([webpack#14532](https://github.com/webpack/webpack/issues/14532)) |
-| 11 | Replace node-sass 4 with sass 1.99 | node-sass is deprecated, and no release supports Node.js 21+ |
-| 12 | Node.js 14 → 24 | Node.js 14 reached end of life on 2023-04-30 |
+| 1 | Pillow 8.4 → 10.4 | Must happen before step 14: Pillow 8.4.0 does not support Python 3.12. Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step |
+| 2 | Gunicorn 20.0.4 → 23.0 | Must happen before step 9: Gunicorn 20.0.4 does not support Python 3.10. Why not Gunicorn 24.0.0: it does not support Python 3.8, which the stack runs at this step |
+| 3 | Celery 5.0 → 5.5 | Must happen before step 9: Celery 5.0.5 does not support Python 3.10. Why not Celery 5.6.3: it does not support Python 3.8, which the stack runs at this step |
+| 4 | psycopg2-binary 2.8 → 2.9.10 | Must happen before step 9: psycopg2-binary 2.8.6 does not support Python 3.10. Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step |
+| 5 | Django REST framework 3.12 → 3.15.1 | Must happen before step 6: Django REST framework 3.12.4 does not support Django 4.0. Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step |
+| 6 | Django 3.2 → 4.0 | Django 3.2 is past end of life (2024-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone |
+| 7 | Django 4.0 → 4.1 | Django 4.0 is past end of life (2023-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone |
+| 8 | Django 4.1 → 4.2 | Django 4.1 is past end of life (2023-12-01). Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone |
+| 9 | **OS:** Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10 | Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone |
+| 10 | Django REST framework 3.15.1 → 3.17 | Must happen before step 12: Django REST framework 3.15.1 does not support Django 5.1. Why not Django REST framework 3.18.3: it does not support Django 4.2, which the stack runs at this step |
+| 11 | Django 4.2 → 5.0 | Django 4.2 is past end of life (2026-04-07). Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone |
+| 12 | Django 5.0 → 5.1 | Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone |
+| 13 | Django 5.1 → 5.2 | Django 5.1 is past end of life (2025-12-03) |
+| 14 | **OS:** Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12 | Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01 |
+| 15 | webpack 4 → 5 | Must happen before step 17: webpack 4.47.0 does not support Node.js 24 |
+| 16 | Replace node-sass 4 → Dart Sass (sass) 1.99 | Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement |
+| 17 | Node.js 14 → 24 | Node.js 14 is past end of life (2023-04-30) |
 
 ## How the planner works
 
@@ -251,19 +274,31 @@ is installed, they run the browser planner parity check too (12 tests in all).
    LTS (which also moves every runtime the stack takes from the OS), or replace a deprecated product. A state is valid
    when every `REQUIRES` edge between its releases is met by a `COMPATIBLE_WITH` edge, or the two releases already run
    together today.
-4. When a bump breaks an edge that only a simultaneous bump can fix, the move carries both: a **lockstep** step. A
-   lockstep costs as much as ten deploys, so it appears only when nothing else works. The heuristic spots such
-   unavoidable locksteps in advance (no chain of releases bridges the gap), which keeps the search fast.
-5. If no end state is compatible using declared support only, the planner allows `UNDECLARED` edges: a package whose
+4. Products follow their own documented upgrade path, stored on the `Product` node with its source. Django's and
+   Wagtail's docs recommend one feature release at a time, Ubuntu goes one LTS at a time. `--jump` lifts the
+   Django/Wagtail rule.
+5. When a bump breaks an edge that only a simultaneous bump can fix, the move carries both: a **lockstep** step. A
+   lockstep costs as much as ten deploys, so it appears only when nothing else works. The heuristic spots unavoidable
+   locksteps (no chain of releases bridges the gap) and the release lines still to pass, which keeps the search fast.
+6. If no end state is compatible using declared support only, the planner allows `UNDECLARED` edges: a package whose
    requirements allow a newer release that its classifiers don't declare. Each step that relies on one is marked
    **TEST**, and the plan says which pair to test, or which package to replace.
-6. Products that share no edges (the Python server and the Node.js frontend build) are planned as separate tracks.
-7. Each step is explained by replaying the plan: if this release had stayed, which later step would have broken which edge?
-8. `--save` writes the plan into the graph as `Step` nodes. `lockstep done` marks a step done and moves the stack's `USES` edges.
+7. Products that share no edges (the Python server and the Node.js frontend build) are planned as separate tracks.
+8. Each step is explained by replaying the plan: if this release had stayed, which later step would have broken which
+   edge? And for a library that stops short of its newest release: which edge rules out the next one?
+9. `--save` writes the plan into the graph as `Step` nodes. `lockstep done` marks a step done (in order, unless
+   `--force`) and moves the stack's `USES` edges.
 
-Example of point 5, from the real `wagtail/bakerydemo` (2021): django-storages has no release that declares Django 5.2,
-because its newest release, 1.14.6, declares Django up to 5.1. So the 15-step plan ends with *"Step 15 · Django 4.2 →
-5.2 · TEST: django-storages 1.14.6 does not declare Django 5.2 … but its requirements allow it"*.
+**Release lines and their parts.** A `Release` node is a release line (Django 4.2, Pillow 12.3), described by its
+latest patch. When a later patch *drops* support that an earlier patch declared, the line is split, and each part is
+named after its last patch. DRF 3.15 becomes `3.15.1` (Django 3.0–5.0) and `3.15.2` (Django 4.2–5.0); psycopg2-binary
+2.9 becomes five parts as its wheels drop old Pythons. A version pinned in a project resolves to the part that contains it.
+
+Example of point 6, from the real `wagtail/bakerydemo` (2021): django-storages has no release that declares Django 5.2,
+because its newest release, 1.14.6, declares Django up to 5.1. So that plan marks the Django 5.1 → 5.2 step *"TEST:
+django-storages 1.14.6 does not declare Django 5.2 … but its requirements allow it"*. It is also 37 steps long, because
+Wagtail goes one feature release at a time from 2.13 to 7.4 (and no Wagtail release is supported until the goal date,
+which the plan says).
 
 ## Evidence levels
 

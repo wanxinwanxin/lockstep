@@ -116,22 +116,28 @@ await page.evaluate(() => { document.documentElement.style.zoom = "1.1"; });
 await caption("The explorer runs Relate in the browser tab (WebAssembly)");
 await page.waitForFunction(() => /ready/.test(document.querySelector("#engine-dot").className), null, { timeout: 90000 });
 await sleep(1200);
+// Find steps by what they do, not by number
+const colOf = (text) => page.evaluate((t) =>
+  [...document.querySelectorAll(".chart .hdr")].find((h) => (h.getAttribute("title") || "").includes(t))?.dataset.col, text);
+const nSteps = await page.evaluate(() => document.querySelectorAll(".chart .hdr").length - 1);
+const gunicornCol = await colOf("Gunicorn");
+const ubuntuCol = await colOf("Ubuntu 20.04");
+const bridgeCol = await colOf("→ 3.15.1");
 await scrollTo(".chart-wrap", 10);
-await caption("The plan: 12 deploys. Each column is a stack the graph proves compatible.");
+await caption(`The plan: ${nSteps} deploys. Each column is a stack the graph proves compatible.`);
 await sleep(3800);
-await clickSel('.chart .hdr[data-col="1"]');
-await caption("Step 1, Gunicorn first: 20.0 doesn't declare Python 3.10, which arrives with Ubuntu 22.04 in step 5");
+await clickSel(`.chart .hdr[data-col="${gunicornCol}"]`);
+await caption(`Gunicorn early: 20.0 doesn't declare Python 3.10, which arrives with Ubuntu 22.04 in step ${ubuntuCol}`);
 await sleep(1200);
 await scrollTo("#detail", 20);
 await sleep(3600);
 await scrollTo(".chart-wrap", 10);
-const lockCol = await page.evaluate(() =>
-  [...document.querySelectorAll(".chart .hdr")].find((h) => h.querySelector(".lockbadge"))?.dataset.col);
-await clickSel(`.chart .hdr[data-col="${lockCol}"]`);
-await caption(`Step ${lockCol} is a <em>lockstep</em>: DRF 3.14 doesn't declare Django 4.2, DRF 3.17 doesn't declare 3.2. One deploy.`);
+await clickSel(`.chart .hdr[data-col="${bridgeCol}"]`);
+await caption(`Step ${bridgeCol}: DRF 3.15.1, not the latest. It is the only DRF release that runs on Django 3.2 <em>and</em> 4.2.`);
 await sleep(2600);
 await scrollTo("#detail", 20);
-await sleep(3200);
+await caption("Why not 3.15.2? The graph says: it doesn't support Django 3.2, which the stack still runs.");
+await sleep(3600);
 await scrollTo("#detail .proof:last-child", 260);
 await caption("Every step is checked live: a Cypher query in Relate, milliseconds, in the tab");
 await sleep(3500);
@@ -161,7 +167,7 @@ await sleep(5000);
 
 // 6. The store
 mark("store");
-await page.goto(`${base}/video/scenes/file.html?path=data/store/Step/priya-shop-plan-${lockCol}.md&lines=34`);
+await page.goto(`${base}/video/scenes/file.html?path=data/store/Step/priya-shop-plan-${bridgeCol}.md&lines=34`);
 await caption("The store is a markdown-vault directory in the repo. Every step and its <em>BECAUSE</em> edges are a readable file.");
 await sleep(6500);
 

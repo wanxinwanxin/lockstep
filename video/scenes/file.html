@@ -30,7 +30,7 @@ fetch("/" + path).then((r) => r.text()).then((text) => {
     if (/^[A-Z_]+:$/.test(l)) h = `<span class="rel">${h}</span>`;
     else if (/^[a-z_]+:/.test(l)) h = h.replace(/^([a-z_]+:)/, '<span class="k">$1</span>');
     h = h.replace(/(\[\[[^\]]+\]\])/g, '<span class="link">$1</span>');
-    if (/BECAUSE|target: "\[\[Release\/django|target: "\[\[Release\/djangorest/.test(l)) h = `<span class="hl">${h}</span>`;
+    if (/BECAUSE|Why not|target: "\[\[Release\/djangorest/.test(l)) h = `<span class="hl">${h}</span>`;
     return h;
   }).join("\n");
 });
