@@ -1,5 +1,5 @@
 {
- "retrieved": "2026-12-01T18:16:21+00:00",
+ "retrieved": "2026-12-01T19:52:47+00:00",
  "source": "https://sources.debian.org/api/src/<package>/",
  "suite_versions": {
   "bookworm": "12",
@@ -10,6 +10,15 @@
  },
  "suites": {
   "bookworm": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:10.11.18-0+deb12u1"
+    ],
+    "source": "https://tracker.debian.org/pkg/mariadb",
+    "versions": [
+     "10.11"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 18.20.4+dfsg-1~deb12u2"
@@ -39,6 +48,15 @@
    }
   },
   "bullseye": {
+   "mariadb": {
+    "packages": [
+     "mariadb-10.5 1:10.5.23-0+deb11u1"
+    ],
+    "source": "https://tracker.debian.org/pkg/mariadb-10.5",
+    "versions": [
+     "10.5"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 12.22.12~dfsg-1~deb11u4"
@@ -68,6 +86,15 @@
    }
   },
   "buster": {
+   "mariadb": {
+    "packages": [
+     "mariadb-10.3 1:10.3.34-0+deb10u1"
+    ],
+    "source": "https://tracker.debian.org/pkg/mariadb-10.3",
+    "versions": [
+     "10.3"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 10.24.0~dfsg-1~deb10u1"
@@ -97,6 +124,15 @@
    }
   },
   "forky": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:11.8.9+ds-4"
+    ],
+    "source": "https://tracker.debian.org/pkg/mariadb",
+    "versions": [
+     "11.8"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 24.22.2+dfsg+~cs24.19.2-1"
@@ -128,6 +164,15 @@
    }
   },
   "trixie": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:11.8.9+ds-0+deb13u1"
+    ],
+    "source": "https://tracker.debian.org/pkg/mariadb",
+    "versions": [
+     "11.8"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 20.19.2+dfsg-1+deb13u3"

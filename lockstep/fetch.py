@@ -275,18 +275,38 @@ def fetch_ubuntu_ships(catalog: dict) -> None:
             add(series, product, cyc, f"{src} {ver}", lp_url)
     for product, spec in database.items():
         pat = re.compile("^" + spec["distro_source_pattern"] + "$")
-        for e in _launchpad_sources("postgresql-", exact=False):
+        for e in _launchpad_sources(spec.get("distro_source_prefix", product), exact=False):
             m = pat.match(e["source_package_name"])
             if not m:
                 continue
+            ver = _db_cycle(spec, m.group(1) if m.groups() and m.group(1) else e["source_package_version"])
+            if not ver:
+                continue
             series = e["distro_series_link"].rsplit("/", 1)[1]
-            add(series, product, m.group(1), f"{e['source_package_name']} {e['source_package_version']}",
+            add(series, product, ver, f"{e['source_package_name']} {e['source_package_version']}",
                 f"https://launchpad.net/ubuntu/+source/{e['source_package_name']}")
     _write(RAW_DIR / "distro" / "ubuntu.json", {
         "source": "https://api.launchpad.net/1.0/ubuntu/+archive/primary (getPublishedSources, pocket=Release)",
         "retrieved": _now(),
         "series": ships,
     })
+
+
+def _db_cycle(spec: dict, version: str) -> str | None:
+    """A database's release line from a source name or package version: 14, 9.6, 8.0, 10.11."""
+    m = re.match(r"^(?:\d+:)?(\d+)(?:\.(\d+))?", version)
+    if not m:
+        return None
+    major = int(m.group(1))
+    if spec.get("cycle", "major") == "major" and not (spec.get("eol") == "postgresql" and major < 10):
+        return m.group(1)
+    return f"{m.group(1)}.{m.group(2) or 0}"
+
+
+def _debian_names(product: str, spec: dict) -> list[str]:
+    if product == "postgresql":
+        return ["postgresql-9.6"] + [f"postgresql-{n}" for n in range(10, 21)]
+    return list(spec.get("debian_sources", []))
 
 
 DEBIAN_SUITES = {
@@ -317,17 +337,21 @@ def fetch_debian_ships(catalog: dict) -> None:
             for suite in v["suites"]:
                 add(suite, product, cyc, f"{src} {v['version']}", f"https://tracker.debian.org/pkg/{src}")
     for product, spec in catalog["database"].items():
-        for major in range(9, 21):
-            name = f"postgresql-{major}"
+        pat = re.compile("^" + spec["distro_source_pattern"] + "$")
+        for name in _debian_names(product, spec):
             try:
                 doc = get_json(f"https://sources.debian.org/api/src/{name}/")
             except urllib.error.HTTPError:
                 continue
             if "versions" not in doc:
                 continue
+            m = pat.match(name)
             for v in doc["versions"]:
+                ver = _db_cycle(spec, m.group(1) if m and m.groups() and m.group(1) else v["version"])
+                if not ver:
+                    continue
                 for suite in v["suites"]:
-                    add(suite, product, str(major), f"{name} {v['version']}", f"https://tracker.debian.org/pkg/{name}")
+                    add(suite, product, ver, f"{name} {v['version']}", f"https://tracker.debian.org/pkg/{name}")
     _write(RAW_DIR / "distro" / "debian.json", {
         "source": "https://sources.debian.org/api/src/<package>/",
         "retrieved": _now(),
@@ -340,15 +364,19 @@ def fetch_debian_ships(catalog: dict) -> None:
 # Django documentation: PostgreSQL floor per Django release
 # --------------------------------------------------------------------------
 
-_PG_FLOOR = re.compile(r"supports\s+PostgreSQL\s+(\d+(?:\.\d+)?)\s+and\s+higher", re.I)
+_DB_FLOORS = {
+    "postgresql": re.compile(r"supports\s+PostgreSQL\s+(\d+(?:\.\d+)*)\s+and\s+higher", re.I),
+    "mysql": re.compile(r"supports\s+MySQL\s+(\d+(?:\.\d+)*)\s+and\s+higher", re.I),
+    "mariadb": re.compile(r"supports\s+MariaDB\s+(\d+(?:\.\d+)*)\s+and\s+higher", re.I),
+}
 
 
-def fetch_django_postgres() -> None:
+def fetch_django_databases() -> None:
     eol = json.loads((RAW_DIR / "endoflife" / "django.json").read_text())
     floors = {}
     for r in eol["releases"]:
         cyc = r["cycle"]
-        if not _ge(cyc, "2.2"):
+        if not _ge(cyc, "1.11"):
             continue
         url = f"https://docs.djangoproject.com/en/{cyc}/ref/databases/"
         try:
@@ -358,11 +386,15 @@ def fetch_django_postgres() -> None:
             continue
         text = re.sub(r"<[^>]+>", " ", html)
         text = re.sub(r"\s+", " ", text)
-        m = _PG_FLOOR.search(text)
-        if m:
-            floors[cyc] = {"postgresql_min": m.group(1), "source": url + "#postgresql-notes"}
+        found = {}
+        for db, pat in _DB_FLOORS.items():
+            m = pat.search(text)
+            if m:
+                found[f"{db}_min"] = m.group(1)
+        if found:
+            floors[cyc] = {**found, "source": url}
         time.sleep(0.1)
-    _write(RAW_DIR / "docs" / "django-postgresql.json", {
+    _write(RAW_DIR / "docs" / "django-databases.json", {
         "source": "https://docs.djangoproject.com/en/<release>/ref/databases/",
         "retrieved": _now(),
         "floors": floors,
@@ -401,5 +433,5 @@ def fetch_all(only: list[str] | None = None) -> None:
         print("sources.debian.org: Debian packages")
         fetch_debian_ships(catalog)
     if wanted("django"):
-        print("Django docs: PostgreSQL floors")
-        fetch_django_postgres()
+        print("Django docs: database floors")
+        fetch_django_databases()

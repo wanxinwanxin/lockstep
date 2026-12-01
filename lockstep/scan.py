@@ -205,8 +205,8 @@ def _image(f: Findings, image: str, where: str) -> None:
     tag = tag.split("@")[0]
     if not tag:
         return
-    if name in ("python", "node", "postgres"):
-        product = {"python": "python", "node": "nodejs", "postgres": "postgresql"}[name]
+    if name in ("python", "node", "postgres", "mysql", "mariadb"):
+        product = {"python": "python", "node": "nodejs", "postgres": "postgresql", "mysql": "mysql", "mariadb": "mariadb"}[name]
         f.add(product, tag, f"{where} (image {image})", provided_by="self")
         for code, number in DEBIAN_CODENAMES.items():
             if code in tag:
@@ -226,8 +226,9 @@ def parse_dockerfile(f: Findings, path: str, text: str) -> None:
     if re.search(r"apt(-get)?\s+install[^\n]*\bpython3\b", text) and "python" not in f.found:
         f.notes.append(f"{path}: Python comes from the OS packages")
         f.found["python"] = ("?", "os", path)
-    if re.search(r"apt(-get)?\s+install[^\n]*\bpostgresql\b", text) and "postgresql" not in f.found:
-        f.found["postgresql"] = ("?", "os", path)
+    for pkg, product in (("postgresql", "postgresql"), ("mysql-server", "mysql"), ("mariadb-server", "mariadb")):
+        if re.search(rf"apt(-get)?\s+install[^\n]*\b{pkg}\b", text) and product not in f.found:
+            f.found[product] = ("?", "os", path)
 
 
 def parse_compose(f: Findings, path: str, text: str) -> None:

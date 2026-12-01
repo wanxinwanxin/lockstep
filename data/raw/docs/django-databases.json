@@ -1,0 +1,91 @@
+{
+ "floors": {
+  "1.11": {
+   "postgresql_min": "9.3",
+   "source": "https://docs.djangoproject.com/en/1.11/ref/databases/"
+  },
+  "2.0": {
+   "mysql_min": "5.5",
+   "postgresql_min": "9.3",
+   "source": "https://docs.djangoproject.com/en/2.0/ref/databases/"
+  },
+  "2.1": {
+   "mysql_min": "5.6",
+   "postgresql_min": "9.4",
+   "source": "https://docs.djangoproject.com/en/2.1/ref/databases/"
+  },
+  "2.2": {
+   "mysql_min": "5.6",
+   "postgresql_min": "9.4",
+   "source": "https://docs.djangoproject.com/en/2.2/ref/databases/"
+  },
+  "3.0": {
+   "mariadb_min": "10.1",
+   "mysql_min": "5.6",
+   "postgresql_min": "9.5",
+   "source": "https://docs.djangoproject.com/en/3.0/ref/databases/"
+  },
+  "3.1": {
+   "mariadb_min": "10.2",
+   "mysql_min": "5.6",
+   "postgresql_min": "9.5",
+   "source": "https://docs.djangoproject.com/en/3.1/ref/databases/"
+  },
+  "3.2": {
+   "mariadb_min": "10.2",
+   "mysql_min": "5.7",
+   "postgresql_min": "9.6",
+   "source": "https://docs.djangoproject.com/en/3.2/ref/databases/"
+  },
+  "4.0": {
+   "mariadb_min": "10.2",
+   "mysql_min": "5.7",
+   "postgresql_min": "10",
+   "source": "https://docs.djangoproject.com/en/4.0/ref/databases/"
+  },
+  "4.1": {
+   "mariadb_min": "10.3",
+   "mysql_min": "5.7",
+   "postgresql_min": "11",
+   "source": "https://docs.djangoproject.com/en/4.1/ref/databases/"
+  },
+  "4.2": {
+   "mariadb_min": "10.4",
+   "mysql_min": "8",
+   "postgresql_min": "12",
+   "source": "https://docs.djangoproject.com/en/4.2/ref/databases/"
+  },
+  "5.0": {
+   "mariadb_min": "10.4",
+   "mysql_min": "8.0.11",
+   "postgresql_min": "12",
+   "source": "https://docs.djangoproject.com/en/5.0/ref/databases/"
+  },
+  "5.1": {
+   "mariadb_min": "10.5",
+   "mysql_min": "8.0.11",
+   "postgresql_min": "13",
+   "source": "https://docs.djangoproject.com/en/5.1/ref/databases/"
+  },
+  "5.2": {
+   "mariadb_min": "10.5",
+   "mysql_min": "8.0.11",
+   "postgresql_min": "14",
+   "source": "https://docs.djangoproject.com/en/5.2/ref/databases/"
+  },
+  "6.0": {
+   "mariadb_min": "10.6",
+   "mysql_min": "8.0.11",
+   "postgresql_min": "14",
+   "source": "https://docs.djangoproject.com/en/6.0/ref/databases/"
+  },
+  "6.1": {
+   "mariadb_min": "10.11",
+   "mysql_min": "8.4",
+   "postgresql_min": "15",
+   "source": "https://docs.djangoproject.com/en/6.1/ref/databases/"
+  }
+ },
+ "retrieved": "2026-12-01T19:52:50+00:00",
+ "source": "https://docs.djangoproject.com/en/<release>/ref/databases/"
+}

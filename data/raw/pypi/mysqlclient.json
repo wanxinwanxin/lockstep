@@ -1,0 +1,217 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.4",
+   "django_classifiers": [],
+   "first": "1.4.0",
+   "latest": "1.4.6",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-01-18",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/mysqlclient/1.4.6/",
+   "wheel_tags": [
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.0.3",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-07-02",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/mysqlclient/2.0.3/",
+   "wheel_tags": [
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1.0",
+   "django_classifiers": [],
+   "first": "2.1.0",
+   "latest": "2.1.0",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-11-18",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/mysqlclient/2.1.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1.1",
+   "django_classifiers": [],
+   "first": "2.1.1",
+   "latest": "2.1.1",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-06-22",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/mysqlclient/2.1.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp38",
+    "cp39",
+    "pp38",
+    "pp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2.4",
+   "django_classifiers": [],
+   "first": "2.2.0",
+   "latest": "2.2.4",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-06-22",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/mysqlclient/2.2.4/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39",
+    "pp310",
+    "pp38",
+    "pp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2.7",
+   "django_classifiers": [],
+   "first": "2.2.5",
+   "latest": "2.2.7",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-20",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/mysqlclient/2.2.7/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39",
+    "pp310",
+    "pp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2.8",
+   "django_classifiers": [],
+   "first": "2.2.8",
+   "latest": "2.2.8",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-10",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/mysqlclient/2.2.8/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.3",
+   "django_classifiers": [],
+   "first": "2.3.0",
+   "latest": "2.3.2",
+   "line": "2.3",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-09-14",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/mysqlclient/2.3.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/mysqlclient/",
+ "retrieved": "2026-12-01T19:52:26+00:00",
+ "source": "https://pypi.org/pypi/mysqlclient/json"
+}

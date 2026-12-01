@@ -1,7 +1,25 @@
 {
- "retrieved": "2026-12-01T18:16:18+00:00",
+ "retrieved": "2026-12-01T19:52:44+00:00",
  "series": {
   "bionic": {
+   "mariadb": {
+    "packages": [
+     "mariadb-10.1 1:10.1.29-6"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb-10.1",
+    "versions": [
+     "10.1"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-5.7 5.7.21-1ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-5.7",
+    "versions": [
+     "5.7"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 8.10.0~dfsg-2"
@@ -31,6 +49,24 @@
    }
   },
   "focal": {
+   "mariadb": {
+    "packages": [
+     "mariadb-10.3 1:10.3.22-1ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb-10.3",
+    "versions": [
+     "10.3"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-8.0 8.0.19-0ubuntu5"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-8.0",
+    "versions": [
+     "8.0"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 10.19.0~dfsg-3ubuntu1"
@@ -60,6 +96,24 @@
    }
   },
   "jammy": {
+   "mariadb": {
+    "packages": [
+     "mariadb-10.6 1:10.6.7-2ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb-10.6",
+    "versions": [
+     "10.6"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-8.0 8.0.28-0ubuntu4"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-8.0",
+    "versions": [
+     "8.0"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 12.22.9~dfsg-1ubuntu3"
@@ -89,6 +143,26 @@
    }
   },
   "lunar": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:10.11.2-1",
+     "mariadb-10.6 1:10.6.11-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb",
+    "versions": [
+     "10.11",
+     "10.6"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-8.0 8.0.32-0ubuntu4"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-8.0",
+    "versions": [
+     "8.0"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 18.13.0+dfsg1-1ubuntu2"
@@ -118,6 +192,24 @@
    }
   },
   "mantic": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:10.11.4-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb",
+    "versions": [
+     "10.11"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-8.0 8.0.34-1ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-8.0",
+    "versions": [
+     "8.0"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 18.13.0+dfsg1-1ubuntu2"
@@ -147,6 +239,24 @@
    }
   },
   "noble": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:10.11.7-2ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb",
+    "versions": [
+     "10.11"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-8.0 8.0.36-2ubuntu3"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-8.0",
+    "versions": [
+     "8.0"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 18.19.1+dfsg-6ubuntu5"
@@ -176,6 +286,24 @@
    }
   },
   "plucky": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:11.4.5-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb",
+    "versions": [
+     "11.4"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-8.4 8.4.4-0ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-8.4",
+    "versions": [
+     "8.4"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 20.18.1+dfsg-1ubuntu2"
@@ -205,6 +333,15 @@
    }
   },
   "precise": {
+   "mysql": {
+    "packages": [
+     "mysql-5.5 5.5.22-0ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-5.5",
+    "versions": [
+     "5.5"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 0.6.12~dfsg1-1ubuntu1"
@@ -212,6 +349,17 @@
     "source": "https://launchpad.net/ubuntu/+source/nodejs",
     "versions": [
      "0"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-8.4 8.4.11-1",
+     "postgresql-9.1 9.1.3-2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-8.4",
+    "versions": [
+     "8.4",
+     "9.1"
     ]
    },
    "python": {
@@ -225,6 +373,24 @@
    }
   },
   "questing": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:11.8.3-1build1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb",
+    "versions": [
+     "11.8"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-8.4 8.4.6-0ubuntu3"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-8.4",
+    "versions": [
+     "8.4"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 20.19.4+dfsg-1"
@@ -254,6 +420,24 @@
    }
   },
   "resolute": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:11.8.6-5"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb",
+    "versions": [
+     "11.8"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-8.4 8.4.8-0ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-8.4",
+    "versions": [
+     "8.4"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 22.22.1+dfsg+~cs22.19.15-1ubuntu1"
@@ -283,6 +467,24 @@
    }
   },
   "stonking": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:11.8.9+ds-4ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb",
+    "versions": [
+     "11.8"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-9.7 9.7.2-4ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-9.7",
+    "versions": [
+     "9.7"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 24.19.0+dfsg+~cs24.13.3-1ubuntu1"
@@ -312,6 +514,24 @@
    }
   },
   "tenacious": {
+   "mariadb": {
+    "packages": [
+     "mariadb 1:11.8.9+ds-4ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb",
+    "versions": [
+     "11.8"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-9.7 9.7.2-4ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-9.7",
+    "versions": [
+     "9.7"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 24.22.2+dfsg+~cs24.19.2-1ubuntu1"
@@ -341,6 +561,26 @@
    }
   },
   "trusty": {
+   "mariadb": {
+    "packages": [
+     "mariadb-5.5 5.5.36-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb-5.5",
+    "versions": [
+     "5.5"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-5.5 5.5.35+dfsg-1ubuntu1",
+     "mysql-5.6 5.6.16-1~exp1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-5.5",
+    "versions": [
+     "5.5",
+     "5.6"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 0.10.25~dfsg2-2ubuntu1"
@@ -348,6 +588,17 @@
     "source": "https://launchpad.net/ubuntu/+source/nodejs",
     "versions": [
      "0"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-9.1 9.1.13-1",
+     "postgresql-9.3 9.3.4-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-9.1",
+    "versions": [
+     "9.1",
+     "9.3"
     ]
    },
    "python": {
@@ -361,6 +612,24 @@
    }
   },
   "xenial": {
+   "mariadb": {
+    "packages": [
+     "mariadb-10.0 10.0.24-7"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mariadb-10.0",
+    "versions": [
+     "10.0"
+    ]
+   },
+   "mysql": {
+    "packages": [
+     "mysql-5.7 5.7.11-0ubuntu6"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/mysql-5.7",
+    "versions": [
+     "5.7"
+    ]
+   },
    "nodejs": {
     "packages": [
      "nodejs 4.2.6~dfsg-1ubuntu4"
@@ -368,6 +637,15 @@
     "source": "https://launchpad.net/ubuntu/+source/nodejs",
     "versions": [
      "4"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-9.5 9.5.2-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-9.5",
+    "versions": [
+     "9.5"
     ]
    },
    "python": {

@@ -316,17 +316,24 @@ def build_graph_data() -> GraphData:
                 elif evidence:
                     _add_requires(g, a, other, f"{index[other]['title']} {_range_text(ok_cycles)} ({spec_text})", evidence, src)
 
-    # Django -> PostgreSQL floors from the Django docs
-    floors = _load(RAW_DIR / "docs" / "django-postgresql.json")["floors"]
+    # Django -> PostgreSQL / MySQL / MariaDB floors from the Django docs ("Django supports MySQL 8.0.11 and higher")
+    floors = _load(RAW_DIR / "docs" / "django-databases.json")["floors"]
+    anchors = {"postgresql": "#postgresql-notes", "mysql": "#mysql-notes", "mariadb": "#mariadb-notes"}
     for cyc, f in floors.items():
         a = g.releases.get(g.release_name("django", cyc))
         if a is None:
             continue
-        floor = _v(f["postgresql_min"])
-        _add_requires(g, a, "postgresql", f"PostgreSQL {f['postgresql_min']} and higher", "django-docs", f["source"])
-        for pg in g.releases_of("postgresql"):
-            if _v(pg["cycle"]) >= floor:
-                _add_compat(g, a, pg, "django-docs", f["source"])
+        for db, anchor in anchors.items():
+            if f"{db}_min" not in f or db not in g.products:
+                continue
+            raw = f[f"{db}_min"]
+            # compare at release-line granularity: MySQL "8.0.11" covers the 8.0 line
+            floor = _v(".".join(raw.split(".")[:2]))
+            src = f["source"] + anchor
+            _add_requires(g, a, db, f"{g.products[db]['title']} {raw} and higher", "django-docs", src)
+            for r in g.releases_of(db):
+                if _v(r["cycle"]) >= floor:
+                    _add_compat(g, a, r, "django-docs", src)
 
     # npm engines -> Node.js
     curated = {}
