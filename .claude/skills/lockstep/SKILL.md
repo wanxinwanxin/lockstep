@@ -1,0 +1,38 @@
+---
+name: lockstep
+description: Plan the order of upgrades for a project's OS, runtimes, database, frameworks and packages with Lockstep, a Relate compatibility graph (Ubuntu, Debian, Python, Node.js, PostgreSQL, Django and common PyPI/npm packages). Use before upgrading dependencies, moving off end-of-life versions, bumping Python/Node/Django/PostgreSQL or the base OS, or when an upgrade fails with "requires Python >=" or an engines error. Also answers "why can't I move to X?".
+---
+
+# Lockstep: upgrade in an order that keeps the stack working
+
+Lockstep keeps a graph of releases and the edges between them: `REQUIRES`, `COMPATIBLE_WITH` (with evidence and a
+source URL), `SHIPS` (an OS release ships a runtime), `NEXT` and `REPLACED_BY`. It plans the fewest deploys so that
+**every intermediate stack is compatible**, and it explains each step with the edges that force it.
+
+Use the `lockstep` MCP tools when they are available (`lockstep_scan`, `lockstep_status`, `lockstep_why`,
+`lockstep_plan`, `lockstep_steps`, `lockstep_mark_done`, `lockstep_cypher`). Otherwise use the CLI from a Lockstep
+checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `why`, `plan`, `steps`, `done`, `query`).
+
+## Workflow
+
+1. **Scan** the project into a stack: `lockstep_scan(target="<project dir>", name="<name>", save=true)`
+   (CLI: `lockstep scan <dir> --name <name> --save`). Check the components it found. If Python or PostgreSQL
+   come from the server's OS packages (apt), say so with a `lockstep.yml` in the project:
+   `components: {python: {cycle: "3.8", provided_by: os}}`, then scan again.
+2. **Status**: `lockstep_status(stack)` lists what is past end of life.
+3. **Plan**: `lockstep_plan(stack, until="<goal date>", save=true)`. Read each step's `why` and `safe` lines.
+   Steps with `lockstep: true` must change all their components **in one deploy**. Never split them.
+4. **Execute one step at a time**: change only that step's versions (requirements, package.json, Dockerfile, CI
+   images), run the tests, then `lockstep_mark_done(stack, n)`. Do not bump other components "while you are at it":
+   the order is what keeps every intermediate stack compatible.
+5. If someone asks "why not jump straight to X?", call `lockstep_why(stack, "django=5.2")` and quote the blocking
+   edges and their sources.
+
+## Rules
+
+- Quote the evidence (`wheel`, `classifier`, `django-docs`, `engines`, `issue-tracker`, ...) and the source URL
+  when you explain a step. Do not invent compatibility claims the graph does not make.
+- A pair the graph cannot vouch for but that already runs in the project counts as compatible ("runs today").
+- If the plan reports a problem (no safe order), tell the person and offer the two levers: a later goal date, or
+  installing the runtime yourself instead of from the OS packages.
+- Products outside the catalog are not checked. Say so instead of guessing.
