@@ -178,8 +178,9 @@ def done(stack: str, n: int, store: Path | str = STORE_DIR, force: bool = False)
         if not force:
             pending = [s["n"] for s in steps_ if s["n"] < n and s["status"] != "done" and s["track"] == step["track"]]
             if pending:
-                raise ValueError(f"steps {', '.join(map(str, pending))} come first in the {step['track']} track; "
-                                 "do them first, or pass --force")
+                which = f"step {pending[0]} comes" if len(pending) == 1 else f"steps {', '.join(map(str, pending))} come"
+                raise ValueError(f"{which} first in the {step['track']} track; do {'it' if len(pending) == 1 else 'them'} "
+                                 "first, or pass --force")
             uses = {r["r"] for r in G.rows(conn, "MATCH (:Stack {name: $s})-[:USES]->(r:Release) RETURN r.name AS r", {"s": stack})}
             missing = [f for f in step["from_releases"] if f not in uses]
             if missing:
