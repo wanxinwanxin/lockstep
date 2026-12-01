@@ -1,6 +1,9 @@
 ---
 type: Step
 action: upgrade
+breaking:
+  - |-
+    wagtail-3.0: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change (https://docs.wagtail.org/en/stable/releases/3.0.html)
 lockstep: false
 n: 8
 name: bakerydemo-2021-plan-8
@@ -8,8 +11,9 @@ status: todo
 summary: "Upgrade: Wagtail 2.16 → 3.0"
 track: server
 untested: false
+unverified: false
 why: |-
-  Wagtail 2.16 is past end of life (2022-08-01). Must happen before step 15: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone.
+  Wagtail 2.16 is past end of life (2022-08-01). Must happen before step 15: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone. Breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
   - reason: Wagtail 2.16 does not support Django 4.1
     source: https://pypi.org/project/wagtail/2.16.3/
@@ -17,6 +21,10 @@ BECAUSE:
   - reason: end of life 2022-08-01
     source: https://endoflife.date/wagtail
     target: "[[Release/wagtail-2.16]]"
+  - reason: |-
+      breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change
+    source: https://docs.wagtail.org/en/stable/releases/3.0.html
+    target: "[[Release/wagtail-3.0]]"
   - reason: stepping stone on the documented upgrade path
     source: https://docs.wagtail.org/en/stable/releases/upgrading.html
     target: "[[Release/wagtail-3.0]]"
@@ -34,7 +42,8 @@ Why now:
 - Wagtail 2.16 is past end of life (2022-08-01).
 - Must happen before step 15: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier).
 - Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone.
+- Breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change. The packages declare it compatible, but your code may have to change; test this step.
 
-Safe because:
+Declared compatible:
 - Wagtail 3.0.3 supports Django 3.2 (classifier).
 - Wagtail 3.0.3 supports Python 3.7 (classifier).

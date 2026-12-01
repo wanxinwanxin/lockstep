@@ -1,6 +1,9 @@
 ---
 type: Step
 action: upgrade
+breaking:
+  - |-
+    webpack-5: webpack 5 removed automatic Node.js polyfills and changed its configuration (https://webpack.js.org/migrate/5/)
 lockstep: false
 n: 15
 name: priya-shop-plan-15
@@ -8,12 +11,17 @@ status: todo
 summary: "Upgrade: webpack 4 → 5"
 track: frontend build
 untested: false
+unverified: false
 why: |-
-  Must happen before step 17: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker).
+  Must happen before step 17: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker). Breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
   - reason: webpack 4 does not support Node.js 24
     source: https://github.com/webpack/webpack/issues/14532
     target: "[[Release/nodejs-24]]"
+  - reason: |-
+      breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration
+    source: https://webpack.js.org/migrate/5/
+    target: "[[Release/webpack-5]]"
 FROM:
   - "[[Release/webpack-4]]"
 MOVES:
@@ -26,6 +34,7 @@ THEN:
 
 Why now:
 - Must happen before step 17: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker).
+- Breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration. The packages declare it compatible, but your code may have to change; test this step.
 
-Safe because:
+Declared compatible:
 - webpack 5.113.0 supports Node.js 14 (engines).

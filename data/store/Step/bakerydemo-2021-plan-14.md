@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 14
 name: bakerydemo-2021-plan-14
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: WhiteNoise 6.0 → 6.7"
 track: server
 untested: false
+unverified: false
 why: |-
   Why not WhiteNoise 6.8.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0, 5.1; evidence: classifier).
 BECAUSE:
@@ -27,6 +29,6 @@ THEN:
 Why now:
 - Why not WhiteNoise 6.8.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0, 5.1; evidence: classifier).
 
-Safe because:
+Declared compatible:
 - WhiteNoise 6.7.0 supports Django 4.0 (classifier).
 - WhiteNoise 6.7.0 supports Python 3.10 (classifier).

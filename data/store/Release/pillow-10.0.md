@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS
+breaking_source: https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html
 cycle: "10.0"
 latest: 10.0.1
 lts: false
@@ -36,4 +38,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-Pillow 10.0, latest patch 10.0.1, released 2023-07-01.
+Pillow 10.0, latest patch 10.0.1, released 2023-07-01. Breaking release: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS (https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html).

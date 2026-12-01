@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: ESLint 9 uses the flat config file (eslint.config.js) by default
+breaking_source: https://eslint.org/docs/latest/use/migrate-to-9.0.0
 cycle: "9"
 deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
 eol:
@@ -50,4 +52,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-ESLint 9, latest patch 9.39.5, released 2024-04-05, end of life 2026-08-06.
+ESLint 9, latest patch 9.39.5, released 2024-04-05, end of life 2026-08-06. Breaking release: ESLint 9 uses the flat config file (eslint.config.js) by default (https://eslint.org/docs/latest/use/migrate-to-9.0.0).

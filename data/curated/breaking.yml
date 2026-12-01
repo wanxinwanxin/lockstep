@@ -1,0 +1,33 @@
+# Breaking releases: the first release of a line that changes the package's API, so code that uses it must
+# change. Packages still *declare* compatibility across these, so the graph alone would call such a step safe.
+# The planner never does: a step that crosses one is flagged BREAKING with the migration notes below, and costs
+# more, so the planner crosses one only when the goal needs it.
+# (Django and Wagtail feature releases also remove deprecated APIs; their documented one-release-at-a-time
+# upgrade path already covers that. Wagtail 3.0's module renames are listed because they break every import.)
+breaking:
+  - {product: numpy, at: "2.0", source: "https://numpy.org/doc/stable/numpy_2_0_migration_guide.html",
+     note: "NumPy 2.0 removed long-deprecated names (np.float_, np.NaN, np.Inf, ...) and changed its C ABI"}
+  - {product: pydantic, at: "2.0", source: "https://docs.pydantic.dev/latest/migration/",
+     note: "pydantic 2 changed its API: validators, Config, .dict() and .json() work differently"}
+  - {product: sqlalchemy, at: "2.0", source: "https://docs.sqlalchemy.org/en/20/changelog/migration_20.html",
+     note: "SQLAlchemy 2.0 removed the 1.x usage styles (implicit execution, string queries without text()); 1.4 warns about them first"}
+  - {product: pandas, at: "2.0", source: "https://pandas.pydata.org/docs/whatsnew/v2.0.0.html",
+     note: "pandas 2.0 removed the APIs deprecated in 1.x"}
+  - {product: pillow, at: "10.0", source: "https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html",
+     note: "Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS"}
+  - {product: celery, at: "5.0", source: "https://docs.celeryq.dev/en/stable/history/whatsnew-5.0.html",
+     note: "Celery 5 has a new command-line interface, so worker and beat commands change"}
+  - {product: flask, at: "3.0", source: "https://flask.palletsprojects.com/en/stable/changes/",
+     note: "Flask 3.0 removed the code deprecated in 2.x"}
+  - {product: channels, at: "4.0", source: "https://channels.readthedocs.io/en/latest/releases/4.0.0.html",
+     note: "Channels 4 no longer bundles the Daphne server, which moves to its own app"}
+  - {product: wagtail, at: "3.0", source: "https://docs.wagtail.org/en/stable/releases/3.0.html",
+     note: "Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change"}
+  - {product: python, at: "3.12", source: "https://docs.python.org/3/whatsnew/3.12.html",
+     note: "Python 3.12 removed distutils, imp, asynchat and asyncore"}
+  - {product: express, at: "5", source: "https://expressjs.com/en/guide/migrating-5.html",
+     note: "Express 5 removed deprecated methods and changed path matching"}
+  - {product: webpack, at: "5", source: "https://webpack.js.org/migrate/5/",
+     note: "webpack 5 removed automatic Node.js polyfills and changed its configuration"}
+  - {product: eslint, at: "9", source: "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
+     note: "ESLint 9 uses the flat config file (eslint.config.js) by default"}

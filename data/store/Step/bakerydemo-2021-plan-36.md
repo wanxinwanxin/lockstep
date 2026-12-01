@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 36
 name: bakerydemo-2021-plan-36
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Wagtail 7.3 → 7.4"
 track: server
 untested: false
+unverified: false
 why: Wagtail 7.3 is past end of life (2026-08-25).
 BECAUSE:
   - reason: end of life 2026-08-25
@@ -26,6 +28,6 @@ THEN:
 Why now:
 - Wagtail 7.3 is past end of life (2026-08-25).
 
-Safe because:
+Declared compatible:
 - Wagtail 7.4.4 supports Django 5.2 (classifier).
 - Wagtail 7.4.4 supports Python 3.10 (classifier).

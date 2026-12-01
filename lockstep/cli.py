@@ -88,7 +88,8 @@ def cmd_add_stack(args) -> None:
     st = load_stack(args.file)
     with G.open_store(args.store) as conn:
         G.save_stack(conn, st)
-    print(green("saved ") + f"stack {st.name} ({len(st.components)} components)")
+    extra = f", {len(st.unknown)} outside the graph" if st.unknown else ""
+    print(green("saved ") + f"stack {st.name} ({len(st.components)} components{extra})")
 
 
 def cmd_scan(args) -> None:
@@ -102,6 +103,8 @@ def cmd_scan(args) -> None:
     for p, c in res["components"].items():
         extra = dim(" (from the OS packages)") if c["provided_by"] == "os" else ""
         print(f"  {p:<22} {c['cycle']}{extra}")
+    for p, c in res.get("outside_graph", {}).items():
+        print(f"  {p:<22} {c['cycle']}" + yellow("  outside the graph: a plan's first step moves it in (UNVERIFIED)"))
     for n in res["notes"]:
         print(dim(f"  note: {n}"))
     if res["saved"]:
@@ -129,6 +132,8 @@ def cmd_status(args) -> None:
         if r["patched_by"] and r["upstream_eol"] and eol and r["upstream_eol"] < eol:
             note = dim(f"  (upstream ended {r['upstream_eol']}; {r['patched_by']} patches it until {eol})")
         print(f"  {r['title']:<24} {r['cycle']:<7} {mark} {when}{note}")
+    for u in res.get("outside_graph", []):
+        print(f"  {u['product']:<24} {u['cycle']:<7} " + yellow("? " + u["note"]))
     if res["unverified_pairs"]:
         print(bold("\nPairs the graph does not vouch for") + dim(" (they run today, so the planner tolerates them):"))
         for c in res["unverified_pairs"]:
@@ -183,13 +188,14 @@ def cmd_plan(args) -> None:
         if s["track"] != track:
             track = s["track"]
             print(cyan(f"\n  [{track}]"))
-        tag = (yellow("  LOCKSTEP") if s["lockstep"] else "") + (red("  TEST: undeclared pair") if s.get("untested") else "")
+        tag = ((yellow("  LOCKSTEP") if s["lockstep"] else "") + (red("  TEST: undeclared pair") if s.get("untested") else "")
+               + (red("  BREAKING: test it") if s.get("breaking") else "") + (red("  UNVERIFIED") if s.get("unverified") else ""))
         print(f"  {bold(str(s['n']) + '.')} {s['summary']}{tag}")
         for w in s["why"]:
             print(f"      {dim('why:')} {w}")
         if args.verbose:
             for w in s["safe"]:
-                print(f"      {dim('ok: ')} {w}")
+                print(f"      {dim('declared:')} {w}")
     for n in res.get("notes", []):
         print(yellow(f"  note: {n}"))
     for p in res["problems"]:
@@ -201,7 +207,7 @@ def cmd_plan(args) -> None:
     if res["saved_as"]:
         print(green(f"\n  saved as {res['saved_as']}") + dim(f"  (lockstep steps {res['stack']}; lockstep done {res['stack']} 1)"))
     elif res["steps"]:
-        print(dim("\n  add --save to store the plan in the graph, -v to see why each step is safe"))
+        print(dim("\n  add --save to store the plan in the graph, -v to see what the packages declare at each step"))
 
 
 def cmd_steps(args) -> None:
@@ -214,7 +220,9 @@ def cmd_steps(args) -> None:
     print(bold(rows[0]["plan"]) + dim(f"  goal: {rows[0]['goal']}"))
     for r in rows:
         mark = green("✓ done") if r["status"] == "done" else dim("· todo")
-        print(f"  {r['n']:>2}. {mark}  {r['summary']}")
+        tag = ((yellow("  LOCKSTEP") if r.get("lockstep") else "") + (red("  TEST") if r.get("untested") else "")
+               + (red("  BREAKING") if r.get("breaking") else "") + (red("  UNVERIFIED") if r.get("unverified") else ""))
+        print(f"  {r['n']:>2}. {mark}  {r['summary']}{tag}")
 
 
 def cmd_done(args) -> None:
@@ -332,6 +340,10 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("mcp", help="run the Lockstep MCP server on stdio")
     p.set_defaults(fn=cmd_mcp)
 
+    # --store also works after the subcommand (lockstep scan ... --store X)
+    for name, sp in sub.choices.items():
+        if name not in ("fetch", "export-web"):
+            sp.add_argument("--store", default=argparse.SUPPRESS, help="Relate store (same as before the subcommand)")
     args = ap.parse_args(argv)
     try:
         args.fn(args)

@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: NumPy 2.0 removed long-deprecated names (np.float_, np.NaN, np.Inf, ...) and changed its C ABI
+breaking_source: https://numpy.org/doc/stable/numpy_2_0_migration_guide.html
 cycle: "2.0"
 eol:
   __type: date
@@ -37,4 +39,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-NumPy 2.0, latest patch 2.0.2, released 2024-06-16, end of life 2026-06-17.
+NumPy 2.0, latest patch 2.0.2, released 2024-06-16, end of life 2026-06-17. Breaking release: NumPy 2.0 removed long-deprecated names (np.float_, np.NaN, np.Inf, ...) and changed its C ABI (https://numpy.org/doc/stable/numpy_2_0_migration_guide.html).

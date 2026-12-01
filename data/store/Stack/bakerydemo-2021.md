@@ -3,6 +3,7 @@ type: Stack
 description: scanned from https://github.com/wagtail/bakerydemo/tree/7803f451d2
 name: bakerydemo-2021
 source: https://github.com/wagtail/bakerydemo/tree/7803f451d2
+unknown: []
 USES:
   - provided_by: self
     target: "[[Release/django-3.1]]"

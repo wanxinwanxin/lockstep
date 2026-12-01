@@ -3,6 +3,7 @@ type: Stack
 description: Django 3.2 shop on Ubuntu 20.04, set up in 2020 and never upgraded
 name: priya-shop
 source: examples/priya-shop.yml
+unknown: []
 USES:
   - provided_by: self
     target: "[[Release/celery-5.0]]"

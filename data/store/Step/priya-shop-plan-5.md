@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 5
 name: priya-shop-plan-5
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Django REST framework 3.12 → 3.15.1"
 track: server
 untested: false
+unverified: false
 why: |-
   Must happen before step 6: Django REST framework 3.12.4 does not support Django 4.0 (declares Django 2.2, 3.0, 3.1; evidence: classifier). Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier).
 BECAUSE:
@@ -31,6 +33,6 @@ Why now:
 - Must happen before step 6: Django REST framework 3.12.4 does not support Django 4.0 (declares Django 2.2, 3.0, 3.1; evidence: classifier).
 - Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier).
 
-Safe because:
+Declared compatible:
 - Django REST framework 3.15.1 supports Django 3.2 (classifier).
 - Django REST framework 3.15.1 supports Python 3.8 (classifier).

@@ -5,6 +5,7 @@
 const OS_PRODUCTS = ["ubuntu", "debian"];
 const LOCKSTEP_COST = 10.0; // high: a lockstep move only when no safe order of single moves exists
 const UNDECLARED_COST = 5.0; // per pair relying on an UNDECLARED edge, in relaxed mode
+const BREAKING_COST = 2.0; // crossing a breaking release (data/curated/breaking.yml): only when the goal needs it
 // A* budgets: an exact search for the fewest deploys, then a weighted one (f = g + w*h) when it runs out
 // Budgets count expanded states and generated successors (the real work); bakerydemo needs 16k and 165k.
 const EXACT_STATES = 20000;
@@ -20,7 +21,7 @@ export const SUBGRAPH = {
   releases: `MATCH (r:Release)-[:RELEASE_OF]->(p:Product) WHERE p.name IN $products
              RETURN r.name AS name, p.name AS product, p.title AS title, p.kind AS kind, r.cycle AS cycle,
                     r.latest AS latest, toString(r.released) AS released, toString(r.eol) AS eol, r.lts AS lts,
-                    r.eol_source AS eol_source`,
+                    r.eol_source AS eol_source, r.breaking AS breaking, r.breaking_source AS breaking_source`,
   compat: `MATCH (a:Release)-[c:COMPATIBLE_WITH]->(b:Release) WHERE a.product IN $products AND b.product IN $products
            RETURN a.name AS a, b.name AS b, c.evidence AS evidence, c.source AS source`,
   requires: `MATCH (a:Release)-[r:REQUIRES]->(p:Product) WHERE a.product IN $products AND p.name IN $products
@@ -137,6 +138,7 @@ export class Planner {
       }
     }
     this.fitsMemo = new Map();
+    this.breaksMemo = new Map();
     // When no release of a product is supported until the goal date, aim for its longest-supported one
     this.bestEol = {};
     this.notes = [];
@@ -251,7 +253,7 @@ export class Planner {
         }
       }
     }
-    let h = must.size + (osGroup.size ? 1 : 0) + this.trapBonus(state, products, must);
+    let h = must.size + (osGroup.size ? 1 : 0) + this.trapBonus(state, products, must) + this.breakingBound(state, products);
     // Release lines that must be passed one at a time each take a move of their own
     for (const [p, t] of Object.entries(this.target)) {
       if (products.has(p) && p in state && state[p] !== t && (OS_PRODUCTS.includes(p) || this.stepwise(p))) {
@@ -261,6 +263,40 @@ export class Planner {
     }
     if (this.needUndeclared && this.undeclaredPairs(state).size === 0) h += UNDECLARED_COST;
     return h;
+  }
+
+  breakingBound(state, products) {
+    // Breaking releases every remaining path must cross, as cost (admissible): a product with a target crosses all
+    // those up to it; a library at least as few as its least-breaking release that runs with every target
+    const tk = Object.keys(this.target);
+    if (!tk.length) return 0;
+    let total = 0;
+    for (const [p, t] of Object.entries(this.target)) {
+      if (products.has(p) && p in state && state[p] !== t) total += this.breaks(state[p], t).length;
+    }
+    const tkey = Object.entries(this.target).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([p, t]) => p + "=" + t).join(",");
+    for (const [p, a] of Object.entries(state)) {
+      if (!products.has(p) || p in this.target || this.anchored(p)) continue;
+      const key = "brk|" + (this.relaxed ? "R" : "S") + "|" + p + "|" + a + "|" + tkey;
+      let hit = this.fitsMemo.get(key);
+      if (hit === undefined) {
+        const rs = this.sub.byProduct[p] || [];
+        let best = null;
+        for (const r of rs.includes(a) ? rs.slice(rs.indexOf(a)) : []) {
+          const ok = Object.entries(this.target).filter(([q]) => q in state).every(([q, t]) =>
+            (this.pairOk(r, t) || !(q in (this.sub.requires[r] || {}))) && (this.pairOk(t, r) || !(p in (this.sub.requires[t] || {}))));
+          if (ok) {
+            const n = r !== a ? this.breaks(a, r).length : 0;
+            best = best === null ? n : Math.min(best, n);
+            if (best === 0) break;
+          }
+        }
+        hit = best || 0;
+        this.fitsMemo.set(key, hit);
+      }
+      total += hit;
+    }
+    return BREAKING_COST * total;
   }
 
   trapBonus(state, products, must) {
@@ -354,6 +390,27 @@ export class Planner {
     return later;
   }
 
+  breaks(a, b) {
+    // Breaking releases crossed by moving a -> b (same product): those after a, up to and including b
+    const key = a + "|" + b;
+    let hit = this.breaksMemo.get(key);
+    if (hit === undefined) {
+      const p = this.product(b);
+      const rs = this.sub.byProduct[p] || [];
+      hit = [];
+      if (this.product(a) === p && rs.includes(b)) {
+        const lo = rs.indexOf(a);
+        hit = rs.slice(lo + 1, rs.indexOf(b) + 1).filter((r) => this.rel(r).breaking);
+      }
+      this.breaksMemo.set(key, hit);
+    }
+    return hit;
+  }
+
+  breakingCost(moved) {
+    return BREAKING_COST * moved.reduce((n, [a, b]) => n + this.breaks(a, b).length, 0);
+  }
+
   stepwise(p) {
     // Does this product's own documentation ask for one release line at a time?
     return this.stepReleases && (this.sub.paths[p] || {}).path === "feature";
@@ -389,6 +446,9 @@ export class Planner {
     if (fitting.length) {
       picks.push(fitting[fitting.length - 1]);
       if (!picks.includes(fitting[0])) picks.push(fitting[0]);
+      // the newest that fits without crossing a breaking release
+      const calm = fitting.filter((b) => !this.breaks(a, b).length);
+      if (calm.length && !picks.includes(calm[calm.length - 1])) picks.push(calm[calm.length - 1]);
     }
     if (!picks.includes(later[later.length - 1])) picks.push(later[later.length - 1]);
     for (const b of later) {
@@ -424,12 +484,16 @@ export class Planner {
 
   *finish(action, moved, next, fixed, track, prev) {
     if (!this.shipsOk(next, track)) return;
-    if (this.touchedOk(next, fixed)) { yield [action, moved, next, 1.0 + this.riskScale * this.undeclaredCost(prev, next), moved.length]; return; }
+    if (this.touchedOk(next, fixed)) {
+      yield [action, moved, next, 1.0 + this.riskScale * (this.undeclaredCost(prev, next) + this.breakingCost(moved)), moved.length];
+      return;
+    }
     const repaired = this.repair(next, fixed, track);
     if (!repaired) return;
     const [state, extra] = repaired;
     if (this.brokenEdges(state).length) return;
-    const cost = 1.0 + this.riskScale * (LOCKSTEP_COST * extra.length + this.undeclaredCost(prev, state));
+    const cost = 1.0 + this.riskScale * (LOCKSTEP_COST * extra.length + this.undeclaredCost(prev, state) +
+                                         this.breakingCost([...moved, ...extra]));
     yield [action === "upgrade" ? "lockstep" : action, [...moved, ...extra], state, cost, moved.length];
   }
 
@@ -629,7 +693,7 @@ export class Planner {
       if (!chain) { problems.push(...this.diagnose(state, track)); continue; }
       const label = this.osProduct && track.has(this.osProduct) || track.has("python") ? "server" : track.has("nodejs") ? "frontend build" : [...track].sort().join(", ");
       for (const [action, moved, nPrimary, next] of chain) {
-        steps.push({ n: steps.length + 1, action, moves: moved, track: label, nPrimary, why: [], safe: [], because: [], untested: [] });
+        steps.push({ n: steps.length + 1, action, moves: moved, track: label, nPrimary, why: [], safe: [], because: [], untested: [], breaking: [] });
         state = next;
         states.push({ ...state });
       }
@@ -641,6 +705,14 @@ export class Planner {
     if (approximate) {
       plan.notes.push("The shortest-plan search ran out of budget on this stack, so this plan comes from a faster " +
                       "search: every deploy is still checked, but a plan with fewer deploys may exist.");
+    }
+    const breaking = plan.steps.filter((s) => s.breaking.length);
+    if (breaking.length) {
+      const names = unique(breaking.flatMap((s) => s.breaking.map((x) => this.title(x.release))));
+      const which = breaking.length === 1 ? `Step ${breaking[0].n} crosses` : `Steps ${breaking.map((s) => s.n).join(", ")} cross`;
+      plan.notes.push(`${which} breaking releases (${names.join(", ")}). The packages declare those versions ` +
+                      "compatible, but your code may have to change: follow the linked migration notes and test " +
+                      `${breaking.length === 1 ? "that step" : "those steps"}.`);
     }
     const untested = plan.steps.filter((s) => s.untested.length);
     if (untested.length) {
@@ -722,6 +794,16 @@ export class Planner {
           step.because.push({ release: b, reason: "stepping stone on the documented upgrade path", source: (this.sub.paths[p] || {}).source || "" });
         }
       });
+      // Breaking releases crossed: declared compatible, but the API changes
+      for (const [a, b] of step.moves) {
+        for (const r of this.breaks(a, b)) {
+          const rr = this.rel(r);
+          step.breaking.push({ release: r, note: rr.breaking, source: rr.breaking_source });
+          step.why.push(`Breaking release: ${rr.breaking}. The packages declare it compatible, but your code may have to change; test this step.`);
+          step.because.push({ release: r, reason: `breaking release: ${rr.breaking}`, source: rr.breaking_source });
+        }
+      }
+      // Declared compatible now: every constraint touching a moved release holds in the new state
       for (const [, b] of step.moves) {
         const pb = this.product(b);
         for (const q of Object.keys(this.sub.requires[b] || {})) {
@@ -753,7 +835,7 @@ export class Planner {
       if (!step.why.length) step.why.push("Keeps the later steps compatible.");
       step.why = unique(step.why);
       step.safe = unique(step.safe);
-      step.body = ["Why now:", ...step.why.map((w) => "- " + w), "", "Safe because:", ...step.safe.map((w) => "- " + w)].join("\n");
+      step.body = ["Why now:", ...step.why.map((w) => "- " + w), "", "Declared compatible:", ...step.safe.map((w) => "- " + w)].join("\n");
     });
   }
 
@@ -775,6 +857,11 @@ export class Planner {
         return [`Why not ${this.exact(c)}: ${this.exact(other)}, which the stack runs at this step, does not support it (it declares ${req.spec}; evidence: ${req.evidence}).`,
                 { release: c, reason: `${this.title(other)} does not support ${this.title(c)}`, source: req.source || "" }];
       }
+    }
+    const rc = this.rel(c);
+    if (rc.breaking) {
+      return [`Why not ${this.exact(c)}: it is a breaking release (${rc.breaking}), and the goal doesn't need it.`,
+              { release: c, reason: `breaking release: ${rc.breaking}`, source: rc.breaking_source }];
     }
     return null;
   }

@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 4
 name: priya-shop-plan-4
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: psycopg2-binary 2.8.6 → 2.9.10"
 track: server
 untested: false
+unverified: false
 why: |-
   Must happen before step 9: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel). Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
 BECAUSE:
@@ -31,5 +33,5 @@ Why now:
 - Must happen before step 9: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel).
 - Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
 
-Safe because:
+Declared compatible:
 - psycopg2-binary 2.9.10 supports Python 3.8 (wheel).

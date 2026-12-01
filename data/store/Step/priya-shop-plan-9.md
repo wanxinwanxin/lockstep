@@ -1,6 +1,7 @@
 ---
 type: Step
 action: os-upgrade
+breaking: []
 lockstep: false
 n: 9
 name: priya-shop-plan-9
@@ -9,6 +10,7 @@ summary: |-
   Upgrade the OS: Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10
 track: server
 untested: false
+unverified: false
 why: |-
   Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone. PostgreSQL 12 is past end of life (2025-05-31). Must happen before step 12: Django 5.1.15 does not support PostgreSQL 12 (declares PostgreSQL 13 and higher; evidence: django-docs). Python 3.8 is past end of life (2025-05-31). Must happen before step 10: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
 BECAUSE:
@@ -56,7 +58,7 @@ Why now:
 - Python 3.8 is past end of life (2025-05-31).
 - Must happen before step 10: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
 
-Safe because:
+Declared compatible:
 - Ubuntu 22.04 ships PostgreSQL 14 (postgresql-14 14.2-1ubuntu1).
 - Ubuntu 22.04 ships Python 3.10 (python3-defaults 3.10.4-0ubuntu2).
 - Django 4.2.30 supports PostgreSQL 14 (django-docs).

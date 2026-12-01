@@ -1,6 +1,7 @@
 ---
 type: Step
 action: replace
+breaking: []
 lockstep: false
 n: 16
 name: priya-shop-plan-16
@@ -8,6 +9,7 @@ status: todo
 summary: "Replace: node-sass 4 → Dart Sass (sass) 1.99"
 track: frontend build
 untested: false
+unverified: false
 why: Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
 BECAUSE:
   - reason: deprecated, replaced
@@ -26,5 +28,5 @@ THEN:
 Why now:
 - Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
 
-Safe because:
+Declared compatible:
 - Dart Sass (sass) 1.99.0 supports Node.js 14 (engines).

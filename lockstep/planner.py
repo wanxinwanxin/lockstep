@@ -36,7 +36,8 @@ from .stack import OS_PRODUCTS, Stack
 
 # Components with lifecycles: the planner fixes a target release for these before searching
 ANCHOR_KINDS = {"os", "runtime", "database", "framework"}
-UNDECLARED_COST = 5.0
+UNDECLARED_COST = 5.0  # per pair relying on an UNDECLARED edge, in relaxed mode (only when nothing declared reaches the goal)
+BREAKING_COST = 2.0  # crossing a breaking release (data/curated/breaking.yml): only when the goal needs it
 # A* budgets. The exact search finds the fewest deploys; when it runs out of states (stacks with many libraries
 # that can move in any order), a weighted search (f = g + w*h) finds a valid plan that may be a little longer.
 # Budgets count expanded states and generated successors (the real work); bakerydemo, the largest example,
@@ -45,7 +46,7 @@ EXACT_STATES = 20_000
 MAX_SUCCESSORS = 200_000
 FAST_STATES = 20_000
 FAST_SUCCESSORS = 150_000
-FAST_WEIGHTS = (3.0, 8.0)  # tried in turn: closer to the shortest plan first, then greedier  # per pair relying on an UNDECLARED edge, in relaxed mode (only when nothing declared reaches the goal)
+FAST_WEIGHTS = (3.0, 8.0)  # tried in turn: closer to the shortest plan first, then greedier
 LOCKSTEP_COST = 10.0  # high: a lockstep move only when no safe order of single moves exists
 
 
@@ -112,6 +113,8 @@ class Step:
     why: list[str] = field(default_factory=list)
     safe: list[str] = field(default_factory=list)
     because: list[dict] = field(default_factory=list)  # {release, reason, source}
+    breaking: list[dict] = field(default_factory=list)  # {release, note, source}: breaking releases this step crosses
+    unverified: list[str] = field(default_factory=list)  # products this step moves from a version outside the graph
 
 
 @dataclass
@@ -162,6 +165,45 @@ class Planner:
                     self.partners.setdefault(q, set()).add(pa)
         self._fits_memo: dict = {}
         self._partner_list: dict = {}
+        self._breaks_memo: dict = {}
+        # Versions older than the graph covers: the plan's first steps move each into the graph (flagged UNVERIFIED),
+        # so every later step is checked. Never dropped silently.
+        self.entries: list[tuple[str, str, str]] = []  # (product, version outside the graph, entry release)
+        self.entry_problems: list[str] = []
+        for p, comp in sorted(getattr(stack, "unknown", {}).items()):
+            pseudo = f"{p}-{comp.cycle}"
+            rs = sub.by_product.get(p, [])
+            if not rs:
+                self.entry_problems.append(f"{p} {comp.cycle} is not in the graph, and the graph has no {p} releases.")
+                continue
+            first = self.rel(rs[0])
+            covers = f"{first['title']} {first['cycle']} and later"
+            if _v(comp.cycle) > _v(self.rel(rs[-1])["cycle"]):
+                self.entry_problems.append(f"{first['title']} {comp.cycle} is newer than the graph covers; rebuild the graph "
+                                           "(lockstep fetch && lockstep build).")
+                continue
+            if p in OS_PRODUCTS or comp.provided_by == "os":
+                self.entry_problems.append(f"{first['title']} {comp.cycle} is older than the graph covers ({covers}). Upgrade it "
+                                           "by hand first, or set a covered version in lockstep.yml.")
+                continue
+            trial = dict(self.start)
+            entry = None
+            for r in rs:
+                trial[p] = r
+                if self._fits(trial, p, r):
+                    entry = r
+                    break
+            if entry is None:
+                self.entry_problems.append(f"{first['title']} {comp.cycle} is older than the graph covers ({covers}), and no "
+                                           f"{first['title']} release in the graph fits the rest of the stack. Upgrade it by hand "
+                                           "first, or set a covered version in lockstep.yml.")
+                continue
+            sub.releases[pseudo] = {**self.rel(rs[0]), "name": pseudo, "cycle": comp.cycle, "latest": None, "eol": None,
+                                    "released": None, "breaking": None, "breaking_source": None, "unknown": True}
+            self.entries.append((p, pseudo, entry))
+            self.start[p] = entry
+            self.provided[p] = comp.provided_by
+        self._fits_memo.clear()
         # When no release of a product is supported until the goal date, aim for its longest-supported one
         self.best_eol: dict[str, dt.date] = {}
         self.notes: list[str] = []
@@ -285,7 +327,7 @@ class Planner:
                                        (p in self.sub.requires.get(t, {}) and not self.pair_ok(t, a))):
                         must.add(p)
                         break
-        h = len(must) + (1 if os_group else 0) + self._trap_bonus(state, products, must)
+        h = len(must) + (1 if os_group else 0) + self._trap_bonus(state, products, must) + self._breaking_bound(state, products)
         # Release lines that must be passed one at a time each take a move of their own
         for p, t in (self.target or {}).items():
             if p in products and p in state and state[p] != t and (p in OS_PRODUCTS or self.stepwise(p)):
@@ -295,6 +337,38 @@ class Planner:
         if self.need_undeclared and not self.undeclared_pairs(state):
             h += UNDECLARED_COST  # no declared end state exists, so some move must add an undeclared pair
         return h
+
+    def _breaking_bound(self, state: dict[str, str], products: set[str]) -> float:
+        """Breaking releases every remaining path must cross, as cost (admissible): a product with a target crosses all
+        those up to it; a library at least as few as its least-breaking release that runs with every target."""
+        if not self.target:
+            return 0.0
+        total = 0
+        for p, t in self.target.items():
+            if p in products and p in state and state[p] != t:
+                total += len(self.breaks(state[p], t))
+        tkey = tuple(sorted(self.target.items()))
+        for p, a in state.items():
+            if p not in products or p in self.target or self.anchored(p):
+                continue
+            key = ("brk", self.relaxed, p, a, tkey)
+            hit = self._fits_memo.get(key)
+            if hit is None:
+                rs = self.sub.by_product.get(p, [])
+                best = None
+                for r in (rs[rs.index(a):] if a in rs else []):
+                    ok = all((self.pair_ok(r, t) or q not in self.sub.requires.get(r, {})) and
+                             (self.pair_ok(t, r) or p not in self.sub.requires.get(t, {}))
+                             for q, t in self.target.items() if q in state)
+                    if ok:
+                        n = len(self.breaks(a, r)) if r != a else 0
+                        best = n if best is None else min(best, n)
+                        if best == 0:
+                            break
+                hit = best or 0
+                self._fits_memo[key] = hit
+            total += hit
+        return BREAKING_COST * total
 
     def _trap_bonus(self, state: dict[str, str], products: set[str], must: set[str]) -> float:
         """Unavoidable lockstep moves still ahead, as extra cost (keeps the heuristic admissible).
@@ -414,6 +488,20 @@ class Planner:
             return later[:1]
         return later
 
+    def breaks(self, a: str, b: str) -> list[str]:
+        """Breaking releases crossed by moving a -> b (same product): those after a, up to and including b."""
+        key = (a, b)
+        hit = self._breaks_memo.get(key)
+        if hit is None:
+            p = self.product(b)
+            rs = self.sub.by_product.get(p, [])
+            hit = []
+            if self.product(a) == p and b in rs:
+                lo = rs.index(a) if a in rs else -1
+                hit = [r for r in rs[lo + 1: rs.index(b) + 1] if self.rel(r).get("breaking")]
+            self._breaks_memo[key] = hit
+        return hit
+
     def stepwise(self, p: str) -> bool:
         """Does this product's own documentation ask for one release line at a time?"""
         return self.step_releases and (self.sub.paths.get(p) or {}).get("path") == "feature"
@@ -454,6 +542,10 @@ class Planner:
             picks.append(fitting[-1])
             if fitting[0] not in picks:
                 picks.append(fitting[0])
+            # the newest that fits without crossing a breaking release
+            calm = [b for b in fitting if not self.breaks(a, b)]
+            if calm and calm[-1] not in picks:
+                picks.append(calm[-1])
         if later[-1] not in picks:
             picks.append(later[-1])
         # The smallest jump that meets the goal date (matters for runtimes and databases)
@@ -549,7 +641,8 @@ class Planner:
         if not self.ships_ok(new, track):
             return
         if self._touched_ok(new, fixed):
-            yield action, moved, new, 1.0 + self.risk_scale * self._undeclared_cost(prev, new), len(moved)
+            risk = self._undeclared_cost(prev, new) + self._breaking_cost(moved)
+            yield action, moved, new, 1.0 + self.risk_scale * risk, len(moved)
             return
         repaired = self._repair(new, fixed, track)
         if repaired is None:
@@ -557,8 +650,12 @@ class Planner:
         state, extra = repaired
         if self.broken_edges(state):
             return
-        cost = 1.0 + self.risk_scale * (LOCKSTEP_COST * len(extra) + self._undeclared_cost(prev, state))
+        cost = 1.0 + self.risk_scale * (LOCKSTEP_COST * len(extra) + self._undeclared_cost(prev, state) +
+                                         self._breaking_cost(moved + extra))
         yield ("lockstep" if action == "upgrade" else action), moved + extra, state, cost, len(moved)
+
+    def _breaking_cost(self, moved: list[tuple[str, str]]) -> float:
+        return BREAKING_COST * sum(len(self.breaks(a, b)) for a, b in moved)
 
     def _undeclared_cost(self, prev: dict[str, str], new: dict[str, str]) -> float:
         if not self.relaxed or not self.sub.undeclared:
@@ -675,9 +772,21 @@ class Planner:
             self._fits_memo.clear()
 
     def search(self, max_states: int = EXACT_STATES) -> Plan:
-        state = dict(self.start)
-        states = [dict(state)]
+        # Entry steps first: versions outside the graph move to their entry release (self.start holds the result)
+        true_start = {**self.start, **{p: pseudo for p, pseudo, _ in self.entries}}
+        states = [dict(true_start)]
         steps: list[Step] = []
+        if self.entry_problems:
+            plan = Plan(self.stack.name, self.until, self.targets, true_start, None, [], list(self.entry_problems), 0,
+                        notes=list(self.notes))
+            return plan
+        labels = {p: self._track_label(t) for t in self.tracks() for p in t}
+        for p, pseudo, entry in self.entries:
+            new = dict(states[-1])
+            new[p] = entry
+            steps.append(Step(len(steps) + 1, "upgrade", [(pseudo, entry)], track=labels.get(p, ""), unverified=[p]))
+            states.append(new)
+        state = dict(states[-1])
         explored = 0
         problems = []
         used_relaxed = False
@@ -734,13 +843,25 @@ class Planner:
                 steps.append(Step(len(steps) + 1, action, moved, track=label, n_primary=n_primary))
                 state = new
                 states.append(dict(state))
-        plan = Plan(self.stack.name, self.until, self.targets, dict(self.start),
+        plan = Plan(self.stack.name, self.until, self.targets, true_start,
                     state if not problems else None, steps, problems, explored, notes=list(self.notes))
         self.relaxed = used_relaxed  # explain with the rules the plan was found under
         self._explain(plan, states)
         if approximate:
             plan.notes.append("The shortest-plan search ran out of budget on this stack, so this plan comes from a faster "
                               "search: every deploy is still checked, but a plan with fewer deploys may exist.")
+        for s in plan.steps:
+            if s.unverified:
+                a, b = s.moves[0]
+                plan.notes.append(f"{self.title(a)} is older than the graph covers, so step {s.n} moves it to {self.title(b)}: "
+                                  "that step is UNVERIFIED (test it by hand). Every later step is checked.")
+        breaking = [s for s in plan.steps if s.breaking]
+        if breaking:
+            names = list(dict.fromkeys(self.title(x["release"]) for s in breaking for x in s.breaking))
+            which = f"Step {breaking[0].n} crosses" if len(breaking) == 1 else f"Steps {', '.join(str(s.n) for s in breaking)} cross"
+            plan.notes.append(f"{which} breaking releases ({', '.join(names)}). The packages declare those versions "
+                              "compatible, but your code may have to change: follow the linked migration notes and test "
+                              f"{'that step' if len(breaking) == 1 else 'those steps'}.")
         untested = [s for s in plan.steps if s.untested]
         if untested:
             pairs = sorted({f"{self.exact(a)} with {self.title(b)}" for s in untested for a, b in s.untested})
@@ -805,7 +926,16 @@ class Planner:
             if parts[k:]:
                 step.summary += " — in lockstep with " + ", ".join(parts[k:])
             primary = step.moves[0]
-            for idx, (a, b) in enumerate(step.moves):
+            if step.unverified:
+                a, b = step.moves[0]
+                first = self.sub.by_product[self.product(b)][0]
+                step.why.append(f"{self.title(a)} is older than the graph covers ({self.title(first)} and later), so what it "
+                                f"requires can't be checked. This step moves it to {self.title(b)}, the oldest release in the "
+                                "graph that fits the rest of the stack.")
+                step.why.append(f"UNVERIFIED: the move from {self.title(a)} itself can't be checked; test this step by hand.")
+                step.because.append({"release": b, "reason": f"{self.title(a)} is not in the graph; entry release",
+                                     "source": ""})
+            for idx, (a, b) in enumerate(step.moves if not step.unverified else []):
                 p = self.product(a)
                 if idx >= k:
                     eff = self.effective_eol(before, p) if p in before else self.rel(a)["eol"]
@@ -852,7 +982,16 @@ class Planner:
                                         f"so {self.title(b)} is a stepping stone.")
                     step.because.append({"release": b, "reason": "stepping stone on the documented upgrade path",
                                          "source": (self.sub.paths.get(p) or {}).get("source") or ""})
-            # Safe now: every constraint touching a moved release holds in the new state
+            # Breaking releases crossed: declared compatible, but the API changes
+            for a, b in step.moves:
+                for r in self.breaks(a, b):
+                    rr = self.rel(r)
+                    step.breaking.append({"release": r, "note": rr["breaking"], "source": rr["breaking_source"]})
+                    step.why.append(f"Breaking release: {rr['breaking']}. The packages declare it compatible, but your code "
+                                    "may have to change; test this step.")
+                    step.because.append({"release": r, "reason": f"breaking release: {rr['breaking']}",
+                                         "source": rr["breaking_source"]})
+            # Declared compatible now: every constraint touching a moved release holds in the new state
             for _, b in step.moves:
                 pb = self.product(b)
                 for q, req in self.sub.requires.get(b, {}).items():
@@ -905,6 +1044,10 @@ class Planner:
                         f"(it declares {req['spec']}; evidence: {req['evidence']}).")
                 return text, {"release": c, "reason": f"{self.title(other)} does not support {self.title(c)}",
                               "source": req.get("source") or ""}
+        if self.rel(c).get("breaking"):
+            rc = self.rel(c)
+            return (f"Why not {self.exact(c)}: it is a breaking release ({rc['breaking']}), and the goal doesn't need it.",
+                    {"release": c, "reason": f"breaking release: {rc['breaking']}", "source": rc["breaking_source"]})
         return None
 
     def _lockstep_source(self, a: str, primaries: list[tuple[str, str]]) -> str:
@@ -968,6 +1111,6 @@ class Planner:
 
 def make_plan(conn, stack: Stack, until: dt.date, targets: dict[str, str] | None = None,
               step_releases: bool = True) -> Plan:
-    products = list(stack.components)
+    products = list(stack.components) + list(getattr(stack, "unknown", {}))
     sub = Subgraph.load(conn, products)
     return Planner(sub, stack, until, targets, step_releases=step_releases).search()

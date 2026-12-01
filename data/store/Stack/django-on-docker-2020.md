@@ -3,6 +3,7 @@ type: Stack
 description: scanned from https://github.com/testdrivenio/django-on-docker/tree/19554beaf1
 name: django-on-docker-2020
 source: https://github.com/testdrivenio/django-on-docker/tree/19554beaf1
+unknown: []
 USES:
   - provided_by: self
     target: "[[Release/django-3.0]]"

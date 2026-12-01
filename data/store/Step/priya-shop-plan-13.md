@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 13
 name: priya-shop-plan-13
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Django 5.1 → 5.2"
 track: server
 untested: false
+unverified: false
 why: Django 5.1 is past end of life (2025-12-03).
 BECAUSE:
   - reason: end of life 2025-12-03
@@ -26,7 +28,7 @@ THEN:
 Why now:
 - Django 5.1 is past end of life (2025-12-03).
 
-Safe because:
+Declared compatible:
 - Django 5.2.19 supports PostgreSQL 14 (django-docs).
 - Django 5.2.19 supports Python 3.10 (classifier).
 - Django REST framework 3.17.2 supports Django 5.2 (classifier).

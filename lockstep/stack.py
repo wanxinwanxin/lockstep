@@ -27,6 +27,8 @@ class Stack:
     description: str = ""
     source: str = ""
     notes: list[str] = field(default_factory=list)
+    # Versions older (or newer) than the graph covers: kept, never dropped; the plan moves each into the graph first
+    unknown: dict[str, Component] = field(default_factory=dict)
 
     @property
     def os_product(self) -> str | None:
@@ -37,7 +39,7 @@ class Stack:
 
     def to_yaml(self) -> str:
         comps = {}
-        for p, c in self.components.items():
+        for p, c in {**self.components, **self.unknown}.items():
             comps[p] = c.cycle if c.provided_by == "self" or p in OS_PRODUCTS else {"cycle": c.cycle, "provided_by": c.provided_by}
         doc = {"name": self.name, "description": self.description, "source": self.source, "components": comps}
         return yaml.safe_dump(doc, sort_keys=False)
@@ -110,16 +112,20 @@ def load_stack(path: Path | str) -> Stack:
     doc = yaml.safe_load(Path(path).read_text())
     known = product_index()
     comps: dict[str, Component] = {}
+    unknown: dict[str, Component] = {}
     for product, value in (doc.get("components") or {}).items():
         if product not in known:
             raise ValueError(f"{path}: unknown product {product!r} (add it to data/catalog.yml)")
         if isinstance(value, dict):
-            comps[product] = Component(resolve_cycle(product, str(value["cycle"])), value.get("provided_by", "self"))
+            comp = Component(resolve_cycle(product, str(value["cycle"])), value.get("provided_by", "self"))
         else:
-            comps[product] = Component(resolve_cycle(product, str(value)), "os" if product in OS_PRODUCTS else "self")
+            comp = Component(resolve_cycle(product, str(value)), "os" if product in OS_PRODUCTS else "self")
+        cycles = known_cycles(product)
+        (unknown if cycles and comp.cycle not in cycles else comps)[product] = comp
     return Stack(
         name=doc["name"],
         components=comps,
         description=doc.get("description", ""),
         source=doc.get("source", ""),
+        unknown=unknown,
     )

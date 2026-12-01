@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 10
 name: django-on-docker-2020-plan-10
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: PostgreSQL 12 → 16"
 track: server
 untested: false
+unverified: false
 why: |-
   PostgreSQL 12 is past end of life (2024-11-21). Must happen before step 11: Django 5.1.15 does not support PostgreSQL 12 (declares PostgreSQL 13 and higher; evidence: django-docs).
 BECAUSE:
@@ -31,5 +33,5 @@ Why now:
 - PostgreSQL 12 is past end of life (2024-11-21).
 - Must happen before step 11: Django 5.1.15 does not support PostgreSQL 12 (declares PostgreSQL 13 and higher; evidence: django-docs).
 
-Safe because:
+Declared compatible:
 - Django 5.0.14 supports PostgreSQL 16 (django-docs).

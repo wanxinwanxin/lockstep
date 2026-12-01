@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 4
 name: bakerydemo-2021-plan-4
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: django-storages 1.8 → 1.12"
 track: server
 untested: false
+unverified: false
 why: |-
   Why not django-storages 1.13.2: it does not support Django 3.1, which the stack runs at this step (it declares Django 3.2, 4.0, 4.1; evidence: classifier).
 BECAUSE:
@@ -27,6 +29,6 @@ THEN:
 Why now:
 - Why not django-storages 1.13.2: it does not support Django 3.1, which the stack runs at this step (it declares Django 3.2, 4.0, 4.1; evidence: classifier).
 
-Safe because:
+Declared compatible:
 - django-storages 1.12.3 supports Django 3.1 (classifier).
 - django-storages 1.12.3 supports Python 3.7 (classifier).

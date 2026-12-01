@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: pandas 2.0 removed the APIs deprecated in 1.x
+breaking_source: https://pandas.pydata.org/docs/whatsnew/v2.0.0.html
 cycle: "2.0"
 latest: 2.0.3
 lts: false
@@ -58,4 +60,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-pandas 2.0, latest patch 2.0.3, released 2023-04-03.
+pandas 2.0, latest patch 2.0.3, released 2023-04-03. Breaking release: pandas 2.0 removed the APIs deprecated in 1.x (https://pandas.pydata.org/docs/whatsnew/v2.0.0.html).

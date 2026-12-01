@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 4
 name: django-on-docker-2020-plan-4
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Django 3.1 → 3.2"
 track: server
 untested: false
+unverified: false
 why: |-
   Django 3.1 is past end of life (2021-12-07). Must happen before step 8: Django 3.1.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 3.2 is a stepping stone.
 BECAUSE:
@@ -35,6 +37,6 @@ Why now:
 - Must happen before step 8: Django 3.1.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier).
 - Django's docs recommend upgrading one feature release at a time, so Django 3.2 is a stepping stone.
 
-Safe because:
+Declared compatible:
 - Django 3.2.25 supports PostgreSQL 12 (django-docs).
 - Django 3.2.25 supports Python 3.8 (classifier).

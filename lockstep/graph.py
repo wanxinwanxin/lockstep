@@ -41,7 +41,7 @@ def to_date(value) -> dt.date | None:
 
 SAVE_STACK = """
 MERGE (s:Stack {name: $name})
-SET s.description = $description, s.source = $source
+SET s.description = $description, s.source = $source, s.unknown = $unknown
 WITH s
 OPTIONAL MATCH (s)-[old:USES]->()
 DELETE old
@@ -61,6 +61,8 @@ def save_stack(conn, stack) -> None:
             {"release": f"{p}-{c.cycle}", "provided_by": c.provided_by}
             for p, c in stack.components.items()
         ],
+        # versions outside the graph: "product=version=provided_by"
+        "unknown": [f"{p}={c.cycle}={c.provided_by}" for p, c in sorted(getattr(stack, "unknown", {}).items())],
     })
 
 
@@ -162,7 +164,8 @@ SUBGRAPH_RELEASES = """
 MATCH (r:Release)-[:RELEASE_OF]->(p:Product)
 WHERE p.name IN $products
 RETURN r.name AS name, p.name AS product, p.title AS title, p.kind AS kind, r.cycle AS cycle,
-       r.latest AS latest, r.released AS released, r.eol AS eol, r.lts AS lts, r.eol_source AS eol_source
+       r.latest AS latest, r.released AS released, r.eol AS eol, r.lts AS lts, r.eol_source AS eol_source,
+       r.breaking AS breaking, r.breaking_source AS breaking_source
 """
 
 SUBGRAPH_COMPAT = """
@@ -224,12 +227,19 @@ WITH plan
 UNWIND $steps AS st
 CREATE (plan)-[:HAS_STEP {n: st.n}]->(step:Step {name: $name + '-' + toString(st.n), n: st.n,
         action: st.action, summary: st.summary, why: st.why, status: 'todo', body: st.body,
-        track: st.track, lockstep: st.lockstep, untested: st.untested})
+        track: st.track, lockstep: st.lockstep, untested: st.untested, breaking: st.breaking,
+        unverified: st.unverified})
 WITH step, st
 UNWIND st.moves AS mv
-MATCH (f:Release {name: mv.from}), (t:Release {name: mv.to})
-CREATE (step)-[:FROM]->(f)
+MATCH (t:Release {name: mv.to})
 CREATE (step)-[:MOVES {from: mv.from, lockstep: mv.lockstep}]->(t)
+"""
+
+# FROM edges, for moves that start at a release in the graph (an UNVERIFIED entry step starts outside it)
+LINK_STEP_FROM = """
+UNWIND $froms AS x
+MATCH (step:Step {name: x.step}), (f:Release {name: x.release})
+CREATE (step)-[:FROM]->(f)
 """
 
 LINK_STEP_REASONS = """
@@ -250,7 +260,8 @@ OPTIONAL MATCH (step)-[:FROM]->(f:Release)
 OPTIONAL MATCH (step)-[:MOVES]->(t:Release)
 WITH plan, step, collect(DISTINCT f.name) AS from_releases, collect(DISTINCT t.name) AS to_releases
 RETURN plan.name AS plan, plan.goal AS goal, step.n AS n, step.action AS action, step.summary AS summary,
-       step.why AS why, step.status AS status, step.track AS track, from_releases, to_releases
+       step.why AS why, step.status AS status, step.track AS track, step.breaking AS breaking,
+       step.unverified AS unverified, step.untested AS untested, step.lockstep AS lockstep, from_releases, to_releases
 ORDER BY n
 """
 

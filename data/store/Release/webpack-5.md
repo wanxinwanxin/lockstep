@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: webpack 5 removed automatic Node.js polyfills and changed its configuration
+breaking_source: https://webpack.js.org/migrate/5/
 cycle: "5"
 latest: 5.113.0
 lts: false
@@ -67,4 +69,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-webpack 5, latest patch 5.113.0.
+webpack 5, latest patch 5.113.0. Breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration (https://webpack.js.org/migrate/5/).

@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 13
 name: bakerydemo-2021-plan-13
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Django 3.2 → 4.0"
 track: server
 untested: false
+unverified: false
 why: |-
   Django 3.2 is past end of life (2024-04-01). Must happen before step 21: WhiteNoise 6.12.0 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone.
 BECAUSE:
@@ -35,7 +37,7 @@ Why now:
 - Must happen before step 21: WhiteNoise 6.12.0 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
 - Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone.
 
-Safe because:
+Declared compatible:
 - Django 4.0.10 supports PostgreSQL 16 (django-docs).
 - Django 4.0.10 supports Python 3.10 (classifier).
 - django-storages 1.13.2 supports Django 4.0 (classifier).

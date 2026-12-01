@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 12
 name: priya-shop-plan-12
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Django 5.0 → 5.1"
 track: server
 untested: false
+unverified: false
 why: Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
 BECAUSE:
   - reason: end of life 2025-04-02
@@ -30,7 +32,7 @@ Why now:
 - Django 5.0 is past end of life (2025-04-02).
 - Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
 
-Safe because:
+Declared compatible:
 - Django 5.1.15 supports PostgreSQL 14 (django-docs).
 - Django 5.1.15 supports Python 3.10 (classifier).
 - Django REST framework 3.17.2 supports Django 5.1 (classifier).

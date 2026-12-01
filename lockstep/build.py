@@ -334,7 +334,8 @@ def build_graph_data() -> GraphData:
     curated = {}
     for path in sorted(CURATED_DIR.glob("*.yml")):
         doc = yaml.safe_load(path.read_text())
-        curated[doc["product"]] = doc
+        if "product" in doc:
+            curated[doc["product"]] = doc
     for cur in curated.values():
         target = cur["product"]
         if not cur.get("first_supporting") or target not in g.products:
@@ -361,6 +362,13 @@ def build_graph_data() -> GraphData:
                 _add_requires(g, a, target, f"{g.products[target]['title']} {_range_text(ok_cycles)} (built against "
                               f"NumPy 1; {g.products[pkg]['title']} {first['version']} is the first release for NumPy 2)",
                               cur["evidence"], first.get("source") or cur["source"])
+
+    # Breaking releases (data/curated/breaking.yml): the first release at or after each listed version
+    for fact in yaml.safe_load((CURATED_DIR / "breaking.yml").read_text())["breaking"]:
+        rel = next((r for r in g.releases_of(fact["product"]) if _v(r["cycle"]) >= _v(str(fact["at"]))), None)
+        if rel is None:
+            raise ValueError(f"breaking.yml: no {fact['product']} release at or after {fact['at']}")
+        rel["breaking"], rel["breaking_source"] = fact["note"], fact["source"]
 
     # Django -> PostgreSQL / MySQL / MariaDB floors from the Django docs ("Django supports MySQL 8.0.11 and higher")
     floors = _load(RAW_DIR / "docs" / "django-databases.json")["floors"]
@@ -418,6 +426,8 @@ def build_graph_data() -> GraphData:
         if rel.get("eol"):
             bits.append(f"end of life {rel['eol']}")
         rel["body"] = ", ".join(bits) + "."
+        if rel.get("breaking"):
+            rel["body"] += f" Breaking release: {rel['breaking']} ({rel['breaking_source']})."
     return g
 
 
@@ -438,7 +448,7 @@ LOAD_STATEMENTS = [
                            latest: row.latest, lts: coalesce(row.lts, false),
                            codename: row.codename, body: row.body,
                            eol_source: row.eol_source, registry_source: row.registry_source,
-                           deprecated: row.deprecated,
+                           deprecated: row.deprecated, breaking: row.breaking, breaking_source: row.breaking_source,
                            released: CASE WHEN row.released IS NULL THEN null ELSE date(row.released) END,
                            eol: CASE WHEN row.eol IS NULL THEN null ELSE date(row.eol) END})
         CREATE (r)-[:RELEASE_OF]->(p)"""),

@@ -198,6 +198,56 @@ def test_scan_without_known_components_is_not_saved(tmp_path, scratch_store):
         api.plan("nothing", UNTIL, store=scratch_store)
 
 
+def _add(store: Path, tmp_path: Path, doc: str):
+    path = tmp_path / "stack.yml"
+    path.write_text(doc)
+    st = load_stack(path)
+    with G.open_store(store) as conn:
+        G.save_stack(conn, st)
+    return st
+
+
+def test_breaking_release_is_never_safe(tmp_path, scratch_store):
+    """Mock judge: a pandas 1.3 stack got 'NumPy 1.21 -> 2.0' as a plain step. NumPy 2 must wait for pandas >= 2.2,
+    and every step that crosses a breaking release is flagged with its migration notes."""
+    _add(scratch_store, tmp_path, "name: pandas13\ncomponents: {python: '3.9', numpy: '1.21', pandas: '1.3'}\n")
+    plan = api.plan("pandas13", UNTIL, store=scratch_store)
+    _assert_every_state_compatible(scratch_store, plan)
+    moves = [(m["from"], m["to"]) for s in plan["steps"] for m in s["moves"]]
+    to_numpy2 = next(i for i, (a, b) in enumerate(moves) if b.startswith("numpy-2"))
+    to_pandas22 = next(i for i, (a, b) in enumerate(moves) if b.startswith("pandas-") and b >= "pandas-2.2")
+    assert to_pandas22 < to_numpy2
+    crossed = {x["release"] for s in plan["steps"] for x in s["breaking"]}
+    assert {"numpy-2.0", "pandas-2.0", "python-3.12"} <= crossed
+    numpy_step = next(s for s in plan["steps"] if any(m["to"].startswith("numpy-2") for m in s["moves"]))
+    assert any("numpy_2_0_migration_guide" in x["source"] for x in numpy_step["breaking"])
+    assert any("breaking releases" in n for n in plan["notes"])
+
+
+def test_version_outside_the_graph_is_never_dropped(tmp_path, scratch_store):
+    """Mock judge: FastAPI 0.54 (the graph starts at 0.60) was dropped, then pydantic moved to 2.x, which 0.54
+    can't use. Now step 1 moves FastAPI into the graph (UNVERIFIED) and every later step is checked."""
+    st = _add(scratch_store, tmp_path, "name: fa054\ncomponents: {python: '3.8', fastapi: '0.54', pydantic: '1.5'}\n")
+    assert "fastapi" in st.unknown and "fastapi" not in st.components
+    plan = api.plan("fa054", UNTIL, store=scratch_store, save=True)
+    first = plan["steps"][0]
+    assert first["unverified"] == ["fastapi"] and first["moves"] == [{"from": "fastapi-0.54", "to": "fastapi-0.60"}]
+    assert not any(s["unverified"] for s in plan["steps"][1:])
+    pydantic = [m["to"] for s in plan["steps"] for m in s["moves"] if m["to"].startswith("pydantic-")]
+    assert all(not p.startswith("pydantic-2") for p in pydantic)  # FastAPI 0.60 declares pydantic<2
+    assert api.status("fa054", store=scratch_store)["outside_graph"][0]["product"] == "fastapi"
+    api.done("fa054", 1, store=scratch_store)
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st2 = api.load_stack(conn, "fa054")
+    assert st2.components["fastapi"].cycle == "0.60" and not st2.unknown
+
+
+def test_store_option_after_subcommand(tmp_path, scratch_store):
+    out = subprocess.run([sys.executable, "-m", "lockstep.cli", "stacks", "--store", str(scratch_store)],
+                         capture_output=True, text=True)
+    assert out.returncode == 0 and "priya-shop" in out.stdout
+
+
 def test_scan_real_repo_shapes(tmp_path):
     """Shapes seen in real repos (CTFd, PostHog, wger, Dispatch, a Poetry app): hashes, ranges, unpinned packages,
     lock files, apt-installed Python, named Dockerfiles, build stages, vendor images, other ecosystems."""

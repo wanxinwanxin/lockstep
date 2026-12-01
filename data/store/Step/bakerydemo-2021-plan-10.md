@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 10
 name: bakerydemo-2021-plan-10
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: PostgreSQL 9.6 → 16"
 track: server
 untested: false
+unverified: false
 why: |-
   PostgreSQL 9.6 is past end of life (2021-11-11). Must happen before step 13: Django 4.0.10 does not support PostgreSQL 9.6 (declares PostgreSQL 10 and higher; evidence: django-docs).
 BECAUSE:
@@ -31,5 +33,5 @@ Why now:
 - PostgreSQL 9.6 is past end of life (2021-11-11).
 - Must happen before step 13: Django 4.0.10 does not support PostgreSQL 9.6 (declares PostgreSQL 10 and higher; evidence: django-docs).
 
-Safe because:
+Declared compatible:
 - Django 3.2.25 supports PostgreSQL 16 (django-docs).

@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Channels 4 no longer bundles the Daphne server, which moves to its own app
+breaking_source: https://channels.readthedocs.io/en/latest/releases/4.0.0.html
 cycle: "4.0"
 latest: 4.0.0
 lts: false
@@ -80,4 +82,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django Channels 4.0, latest patch 4.0.0, released 2022-10-15.
+Django Channels 4.0, latest patch 4.0.0, released 2022-10-15. Breaking release: Channels 4 no longer bundles the Daphne server, which moves to its own app (https://channels.readthedocs.io/en/latest/releases/4.0.0.html).

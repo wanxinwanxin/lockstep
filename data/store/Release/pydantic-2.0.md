@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  pydantic 2 changed its API: validators, Config, .dict() and .json() work differently
+breaking_source: https://docs.pydantic.dev/latest/migration/
 cycle: "2.0"
 latest: 2.0.3
 lts: false
@@ -49,4 +52,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-pydantic 2.0, latest patch 2.0.3, released 2023-06-30.
+pydantic 2.0, latest patch 2.0.3, released 2023-06-30. Breaking release: pydantic 2 changed its API: validators, Config, .dict() and .json() work differently (https://docs.pydantic.dev/latest/migration/).

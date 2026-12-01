@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 22
 name: bakerydemo-2021-plan-22
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Wagtail 5.0 → 5.1"
 track: server
 untested: false
+unverified: false
 why: |-
   Wagtail 5.0 is past end of life (2023-11-01). Must happen before step 24: Wagtail 5.0.5 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.1 is a stepping stone.
 BECAUSE:
@@ -35,6 +37,6 @@ Why now:
 - Must happen before step 24: Wagtail 5.0.5 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier).
 - Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.1 is a stepping stone.
 
-Safe because:
+Declared compatible:
 - Wagtail 5.1.3 supports Django 4.2 (classifier).
 - Wagtail 5.1.3 supports Python 3.10 (classifier).

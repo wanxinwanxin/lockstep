@@ -627,6 +627,7 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
                 f.found[product] = (shipped, "os", f"{where}, which {f.index[os_found[0]]['title']} {os_found[1]} ships")
 
     comps = {}
+    unknown = {}
     notes = list(early)
     for product, (cycle, provided_by, where) in f.found.items():
         if cycle == "?":
@@ -634,7 +635,13 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
         known = known_cycles(product)
         if known and cycle not in known:
             oldest = min(known, key=lambda c: Version(c))
-            notes.append(f"{product} {cycle} ({where}) is not in the graph (it covers {oldest} and later); left out")
+            unknown[product] = Component(cycle, provided_by)
+            if Version(cycle) < Version(oldest) if re.match(r"^\d+(\.\d+)*$", cycle) else True:
+                notes.append(f"{product} {cycle} ({where}) is older than the graph covers ({oldest} and later): kept, and a "
+                             "plan moves it into the graph first, in a step flagged UNVERIFIED")
+            else:
+                notes.append(f"{product} {cycle} ({where}) is not a release line the graph has: kept; a plan will say what "
+                             "to do")
             continue
         comps[product] = Component(cycle, provided_by)
         notes.append(f"{product} {cycle} from {where}")
@@ -677,5 +684,8 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
         notes.append("no Ubuntu or Debian release found (the base image or host OS is outside the catalog, or "
                      "unnamed); runtimes are treated as self-installed")
     notes += [n for n in f.notes if n not in notes]
+    for product in list(unknown):
+        if product in comps:  # a lockstep.yml override set a covered version
+            del unknown[product]
     return Stack(name=name or override and override.get("name") or default_name, components=comps,
-                 description=f"scanned from {source}", source=source, notes=notes)
+                 description=f"scanned from {source}", source=source, notes=notes, unknown=unknown)

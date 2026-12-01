@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Flask 3.0 removed the code deprecated in 2.x
+breaking_source: https://flask.palletsprojects.com/en/stable/changes/
 cycle: "3.0"
 latest: 3.0.3
 lts: false
@@ -45,4 +47,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-Flask 3.0, latest patch 3.0.3, released 2023-09-30.
+Flask 3.0, latest patch 3.0.3, released 2023-09-30. Breaking release: Flask 3.0 removed the code deprecated in 2.x (https://flask.palletsprojects.com/en/stable/changes/).

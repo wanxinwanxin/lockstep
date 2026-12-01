@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 6
 name: bakerydemo-2021-plan-6
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Django 3.1 → 3.2"
 track: server
 untested: false
+unverified: false
 why: |-
   Django 3.1 is past end of life (2021-12-07). Must happen before step 7: Wagtail 2.16.3 does not support Django 3.1 (declares Django 3.2, 4.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 3.2 is a stepping stone.
 BECAUSE:
@@ -35,7 +37,7 @@ Why now:
 - Must happen before step 7: Wagtail 2.16.3 does not support Django 3.1 (declares Django 3.2, 4.0; evidence: classifier).
 - Django's docs recommend upgrading one feature release at a time, so Django 3.2 is a stepping stone.
 
-Safe because:
+Declared compatible:
 - Django 3.2.25 supports PostgreSQL 9.6 (django-docs).
 - Django 3.2.25 supports Python 3.7 (classifier).
 - django-storages 1.12.3 supports Django 3.2 (classifier).

@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 7
 name: priya-shop-plan-7
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Django 4.0 → 4.1"
 track: server
 untested: false
+unverified: false
 why: |-
   Django 4.0 is past end of life (2023-04-01). Must happen before step 10: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
 BECAUSE:
@@ -35,7 +37,7 @@ Why now:
 - Must happen before step 10: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
 - Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
 
-Safe because:
+Declared compatible:
 - Django 4.1.13 supports PostgreSQL 12 (django-docs).
 - Django 4.1.13 supports Python 3.8 (classifier).
 - Django REST framework 3.15.1 supports Django 4.1 (classifier).

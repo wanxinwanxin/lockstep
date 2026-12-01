@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change
+breaking_source: https://docs.wagtail.org/en/stable/releases/3.0.html
 cycle: "3.0"
 eol:
   __type: date
@@ -63,4 +65,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 3.0, latest patch 3.0.3, released 2022-05-16, end of life 2022-11-01.
+Wagtail 3.0, latest patch 3.0.3, released 2022-05-16, end of life 2022-11-01. Breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change (https://docs.wagtail.org/en/stable/releases/3.0.html).

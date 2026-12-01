@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 3
 name: priya-shop-plan-3
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: Celery 5.0 → 5.5"
 track: server
 untested: false
+unverified: false
 why: |-
   Must happen before step 9: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier). Why not Celery 5.6.3: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier).
 BECAUSE:
@@ -31,5 +33,5 @@ Why now:
 - Must happen before step 9: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 - Why not Celery 5.6.3: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier).
 
-Safe because:
+Declared compatible:
 - Celery 5.5.3 supports Python 3.8 (classifier).

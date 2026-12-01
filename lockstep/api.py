@@ -44,11 +44,19 @@ def _clean(o):
     return o
 
 
+def _unknown(values) -> dict[str, Component]:
+    out = {}
+    for v in values or []:
+        p, cycle, provided = (v.split("=") + ["self"])[:3]
+        out[p] = Component(cycle, provided or "self")
+    return out
+
+
 def load_stack(conn, name: str) -> Stack:
     rows = G.rows(conn, """
         MATCH (s:Stack {name: $name})-[u:USES]->(r:Release)
-        RETURN s.description AS description, s.source AS source, r.product AS product, r.cycle AS cycle,
-               u.provided_by AS provided_by""", {"name": name})
+        RETURN s.description AS description, s.source AS source, s.unknown AS unknown, r.product AS product,
+               r.cycle AS cycle, u.provided_by AS provided_by""", {"name": name})
     if not rows:
         names = [r["name"] for r in G.rows(conn, "MATCH (s:Stack) RETURN s.name AS name ORDER BY name")]
         if name in names:
@@ -56,7 +64,8 @@ def load_stack(conn, name: str) -> Stack:
                               "Scan again and read its notes, or add versions in a lockstep.yml.")
         raise LookupError(f"no stack named {name!r} in the store. Stacks: {', '.join(names) or 'none'}")
     comps = {r["product"]: Component(r["cycle"], r["provided_by"] or "self") for r in rows}
-    return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "")
+    return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "",
+                 unknown=_unknown(rows[0]["unknown"]))
 
 
 # --------------------------------------------------------------------------
@@ -75,10 +84,13 @@ def stacks(store: Path | str = STORE_DIR) -> list[dict]:
 def status(stack: str, on: dt.date | None = None, store: Path | str = STORE_DIR) -> dict:
     on = on or dt.date.today()
     with G.open_store(store, read_only=True) as conn:
-        load_stack(conn, stack)
+        st = load_stack(conn, stack)
         comps = G.rows(conn, G.STATUS, {"stack": stack, "on": on.isoformat()})
         pairs = G.rows(conn, G.CONFLICTS, {"stack": stack})
-    return _clean({"stack": stack, "on": on, "components": comps, "unverified_pairs": pairs})
+    unknown = [{"product": p, "cycle": c.cycle,
+                "note": "outside the graph's release lines, so nothing it requires is checked; a plan moves it into the "
+                        "graph first (an UNVERIFIED step)"} for p, c in sorted(st.unknown.items())]
+    return _clean({"stack": stack, "on": on, "components": comps, "unverified_pairs": pairs, "outside_graph": unknown})
 
 
 def why(stack: str, target: str, store: Path | str = STORE_DIR) -> dict:
@@ -113,12 +125,16 @@ def _save_plan(conn, plan) -> str:
     name = f"{plan.stack}-plan"
     steps = []
     for s in plan.steps:
-        body = "\n".join(["Why now:"] + [f"- {w}" for w in s.why] + ["", "Safe because:"] + [f"- {w}" for w in s.safe])
+        body = "\n".join(["Why now:"] + [f"- {w}" for w in s.why] + ["", "Declared compatible:"] + [f"- {w}" for w in s.safe])
         steps.append({"n": s.n, "action": s.action, "summary": s.summary, "why": " ".join(s.why), "body": body,
                       "track": s.track, "lockstep": s.n_primary < len(s.moves), "untested": bool(s.untested),
+                      "breaking": [f"{b['release']}: {b['note']} ({b['source']})" for b in s.breaking],
+                      "unverified": bool(s.unverified),
                       "moves": [{"from": a, "to": b, "lockstep": i >= s.n_primary} for i, (a, b) in enumerate(s.moves)]})
     conn.execute(G.SAVE_PLAN, {"stack": plan.stack, "name": name, "created": dt.date.today().isoformat(),
                                "goal": goal_text(plan), "until": plan.until.isoformat(), "steps": steps})
+    froms = [{"step": f"{name}-{s.n}", "release": a} for s in plan.steps for a, _ in s.moves]
+    conn.execute(G.LINK_STEP_FROM, {"froms": froms})
     links = [{"step": f"{name}-{s.n}", "release": b["release"], "reason": b["reason"], "source": b["source"]}
              for s in plan.steps for b in s.because]
     if links:
@@ -150,6 +166,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         "problems": p.problems, "notes": p.notes, "saved_as": saved,
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
+                   "breaking": s.breaking, "unverified": s.unverified,
                    "moves": [{"from": a, "to": b} for a, b in s.moves], "why": s.why, "safe": s.safe,
                    "because": s.because} for s in p.steps],
     }
@@ -189,13 +206,25 @@ def done(stack: str, n: int, store: Path | str = STORE_DIR, force: bool = False)
         marked = G.rows(conn, G.MARK_STEP, {"stack": stack, "n": n, "status": "done",
                                             "today": dt.date.today().isoformat()})
         moved = G.rows(conn, G.APPLY_STEP, {"stack": stack, "n": n})
+        if step.get("unverified"):
+            # the entry step: the stack starts using the entry release, and the version outside the graph is gone
+            st = load_stack(conn, stack)
+            for to in step["to_releases"]:
+                product = to.rsplit("-", 1)[0]
+                comp = st.unknown.pop(product, None)
+                if comp is not None:
+                    conn.execute("MATCH (s:Stack {name: $s}), (t:Release {name: $t}) "
+                                 "CREATE (s)-[:USES {provided_by: $pb}]->(t)", {"s": stack, "t": to, "pb": comp.provided_by})
+                    moved.append({"old": f"{product}-{comp.cycle}", "new": to})
+            conn.execute("MATCH (s:Stack {name: $s}) SET s.unknown = $u",
+                         {"s": stack, "u": [f"{p}={c.cycle}={c.provided_by}" for p, c in sorted(st.unknown.items())]})
     return {"step": marked[0], "moved": moved, "already_done": False}
 
 
 def scan(target: str, name: str | None = None, save: bool = False, store: Path | str = STORE_DIR) -> dict:
     from .scan import scan_project
     st = scan_project(target, name=name)
-    if save and not st.components:
+    if save and not st.components and not st.unknown:
         st.notes.append("nothing the graph covers was found, so the stack was not saved")
         save = False
     if save:
@@ -203,6 +232,7 @@ def scan(target: str, name: str | None = None, save: bool = False, store: Path |
             G.save_stack(conn, st)
     return {"name": st.name, "source": st.source, "saved": save,
             "components": {p: {"cycle": c.cycle, "provided_by": c.provided_by} for p, c in st.components.items()},
+            "outside_graph": {p: {"cycle": c.cycle, "provided_by": c.provided_by} for p, c in st.unknown.items()},
             "notes": st.notes}
 
 

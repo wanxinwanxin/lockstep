@@ -1,6 +1,7 @@
 ---
 type: Step
 action: upgrade
+breaking: []
 lockstep: false
 n: 1
 name: bakerydemo-2021-plan-1
@@ -8,6 +9,7 @@ status: todo
 summary: "Upgrade: psycopg2 (source build) 2.7.7 → 2.9.9"
 track: server
 untested: false
+unverified: false
 why: |-
   Must happen before step 12: psycopg2 (source build) 2.7.7 does not support Python 3.10 (declares Python 3.6–3.7; evidence: wheel). Why not psycopg2 (source build) 2.9.10: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier).
 BECAUSE:
@@ -31,5 +33,5 @@ Why now:
 - Must happen before step 12: psycopg2 (source build) 2.7.7 does not support Python 3.10 (declares Python 3.6–3.7; evidence: wheel).
 - Why not psycopg2 (source build) 2.9.10: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier).
 
-Safe because:
+Declared compatible:
 - psycopg2 (source build) 2.9.9 supports Python 3.7 (classifier).

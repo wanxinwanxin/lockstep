@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Express 5 removed deprecated methods and changed path matching
+breaking_source: https://expressjs.com/en/guide/migrating-5.html
 cycle: "5"
 latest: 5.3.0
 lts: false
@@ -73,4 +75,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-Express 5, latest patch 5.3.0.
+Express 5, latest patch 5.3.0. Breaking release: Express 5 removed deprecated methods and changed path matching (https://expressjs.com/en/guide/migrating-5.html).

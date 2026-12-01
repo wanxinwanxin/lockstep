@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: SQLAlchemy 2.0 removed the 1.x usage styles (implicit execution, string queries without text()); 1.4 warns about them first
+breaking_source: https://docs.sqlalchemy.org/en/20/changelog/migration_20.html
 cycle: 2.0.44
 latest: 2.0.44
 lts: false
@@ -42,4 +44,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-SQLAlchemy 2.0.44, latest patch 2.0.44, released 2023-01-26.
+SQLAlchemy 2.0.44, latest patch 2.0.44, released 2023-01-26. Breaking release: SQLAlchemy 2.0 removed the 1.x usage styles (implicit execution, string queries without text()); 1.4 warns about them first (https://docs.sqlalchemy.org/en/20/changelog/migration_20.html).

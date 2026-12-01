@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Celery 5 has a new command-line interface, so worker and beat commands change
+breaking_source: https://docs.celeryq.dev/en/stable/history/whatsnew-5.0.html
 cycle: "5.0"
 latest: 5.0.5
 lts: false
@@ -52,4 +54,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Celery 5.0, latest patch 5.0.5, released 2020-09-24.
+Celery 5.0, latest patch 5.0.5, released 2020-09-24. Breaking release: Celery 5 has a new command-line interface, so worker and beat commands change (https://docs.celeryq.dev/en/stable/history/whatsnew-5.0.html).
