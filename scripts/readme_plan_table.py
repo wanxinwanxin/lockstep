@@ -1,0 +1,28 @@
+"""Regenerate the priya-shop plan table in README.md from `lockstep plan --json`, so the two never drift.
+
+  .venv/bin/python scripts/readme_plan_table.py
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+plan = json.loads(subprocess.run([str(ROOT / ".venv/bin/lockstep"), "plan", "priya-shop", "--until", "2027-12-01", "--json"],
+                                 capture_output=True, text=True, check=True).stdout)
+strip = lambda w: re.sub(r"\s*\((it )?declares .*?\)\.?$", "", w).rstrip(".")
+rows = []
+for st in plan["steps"]:
+    first = strip(st["why"][0])
+    extra = next((w for w in st["why"] if w.startswith("Why not")), None) or next((w for w in st["why"] if "stepping stone" in w), None)
+    cell = first if not extra or strip(extra) == first else f"{first}. {strip(extra)}"
+    summ = st["summary"].replace("Upgrade: ", "").replace("Upgrade the OS: ", "**OS:** ").replace("Replace: ", "Replace ")
+    rows.append(f"| {st['n']} | {summ} | {cell} |")
+table = ("| # | Step | Why now (first reason; `lockstep plan -v` shows them all) |\n|---|---|---|\n" + "\n".join(rows) + "\n\n")
+readme = (ROOT / "README.md").read_text()
+start = readme.index("| # | Step | Why now")
+end = readme.index("## How the planner works")
+(ROOT / "README.md").write_text(readme[:start] + table + readme[end:])
+print(f"{len(plan['steps'])} steps written")

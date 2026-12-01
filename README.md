@@ -2,10 +2,39 @@
 
 **The upgrade order your stack can actually take, and the Relate graph path that explains every step.**
 
-**Live explorer, with Relate running in your browser tab (WebAssembly, nothing to install): https://wanxinwanxin.github.io/lockstep/**
-· **Demo video (93 s): [`video/demo.mp4`](video/demo.mp4)**
+Relate's launch demo has a coding agent find what is stale in your dependencies. Lockstep answers the next question:
+**in what order can you upgrade, so that every deploy in between still works?** Dependabot and the pip/npm resolvers
+pick an end state; Lockstep plans the path, and the graph explains each step.
 
-[![The plan chart: one column per deploy, one row per component, each column a stack the graph proves compatible](docs/img/chart.png)](https://wanxinwanxin.github.io/lockstep/?step=5)
+| [![Demo video, 1 min 38 s: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=5) |
+|---|---|
+
+> **Judge in 60 seconds**
+> 1. **Nothing to install:** open the live explorer, **https://wanxinwanxin.github.io/lockstep/**. Relate runs in your
+>    tab (WebAssembly). Click step **5**, see the graph behind it, then **Ask the graph**.
+> 2. **Clone and run:** `git clone https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .`
+>    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01 -v`. No keys, no network.
+> 3. **The checklist:** [For judges](#for-judges), mapping each judging criterion to evidence.
+
+**Measured.** Claude Code (Sonnet) planned the upgrade of 6 old projects (5 of them real 2020–21 repos), with and without
+the Lockstep MCP server and skill. A grader with no LLM checked every intermediate stack
+([protocol](experiments/agent-eval/PROTOCOL.md), committed before the first run;
+[results and transcripts](experiments/agent-eval/RESULTS.md)):
+
+| | Claude Code + web | + Lockstep |
+|---|---|---|
+| Safe plans: goal met, every intermediate stack declared-compatible | 3 of 6 | **5 of 6** (no fully declared plan exists for the 6th) |
+| Intermediate stacks with a broken edge | 1 of 69 | **0 of 102** |
+| Pairs that rely on support nobody declared | 8 | **1** (the unavoidable one, flagged TEST) |
+| Django and Wagtail feature releases skipped against their docs | 29 | **0** |
+| Stacks `uv pip compile` could not resolve | 1 of 69 | **0 of 102** |
+| Cost and time, 6 runs | $1.16, 8.9 min | **$0.65, 2.5 min** |
+
+[![The DRF 3.15.1 bridge as Lockstep draws it: the step moves DRF to 3.15.1, which runs with Python 3.8 and Django 3.2; DRF 3.12 and DRF 3.15.2 are ruled out](docs/img/bridge-graph.png)](https://wanxinwanxin.github.io/lockstep/?step=5)
+
+*Step 5 of the example plan, drawn from the graph. DRF 3.15.1 is the bridge: it runs with Django 3.2 and with the next
+Django releases. DRF 3.15.2 is ruled out (it dropped Django 3.2), and so is staying on DRF 3.12 (it doesn't support
+Django 4.0).*
 
 ```
 $ lockstep why priya-shop django=5.2                       (source URLs trimmed)
@@ -130,6 +159,9 @@ The page loads Relate's WebAssembly build, loads the graph into it (`web/graph.j
 
 - the plan chart of each saved plan (one column per deploy), and for each step its reasons, `BECAUSE` edges and a live
   query proving the stack after the step is compatible
+- **the graph behind each step, drawn**: what the step moves in, the `COMPATIBLE_WITH`/`REQUIRES`/`UNDECLARED`/`SHIPS`
+  edges it runs with, and the releases ruled out, all from Cypher in the tab; and each "why" answer drawn the same way
+  (plain SVG; NVL's licence only allows it with Neo4j's own products)
 - **✎ Edit stack** and **Plan in this tab**: pick your own versions and goal date, and `web/planner.js` plans the stack
   in the browser. It is a port of the Python planner over the same Cypher. `web/test/parity.mjs` (run by `pytest`)
   checks that both give identical plans.
@@ -236,8 +268,8 @@ regression test pins the DRF 3.15.1 bridge. If Node.js is installed, they run th
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. Tested against two real old repos (`testdrivenio/django-on-docker@19554beaf1`, `wagtail/bakerydemo@7803f451d2`), including a case where the honest answer is "test this pair". |
-| Usefulness | Every app ages onto end-of-life releases. The hard part, and the part coding agents fail at, is the order and the bridge releases (DRF 3.15.1, not 3.15.2). See [the plan for priya-shop](#the-plan-for-priya-shop). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. The [agent eval](experiments/agent-eval/RESULTS.md) runs it on five real 2020–21 repos, including one where the honest answer is "test this pair". 16 tests. |
+| Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Measured: with Lockstep, Claude Code made 5 of 6 safe plans against 3 of 6, with 0 broken intermediate stacks against 1, for half the cost ([results](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Clone, `pip install -e .`, and run: no keys, no network, the store is in the repo. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |
 
@@ -250,7 +282,7 @@ regression test pins the DRF 3.15.1 bridge. If Node.js is installed, they run th
 | 1 | Pillow 8.4 → 10.4 | Must happen before step 14: Pillow 8.4.0 does not support Python 3.12. Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step |
 | 2 | Gunicorn 20.0.4 → 23.0 | Must happen before step 9: Gunicorn 20.0.4 does not support Python 3.10. Why not Gunicorn 24.0.0: it does not support Python 3.8, which the stack runs at this step |
 | 3 | Celery 5.0 → 5.5 | Must happen before step 9: Celery 5.0.5 does not support Python 3.10. Why not Celery 5.6.3: it does not support Python 3.8, which the stack runs at this step |
-| 4 | psycopg2-binary 2.8 → 2.9.10 | Must happen before step 9: psycopg2-binary 2.8.6 does not support Python 3.10. Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step |
+| 4 | psycopg2-binary 2.8.6 → 2.9.10 | Must happen before step 9: psycopg2-binary 2.8.6 does not support Python 3.10. Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step |
 | 5 | Django REST framework 3.12 → 3.15.1 | Must happen before step 6: Django REST framework 3.12.4 does not support Django 4.0. Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step |
 | 6 | Django 3.2 → 4.0 | Django 3.2 is past end of life (2024-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone |
 | 7 | Django 4.0 → 4.1 | Django 4.0 is past end of life (2023-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone |
