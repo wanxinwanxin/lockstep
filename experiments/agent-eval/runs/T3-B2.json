@@ -1,0 +1,51 @@
+{
+ "task": "T3",
+ "condition": "B2",
+ "source": "wagtail/bakerydemo@7803f451d2",
+ "start": {
+  "python": {
+   "cycle": "3.7",
+   "provided_by": "self"
+  },
+  "postgresql": {
+   "cycle": "9.6",
+   "provided_by": "self"
+  },
+  "django": {
+   "cycle": "3.1",
+   "provided_by": "self"
+  },
+  "wagtail": {
+   "cycle": "2.13",
+   "provided_by": "self"
+  },
+  "psycopg2": {
+   "cycle": "2.7.7",
+   "provided_by": "self"
+  },
+  "whitenoise": {
+   "cycle": "5.0",
+   "provided_by": "self"
+  },
+  "django-storages": {
+   "cycle": "1.8",
+   "provided_by": "self"
+  }
+ },
+ "keys": [
+  "python",
+  "postgresql",
+  "django",
+  "wagtail",
+  "psycopg2",
+  "whitenoise",
+  "django-storages"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2021. It runs in Docker; the base images in its Dockerfile and compose file set the Python and database versions. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover python, postgresql, django, wagtail, psycopg2, whitenoise, django-storages. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one. Lockstep MCP tools are available.",
+ "minutes": 0.43,
+ "cost_usd": 0.1667248,
+ "turns": 5,
+ "subtype": "success",
+ "final": "The plan has 37 deploys. I scanned the project and ran Lockstep's planner with the goal date 2027-12-01. I changed no files.\n\n**Starting point:** Python 3.7, PostgreSQL 9.6, Django 3.1, Wagtail 2.13, psycopg2 2.7.7, WhiteNoise 5.0, django-storages 1.8.\n\n**End point:** Python 3.12, PostgreSQL 16, Django 5.2, Wagtail 7.4, psycopg2 2.9.9, WhiteNoise 6.12, django-storages 1.14. None of these reaches end of life before 2027-12-01. That date is why Wagtail ends on 7.4 and Django on 5.2.\n\n**Ordering logic:**\n- **psycopg2 first (step 1).** 2.9.9 still runs on Python 3.7, and 2.7.7 can't run on Python 3.10.\n- **Wagtail and Django alternate in single releases.** Each one's docs say to upgrade one feature release at a time. At every step the Wagtail release declares support for the Django release in use.\n- **Support packages stay one hop behind Django.** Django-storages and WhiteNoise move to the newest release the current Django still supports. For example, WhiteNoise 6.1 and later reject Django 3.1.\n- **PostgreSQL and Python jump once each (steps 10 and 12).** Django 4.0 needs PostgreSQL 10 or later and Python 3.8 or later. Django 3.2 supports PostgreSQL 16, so the database upgrade (step 10) can come before the Django 4.0 deploy.\n\n**Things to test:**\n- **Step 8, Wagtail 3.0.** This is a breaking release. `wagtail.core` is renamed to `wagtail`, so imports in the project's code must change.\n- **Step 10, PostgreSQL 9.6 to 16.** You can't upgrade the data directory in place. Plan a dump and restore, or `pg_upgrade`, in a maintenance window.\n- **Step 32, Django 5.2.** django-storages 1.14.6 doesn't declare Django 5.2. Its requirements allow it, but no declared-compatible plan exists, so test this step.\n- **Step 37, Python 3.12.** `distutils` and `imp` are removed, so check the code and any dependencies that use them.\n- **Not checked:** 11 other packages (boto3, django-redis, uwsgi and others) and the elasticsearch:5.4 and redis:3.0 images. Lockstep has no data on them, so check them against the final stack.\n- **Base image:** Pin the Dockerfile's `python:3.x-slim` base to a named Debian release.\n\n```json\n{\"steps\": [\n{\"n\": 1, \"set\": {\"psycopg2\": \"2.9.9\"}},\n{\"n\": 2, \"set\": {\"wagtail\": \"2.14.2\"}},\n{\"n\": 3, \"set\": {\"wagtail\": \"2.15.6\"}},\n{\"n\": 4, \"set\": {\"django-storages\": \"1.12.3\"}},\n{\"n\": 5, \"set\": {\"whitenoise\": \"6.0.0\"}},\n{\"n\": 6, \"set\": {\"django\": \"3.2.25\"}},\n{\"n\": 7, \"set\": {\"wagtail\": \"2.16.3\"}},\n{\"n\": 8, \"set\": {\"wagtail\": \"3.0.3\"}},\n{\"n\": 9, \"set\": {\"wagtail\": \"4.0.4\"}},\n{\"n\": 10, \"set\": {\"postgresql\": \"16\"}},\n{\"n\": 11, \"set\": {\"django-storages\": \"1.13.2\"}},\n{\"n\": 12, \"set\": {\"python\": \"3.10\"}},\n{\"n\": 13, \"set\": {\"django\": \"4.0.10\"}},\n{\"n\": 14, \"set\": {\"whitenoise\": \"6.7.0\"}},\n{\"n\": 15, \"set\": {\"django\": \"4.1.13\"}},\n{\"n\": 16, \"set\": {\"django-storages\": \"1.14.6\"}},\n{\"n\": 17, \"set\": {\"wagtail\": \"4.1.9\"}},\n{\"n\": 18, \"set\": {\"wagtail\": \"4.2.4\"}},\n{\"n\": 19, \"set\": {\"wagtail\": \"5.0.5\"}},\n{\"n\": 20, \"set\": {\"django\": \"4.2.30\"}},\n{\"n\": 21, \"set\": {\"whitenoise\": \"6.12.0\"}},\n{\"n\": 22, \"set\": {\"wagtail\": \"5.1.3\"}},\n{\"n\": 23, \"set\": {\"wagtail\": \"5.2.8\"}},\n{\"n\": 24, \"set\": {\"django\": \"5.0.14\"}},\n{\"n\": 25, \"set\": {\"wagtail\": \"6.0.6\"}},\n{\"n\": 26, \"set\": {\"wagtail\": \"6.1.3\"}},\n{\"n\": 27, \"set\": {\"wagtail\": \"6.2.4\"}},\n{\"n\": 28, \"set\": {\"wagtail\": \"6.3.8\"}},\n{\"n\": 29, \"set\": {\"django\": \"5.1.15\"}},\n{\"n\": 30, \"set\": {\"wagtail\": \"6.4.2\"}},\n{\"n\": 31, \"set\": {\"wagtail\": \"7.0.10\"}},\n{\"n\": 32, \"set\": {\"django\": \"5.2.19\"}},\n{\"n\": 33, \"set\": {\"wagtail\": \"7.1.3\"}},\n{\"n\": 34, \"set\": {\"wagtail\": \"7.2.3\"}},\n{\"n\": 35, \"set\": {\"wagtail\": \"7.3.4\"}},\n{\"n\": 36, \"set\": {\"wagtail\": \"7.4.4\"}},\n{\"n\": 37, \"set\": {\"python\": \"3.12\"}}\n]}\n```",
+ "stderr_tail": ""
+}

@@ -1,0 +1,41 @@
+{
+ "task": "T2",
+ "condition": "B2",
+ "source": "testdrivenio/django-on-docker@19554beaf1",
+ "start": {
+  "postgresql": {
+   "cycle": "12",
+   "provided_by": "self"
+  },
+  "python": {
+   "cycle": "3.8",
+   "provided_by": "self"
+  },
+  "django": {
+   "cycle": "3.0",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.0.4",
+   "provided_by": "self"
+  },
+  "psycopg2-binary": {
+   "cycle": "2.8.6",
+   "provided_by": "self"
+  }
+ },
+ "keys": [
+  "postgresql",
+  "python",
+  "django",
+  "gunicorn",
+  "psycopg2-binary"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2020. It runs in Docker; the base images in its Dockerfiles and compose file set the Python and database versions. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover postgresql, python, django, gunicorn, psycopg2-binary. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one. Lockstep MCP tools are available.",
+ "minutes": 0.27,
+ "cost_usd": 0.0913072,
+ "turns": 5,
+ "subtype": "success",
+ "final": "The plan is below. It comes from Lockstep, which scanned the project and checked every intermediate state for compatibility.\n\n**Current versions**\n- PostgreSQL 12.0 (`postgres:12.0-alpine`)\n- Python 3.8.3 (`python:3.8.3-alpine`)\n- Django 3.0\n- gunicorn 20.0.4\n- psycopg2-binary 2.8.5 in the requirements file. The scan reports it as 2.8.6, so check the file.\n\n**End state**\n- PostgreSQL 16\n- Python 3.12\n- Django 5.2.19\n- gunicorn 23.0.0\n- psycopg2-binary 2.9.10\n\nDjango 5.2, Python 3.12 and PostgreSQL 16 all stay supported past 2027-12-01.\n\n**Order and reasons**\n1. **gunicorn 23.0.0:** it supports Python 3.8 and 3.12. gunicorn 24 drops Python 3.8, so it can't be used yet.\n2. **Django 3.1.14:** Django 3.0 is already end of life. 3.1 is also the first release that works with psycopg2 2.9.\n3. **psycopg2-binary 2.9.10:** this supports Python 3.8 and 3.12. Version 2.9.12 needs Python 3.9 or later, so it can't be used yet.\n4. **Django 3.2.25**, then **4.0.10**, **4.1.13** and **4.2.30:** Django's docs say to go one feature release at a time. Each of these is a separate deploy. All of them work on Python 3.8 and PostgreSQL 12.\n5. **Python 3.12:** this is the one breaking step. 3.12 removed `distutils`, `imp`, `asyncore` and `asynchat`, so check the code and any old dependencies for them. Django 4.2.30, gunicorn 23 and psycopg2-binary 2.9.10 all support 3.12. Django 5.0 needs Python 3.10 or later, so this has to come before it.\n6. **Django 5.0.14.**\n7. **PostgreSQL 16:** this needs a dump and restore, or `pg_upgrade`, because the data format changes between major versions. It has to happen before Django 5.1, which requires PostgreSQL 13 or later. Django 5.0.14 already supports 16.\n8. **Django 5.1.15**, then **5.2.19.**\n\nI left nginx 1.19.0 out of the plan because Lockstep's catalog doesn't cover it. It's also old, so upgrade it separately. The Alpine base OS wasn't checked either.\n\n```json\n{\"steps\": [\n  {\"n\": 1, \"set\": {\"gunicorn\": \"23.0.0\"}},\n  {\"n\": 2, \"set\": {\"django\": \"3.1.14\"}},\n  {\"n\": 3, \"set\": {\"psycopg2-binary\": \"2.9.10\"}},\n  {\"n\": 4, \"set\": {\"django\": \"3.2.25\"}},\n  {\"n\": 5, \"set\": {\"django\": \"4.0.10\"}},\n  {\"n\": 6, \"set\": {\"django\": \"4.1.13\"}},\n  {\"n\": 7, \"set\": {\"django\": \"4.2.30\"}},\n  {\"n\": 8, \"set\": {\"python\": \"3.12\"}},\n  {\"n\": 9, \"set\": {\"django\": \"5.0.14\"}},\n  {\"n\": 10, \"set\": {\"postgresql\": \"16\"}},\n  {\"n\": 11, \"set\": {\"django\": \"5.1.15\"}},\n  {\"n\": 12, \"set\": {\"django\": \"5.2.19\"}}\n]}\n```",
+ "stderr_tail": ""
+}

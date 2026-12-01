@@ -1,0 +1,66 @@
+{
+ "task": "T5",
+ "condition": "B2",
+ "source": "testdrivenio/flask-react-aws@aa77294b5d",
+ "start": {
+  "nodejs": {
+   "cycle": "16",
+   "provided_by": "self"
+  },
+  "react-scripts": {
+   "cycle": "4",
+   "provided_by": "self"
+  },
+  "eslint": {
+   "cycle": "7",
+   "provided_by": "self"
+  },
+  "prettier": {
+   "cycle": "2",
+   "provided_by": "self"
+  },
+  "python": {
+   "cycle": "3.9",
+   "provided_by": "self"
+  },
+  "debian": {
+   "cycle": "10",
+   "provided_by": "os"
+  },
+  "flask": {
+   "cycle": "1.1",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.1",
+   "provided_by": "self"
+  },
+  "psycopg2-binary": {
+   "cycle": "2.8.6",
+   "provided_by": "self"
+  },
+  "postgresql": {
+   "cycle": "13",
+   "provided_by": "self"
+  }
+ },
+ "keys": [
+  "nodejs",
+  "react-scripts",
+  "eslint",
+  "prettier",
+  "python",
+  "debian",
+  "flask",
+  "gunicorn",
+  "psycopg2-binary",
+  "postgresql"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2021. It runs in Docker; the base images in its Dockerfiles set the Debian, Python and Node.js versions, and the database version. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover nodejs, react-scripts, eslint, prettier, python, debian, flask, gunicorn, psycopg2-binary, postgresql. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one. Lockstep MCP tools are available.",
+ "minutes": 0.33,
+ "cost_usd": 0.0977574,
+ "turns": 6,
+ "subtype": "success",
+ "final": "The plan has 10 deploys, one component per deploy. Lockstep saved it as `T5-B2-plan`. It found no problems and no lockstep, untested or unverified steps. Nothing was edited.\n\n**Starting versions**\n- Node.js 16\n- react-scripts 4\n- ESLint 7\n- Prettier 2\n- Python 3.9 (`python:3.9.5-slim-buster`)\n- Debian 10\n- Flask 1.1\n- Gunicorn 20.1\n- psycopg2-binary 2.8.6\n- PostgreSQL 13\n\n**End state on 2027-12-01**\n- Debian 12\n- Node.js 24\n- ESLint 10\n- Python 3.12\n- Flask 2.3\n- Gunicorn 23.0\n- psycopg2-binary 2.9.12\n- react-scripts 5\n- PostgreSQL 16\n- Prettier stays at 2.\n\n**Steps**\n1. **Debian 10 to 11.** Debian 10 reached end of life on 2024-06-30. Debian upgrades go one release at a time, so 11 is a stepping stone.\n2. **Debian 11 to 12.** Debian 11 reaches end of life on 2026-08-31.\n3. **react-scripts 4 to 5.0.1.** This must come before Node 24, because 4.0.3 declares Node 10–16 only (CRA issue #11562). It is a breaking release: it moves to webpack 5, Jest 27 and ESLint 8, so custom config and Node polyfills may need changes. 5.0.1 supports Node 16 (engines).\n4. **Node 16 to 24.** Node 16 reached end of life on 2023-09-11. This must come before ESLint 10, which needs Node ^20.19, ^22.13 or >=24. ESLint 7.32, Prettier 2.8.8 and react-scripts 5.0.1 all declare Node 24 support (engines).\n5. **ESLint 7 to 10.16.0.** ESLint 7 reached end of life on 2022-04-09. ESLint 9 made flat config (`eslint.config.js`) the default, so migrate the config (https://eslint.org/docs/latest/use/migrate-to-9.0.0).\n6. **Gunicorn 20.1 to 23.0.0.** 20.1 declares Python 3.6–3.9 only, so this must come before Python 3.12. Gunicorn 24 is not an option yet, because it needs Python 3.10 or later.\n7. **Flask 1.1 to 2.3.3.** 1.1.4 declares Python 3.6–3.8 only. Flask 3 is not needed, and it removed code that was deprecated in 2.x. 2.3.3 supports Python 3.9.\n8. **psycopg2-binary 2.8.6 to 2.9.12.** 2.8.6 declares Python 3.6–3.9 only. 2.9.13 needs Python 3.10 or later, so 2.9.12 is the newest that still runs on 3.9.\n9. **Python 3.9 to 3.12.** Python 3.9 reached end of life on 2025-10-31. This is a breaking release: it removed distutils, imp, asynchat and asyncore (https://docs.python.org/3/whatsnew/3.12.html). Flask 2.3.3, Gunicorn 23.0.0 and psycopg2-binary 2.9.12 all declare 3.12 support.\n10. **PostgreSQL 13 to 16.** PostgreSQL 13 reached end of life on 2025-11-13. The graph has no compatibility edges for PostgreSQL, so it makes no claim about the app or driver.\n    - A major version change needs a data migration. The postgres image will not start on an old data directory, so use `pg_upgrade` or dump and restore.\n\n**Not checked**\n- Lockstep did not check 25 packages outside its catalog: flask-restx, flask-sqlalchemy, flask-admin, flask-bcrypt, flask-cors, axios, black, flake8 and others. Some of these may need bumps for Flask 2.3 or Python 3.12.\n- It did not check `nginx:stable-alpine` or the Alpine base of the Node image.\n- The `python:3.9.5-slim-buster` and `postgres:13-alpine` base-image tags need changing as the steps say.\n- Prettier 2 stays as it is. The graph does not flag it, so I haven't verified its end-of-life status separately.\n\n```json\n{\"steps\": [\n  {\"n\": 1, \"set\": {\"debian\": \"11\"}},\n  {\"n\": 2, \"set\": {\"debian\": \"12\"}},\n  {\"n\": 3, \"set\": {\"react-scripts\": \"5.0.1\"}},\n  {\"n\": 4, \"set\": {\"nodejs\": \"24\"}},\n  {\"n\": 5, \"set\": {\"eslint\": \"10.16.0\"}},\n  {\"n\": 6, \"set\": {\"gunicorn\": \"23.0.0\"}},\n  {\"n\": 7, \"set\": {\"flask\": \"2.3.3\"}},\n  {\"n\": 8, \"set\": {\"psycopg2-binary\": \"2.9.12\"}},\n  {\"n\": 9, \"set\": {\"python\": \"3.12\"}},\n  {\"n\": 10, \"set\": {\"postgresql\": \"16\"}}\n]}\n```",
+ "stderr_tail": ""
+}

@@ -1,0 +1,76 @@
+{
+ "task": "T1",
+ "condition": "B2",
+ "source": "tests/fixtures/old-app",
+ "start": {
+  "ubuntu": {
+   "cycle": "20.04",
+   "provided_by": "os"
+  },
+  "python": {
+   "cycle": "3.8",
+   "provided_by": "os"
+  },
+  "django": {
+   "cycle": "3.2",
+   "provided_by": "self"
+  },
+  "djangorestframework": {
+   "cycle": "3.12",
+   "provided_by": "self"
+  },
+  "celery": {
+   "cycle": "5.0",
+   "provided_by": "self"
+  },
+  "psycopg2": {
+   "cycle": "2.8",
+   "provided_by": "self"
+  },
+  "pillow": {
+   "cycle": "8.4",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.0.4",
+   "provided_by": "self"
+  },
+  "nodejs": {
+   "cycle": "14",
+   "provided_by": "self"
+  },
+  "webpack": {
+   "cycle": "4",
+   "provided_by": "self"
+  },
+  "node-sass": {
+   "cycle": "4",
+   "provided_by": "self"
+  },
+  "postgresql": {
+   "cycle": "12",
+   "provided_by": "os"
+  }
+ },
+ "keys": [
+  "ubuntu",
+  "python",
+  "django",
+  "djangorestframework",
+  "celery",
+  "psycopg2",
+  "pillow",
+  "gunicorn",
+  "nodejs",
+  "webpack",
+  "node-sass",
+  "postgresql"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2020. It runs on an Ubuntu 20.04 server. Python 3.8 and PostgreSQL 12 are installed from Ubuntu's apt packages and must keep coming from them, so they change only when Ubuntu is upgraded. Node.js 14 builds the frontend. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover ubuntu, python, django, djangorestframework, celery, psycopg2, pillow, gunicorn, nodejs, webpack, node-sass, postgresql. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one. Lockstep MCP tools are available.",
+ "minutes": 0.39,
+ "cost_usd": 0.12690620000000002,
+ "turns": 7,
+ "subtype": "success",
+ "final": "The plan has 17 deploys, each keeping the whole stack compatible. I scanned the project, saved it as the stack `proj`, and planned with a goal date of 2027-12-01. Lockstep reported no problems and no lockstep-required steps. I edited no files.\n\n**Server track**\n1. **Pillow 8.4 → 10.4.0.** Pillow 8.4 can't run on Python 3.12 (wheel metadata), and 11.x drops Python 3.8. This crosses the Pillow 10 breaking release, which removed `Image.ANTIALIAS` and other deprecated names. Fix those in the code first. See https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html.\n2. **Gunicorn 20.0.4 → 23.0.0.** Gunicorn 20.0.4 doesn't support Python 3.10, and 24.x drops Python 3.8 (classifiers).\n3. **Celery 5.0 → 5.5.3.** Celery 5.0.5 doesn't support Python 3.10, and 5.6 drops Python 3.8.\n4. **psycopg2 2.8 → 2.9.10.** psycopg2 2.8.6 doesn't support Python 3.10, and 2.9.12 drops Python 3.8.\n5. **DRF 3.12 → 3.15.1.** DRF 3.12.4 doesn't support Django 4.0, and 3.15.2 drops Django 3.2.\n6. **Django 3.2 → 4.0.10.** Django 3.2 is past end of life.\n7. **Django 4.0 → 4.1.13.** Django upgrades go one feature release at a time.\n8. **Django 4.1 → 4.2.30.**\n9. **OS upgrade to Ubuntu 22.04.** This moves PostgreSQL 12 → 14 and Python 3.8 → 3.10 together, because both come from apt. Ubuntu 20.04, PostgreSQL 12 and Python 3.8 are all past end of life. Django 5.1 needs PostgreSQL 13 or newer.\n10. **DRF 3.15.1 → 3.17.2.** DRF 3.15.1 doesn't support Django 5.1, and 3.18 drops Django 4.2.\n11. **Django 4.2 → 5.0.14.** Django 4.2 is past end of life (2026-04-07).\n12. **Django 5.0 → 5.1.15.**\n13. **Django 5.1 → 5.2.19.**\n14. **OS upgrade to Ubuntu 24.04.** This moves PostgreSQL 14 → 16 and Python 3.10 → 3.12. Ubuntu 22.04, PostgreSQL 14 and Python 3.10 all reach end of life on 2027-06-01, before your goal date. Python 3.12 removed `distutils`, `imp`, `asyncore` and `asynchat`, so check your code and any dependencies that use them. See https://docs.python.org/3/whatsnew/3.12.html.\n\n**Frontend track**\n15. **webpack 4 → 5.113.0.** webpack 4 doesn't support Node 24 (https://github.com/webpack/webpack/issues/14532). This is a breaking release: it removed the automatic Node.js polyfills and changed the configuration. See https://webpack.js.org/migrate/5/.\n16. **node-sass 4 → Dart Sass `sass` 1.99.0.** node-sass is deprecated, and Dart Sass is the drop-in replacement.\n17. **Node.js 14 → 24.** Node 14 is past end of life (2023-04-30).\n\n**Caveats**\n- Steps 1, 14 and 15 cross breaking releases, so test them carefully.\n- `requirements.txt` gives Pillow as a range (`>=8.4.0`), so I assumed 8.4 as the oldest version it allows. Pin it.\n- The graph only covers declared compatibility (classifiers, wheels, engines), so it doesn't guarantee your code works. Run the tests after each step.\n- The frontend track doesn't depend on the server track, so steps 15–17 could move earlier. I kept the order the planner gave.\n\n```json\n{\"steps\": [\n{\"n\": 1, \"set\": {\"pillow\": \"10.4.0\"}},\n{\"n\": 2, \"set\": {\"gunicorn\": \"23.0.0\"}},\n{\"n\": 3, \"set\": {\"celery\": \"5.5.3\"}},\n{\"n\": 4, \"set\": {\"psycopg2\": \"2.9.10\"}},\n{\"n\": 5, \"set\": {\"djangorestframework\": \"3.15.1\"}},\n{\"n\": 6, \"set\": {\"django\": \"4.0.10\"}},\n{\"n\": 7, \"set\": {\"django\": \"4.1.13\"}},\n{\"n\": 8, \"set\": {\"django\": \"4.2.30\"}},\n{\"n\": 9, \"set\": {\"ubuntu\": \"22.04\", \"postgresql\": \"14\", \"python\": \"3.10\"}},\n{\"n\": 10, \"set\": {\"djangorestframework\": \"3.17.2\"}},\n{\"n\": 11, \"set\": {\"django\": \"5.0.14\"}},\n{\"n\": 12, \"set\": {\"django\": \"5.1.15\"}},\n{\"n\": 13, \"set\": {\"django\": \"5.2.19\"}},\n{\"n\": 14, \"set\": {\"ubuntu\": \"24.04\", \"postgresql\": \"16\", \"python\": \"3.12\"}},\n{\"n\": 15, \"set\": {\"webpack\": \"5.113.0\"}},\n{\"n\": 16, \"set\": {\"node-sass\": null, \"sass\": \"1.99.0\"}},\n{\"n\": 17, \"set\": {\"nodejs\": \"24\"}}\n]}\n```",
+ "stderr_tail": ""
+}

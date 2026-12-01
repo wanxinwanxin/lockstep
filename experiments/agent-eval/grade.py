@@ -200,8 +200,9 @@ def lockstep_steps(start: dict, conn) -> list[dict]:
 
 
 def write_results_md(results: list[dict]) -> None:
-    names = {"A": "A: Claude Code (Sonnet) + web", "B": "B: A + Lockstep MCP and skill", "L": "Lockstep alone (no agent)"}
-    conds = [c for c in ("A", "B", "L") if any(r["condition"] == c for r in results)]
+    names = {"A": "A: Claude Code (Sonnet) + web", "B": "B: A + Lockstep MCP and skill (morning runs)",
+             "B2": "B2: B re-run with today's Lockstep", "L": "Lockstep alone (no agent)"}
+    conds = [c for c in ("A", "B", "B2", "L") if any(r["condition"] == c for r in results)]
     tasks = sorted({r["task"] for r in results})
     by = {(r["task"], r["condition"]): r for r in results}
 
@@ -250,18 +251,19 @@ def write_results_md(results: list[dict]) -> None:
         broken = lambda rs, c: (f"{sum(r['broken_stacks'] for r in rs if r['condition'] == c)} of "
                                 f"{sum(r['steps'] for r in rs if r['condition'] == c)}")
         lines += ["", "## Graded at run time, and regraded today", "",
-                  "The graph keeps learning. Since the runs it gained two facts that break real deploys and that no "
-                  "package declares: psycopg2 2.9 breaks Django 3.0 (found by the CI proof in `proof/`), and "
-                  "react-scripts 4 can't build on Node.js 17+. The plans recorded with Lockstep that morning "
-                  "followed that day's graph, so two of them now fail the check. The agents were not re-run: that "
-                  "would take 6 runs past the 12-run cap.", "",
-                  "| | A: Claude Code + web | B: + Lockstep (runs of 2026-12-01) | Lockstep alone, today |",
-                  "|---|---|---|---|",
-                  f"| Safe plans, graded by the graph of the runs (pre-registered) | {safe(old, 'A')} | {safe(old, 'B')} | {safe(old, 'L')} |",
-                  f"| Safe plans, regraded by today's graph | {safe(results, 'A')} | {safe(results, 'B')} | {safe(results, 'L')} |",
-                  f"| Intermediate stacks with a broken edge, today's graph | {broken(results, 'A')} | {broken(results, 'B')} | {broken(results, 'L')} |",
+                  "The graph keeps learning. After the morning runs it gained two facts that break real deploys and "
+                  "that no package declares: psycopg2 2.9 breaks Django 3.0 (found by the CI proof in `proof/`), and "
+                  "react-scripts 4 can't build on Node.js 17+. Two morning B plans followed that day's graph and now "
+                  "fail the check. B2 re-runs condition B once per task with Lockstep as of the evening (see the "
+                  "amendment in PROTOCOL.md); the morning runs stay as they are.", "",
+                  "| | A: Claude Code + web | B: + Lockstep, morning | B2: + Lockstep, evening | Lockstep alone, today |",
+                  "|---|---|---|---|---|",
                   "| Stacks `uv pip compile` can't resolve (independent of the graph) | "
-                  + " | ".join(f"{a['uv_fail']} of {a['uv_checked']}" for a in (agg('A'), agg('B'), agg('L'))) + " |"]
+                  + " | ".join(f"{x['uv_fail']} of {x['uv_checked']}" for x in (agg('A'), agg('B'), agg('B2'), agg('L'))) + " |",
+                  f"| Safe plans, graded by the graph of their run (pre-registered) | {safe(old, 'A')} | {safe(old, 'B')} | {safe(results, 'B2')} | {safe(old, 'L')} |",
+                  f"| Safe plans, graded by today's graph | {safe(results, 'A')} | {safe(results, 'B')} | {safe(results, 'B2')} | {safe(results, 'L')} |",
+                  f"| Intermediate stacks with a broken edge, today's graph | {broken(results, 'A')} | {broken(results, 'B')} | {broken(results, 'B2')} | {broken(results, 'L')} |",
+                  "| Cost, time (6 runs) | " + " | ".join(f"${x['cost']:.2f}, {x['minutes']:.1f} min" for x in (agg('A'), agg('B'), agg('B2'))) + " | $0 |"]
     lines += ["", "## Notes", "",
               "- Plans with Lockstep are longer (102 intermediate stacks against 69) because they go through each Django and "
               "Wagtail feature release, as those projects' docs recommend. The baseline skipped 29 of them.",
