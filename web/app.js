@@ -2,6 +2,7 @@
 import init, { RelateDb } from "./vendor/relate-wasm/relate.js";
 import { planStack, cmpVersion } from "./planner.js";
 import { loadGraph } from "./loadgraph.js";
+import { drawGraph, LEGEND } from "./graphview.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -301,7 +302,77 @@ function renderDetail() {
     </div>
     ${because.length ? `<div class="proof"><span class="k">${st.name ? "BECAUSE edges in the graph" : "Because"}</span><ul>${because.map((b) =>
       `<li><code>${esc(b.release)}</code>: ${esc(b.reason)}${b.source ? ` <a href="${esc(b.source)}" target="_blank" rel="noopener">source</a>` : ""}</li>`).join("")}</ul></div>` : ""}
+    <div class="proof"><span class="k">The graph behind this step</span>${LEGEND}<div class="gwrap" id="step-graph"></div>
+      <details><summary class="small">the Cypher behind the drawing</summary><pre>${esc(STEP_EDGES)}\n\n${esc(GHOST_EDGES)}\n\n${esc(STEP_SHIPS)}</pre></details></div>
     <div class="proof"><span class="k">Is the stack after this step compatible?</span>${proofTable(state)}</div>`;
+  drawStepGraph(st, view.states[ci - 1], state, because);
+}
+
+const KIND_COL = { os: 1, runtime: 2, database: 2, framework: 3, library: 4, tool: 4 };
+const STEP_EDGES = `UNWIND $state AS an
+MATCH (a:Release {name: an})-[req:REQUIRES]->(:Product)<-[:RELEASE_OF]-(b:Release)
+WHERE b.name IN $state AND (a.name IN $moved OR b.name IN $moved)
+OPTIONAL MATCH (a)-[c:COMPATIBLE_WITH]->(b)
+OPTIONAL MATCH (a)-[u:UNDECLARED]->(b)
+RETURN a.name AS a, b.name AS b, c.evidence AS evidence, u IS NOT NULL AS undeclared, req.spec AS spec`;
+const GHOST_EDGES = `UNWIND $ghosts AS g
+MATCH (a:Release {name: g})-[req:REQUIRES]->(:Product)<-[:RELEASE_OF]-(b:Release)
+WHERE b.name IN $context AND NOT (a)-[:COMPATIBLE_WITH]->(b)
+RETURN a.name AS a, b.name AS b, req.spec AS spec
+UNION
+UNWIND $ghosts AS g
+MATCH (a:Release)-[req:REQUIRES]->(:Product)<-[:RELEASE_OF]-(b:Release {name: g})
+WHERE a.name IN $context AND NOT (a)-[:COMPATIBLE_WITH]->(b)
+RETURN a.name AS a, b.name AS b, req.spec AS spec`;
+const STEP_SHIPS = `MATCH (os:Release)-[:SHIPS]->(x:Release)
+WHERE os.name IN $state AND x.name IN $state AND (os.name IN $moved OR x.name IN $moved)
+RETURN os.name AS os, x.name AS x`;
+
+function relLabel(name) { const r = R.get(name); return r ? `${short(r.product)} ${r.cycle}` : name; }
+
+function drawStepGraph(st, before, after, because) {
+  // Columns: the plan's Step -> what moves in -> what it runs with -> what was ruled out
+  const box = document.getElementById("step-graph");
+  if (!box) return;
+  const state = Object.values(after);
+  const moved = st.moves.map((m) => m.to);
+  const movedOut = st.moves.map((m) => m.from);
+  const ghosts = [...new Set([...movedOut, ...because.map((b) => b.release)].filter((n) => !state.includes(n) && R.has(n)))];
+  const edgesQ = rows(STEP_EDGES, { state, moved });
+  const shipsQ = rows(STEP_SHIPS, { state, moved });
+  const ghostQ = ghosts.length ? rows(GHOST_EDGES, { ghosts, context: [...state, ...ghosts] }) : [];
+  const startVals = new Set(Object.values(view.states[0]));
+  const col = (n) => (moved.includes(n) ? 2 : ghosts.includes(n) ? 4 : 3);
+  const used = new Set(moved);
+  const edges = [];
+  const stepId = "step:" + st.n;
+  for (const m of moved) edges.push({ from: stepId, to: m, cls: "because", title: "MOVES" });
+  for (const e of edgesQ) {
+    used.add(e.a); used.add(e.b);
+    const tolerated = !e.evidence && !e.undeclared && startVals.has(e.a) && startVals.has(e.b);
+    const cls = e.evidence ? "ok" : e.undeclared ? "test" : tolerated ? "tolerated" : "bad";
+    edges.push({ from: e.a, to: e.b, cls, label: cls === "test" ? "undeclared" : cls === "bad" ? "not supported" : "",
+                 title: `${relLabel(e.a)} REQUIRES ${e.spec}: ${e.evidence || (e.undeclared ? "undeclared" : tolerated ? "runs today" : "not met")}` });
+  }
+  for (const e of shipsQ) { used.add(e.os); used.add(e.x); edges.push({ from: e.os, to: e.x, cls: "ships", title: "SHIPS" }); }
+  for (const e of ghostQ) {
+    // only failures that explain this step: something it moves out of, or a release it did not choose
+    if (!(ghosts.includes(e.a) || ghosts.includes(e.b))) continue;
+    if (startVals.has(e.a) && startVals.has(e.b)) continue; // they run together today
+    used.add(e.a); used.add(e.b);
+    edges.push({ from: e.a, to: e.b, cls: "bad", label: "not supported", title: `${relLabel(e.a)} REQUIRES ${e.spec}` });
+  }
+  const order = { os: 0, runtime: 1, database: 2, framework: 3, library: 4, tool: 5 };
+  const nodes = [{ id: stepId, label: `Step ${st.n}`, sub: st.lockstep ? "lockstep" : st.untested ? "TEST" : "MOVES", col: 1, cls: "step", colCaption: "plan" }];
+  const caps = { 2: "moves in", 3: "runs with", 4: "ruled out" };
+  [...used].filter((n) => R.has(n)).sort((a, b) => (order[R.get(a).kind] ?? 9) - (order[R.get(b).kind] ?? 9) || a.localeCompare(b)).forEach((n) => {
+    const c = col(n);
+    const out = movedOut.includes(n);
+    const cls = c === 2 ? "target" : c === 4 ? "ghost" : statusClass(after, R.get(n).product);
+    const sub = c === 4 ? (out ? "moves out" : startVals.has(n) || state.includes(n) ? "" : "not chosen / later") : "";
+    nodes.push({ id: n, label: relLabel(n), sub, col: c, cls, colCaption: caps[c], title: n });
+  });
+  drawGraph(box, { nodes, edges, title: `Step ${st.n}` });
 }
 
 // ------------------------------------------------------------------ why
@@ -388,7 +459,39 @@ function runWhy() {
   $("#why-out").innerHTML = `<div class="verdict ${blocked ? "blocked" : "free"}">${esc(R.get(target).title + " " + R.get(target).cycle)} is ${blocked ? "blocked" : "not blocked"} on ${esc(view.stack)}
       <span class="muted small">(${ms.toFixed(1)} ms, ${3 + cons.filter((c) => !c.satisfied && c.provided_by === "os").length} Cypher queries in this tab)</span></div>
     <div class="path">${lines.map((l) => `<div class="path-row">${l}</div>`).join("") || `<p class="muted">It declares no constraints against this stack.</p>`}</div>
+    ${LEGEND}<div class="gwrap" id="why-graph"></div>
     <details><summary class="small">the Cypher</summary><pre class="small">${esc(WHY)}\n\n${esc(DEPENDENTS)}</pre></details>`;
+  // the same answer, drawn: depends on it -> target -> what it needs (yours, and what would work) -> OS releases
+  const nodes = [{ id: target, label: relLabel(target), sub: "asked about", col: 1, cls: "target", colCaption: "target" }];
+  const edges = [];
+  const have = new Set([target]);
+  const add = (id, col, cls, sub, cap) => { if (!have.has(id)) { have.add(id); nodes.push({ id, label: relLabel(id), sub, col, cls, colCaption: cap }); } };
+  for (const c of cons) {
+    add(c.current, 2, c.satisfied ? "ok" : "bad", "you run", "it needs");
+    edges.push({ from: target, to: c.current, cls: c.satisfied ? "ok" : "bad", label: c.satisfied ? "" : "not met", title: c.requires });
+    if (!c.satisfied && c.provided_by === "os") {
+      const r = rows(WHY_OS, { stack: view.stack, target, product: c.product })[0];
+      if (r) {
+        add(r.stack_os, 3, "bad", "you run", "OS");
+        edges.push({ from: r.stack_os, to: c.current, cls: "ships", title: "SHIPS" });
+        add(r.ships, 2, "ok", "would work", "it needs");
+        edges.push({ from: target, to: r.ships, cls: "ok", title: "COMPATIBLE_WITH" });
+        add(r.os_release, 3, "ok", "first fix", "OS");
+        edges.push({ from: r.os_release, to: r.ships, cls: "ships", title: "SHIPS" });
+      }
+    }
+  }
+  for (const d of deps) {
+    if (d.still_ok) continue;
+    add(d.release, 0, "bad", "would break", "depends on it");
+    edges.push({ from: d.release, to: target, cls: "bad", label: "not met", title: d.requires });
+  }
+  const shipFix = shipped.find((s) => s.os_release);
+  if (shipped.length && !shipped.some((s) => s.os_release === s.stack_os)) {
+    add(shipped[0].stack_os, 2, "bad", "you run", "it needs");
+    if (shipFix) { add(shipFix.os_release, 2, "ok", "ships it", "it needs"); edges.push({ from: shipFix.os_release, to: target, cls: "ships", title: "SHIPS" }); }
+  }
+  drawGraph(document.getElementById("why-graph"), { nodes, edges, title: "why" });
 }
 
 // ------------------------------------------------------------------ console
