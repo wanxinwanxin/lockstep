@@ -10,3 +10,4 @@ node_modules/
 *.auth-token
 .env
 *.egg-info/
+video/raw/

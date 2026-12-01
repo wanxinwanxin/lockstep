@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Lockstep card</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(1200px 600px at 20% 10%, #1f2846 0%, #0f1218 60%);
+    color: #e6e9ee; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; align-items: flex-start; justify-content: center; padding-top: 70px; box-sizing: border-box;
+  }
+  .wrap { width: 1040px; }
+  .mark { color: #b197fc; font-size: 64px; line-height: 1; }
+  h1 { font-size: 72px; margin: 8px 0 6px; letter-spacing: -.02em; }
+  .pitch { font-size: 30px; color: #b8c0cc; margin: 0 0 20px; line-height: 1.35; }
+  .stack { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 0; opacity: 0; transition: opacity .6s; }
+  .stack.on { opacity: 1; }
+  .chip { font-family: ui-monospace, Menlo, monospace; font-size: 24px; padding: 8px 16px; border-radius: 10px;
+          border: 2px solid #ff7b7b; background: #3a1a1c; }
+  .q { font-size: 40px; font-weight: 700; margin-top: 28px; opacity: 0; transition: opacity .6s; }
+  .q.on { opacity: 1; }
+  .q em { color: #b197fc; font-style: normal; }
+  .end p { font-size: 28px; color: #b8c0cc; margin: 10px 0; }
+  .end code { font-family: ui-monospace, Menlo, monospace; color: #8ea6ff; font-size: 30px; }
+  .badges { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+  .badges span { border: 1px solid #3a4250; border-radius: 999px; padding: 6px 14px; font-size: 20px; color: #cfd5de; }
+</style>
+</head>
+<body>
+<div class="wrap" id="title">
+  <div class="mark">⫴</div>
+  <h1>Lockstep</h1>
+  <p class="pitch">The upgrade order your stack can actually take,<br>and the graph path that explains every step.</p>
+  <div class="stack" id="stack">
+    <span class="chip">Ubuntu 20.04</span><span class="chip">Python 3.8</span><span class="chip">PostgreSQL 12</span>
+    <span class="chip">Django 3.2</span><span class="chip">Node.js 14</span><span class="chip">webpack 4</span>
+  </div>
+  <div class="q" id="q">All past end of life. Upgrade them, but <em>in what order?</em></div>
+</div>
+<div class="wrap end" id="end" hidden>
+  <div class="mark">⫴</div>
+  <h1>Lockstep</h1>
+  <p><code>github.com/wanxinwanxin/lockstep</code></p>
+  <p><code>wanxinwanxin.github.io/lockstep</code></p>
+  <div class="badges">
+    <span>Relate by Neo4j</span><span>markdown-vault store</span><span>Python embedded</span><span>CLI</span>
+    <span>MCP</span><span>WebAssembly</span><span>Claude Code skill</span>
+  </div>
+  <p style="margin-top:34px;font-size:22px">Built by Xin Wan with Claude (Anthropic) as AI teammate</p>
+</div>
+<script>
+  const mode = new URLSearchParams(location.search).get("mode") || "title";
+  if (mode === "end") { document.getElementById("title").hidden = true; document.getElementById("end").hidden = false; }
+  window.reveal = (id) => document.getElementById(id).classList.add("on");
+</script>
+</body>
+</html>

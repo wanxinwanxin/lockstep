@@ -1,0 +1,112 @@
+"""Build the data the demo video shows: real CLI output and a condensed replay of a real agent session.
+
+  .venv/bin/python video/build_scenes.py [path/to/claude-stream.jsonl]
+
+- `cli`: runs the lockstep CLI against data/store and keeps its exact output.
+- `agent`: condenses a Claude Code `--output-format stream-json` transcript of an agent using the lockstep MCP
+  server. Tool calls and results are taken from the transcript; local paths are shortened to ~/shop. The condensed
+  session is also kept in video/agent-session.json so the replay can be checked against it.
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "video" / "scenes" / "data.json"
+SESSION = ROOT / "video" / "agent-session.json"
+LOCKSTEP = [str(ROOT / ".venv" / "bin" / "lockstep")]
+
+# The prompt given to `claude -p` for the recorded session (stream-json does not echo it)
+AGENT_PROMPT = ("This shop app has not been upgraded since 2020. Get it off end-of-life versions, with a goal date of "
+                "2027-12-01. Plan first and give me the plan in a short numbered list. Then do step 1 only: edit the "
+                "files and mark the step done. Keep your final answer under 15 lines.")
+
+CLI = [
+    ["status", "priya-shop", "--on", "2026-12-01"],
+    ["why", "priya-shop", "django=5.2"],
+]
+
+
+def run_cli() -> list[dict]:
+    out = []
+    for args in CLI:
+        res = subprocess.run(LOCKSTEP + args, capture_output=True, text=True, cwd=ROOT, check=True)
+        text = res.stdout.rstrip()
+        text = text.replace("\n\n  run: lockstep plan priya-shop --target django=5.2", "")
+        out.append({"cmd": "lockstep " + " ".join(args), "out": text})
+    return out
+
+
+def _short(path: str) -> str:
+    return re.sub(r"/tmp/[^\s\"']*?/shop", "~/shop", path)
+
+
+def condense(transcript: Path) -> dict:
+    events, results, prompt, final = [], {}, None, None
+    lines = [json.loads(line) for line in transcript.read_text().splitlines() if line.strip().startswith("{")]
+    for d in lines:
+        if d.get("type") == "user":
+            for c in d["message"].get("content", []) if isinstance(d["message"].get("content"), list) else []:
+                if c.get("type") == "tool_result":
+                    content = c.get("content")
+                    text = content if isinstance(content, str) else "".join(x.get("text", "") for x in content or [])
+                    results[c["tool_use_id"]] = {"text": text, "error": bool(c.get("is_error"))}
+        if d.get("type") == "result":
+            final = d.get("result")
+    for d in lines:
+        if d.get("type") != "assistant":
+            continue
+        for c in d["message"]["content"]:
+            if c["type"] != "tool_use":
+                continue
+            name, args = c["name"], c["input"]
+            res = results.get(c["id"], {})
+            if res.get("error") or name in ("ToolSearch", "Glob", "Read", "Grep", "Skill", "mcp__lockstep__lockstep_stacks"):
+                continue
+            try:
+                data = json.loads(res.get("text") or "null")
+            except json.JSONDecodeError:
+                data = None
+            short = name.replace("mcp__lockstep__", "")
+            ev = {"tool": short, "args": {k: _short(v) if isinstance(v, str) else v for k, v in args.items()}}
+            if short == "lockstep_scan" and data:
+                ev["result"] = [" · ".join(f"{p} {c['cycle']}" + (" (OS)" if c["provided_by"] == "os" else "")
+                                            for p, c in data["components"].items())]
+            elif short == "lockstep_status" and data:
+                when = f" by {args['on']}" if args.get("on") else ""
+                ev["result"] = ["✗ " + ", ".join(f"{r['title']} {r['cycle']}" for r in data["components"] if r["past_eol"]) + f"  past end of life{when}"]
+            elif short == "lockstep_plan" and data:
+                ev["result"] = [f"{len(data['steps'])} steps, saved as {data['saved_as']}"] + [
+                    f"{s['n']:>2}. {s['summary']}" + ("  [LOCKSTEP]" if s["lockstep"] else "") for s in data["steps"]]
+            elif short == "lockstep_mark_done" and data:
+                ev["result"] = [f"done: {data['step']['summary']}"] + [f"stack now uses {m['new']}" for m in data["moved"]]
+            elif name == "Edit":
+                ev = {"tool": "Edit", "args": {"file": Path(args["file_path"]).name},
+                      "result": [f"- {args['old_string']}", f"+ {args['new_string']}"]}
+            elif data is not None:
+                ev["result"] = [json.dumps(data)[:120]]
+            events.append(ev)
+    for d in lines:
+        if d.get("type") == "user" and isinstance(d["message"].get("content"), str):
+            prompt = d["message"]["content"]
+    return {"prompt": prompt or AGENT_PROMPT, "events": events, "final": final}
+
+
+def main() -> None:
+    data = {"cli": run_cli()}
+    if len(sys.argv) > 1:
+        session = condense(Path(sys.argv[1]))
+        SESSION.write_text(json.dumps(session, indent=1, ensure_ascii=False) + "\n")
+    if SESSION.exists():
+        data["agent"] = json.loads(SESSION.read_text())
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    print(f"wrote {OUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

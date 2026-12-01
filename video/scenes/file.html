@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Lockstep store file</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1218; }
+  body { display: flex; justify-content: center; padding-top: 26px; box-sizing: border-box; font-family: system-ui, sans-serif; }
+  .win { width: 1200px; height: 560px; background: #161a21; border: 1px solid #2a3038; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .bar { background: #1d222b; color: #aeb7c4; font-size: 15px; padding: 10px 16px; display: flex; gap: 10px; align-items: center; }
+  .bar b { color: #e6e9ee; }
+  pre { margin: 0; padding: 14px 20px; font: 15.5px/1.5 ui-monospace, Menlo, monospace; color: #d7dde6; overflow: hidden; flex: 1; white-space: pre-wrap; }
+  .k { color: #8ea6ff; } .rel { color: #b197fc; font-weight: 700; } .link { color: #51cf8a; } .dim { color: #7d8796; }
+  .hl { background: rgba(177, 151, 252, .14); display: inline-block; width: 100%; }
+</style>
+</head>
+<body>
+<div class="win"><div class="bar">📁 <b id="path"></b><span class="dim" id="note"></span></div><pre id="out"></pre></div>
+<script>
+const params = new URLSearchParams(location.search);
+const path = params.get("path");
+document.getElementById("path").textContent = path;
+document.getElementById("note").textContent = " · a node of the Relate store (markdown vault), as committed in the repo";
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+fetch("/" + path).then((r) => r.text()).then((text) => {
+  const lines = text.split("\n").slice(0, +(params.get("lines") || 60));
+  document.getElementById("out").innerHTML = lines.map((l) => {
+    let h = esc(l);
+    if (/^[A-Z_]+:$/.test(l)) h = `<span class="rel">${h}</span>`;
+    else if (/^[a-z_]+:/.test(l)) h = h.replace(/^([a-z_]+:)/, '<span class="k">$1</span>');
+    h = h.replace(/(\[\[[^\]]+\]\])/g, '<span class="link">$1</span>');
+    if (/BECAUSE|target: "\[\[Release\/django|target: "\[\[Release\/djangorest/.test(l)) h = `<span class="hl">${h}</span>`;
+    return h;
+  }).join("\n");
+});
+</script>
+</body>
+</html>

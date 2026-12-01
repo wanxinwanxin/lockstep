@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Lockstep terminal</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1218; }
+  body { display: flex; align-items: flex-start; justify-content: center; padding-top: 26px; box-sizing: border-box; }
+  .win { width: 1200px; height: 560px; background: #161a21; border: 1px solid #2a3038; border-radius: 12px; overflow: hidden;
+         box-shadow: 0 20px 60px rgba(0,0,0,.45); display: flex; flex-direction: column; }
+  .bar { height: 34px; background: #1d222b; display: flex; align-items: center; gap: 8px; padding: 0 14px; flex: none; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .bar .t { color: #8a94a3; font: 13px system-ui, sans-serif; margin-left: 10px; }
+  pre { margin: 0; padding: 16px 20px; font: 17px/1.5 ui-monospace, "JetBrains Mono", Menlo, monospace; color: #d7dde6;
+        white-space: pre-wrap; overflow: hidden; flex: 1; }
+  .p { color: #51cf8a; }
+  .c { color: #ffffff; font-weight: 600; }
+  .bad { color: #ff7b7b; }
+  .ok { color: #51cf8a; }
+  .dim { color: #7d8796; }
+  .tool { color: #b197fc; font-weight: 600; }
+  .lock { color: #f0b44c; font-weight: 700; }
+  .add { color: #51cf8a; }
+  .del { color: #ff7b7b; }
+  .you { color: #8ea6ff; }
+</style>
+</head>
+<body>
+<div class="win"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t" id="title">terminal</span></div><pre id="out"></pre></div>
+<script>
+const out = document.getElementById("out");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function paint(line) {
+  let h = esc(line);
+  h = h.replace(/✗/g, '<span class="bad">✗</span>').replace(/✓/g, '<span class="ok">✓</span>');
+  h = h.replace(/(\[(?:classifier|wheel|django-docs|engines|issue-tracker|readme-matrix)\])/g, '<span class="dim">$1</span>');
+  h = h.replace(/(https?:\/\/\S+)/g, '<span class="dim">$1</span>');
+  h = h.replace(/(LOCKSTEP|\[LOCKSTEP\])/g, '<span class="lock">$1</span>');
+  h = h.replace(/(blocked)/g, '<span class="bad">$1</span>');
+  return h;
+}
+function add(html) { out.insertAdjacentHTML("beforeend", html); out.scrollTop = out.scrollHeight; }
+async function type(prefix, text, cls = "c", cps = 38) {
+  add(prefix);
+  const span = document.createElement("span"); span.className = cls; out.appendChild(span);
+  for (const ch of text) { span.textContent += ch; await sleep(1000 / cps); }
+  add("\n");
+}
+async function lines(text, delay = 45, painter = paint) {
+  for (const l of text.split("\n")) { add(painter(l) + "\n"); await sleep(delay); }
+}
+async function trimTo(maxLines) {
+  const all = out.innerHTML.split("\n");
+  if (all.length > maxLines) out.innerHTML = all.slice(all.length - maxLines).join("\n");
+}
+window.playCli = async (i) => {
+  const data = await (await fetch("data.json")).json();
+  const c = data.cli[i];
+  document.getElementById("title").textContent = "lockstep: bash";
+  await type('<span class="p">$</span> ', c.cmd);
+  await sleep(250);
+  await lines(c.out, 55);
+  add("\n");
+};
+window.clearTerm = () => { out.innerHTML = ""; };
+window.playAgent = async () => {
+  const data = await (await fetch("data.json")).json();
+  const a = data.agent;
+  document.getElementById("title").textContent = "claude: ~/shop (replay of a recorded session, condensed)";
+  await type('<span class="you">&gt;</span> ', a.prompt, "c", 90);
+  add("\n"); await sleep(400);
+  for (const ev of a.events) {
+    const args = Object.entries(ev.args).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ");
+    add(`<span class="tool">⏺ ${esc(ev.tool)}</span><span class="dim">(${esc(args)})</span>\n`);
+    await sleep(350);
+    let res = ev.result || [];
+    if (ev.tool === "lockstep_plan") res = res.slice(0, 1).concat(res.slice(1).filter((r) => /LOCKSTEP|^\s*1\.|OS/.test(r)));
+    for (const [i, r] of res.entries()) {
+      const pre = i === 0 ? "  ⎿ " : "    ";
+      const cls = r.startsWith("+ ") ? "add" : r.startsWith("- ") ? "del" : "";
+      add(`<span class="dim">${pre}</span>${cls ? `<span class="${cls}">${esc(r)}</span>` : paint(r)}\n`);
+      await sleep(70);
+    }
+    add("\n");
+    await sleep(500);
+    await trimTo(26);
+  }
+  const fin = (a.final || "").split("\n").filter((l) => l.trim()).slice(-4);
+  add(`<span class="tool">⏺</span> ${fin.map((l) => esc(l.replace(/\*\*/g, ""))).join("\n  ")}\n`);
+  await trimTo(26);
+};
+</script>
+</body>
+</html>
