@@ -34,6 +34,6 @@ Why now:
 Safe because:
 - Django 3.2.25 supports Python 3.8 (classifier).
 - django-storages 1.13.2 supports Python 3.8 (classifier).
-- psycopg2 (source build) 2.9.9 supports Python 3.8 (wheel).
+- psycopg2 (source build) 2.9.9 supports Python 3.8 (classifier).
 - Wagtail 4.2.4 supports Python 3.8 (classifier).
 - WhiteNoise 6.0.0 supports Python 3.8 (classifier).

@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "2.7"
+cycle: 2.7.7
 latest: 2.7.7
 lts: false
-name: psycopg2-2.7
+name: psycopg2-2.7.7
 product: psycopg2
 registry_source: https://pypi.org/project/psycopg2/2.7.7/
 released:
   __type: date
-  value: 2017-03-01
+  value: 2018-06-17
 COMPATIBLE_WITH:
   - evidence: wheel
     source: https://pypi.org/project/psycopg2/2.7.7/
@@ -27,4 +27,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-psycopg2 (source build) 2.7, latest patch 2.7.7, released 2017-03-01.
+psycopg2 (source build) 2.7.7, latest patch 2.7.7, released 2018-06-17.

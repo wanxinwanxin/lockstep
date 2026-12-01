@@ -21,7 +21,7 @@ USES:
   - provided_by: os
     target: "[[Release/postgresql-12]]"
   - provided_by: self
-    target: "[[Release/psycopg2-binary-2.8]]"
+    target: "[[Release/psycopg2-binary-2.8.6]]"
   - provided_by: os
     target: "[[Release/python-3.8]]"
   - provided_by: os

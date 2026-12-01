@@ -5,7 +5,7 @@ lockstep: false
 n: 4
 name: priya-shop-plan-4
 status: todo
-summary: "Upgrade: psycopg2-binary 2.8 → 2.9.10"
+summary: "Upgrade: psycopg2-binary 2.8.6 → 2.9.10"
 track: server
 untested: false
 why: |-
@@ -14,13 +14,13 @@ BECAUSE:
   - reason: psycopg2-binary 2.9.12 does not support Python 3.8
     source: https://pypi.org/project/psycopg2-binary/2.9.12/
     target: "[[Release/psycopg2-binary-2.9.12]]"
-  - reason: psycopg2-binary 2.8 does not support Python 3.10
+  - reason: psycopg2-binary 2.8.6 does not support Python 3.10
     source: https://pypi.org/project/psycopg2-binary/2.8.6/
     target: "[[Release/python-3.10]]"
 FROM:
-  - "[[Release/psycopg2-binary-2.8]]"
+  - "[[Release/psycopg2-binary-2.8.6]]"
 MOVES:
-  - from: psycopg2-binary-2.8
+  - from: psycopg2-binary-2.8.6
     lockstep: false
     target: "[[Release/psycopg2-binary-2.9.10]]"
 THEN:

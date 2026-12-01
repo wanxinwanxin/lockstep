@@ -11,7 +11,7 @@ USES:
   - provided_by: self
     target: "[[Release/postgresql-9.6]]"
   - provided_by: self
-    target: "[[Release/psycopg2-2.7]]"
+    target: "[[Release/psycopg2-2.7.7]]"
   - provided_by: self
     target: "[[Release/python-3.7]]"
   - provided_by: self

@@ -10,27 +10,46 @@ released:
   __type: date
   value: 2019-04-04
 COMPATIBLE_WITH:
-  - evidence: wheel
+  - evidence: classifier
     source: https://pypi.org/project/psycopg2/2.8.6/
     target: "[[Release/python-3.6]]"
-  - evidence: wheel
+  - evidence: classifier
     source: https://pypi.org/project/psycopg2/2.8.6/
     target: "[[Release/python-3.7]]"
-  - evidence: wheel
+  - evidence: classifier
     source: https://pypi.org/project/psycopg2/2.8.6/
     target: "[[Release/python-3.8]]"
-  - evidence: wheel
-    source: https://pypi.org/project/psycopg2/2.8.6/
-    target: "[[Release/python-3.9]]"
 NEXT:
-  - "[[Release/psycopg2-2.9.6]]"
+  - "[[Release/psycopg2-2.9.8]]"
 RELEASE_OF:
   - "[[Product/psycopg2]]"
 REQUIRES:
-  - evidence: wheel
+  - evidence: classifier
     source: https://pypi.org/project/psycopg2/2.8.6/
-    spec: Python 3.6–3.9
+    spec: Python 3.6–3.8
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.15]]"
+  - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.9]]"
 ---
 
 psycopg2 (source build) 2.8, latest patch 2.8.6, released 2019-04-04.

@@ -5,22 +5,22 @@ lockstep: false
 n: 1
 name: bakerydemo-2021-plan-1
 status: todo
-summary: "Upgrade: psycopg2 (source build) 2.7 → 2.9.9"
+summary: "Upgrade: psycopg2 (source build) 2.7.7 → 2.9.9"
 track: server
 untested: false
 why: |-
-  Must happen before step 14: psycopg2 (source build) 2.7.7 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel). Why not psycopg2 (source build) 2.9.12: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
+  Must happen before step 14: psycopg2 (source build) 2.7.7 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel). Why not psycopg2 (source build) 2.9.10: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier).
 BECAUSE:
-  - reason: psycopg2 (source build) 2.9.12 does not support Python 3.7
-    source: https://pypi.org/project/psycopg2/2.9.12/
-    target: "[[Release/psycopg2-2.9.12]]"
-  - reason: psycopg2 (source build) 2.7 does not support Python 3.8
+  - reason: psycopg2 (source build) 2.9.10 does not support Python 3.7
+    source: https://pypi.org/project/psycopg2/2.9.10/
+    target: "[[Release/psycopg2-2.9.10]]"
+  - reason: psycopg2 (source build) 2.7.7 does not support Python 3.8
     source: https://pypi.org/project/psycopg2/2.7.7/
     target: "[[Release/python-3.8]]"
 FROM:
-  - "[[Release/psycopg2-2.7]]"
+  - "[[Release/psycopg2-2.7.7]]"
 MOVES:
-  - from: psycopg2-2.7
+  - from: psycopg2-2.7.7
     lockstep: false
     target: "[[Release/psycopg2-2.9.9]]"
 THEN:
@@ -29,7 +29,7 @@ THEN:
 
 Why now:
 - Must happen before step 14: psycopg2 (source build) 2.7.7 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel).
-- Why not psycopg2 (source build) 2.9.12: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
+- Why not psycopg2 (source build) 2.9.10: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier).
 
 Safe because:
-- psycopg2 (source build) 2.9.9 supports Python 3.7 (wheel).
+- psycopg2 (source build) 2.9.9 supports Python 3.7 (classifier).

@@ -8,7 +8,7 @@ product: psycopg2-binary
 registry_source: https://pypi.org/project/psycopg2-binary/2.9.9/
 released:
   __type: date
-  value: 2023-08-05
+  value: 2023-04-03
 COMPATIBLE_WITH:
   - evidence: wheel
     source: https://pypi.org/project/psycopg2-binary/2.9.9/
@@ -39,4 +39,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-psycopg2-binary 2.9.9, latest patch 2.9.9, released 2023-08-05.
+psycopg2-binary 2.9.9, latest patch 2.9.9, released 2023-04-03.

@@ -149,8 +149,9 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
             classifiers = info.get("classifiers") or []
             py_classifiers = sorted({m.group(1) for c in classifiers if (m := _PY_CLASSIFIER.match(c))}, key=Version)
             dj_classifiers = sorted({m.group(1) for c in classifiers if (m := _DJ_CLASSIFIER.match(c))}, key=Version)
-            wheel_tags = sorted({f["python_version"] for f in files if f.get("packagetype") == "bdist_wheel"})
-            abi3 = any("abi3" in f["filename"] for f in files if f.get("packagetype") == "bdist_wheel")
+            # Linux wheels only: every deployment here is a Linux server or container
+            wheel_tags = sorted({f["python_version"] for f in _linux_wheels(files)})
+            abi3 = any("abi3" in f["filename"] for f in _linux_wheels(files))
             cycles.append({
                 # A release line splits only where a later patch drops a Python an earlier one supported;
                 # each part is then named by its last patch (psycopg2-binary 2.9.9, 2.9.10, ...)
@@ -176,13 +177,21 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
     })
 
 
+def _linux_wheels(files: list) -> list[dict]:
+    """Wheels that install on a Linux server or container: manylinux/musllinux builds, or pure Python."""
+    return [f for f in files if f.get("packagetype") == "bdist_wheel"
+            and ("linux" in f["filename"] or f["filename"].endswith("-any.whl"))]
+
+
 def _wheel_support(files: list) -> frozenset[int] | None:
-    """CPython 3 minors with a binary wheel, or None for pure-Python releases."""
-    tags = {f["python_version"] for f in files if f.get("packagetype") == "bdist_wheel"}
-    cp = {int(t[3:]) for t in tags if t.startswith("cp3") and t[3:].isdigit()}
+    """CPython 3 minors with a Linux binary wheel, or None (pure Python, or no Linux wheels: a source build,
+    e.g. psycopg2, whose Windows-only wheels say nothing about Linux)."""
+    wheels = _linux_wheels(files)
+    cp = {int(f["python_version"][3:]) for f in wheels
+          if f["python_version"].startswith("cp3") and f["python_version"][3:].isdigit()}
     if not cp:
         return None
-    if any("abi3" in f["filename"] for f in files if f.get("packagetype") == "bdist_wheel"):
+    if any("abi3" in f["filename"] for f in wheels):
         return frozenset(range(min(cp), 16))
     return frozenset(cp)
 

@@ -19,17 +19,14 @@ COMPATIBLE_WITH:
   - evidence: wheel
     source: https://pypi.org/project/matplotlib/3.2.2/
     target: "[[Release/python-3.8]]"
-  - evidence: wheel
-    source: https://pypi.org/project/matplotlib/3.2.2/
-    target: "[[Release/python-3.9]]"
 NEXT:
-  - "[[Release/matplotlib-3.3.1]]"
+  - "[[Release/matplotlib-3.3]]"
 RELEASE_OF:
   - "[[Product/matplotlib]]"
 REQUIRES:
   - evidence: wheel
     source: https://pypi.org/project/matplotlib/3.2.2/
-    spec: Python 3.6–3.9
+    spec: Python 3.6–3.8
     target: "[[Product/python]]"
 ---
 

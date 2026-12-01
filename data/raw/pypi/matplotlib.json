@@ -40,8 +40,7 @@
    "wheel_tags": [
     "cp36",
     "cp37",
-    "cp38",
-    "pp373"
+    "cp38"
    ]
   },
   {
@@ -63,40 +62,14 @@
    "wheel_tags": [
     "cp36",
     "cp37",
-    "cp38",
-    "cp39",
-    "pp36"
+    "cp38"
    ]
   },
   {
    "abi3": false,
-   "cycle": "3.3.1",
+   "cycle": "3.3",
    "django_classifiers": [],
    "first": "3.3.0",
-   "latest": "3.3.1",
-   "line": "3.3",
-   "python_classifiers": [
-    "3.6",
-    "3.7",
-    "3.8"
-   ],
-   "released": "2020-07-16",
-   "requires_dist": [],
-   "requires_python": ">=3.6",
-   "source": "https://pypi.org/project/matplotlib/3.3.1/",
-   "wheel_tags": [
-    "cp36",
-    "cp37",
-    "cp38",
-    "cp39",
-    "pp36"
-   ]
-  },
-  {
-   "abi3": false,
-   "cycle": "3.3.4",
-   "django_classifiers": [],
-   "first": "3.3.2",
    "latest": "3.3.4",
    "line": "3.3",
    "python_classifiers": [
@@ -104,7 +77,7 @@
     "3.7",
     "3.8"
    ],
-   "released": "2020-09-15",
+   "released": "2020-07-16",
    "requires_dist": [],
    "requires_python": ">=3.6",
    "source": "https://pypi.org/project/matplotlib/3.3.4/",
@@ -380,6 +353,6 @@
   }
  ],
  "page": "https://pypi.org/project/matplotlib/",
- "retrieved": "2026-12-01T20:01:59+00:00",
+ "retrieved": "2026-12-01T20:56:50+00:00",
  "source": "https://pypi.org/pypi/matplotlib/json"
 }

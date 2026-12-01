@@ -34,6 +34,6 @@ Why now:
 Safe because:
 - Django 4.2.30 supports Python 3.12 (classifier).
 - django-storages 1.14.6 supports Python 3.12 (classifier).
-- psycopg2 (source build) 2.9.9 supports Python 3.12 (wheel).
+- psycopg2 (source build) 2.9.9 supports Python 3.12 (classifier).
 - Wagtail 6.2.4 supports Python 3.12 (classifier).
 - WhiteNoise 6.7.0 supports Python 3.12 (classifier).

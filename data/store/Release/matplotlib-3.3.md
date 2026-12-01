@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: 3.3.4
+cycle: "3.3"
 latest: 3.3.4
 lts: false
-name: matplotlib-3.3.4
+name: matplotlib-3.3
 product: matplotlib
 registry_source: https://pypi.org/project/matplotlib/3.3.4/
 released:
   __type: date
-  value: 2020-09-15
+  value: 2020-07-16
 COMPATIBLE_WITH:
   - evidence: wheel
     source: https://pypi.org/project/matplotlib/3.3.4/
@@ -33,4 +33,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-Matplotlib 3.3.4, latest patch 3.3.4, released 2020-09-15.
+Matplotlib 3.3, latest patch 3.3.4, released 2020-07-16.

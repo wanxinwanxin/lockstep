@@ -76,9 +76,12 @@ def test_traps_are_adjacent_and_real(store):
 
 
 def test_resolve_cycle():
-    assert resolve_cycle("psycopg2-binary", "2.8.5") == "2.8"
-    assert resolve_cycle("psycopg2-binary", "2.9.5") == "2.9.6"
+    # parts split where a later patch drops a Linux wheel or a declared Python
+    assert resolve_cycle("psycopg2-binary", "2.8.5") == "2.8.6"
+    assert resolve_cycle("psycopg2-binary", "2.9.5") == "2.9.5"
     assert resolve_cycle("psycopg2-binary", "2.9") == "2.9.13"
+    # psycopg2 builds from source on Linux, so its Windows-only wheels don't count: 2.9.10 declares Python 3.8
+    assert resolve_cycle("psycopg2", "2.9.10") == "2.9.10"
     assert resolve_cycle("djangorestframework", "3.15.1") == "3.15.1"
     assert resolve_cycle("djangorestframework", "3.15.2") == "3.15.2"
     assert resolve_cycle("django", "3.2.18") == "3.2"

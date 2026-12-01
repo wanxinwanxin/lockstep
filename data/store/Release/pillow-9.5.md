@@ -18,9 +18,6 @@ COMPATIBLE_WITH:
     target: "[[Release/python-3.11]]"
   - evidence: wheel
     source: https://pypi.org/project/pillow/9.5.0/
-    target: "[[Release/python-3.12]]"
-  - evidence: wheel
-    source: https://pypi.org/project/pillow/9.5.0/
     target: "[[Release/python-3.7]]"
   - evidence: wheel
     source: https://pypi.org/project/pillow/9.5.0/
@@ -35,7 +32,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: wheel
     source: https://pypi.org/project/pillow/9.5.0/
-    spec: Python 3.7–3.12
+    spec: Python 3.7–3.11
     target: "[[Product/python]]"
 ---
 

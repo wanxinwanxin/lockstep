@@ -8,21 +8,24 @@ product: mysqlclient
 registry_source: https://pypi.org/project/mysqlclient/2.2.7/
 released:
   __type: date
-  value: 2024-10-20
+  value: 2023-06-22
 COMPATIBLE_WITH:
-  - evidence: wheel
+  - evidence: classifier
     source: https://pypi.org/project/mysqlclient/2.2.7/
     target: "[[Release/python-3.10]]"
-  - evidence: wheel
+  - evidence: classifier
     source: https://pypi.org/project/mysqlclient/2.2.7/
     target: "[[Release/python-3.11]]"
-  - evidence: wheel
+  - evidence: classifier
     source: https://pypi.org/project/mysqlclient/2.2.7/
     target: "[[Release/python-3.12]]"
-  - evidence: wheel
+  - evidence: classifier
     source: https://pypi.org/project/mysqlclient/2.2.7/
     target: "[[Release/python-3.13]]"
-  - evidence: wheel
+  - evidence: classifier
+    source: https://pypi.org/project/mysqlclient/2.2.7/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
     source: https://pypi.org/project/mysqlclient/2.2.7/
     target: "[[Release/python-3.9]]"
 NEXT:
@@ -30,10 +33,17 @@ NEXT:
 RELEASE_OF:
   - "[[Product/mysqlclient]]"
 REQUIRES:
-  - evidence: wheel
+  - evidence: classifier
     source: https://pypi.org/project/mysqlclient/2.2.7/
-    spec: Python 3.9–3.13
+    spec: Python 3.8–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/mysqlclient/2.2.7/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/mysqlclient/2.2.7/
+    target: "[[Release/python-3.15]]"
 ---
 
-mysqlclient 2.2.7, latest patch 2.2.7, released 2024-10-20.
+mysqlclient 2.2.7, latest patch 2.2.7, released 2023-06-22.

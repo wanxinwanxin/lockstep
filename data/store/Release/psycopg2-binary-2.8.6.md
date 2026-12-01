@@ -1,14 +1,14 @@
 ---
 type: Release
-cycle: "2.8"
+cycle: 2.8.6
 latest: 2.8.6
 lts: false
-name: psycopg2-binary-2.8
+name: psycopg2-binary-2.8.6
 product: psycopg2-binary
 registry_source: https://pypi.org/project/psycopg2-binary/2.8.6/
 released:
   __type: date
-  value: 2019-04-04
+  value: 2020-04-06
 COMPATIBLE_WITH:
   - evidence: wheel
     source: https://pypi.org/project/psycopg2-binary/2.8.6/
@@ -23,7 +23,7 @@ COMPATIBLE_WITH:
     source: https://pypi.org/project/psycopg2-binary/2.8.6/
     target: "[[Release/python-3.9]]"
 NEXT:
-  - "[[Release/psycopg2-binary-2.9.6]]"
+  - "[[Release/psycopg2-binary-2.9.5]]"
 RELEASE_OF:
   - "[[Product/psycopg2-binary]]"
 REQUIRES:
@@ -33,4 +33,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-psycopg2-binary 2.8, latest patch 2.8.6, released 2019-04-04.
+psycopg2-binary 2.8.6, latest patch 2.8.6, released 2020-04-06.
