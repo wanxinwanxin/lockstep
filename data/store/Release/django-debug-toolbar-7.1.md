@@ -47,6 +47,10 @@ REQUIRES:
     source: https://pypi.org/project/django-debug-toolbar/7.1.1/
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/django-debug-toolbar/7.1.1/
+    target: "[[Release/python-3.15]]"
 ---
 
 django-debug-toolbar 7.1, latest patch 7.1.1, released 2026-08-10.

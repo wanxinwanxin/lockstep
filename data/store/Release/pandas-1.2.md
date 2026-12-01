@@ -12,6 +12,12 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/1.2.5/
+    target: "[[Release/numpy-1.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.2.5/
+    target: "[[Release/numpy-1.17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.2.5/
     target: "[[Release/numpy-1.18]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/1.2.5/
@@ -71,7 +77,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/1.2.5/
-    spec: NumPy 1.18–2.5 (>=1.16.5)
+    spec: NumPy 1.16–2.5 (>=1.16.5)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/pandas/1.2.5/

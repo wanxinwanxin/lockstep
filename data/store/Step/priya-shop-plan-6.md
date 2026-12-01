@@ -1,44 +1,31 @@
 ---
 type: Step
-action: lockstep
-lockstep: true
+action: upgrade
+lockstep: false
 n: 6
 name: priya-shop-plan-6
 status: todo
-summary: |-
-  Upgrade: Django 3.2 → 4.2 — in lockstep with Django REST framework 3.14 → 3.17
+summary: "Upgrade: Pillow 8.4 → 12.3"
 track: server
+untested: false
 why: |-
-  Django 3.2 is past end of life (2024-04-01). Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone. Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1; classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; classifier) — so both change in one deploy.
+  Must happen before step 9: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel).
 BECAUSE:
-  - reason: end of life 2024-04-01
-    source: https://endoflife.date/django
-    target: "[[Release/django-3.2]]"
-  - reason: |-
-      Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1; classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; classifier) — so both change in one deploy.
-    source: ""
-    target: "[[Release/djangorestframework-3.14]]"
+  - reason: Pillow 8.4 does not support Python 3.12
+    source: https://pypi.org/project/pillow/8.4.0/
+    target: "[[Release/python-3.12]]"
 FROM:
-  - "[[Release/django-3.2]]"
-  - "[[Release/djangorestframework-3.14]]"
+  - "[[Release/pillow-8.4]]"
 MOVES:
-  - from: django-3.2
+  - from: pillow-8.4
     lockstep: false
-    target: "[[Release/django-4.2]]"
-  - from: djangorestframework-3.14
-    lockstep: true
-    target: "[[Release/djangorestframework-3.17]]"
+    target: "[[Release/pillow-12.3]]"
 THEN:
   - "[[Step/priya-shop-plan-7]]"
 ---
 
 Why now:
-- Django 3.2 is past end of life (2024-04-01).
-- Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone.
-- Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1; classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; classifier) — so both change in one deploy.
+- Must happen before step 9: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel).
 
 Safe because:
-- Django 4.2.30 supports PostgreSQL 14 (django-docs).
-- Django 4.2.30 supports Python 3.10 (classifier).
-- Django REST framework 3.17.2 supports Django 4.2 (classifier).
-- Django REST framework 3.17.2 supports Python 3.10 (classifier).
+- Pillow 12.3.0 supports Python 3.10 (wheel).

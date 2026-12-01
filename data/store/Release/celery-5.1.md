@@ -31,6 +31,25 @@ REQUIRES:
     source: https://pypi.org/project/celery/5.1.2/
     spec: Python 3.6–3.9
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/celery/5.1.2/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/celery/5.1.2/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/celery/5.1.2/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/celery/5.1.2/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/celery/5.1.2/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/celery/5.1.2/
+    target: "[[Release/python-3.15]]"
 ---
 
 Celery 5.1, latest patch 5.1.2, released 2021-05-23.

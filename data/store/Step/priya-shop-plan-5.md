@@ -8,15 +8,16 @@ status: todo
 summary: |-
   Upgrade the OS: Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10
 track: server
+untested: false
 why: |-
-  Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone. PostgreSQL 12 is past end of life (2025-05-31). Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs). Python 3.8 is past end of life (2025-05-31). Must happen before step 6: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
+  Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone. PostgreSQL 12 is past end of life (2025-05-31). Must happen before step 8: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs). Python 3.8 is past end of life (2025-05-31). Must happen before step 6: Pillow 12.3.0 does not support Python 3.8 (declares Python 3.10–3.15; evidence: wheel).
 BECAUSE:
   - reason: Django 5.2 does not support PostgreSQL 12
     source: https://docs.djangoproject.com/en/5.2/ref/databases/#postgresql-notes
     target: "[[Release/django-5.2]]"
-  - reason: Django REST framework 3.17 does not support Python 3.8
-    source: https://pypi.org/project/djangorestframework/3.17.2/
-    target: "[[Release/djangorestframework-3.17]]"
+  - reason: Pillow 12.3 does not support Python 3.8
+    source: https://pypi.org/project/pillow/12.3.0/
+    target: "[[Release/pillow-12.3]]"
   - reason: end of life 2025-05-31
     source: https://endoflife.date/postgresql
     target: "[[Release/postgresql-12]]"
@@ -48,9 +49,9 @@ Why now:
 - Ubuntu 20.04 is past end of life (2025-05-31).
 - Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone.
 - PostgreSQL 12 is past end of life (2025-05-31).
-- Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
+- Must happen before step 8: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
 - Python 3.8 is past end of life (2025-05-31).
-- Must happen before step 6: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
+- Must happen before step 6: Pillow 12.3.0 does not support Python 3.8 (declares Python 3.10–3.15; evidence: wheel).
 
 Safe because:
 - Ubuntu 22.04 ships PostgreSQL 14 (postgresql-14 14.2-1ubuntu1).

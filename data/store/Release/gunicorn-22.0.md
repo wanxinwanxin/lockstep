@@ -37,6 +37,16 @@ REQUIRES:
     source: https://pypi.org/project/gunicorn/22.0.0/
     spec: Python 3.7–3.12
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/gunicorn/22.0.0/
+    target: "[[Release/python-3.15]]"
 ---
 
 Gunicorn 22.0, latest patch 22.0.0, released 2024-04-16.

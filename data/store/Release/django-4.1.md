@@ -66,6 +66,19 @@ REQUIRES:
     source: https://pypi.org/project/django/4.1.13/
     spec: Python 3.8–3.11
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/django/4.1.13/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/django/4.1.13/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/django/4.1.13/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/django/4.1.13/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django 4.1, latest patch 4.1.13, released 2022-08-03, end of life 2023-12-01.

@@ -34,6 +34,13 @@ REQUIRES:
     source: https://pypi.org/project/redis/6.2.0/
     spec: Python 3.9–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/redis/6.2.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/redis/6.2.0/
+    target: "[[Release/python-3.15]]"
 ---
 
 redis-py 6.2, latest patch 6.2.0, released 2025-05-28.

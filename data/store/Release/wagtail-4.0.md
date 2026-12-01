@@ -44,6 +44,22 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/4.0.4/
     spec: Python 3.7–3.10
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/4.0.4/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/4.0.4/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/4.0.4/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/4.0.4/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/4.0.4/
+    target: "[[Release/python-3.15]]"
 ---
 
 Wagtail 4.0, latest patch 4.0.4, released 2022-08-31.

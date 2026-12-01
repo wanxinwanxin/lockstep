@@ -18,6 +18,15 @@ COMPATIBLE_WITH:
     target: "[[Release/pydantic-1.10.27]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.123.10/
+    target: "[[Release/pydantic-1.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.123.10/
+    target: "[[Release/pydantic-1.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.123.10/
+    target: "[[Release/pydantic-1.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.123.10/
     target: "[[Release/pydantic-2.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.123.10/
@@ -89,12 +98,16 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.123.10/
-    spec: pydantic 1.10.24–2.14 (!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4)
+    spec: pydantic 1.7–2.14 (!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4)
     target: "[[Product/pydantic]]"
   - evidence: classifier
     source: https://pypi.org/project/fastapi/0.123.10/
     spec: Python 3.8–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/fastapi/0.123.10/
+    target: "[[Release/python-3.15]]"
 ---
 
 FastAPI 0.123, latest patch 0.123.10, released 2025-11-30.

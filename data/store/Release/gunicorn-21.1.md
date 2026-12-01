@@ -37,6 +37,19 @@ REQUIRES:
     source: https://pypi.org/project/gunicorn/21.1.0/
     spec: Python 3.6–3.11
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/gunicorn/21.1.0/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/gunicorn/21.1.0/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/gunicorn/21.1.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/gunicorn/21.1.0/
+    target: "[[Release/python-3.15]]"
 ---
 
 Gunicorn 21.1, latest patch 21.1.0, released 2023-07-18.

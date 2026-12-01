@@ -41,6 +41,22 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/2.16.3/
     spec: Python 3.7–3.10
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.16.3/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.16.3/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.16.3/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.16.3/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.16.3/
+    target: "[[Release/python-3.15]]"
 ---
 
 Wagtail 2.16, latest patch 2.16.3, released 2022-02-07.

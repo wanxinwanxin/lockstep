@@ -34,6 +34,13 @@ REQUIRES:
     source: https://pypi.org/project/uvicorn/0.35.0/
     spec: Python 3.9–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/uvicorn/0.35.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/uvicorn/0.35.0/
+    target: "[[Release/python-3.15]]"
 ---
 
 Uvicorn 0.35, latest patch 0.35.0, released 2025-06-28.

@@ -31,6 +31,25 @@ REQUIRES:
     source: https://pypi.org/project/gunicorn/20.1.0/
     spec: Python 3.6–3.9
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/gunicorn/20.1.0/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/gunicorn/20.1.0/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/gunicorn/20.1.0/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/gunicorn/20.1.0/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/gunicorn/20.1.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/gunicorn/20.1.0/
+    target: "[[Release/python-3.15]]"
 ---
 
 Gunicorn 20.1, latest patch 20.1.0, released 2021-03-27.

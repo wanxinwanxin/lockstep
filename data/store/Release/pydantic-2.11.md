@@ -34,6 +34,13 @@ REQUIRES:
     source: https://pypi.org/project/pydantic/2.11.10/
     spec: Python 3.9–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/pydantic/2.11.10/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/pydantic/2.11.10/
+    target: "[[Release/python-3.15]]"
 ---
 
 pydantic 2.11, latest patch 2.11.10, released 2025-03-27.

@@ -53,6 +53,28 @@ REQUIRES:
     source: https://pypi.org/project/django-cors-headers/4.3.1/
     spec: Python 3.8–3.12
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 3.2, 4.0, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-cors-headers/4.3.1/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-cors-headers/4.3.1/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-cors-headers/4.3.1/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-cors-headers/4.3.1/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django-cors-headers/4.3.1/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django-cors-headers/4.3.1/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django-cors-headers/4.3.1/
+    target: "[[Release/python-3.15]]"
 ---
 
 django-cors-headers 4.3, latest patch 4.3.1, released 2023-10-11.

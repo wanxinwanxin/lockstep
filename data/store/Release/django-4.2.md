@@ -66,6 +66,16 @@ REQUIRES:
     source: https://pypi.org/project/django/4.2.30/
     spec: Python 3.8–3.12
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django/4.2.30/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django/4.2.30/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django/4.2.30/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django 4.2 (LTS), latest patch 4.2.30, released 2023-04-03, end of life 2026-04-07.

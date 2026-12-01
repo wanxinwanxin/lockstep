@@ -1,0 +1,31 @@
+---
+type: Step
+action: upgrade
+lockstep: false
+n: 1
+name: bakerydemo-2021-plan-1
+status: todo
+summary: "Upgrade: psycopg2 (source build) 2.7 → 2.9.9"
+track: server
+untested: false
+why: |-
+  Must happen before step 6: psycopg2 (source build) 2.7.7 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel).
+BECAUSE:
+  - reason: psycopg2 (source build) 2.7 does not support Python 3.8
+    source: https://pypi.org/project/psycopg2/2.7.7/
+    target: "[[Release/python-3.8]]"
+FROM:
+  - "[[Release/psycopg2-2.7]]"
+MOVES:
+  - from: psycopg2-2.7
+    lockstep: false
+    target: "[[Release/psycopg2-2.9.9]]"
+THEN:
+  - "[[Step/bakerydemo-2021-plan-2]]"
+---
+
+Why now:
+- Must happen before step 6: psycopg2 (source build) 2.7.7 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel).
+
+Safe because:
+- psycopg2 (source build) 2.9.9 supports Python 3.7 (wheel).

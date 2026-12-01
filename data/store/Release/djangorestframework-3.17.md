@@ -53,6 +53,13 @@ REQUIRES:
     source: https://pypi.org/project/djangorestframework/3.17.2/
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 4.2, 5.0, 5.1, 5.2, 6.0
+    source: https://pypi.org/project/djangorestframework/3.17.2/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/djangorestframework/3.17.2/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django REST framework 3.17, latest patch 3.17.2, released 2026-03-18.

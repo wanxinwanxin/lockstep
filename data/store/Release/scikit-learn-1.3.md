@@ -12,6 +12,9 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.3.2/
+    target: "[[Release/numpy-1.17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.3.2/
     target: "[[Release/numpy-1.18]]"
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.3.2/
@@ -101,7 +104,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.3.2/
-    spec: NumPy 1.18–1.26 (<2.0,>=1.17.3)
+    spec: NumPy 1.17–1.26 (<2.0,>=1.17.3)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/scikit-learn/1.3.2/

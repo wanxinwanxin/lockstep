@@ -32,6 +32,10 @@ REQUIRES:
     source: https://pypi.org/project/celery/5.7.0/
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/celery/5.7.0/
+    target: "[[Release/python-3.15]]"
 ---
 
 Celery 5.7, latest patch 5.7.0, released 2026-11-05.

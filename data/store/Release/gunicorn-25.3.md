@@ -31,6 +31,13 @@ REQUIRES:
     source: https://pypi.org/project/gunicorn/25.3.0/
     spec: Python 3.10–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/gunicorn/25.3.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/gunicorn/25.3.0/
+    target: "[[Release/python-3.15]]"
 ---
 
 Gunicorn 25.3, latest patch 25.3.0, released 2026-03-27.

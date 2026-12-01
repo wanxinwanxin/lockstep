@@ -50,6 +50,34 @@ REQUIRES:
     source: https://pypi.org/project/django-filter/23.3/
     spec: Python 3.7–3.11
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 3.2, 4.0, 4.1, 4.2
+    source: https://pypi.org/project/django-filter/23.3/
+    target: "[[Release/django-5.0]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2
+    source: https://pypi.org/project/django-filter/23.3/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2
+    source: https://pypi.org/project/django-filter/23.3/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2
+    source: https://pypi.org/project/django-filter/23.3/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2
+    source: https://pypi.org/project/django-filter/23.3/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/django-filter/23.3/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/django-filter/23.3/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/django-filter/23.3/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/django-filter/23.3/
+    target: "[[Release/python-3.15]]"
 ---
 
 django-filter 23.3, latest patch 23.3, released 2023-09-17.

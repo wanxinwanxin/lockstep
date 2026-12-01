@@ -1,0 +1,27 @@
+---
+type: Step
+action: upgrade
+lockstep: false
+n: 9
+name: bakerydemo-2021-plan-9
+status: todo
+summary: "Upgrade: django-storages 1.12 → 1.14"
+track: server
+untested: false
+why: Keeps the later steps compatible.
+FROM:
+  - "[[Release/django-storages-1.12]]"
+MOVES:
+  - from: django-storages-1.12
+    lockstep: false
+    target: "[[Release/django-storages-1.14]]"
+THEN:
+  - "[[Step/bakerydemo-2021-plan-10]]"
+---
+
+Why now:
+- Keeps the later steps compatible.
+
+Safe because:
+- django-storages 1.14.6 supports Django 3.2 (classifier).
+- django-storages 1.14.6 supports Python 3.8 (classifier).

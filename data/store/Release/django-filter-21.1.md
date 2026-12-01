@@ -47,6 +47,46 @@ REQUIRES:
     source: https://pypi.org/project/django-filter/21.1/
     spec: Python 3.6–3.9
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 2.2, 3.1, 3.2, 4.0
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/django-4.1]]"
+  - declared: Django 2.2, 3.1, 3.2, 4.0
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/django-4.2]]"
+  - declared: Django 2.2, 3.1, 3.2, 4.0
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/django-5.0]]"
+  - declared: Django 2.2, 3.1, 3.2, 4.0
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 2.2, 3.1, 3.2, 4.0
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 2.2, 3.1, 3.2, 4.0
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 2.2, 3.1, 3.2, 4.0
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django-filter/21.1/
+    target: "[[Release/python-3.15]]"
 ---
 
 django-filter 21.1, latest patch 21.1, released 2021-09-24.

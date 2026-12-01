@@ -37,6 +37,10 @@ REQUIRES:
     source: https://pypi.org/project/requests/2.32.5/
     spec: Python 3.9–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/requests/2.32.5/
+    target: "[[Release/python-3.15]]"
 ---
 
 Requests 2.32, latest patch 2.32.5, released 2024-05-21.

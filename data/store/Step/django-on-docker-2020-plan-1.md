@@ -5,30 +5,27 @@ lockstep: false
 n: 1
 name: django-on-docker-2020-plan-1
 status: todo
-summary: "Upgrade: PostgreSQL 12 → 16"
+summary: "Upgrade: Gunicorn 20.0 → 23.0"
 track: server
+untested: false
 why: |-
-  PostgreSQL 12 is past end of life (2024-11-21). Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
+  Must happen before step 6: Gunicorn 20.0.4 does not support Python 3.12 (declares Python 3.6–3.8; evidence: classifier).
 BECAUSE:
-  - reason: Django 5.2 does not support PostgreSQL 12
-    source: https://docs.djangoproject.com/en/5.2/ref/databases/#postgresql-notes
-    target: "[[Release/django-5.2]]"
-  - reason: end of life 2024-11-21
-    source: https://endoflife.date/postgresql
-    target: "[[Release/postgresql-12]]"
+  - reason: Gunicorn 20.0 does not support Python 3.12
+    source: https://pypi.org/project/gunicorn/20.0.4/
+    target: "[[Release/python-3.12]]"
 FROM:
-  - "[[Release/postgresql-12]]"
+  - "[[Release/gunicorn-20.0]]"
 MOVES:
-  - from: postgresql-12
+  - from: gunicorn-20.0
     lockstep: false
-    target: "[[Release/postgresql-16]]"
+    target: "[[Release/gunicorn-23.0]]"
 THEN:
   - "[[Step/django-on-docker-2020-plan-2]]"
 ---
 
 Why now:
-- PostgreSQL 12 is past end of life (2024-11-21).
-- Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
+- Must happen before step 6: Gunicorn 20.0.4 does not support Python 3.12 (declares Python 3.6–3.8; evidence: classifier).
 
 Safe because:
-- Django 3.0.14 supports PostgreSQL 16 (django-docs).
+- Gunicorn 23.0.0 supports Python 3.8 (classifier).

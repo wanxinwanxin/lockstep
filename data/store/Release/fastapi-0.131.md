@@ -62,6 +62,10 @@ REQUIRES:
     source: https://pypi.org/project/fastapi/0.131.0/
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/fastapi/0.131.0/
+    target: "[[Release/python-3.15]]"
 ---
 
 FastAPI 0.131, latest patch 0.131.0, released 2026-02-22.

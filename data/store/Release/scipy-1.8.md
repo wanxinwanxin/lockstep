@@ -12,6 +12,9 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/scipy/1.8.1/
+    target: "[[Release/numpy-1.17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scipy/1.8.1/
     target: "[[Release/numpy-1.18]]"
   - evidence: requires_dist
     source: https://pypi.org/project/scipy/1.8.1/
@@ -47,7 +50,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/scipy/1.8.1/
-    spec: NumPy 1.18–1.24 (<1.25.0,>=1.17.3)
+    spec: NumPy 1.17–1.24 (<1.25.0,>=1.17.3)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/scipy/1.8.1/

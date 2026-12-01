@@ -47,6 +47,22 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/2.15.6/
     spec: Python 3.6–3.10
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.15.6/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.15.6/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.15.6/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.15.6/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/wagtail/2.15.6/
+    target: "[[Release/python-3.15]]"
 ---
 
 Wagtail 2.15, latest patch 2.15.6, released 2021-11-04.

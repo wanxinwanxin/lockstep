@@ -66,6 +66,22 @@ REQUIRES:
     source: https://pypi.org/project/django/4.0.10/
     spec: Python 3.8–3.10
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django/4.0.10/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django/4.0.10/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django/4.0.10/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django/4.0.10/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django/4.0.10/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django 4.0, latest patch 4.0.10, released 2021-12-07, end of life 2023-04-01.

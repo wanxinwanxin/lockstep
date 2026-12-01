@@ -1,0 +1,104 @@
+---
+type: Release
+cycle: "2.0"
+latest: 2.0.2
+lts: false
+name: channels-2.0
+product: channels
+registry_source: https://pypi.org/project/channels/2.0.2/
+released:
+  __type: date
+  value: 2018-02-02
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-1.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-3.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-3.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-4.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-4.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-5.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-5.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-5.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-6.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/django-6.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.6]]"
+NEXT:
+  - "[[Release/channels-2.1]]"
+RELEASE_OF:
+  - "[[Product/channels]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/channels/2.0.2/
+    spec: Django 1.11–6.1 (>=1.11)
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/channels/2.0.2/
+    spec: Python 3.6
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.5, 3.6
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.5, 3.6
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.5, 3.6
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.5, 3.6
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.5, 3.6
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.5, 3.6
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.15]]"
+  - declared: Python 3.5, 3.6
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.7]]"
+  - declared: Python 3.5, 3.6
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.8]]"
+  - declared: Python 3.5, 3.6
+    source: https://pypi.org/project/channels/2.0.2/
+    target: "[[Release/python-3.9]]"
+---
+
+Django Channels 2.0, latest patch 2.0.2, released 2018-02-02.

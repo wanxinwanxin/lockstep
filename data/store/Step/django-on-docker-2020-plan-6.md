@@ -7,6 +7,7 @@ name: django-on-docker-2020-plan-6
 status: todo
 summary: "Upgrade: Python 3.8 → 3.12"
 track: server
+untested: false
 why: |-
   Python 3.8 is past end of life (2024-10-07). Must happen before step 7: Django 5.2.19 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
 BECAUSE:

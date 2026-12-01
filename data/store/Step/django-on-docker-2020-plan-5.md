@@ -7,6 +7,7 @@ name: django-on-docker-2020-plan-5
 status: todo
 summary: "Upgrade: Django 3.2 → 4.2"
 track: server
+untested: false
 why: |-
   Django 3.2 is past end of life (2024-04-01). Must happen before step 6: Django 3.2.25 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone.
 BECAUSE:

@@ -5,26 +5,31 @@ lockstep: false
 n: 3
 name: django-on-docker-2020-plan-3
 status: todo
-summary: "Upgrade: psycopg2-binary 2.8 → 2.9.10"
+summary: "Upgrade: PostgreSQL 12 → 16"
 track: server
+untested: false
 why: |-
-  Must happen before step 6: psycopg2-binary 2.8.6 does not support Python 3.12 (declares Python 3.6–3.9; evidence: wheel).
+  PostgreSQL 12 is past end of life (2024-11-21). Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
 BECAUSE:
-  - reason: psycopg2-binary 2.8 does not support Python 3.12
-    source: https://pypi.org/project/psycopg2-binary/2.8.6/
-    target: "[[Release/python-3.12]]"
+  - reason: Django 5.2 does not support PostgreSQL 12
+    source: https://docs.djangoproject.com/en/5.2/ref/databases/#postgresql-notes
+    target: "[[Release/django-5.2]]"
+  - reason: end of life 2024-11-21
+    source: https://endoflife.date/postgresql
+    target: "[[Release/postgresql-12]]"
 FROM:
-  - "[[Release/psycopg2-binary-2.8]]"
+  - "[[Release/postgresql-12]]"
 MOVES:
-  - from: psycopg2-binary-2.8
+  - from: postgresql-12
     lockstep: false
-    target: "[[Release/psycopg2-binary-2.9.10]]"
+    target: "[[Release/postgresql-16]]"
 THEN:
   - "[[Step/django-on-docker-2020-plan-4]]"
 ---
 
 Why now:
-- Must happen before step 6: psycopg2-binary 2.8.6 does not support Python 3.12 (declares Python 3.6–3.9; evidence: wheel).
+- PostgreSQL 12 is past end of life (2024-11-21).
+- Must happen before step 7: Django 5.2.19 does not support PostgreSQL 12 (declares PostgreSQL 14 and higher; evidence: django-docs).
 
 Safe because:
-- psycopg2-binary 2.9.10 supports Python 3.8 (wheel).
+- Django 3.0.14 supports PostgreSQL 16 (django-docs).

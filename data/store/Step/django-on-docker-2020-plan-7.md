@@ -7,6 +7,7 @@ name: django-on-docker-2020-plan-7
 status: todo
 summary: "Upgrade: Django 4.2 → 5.2"
 track: server
+untested: false
 why: Django 4.2 is past end of life (2026-04-07).
 BECAUSE:
   - reason: end of life 2026-04-07

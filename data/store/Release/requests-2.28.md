@@ -34,6 +34,19 @@ REQUIRES:
     source: https://pypi.org/project/requests/2.28.2/
     spec: Python 3.7–3.11
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/requests/2.28.2/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/requests/2.28.2/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/requests/2.28.2/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/requests/2.28.2/
+    target: "[[Release/python-3.15]]"
 ---
 
 Requests 2.28, latest patch 2.28.2, released 2022-06-09.

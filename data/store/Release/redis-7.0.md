@@ -34,6 +34,13 @@ REQUIRES:
     source: https://pypi.org/project/redis/7.0.1/
     spec: Python 3.9–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/redis/7.0.1/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/redis/7.0.1/
+    target: "[[Release/python-3.15]]"
 ---
 
 redis-py 7.0, latest patch 7.0.1, released 2025-10-22.

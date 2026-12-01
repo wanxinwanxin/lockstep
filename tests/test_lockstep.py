@@ -63,21 +63,25 @@ def test_why_django_52():
     assert any(d["release"] == "djangorestframework-3.12" and not d["still_ok"] for d in res["dependents"])
 
 
-@pytest.mark.parametrize("stack", ["priya-shop", "django-on-docker-2020"])
+@pytest.mark.parametrize("stack", ["priya-shop", "django-on-docker-2020", "bakerydemo-2021"])
 def test_plan_every_state_is_compatible(stack):
     plan = api.plan(stack, UNTIL)
     assert not plan["problems"]
     assert plan["steps"]
     state = dict(plan["start"])
+    flagged = set()
     with G.open_store(read_only=True) as conn:
         for step in plan["steps"]:
             for mv in step["moves"]:
                 old_product = next(p for p, r in state.items() if r == mv["from"])
                 del state[old_product]
                 state[mv["to"].rsplit("-", 1)[0]] = mv["to"]
+            flagged |= {tuple(x) for x in step["untested"]}
             broken = G.rows(conn, PROOF, {"state": list(state.values())})
-            # Pairs that already ran together at the start are tolerated by design
-            broken = [b for b in broken if not (b["a"] in plan["start"].values() and b["b"] in plan["start"].values())]
+            # Pairs that already ran together at the start are tolerated by design;
+            # pairs resting on an UNDECLARED edge must be flagged on the step that introduces them
+            broken = [b for b in broken if not (b["a"] in plan["start"].values() and b["b"] in plan["start"].values())
+                      and (b["a"], b["b"]) not in flagged]
             assert not broken, f"step {step['n']} leaves {broken}"
         assert state == plan["end"]
         # Goal: nothing past end of life on the goal date (OS-provided runtimes count their OS's date)
@@ -90,6 +94,14 @@ def test_plan_every_state_is_compatible(stack):
         if eol is None:
             continue
         assert eol > UNTIL or any(o > UNTIL for o in os_eol.values()), r
+
+
+def test_bakerydemo_needs_one_undeclared_pair():
+    plan = api.plan("bakerydemo-2021", UNTIL)
+    untested = [tuple(p) for s in plan["steps"] for p in s["untested"]]
+    assert untested == [("django-storages-1.14", "django-5.2")]
+    assert any("No fully declared plan exists" in n for n in plan["notes"])
+    assert not any(s["lockstep"] for s in plan["steps"])
 
 
 def test_priya_plan_shape():

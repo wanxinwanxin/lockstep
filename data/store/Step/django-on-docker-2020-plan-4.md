@@ -7,6 +7,7 @@ name: django-on-docker-2020-plan-4
 status: todo
 summary: "Upgrade: Django 3.0 → 3.2"
 track: server
+untested: false
 why: |-
   Django 3.0 is past end of life (2021-04-06). Must happen before step 6: Django 3.0.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Django upgrades go one LTS at a time, so Django 3.2 is a stepping stone.
 BECAUSE:

@@ -7,6 +7,7 @@ name: priya-shop-plan-3
 status: todo
 summary: "Upgrade: psycopg2-binary 2.8 → 2.9.10"
 track: server
+untested: false
 why: |-
   Must happen before step 5: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel).
 BECAUSE:

@@ -37,6 +37,13 @@ REQUIRES:
     source: https://pypi.org/project/celery/5.5.3/
     spec: Python 3.8–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/celery/5.5.3/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/celery/5.5.3/
+    target: "[[Release/python-3.15]]"
 ---
 
 Celery 5.5, latest patch 5.5.3, released 2025-03-31.

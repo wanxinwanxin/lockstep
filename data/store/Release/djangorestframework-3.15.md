@@ -44,6 +44,28 @@ REQUIRES:
     source: https://pypi.org/project/djangorestframework/3.15.2/
     spec: Python 3.8–3.12
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 4.2, 5.0
+    source: https://pypi.org/project/djangorestframework/3.15.2/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 4.2, 5.0
+    source: https://pypi.org/project/djangorestframework/3.15.2/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 4.2, 5.0
+    source: https://pypi.org/project/djangorestframework/3.15.2/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 4.2, 5.0
+    source: https://pypi.org/project/djangorestframework/3.15.2/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/djangorestframework/3.15.2/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/djangorestframework/3.15.2/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/djangorestframework/3.15.2/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django REST framework 3.15, latest patch 3.15.2, released 2024-03-16.

@@ -47,6 +47,37 @@ REQUIRES:
     source: https://pypi.org/project/whitenoise/6.3.0/
     spec: Python 3.7–3.11
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 3.2, 4.0, 4.1
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/django-4.2]]"
+  - declared: Django 3.2, 4.0, 4.1
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/django-5.0]]"
+  - declared: Django 3.2, 4.0, 4.1
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 3.2, 4.0, 4.1
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 3.2, 4.0, 4.1
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 3.2, 4.0, 4.1
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/whitenoise/6.3.0/
+    target: "[[Release/python-3.15]]"
 ---
 
 WhiteNoise 6.3, latest patch 6.3.0, released 2023-01-03.

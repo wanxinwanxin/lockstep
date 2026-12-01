@@ -130,6 +130,8 @@ section { min-width: 0; }
 .cell.lock .chip { position: relative; z-index: 1; }
 .cell.lock.lock-start::before { top: 50%; }
 .cell.lock.lock-end::before { bottom: 50%; }
+.testbadge { display: inline-block; font-size: 10.5px; color: #fff; background: var(--dead); border-radius: 4px; padding: 0 5px; margin-top: 2px; font-weight: 700; letter-spacing: .04em; }
+.untested { color: var(--dead); }
 .lockbadge { display: inline-block; font-size: 10.5px; color: #fff; background: var(--lock); border-radius: 4px; padding: 0 5px; margin-top: 2px; font-weight: 700; letter-spacing: .04em; }
 
 .detail h3 { font-size: 16px; margin-bottom: 8px; }

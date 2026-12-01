@@ -7,6 +7,7 @@ name: priya-shop-plan-2
 status: todo
 summary: "Upgrade: Celery 5.0 → 5.5"
 track: server
+untested: false
 why: |-
   Must happen before step 5: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 BECAUSE:

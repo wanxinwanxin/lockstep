@@ -31,6 +31,25 @@ REQUIRES:
     source: https://pypi.org/project/requests/2.25.1/
     spec: Python 3.6–3.9
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/requests/2.25.1/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/requests/2.25.1/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/requests/2.25.1/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/requests/2.25.1/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/requests/2.25.1/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/requests/2.25.1/
+    target: "[[Release/python-3.15]]"
 ---
 
 Requests 2.25, latest patch 2.25.1, released 2020-11-11.

@@ -47,6 +47,19 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/5.0.5/
     spec: Python 3.7–3.11
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/python-3.15]]"
 ---
 
 Wagtail 5.0, latest patch 5.0.5, released 2023-05-02.

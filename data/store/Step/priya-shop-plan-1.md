@@ -7,6 +7,7 @@ name: priya-shop-plan-1
 status: todo
 summary: "Upgrade: Gunicorn 20.0 → 23.0"
 track: server
+untested: false
 why: |-
   Must happen before step 5: Gunicorn 20.0.4 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 BECAUSE:

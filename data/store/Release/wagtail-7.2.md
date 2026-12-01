@@ -50,6 +50,16 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/7.2.3/
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 4.2, 5.0, 5.1, 5.2
+    source: https://pypi.org/project/wagtail/7.2.3/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 4.2, 5.0, 5.1, 5.2
+    source: https://pypi.org/project/wagtail/7.2.3/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/wagtail/7.2.3/
+    target: "[[Release/python-3.15]]"
 ---
 
 Wagtail 7.2, latest patch 7.2.3, released 2025-11-05.

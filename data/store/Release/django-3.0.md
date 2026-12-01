@@ -44,6 +44,9 @@ COMPATIBLE_WITH:
   - evidence: django-docs
     source: https://docs.djangoproject.com/en/3.0/ref/databases/#postgresql-notes
     target: "[[Release/postgresql-19]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/3.0/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-9.6]]"
   - evidence: classifier
     source: https://pypi.org/project/django/3.0.14/
     target: "[[Release/python-3.6]]"
@@ -69,6 +72,25 @@ REQUIRES:
     source: https://pypi.org/project/django/3.0.14/
     spec: Python 3.6–3.9
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/3.0.14/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/3.0.14/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/3.0.14/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/3.0.14/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/3.0.14/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/3.0.14/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django 3.0, latest patch 3.0.14, released 2019-12-02, end of life 2021-04-06.

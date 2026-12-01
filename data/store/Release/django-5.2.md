@@ -60,6 +60,10 @@ REQUIRES:
     source: https://pypi.org/project/django/5.2.19/
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/django/5.2.19/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django 5.2 (LTS), latest patch 5.2.19, released 2025-04-02, end of life 2028-04-30.

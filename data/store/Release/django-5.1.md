@@ -60,6 +60,13 @@ REQUIRES:
     source: https://pypi.org/project/django/5.1.15/
     spec: Python 3.10–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/django/5.1.15/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/django/5.1.15/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django 5.1, latest patch 5.1.15, released 2024-08-07, end of life 2025-12-03.

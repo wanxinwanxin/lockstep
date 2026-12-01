@@ -54,6 +54,10 @@ REQUIRES:
     source: https://pypi.org/project/django/6.0.10/
     spec: Python 3.12–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.12, 3.13, 3.14
+    source: https://pypi.org/project/django/6.0.10/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django 6.0, latest patch 6.0.10, released 2025-12-03, end of life 2027-04-30.

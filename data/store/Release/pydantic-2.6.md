@@ -34,6 +34,16 @@ REQUIRES:
     source: https://pypi.org/project/pydantic/2.6.4/
     spec: Python 3.8–3.12
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/pydantic/2.6.4/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/pydantic/2.6.4/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/pydantic/2.6.4/
+    target: "[[Release/python-3.15]]"
 ---
 
 pydantic 2.6, latest patch 2.6.4, released 2024-01-29.

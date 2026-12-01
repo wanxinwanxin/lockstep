@@ -7,6 +7,7 @@ name: priya-shop-plan-12
 status: todo
 summary: "Upgrade: Node.js 14 → 24"
 track: frontend build
+untested: false
 why: Node.js 14 is past end of life (2023-04-30).
 BECAUSE:
   - reason: end of life 2023-04-30

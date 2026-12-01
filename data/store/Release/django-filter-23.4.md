@@ -56,6 +56,28 @@ REQUIRES:
     source: https://pypi.org/project/django-filter/23.4/
     spec: Python 3.7–3.12
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 3.2, 4.0, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 3.2, 4.0, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django-filter/23.4/
+    target: "[[Release/python-3.15]]"
 ---
 
 django-filter 23.4, latest patch 23.4, released 2023-11-20.

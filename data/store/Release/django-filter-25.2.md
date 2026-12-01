@@ -41,6 +41,16 @@ REQUIRES:
     source: https://pypi.org/project/django-filter/25.2/
     spec: Python 3.10–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 5.2, 6.0
+    source: https://pypi.org/project/django-filter/25.2/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/django-filter/25.2/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/django-filter/25.2/
+    target: "[[Release/python-3.15]]"
 ---
 
 django-filter 25.2, latest patch 25.2, released 2025-10-05.

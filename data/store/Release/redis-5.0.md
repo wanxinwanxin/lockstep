@@ -34,6 +34,19 @@ REQUIRES:
     source: https://pypi.org/project/redis/5.0.8/
     spec: Python 3.7–3.11
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/redis/5.0.8/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/redis/5.0.8/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/redis/5.0.8/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/redis/5.0.8/
+    target: "[[Release/python-3.15]]"
 ---
 
 redis-py 5.0, latest patch 5.0.8, released 2023-08-15.

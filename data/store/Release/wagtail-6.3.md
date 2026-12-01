@@ -47,6 +47,16 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/6.3.8/
     spec: Python 3.9–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 4.2, 5.0, 5.1
+    source: https://pypi.org/project/wagtail/6.3.8/
+    target: "[[Release/django-5.2]]"
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/wagtail/6.3.8/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/wagtail/6.3.8/
+    target: "[[Release/python-3.15]]"
 ---
 
 Wagtail 6.3, latest patch 6.3.8, released 2024-11-01.

@@ -12,6 +12,12 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.0.2/
+    target: "[[Release/numpy-1.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.0.2/
+    target: "[[Release/numpy-1.17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.0.2/
     target: "[[Release/numpy-1.18]]"
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.0.2/
@@ -96,6 +102,15 @@ COMPATIBLE_WITH:
     target: "[[Release/scipy-1.18]]"
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.0.2/
+    target: "[[Release/scipy-1.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.0.2/
+    target: "[[Release/scipy-1.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.0.2/
+    target: "[[Release/scipy-1.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scikit-learn/1.0.2/
     target: "[[Release/scipy-1.5]]"
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.0.2/
@@ -116,7 +131,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.0.2/
-    spec: NumPy 1.18–2.5 (>=1.14.6)
+    spec: NumPy 1.16–2.5 (>=1.14.6)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/scikit-learn/1.0.2/
@@ -124,7 +139,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.0.2/
-    spec: SciPy 1.5–1.18 (>=1.1.0)
+    spec: SciPy 1.2–1.18 (>=1.1.0)
     target: "[[Product/scipy]]"
 ---
 

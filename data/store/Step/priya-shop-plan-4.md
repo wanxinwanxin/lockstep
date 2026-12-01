@@ -7,6 +7,7 @@ name: priya-shop-plan-4
 status: todo
 summary: "Upgrade: Django REST framework 3.12 → 3.14"
 track: server
+untested: false
 why: |-
   Must happen before step 5: Django REST framework 3.12.4 does not support Python 3.10 (declares Python 3.6–3.9; evidence: classifier).
 BECAUSE:

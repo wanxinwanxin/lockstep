@@ -12,6 +12,12 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/scipy/1.5.4/
+    target: "[[Release/numpy-1.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scipy/1.5.4/
+    target: "[[Release/numpy-1.17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/scipy/1.5.4/
     target: "[[Release/numpy-1.18]]"
   - evidence: requires_dist
     source: https://pypi.org/project/scipy/1.5.4/
@@ -74,7 +80,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/scipy/1.5.4/
-    spec: NumPy 1.18–2.5 (>=1.14.5)
+    spec: NumPy 1.16–2.5 (>=1.14.5)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/scipy/1.5.4/

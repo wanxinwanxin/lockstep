@@ -40,6 +40,10 @@ REQUIRES:
     source: https://pypi.org/project/psycopg/3.2.13/
     spec: Python 3.8–3.14
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/psycopg/3.2.13/
+    target: "[[Release/python-3.15]]"
 ---
 
 psycopg 3 3.2, latest patch 3.2.13, released 2024-06-30.

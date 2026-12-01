@@ -6,7 +6,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const KIND_ORDER = { os: 0, runtime: 1, database: 2, framework: 3, library: 4, tool: 5 };
 const OS = new Set(["ubuntu", "debian"]);
-const SHORT = { djangorestframework: "DRF", "psycopg2-binary": "psycopg2", sass: "sass", "node-sass": "node-sass",
+const SHORT = { djangorestframework: "DRF", "psycopg2-binary": "psycopg2", psycopg2: "psycopg2", "django-storages": "storages",
+                sass: "sass", "node-sass": "node-sass",
                 postgresql: "PostgreSQL", nodejs: "Node.js", "django-cors-headers": "cors-headers" };
 const short = (p) => SHORT[p] || P.get(p)?.title || p;
 
@@ -96,7 +97,7 @@ function loadStack(name) {
     OPTIONAL MATCH (st)-[m:MOVES]->(t:Release)
     WITH st, m, t ORDER BY m.lockstep
     RETURN st.n AS n, st.name AS name, st.summary AS summary, st.action AS action, st.body AS body,
-           st.status AS status, st.track AS track, st.lockstep AS lockstep,
+           st.status AS status, st.track AS track, st.lockstep AS lockstep, coalesce(st.untested, false) AS untested,
            collect({from: m.from, to: t.name, lockstep: m.lockstep}) AS moves
     ORDER BY n`, { s: name });
   const { state, provided } = stackStart(name);
@@ -123,6 +124,7 @@ function planHere(name, components, until) {
   const ms = performance.now() - t0;
   const steps = plan.steps.map((st) => ({
     n: st.n, summary: st.summary, action: st.action, body: st.body, lockstep: st.lockstep, track: st.track,
+    untested: st.untested.length > 0,
     because: st.because, moves: st.moves.map(([a, b], i) => ({ from: a, to: b, lockstep: i >= st.nPrimary })),
   }));
   const start = {}, provided = {};
@@ -222,7 +224,7 @@ function renderChart() {
   let html = `<div class="rowlabel corner"></div>`;
   html += `<div class="hdr ${view.sel === 0 ? "sel" : ""}" data-col="0"><b>Now</b>today</div>`;
   steps.forEach((st, i) => {
-    html += `<div class="hdr ${view.sel === i + 1 ? "sel" : ""}" data-col="${i + 1}" title="${esc(st.summary)}"><b>${st.n}</b>${esc(stepLabel(st))}${st.lockstep ? `<br><span class="lockbadge">LOCKSTEP</span>` : ""}</div>`;
+    html += `<div class="hdr ${view.sel === i + 1 ? "sel" : ""}" data-col="${i + 1}" title="${esc(st.summary)}"><b>${st.n}</b>${esc(stepLabel(st))}${st.lockstep ? `<br><span class="lockbadge">LOCKSTEP</span>` : ""}${st.untested ? `<br><span class="testbadge">TEST</span>` : ""}</div>`;
   });
   order.forEach((p, ri) => {
     const prod = P.get(p);
@@ -271,16 +273,19 @@ const PROOF = `UNWIND $state AS name
 MATCH (a:Release {name: name})-[req:REQUIRES]->(:Product)<-[:RELEASE_OF]-(b:Release)
 WHERE b.name IN $state
 OPTIONAL MATCH (a)-[c:COMPATIBLE_WITH]->(b)
+OPTIONAL MATCH (a)-[u:UNDECLARED]->(b)
 RETURN a.name AS release, b.name AS depends_on, c IS NOT NULL AS edge,
-       coalesce(c.evidence, 'runs today') AS evidence
+       CASE WHEN c IS NOT NULL THEN c.evidence WHEN u IS NOT NULL THEN 'undeclared: test it' ELSE 'runs today' END AS evidence
 ORDER BY edge, release`;
 
 function proofTable(state) {
   const res = q(PROOF, { state: Object.values(state) });
   const holds = res.rows.filter((r) => r.edge).length;
-  const tolerated = res.rows.length - holds;
+  const undeclared = res.rows.filter((r) => !r.edge && r.evidence.startsWith("undeclared")).length;
+  const tolerated = res.rows.length - holds - undeclared;
   let html = `<p><b>${holds}</b> of ${res.rows.length} requirement edges are met by a <code>COMPATIBLE_WITH</code> edge` +
     (tolerated ? `; ${tolerated} pair${tolerated > 1 ? "s" : ""} the graph cannot vouch for already run together today` : "") +
+    (undeclared ? `; <b class="untested">${undeclared} pair${undeclared > 1 ? "s" : ""} rely on an <code>UNDECLARED</code> edge: test this step</b>` : "") +
     ` <span class="muted small">(${res.elapsed_ms.toFixed(1)} ms in Relate)</span></p>`;
   html += `<details><summary class="small">the Cypher, and every edge it checked</summary><pre>${esc(PROOF)}</pre>${table(res)}</details>`;
   return html;
@@ -303,7 +308,7 @@ function renderDetail() {
   const st = view.steps[ci - 1];
   const body = parseBody(st.body);
   const because = st.because || rows(`MATCH (:Step {name: $n})-[b:BECAUSE]->(r:Release) RETURN r.name AS release, b.reason AS reason, b.source AS source`, { n: st.name });
-  el.innerHTML = `<h3>Step ${st.n}${st.lockstep ? ` <span class="lockbadge">LOCKSTEP</span>` : ""} · ${esc(st.summary)}</h3>
+  el.innerHTML = `<h3>Step ${st.n}${st.lockstep ? ` <span class="lockbadge">LOCKSTEP</span>` : ""}${st.untested ? ` <span class="testbadge">TEST</span>` : ""} · ${esc(st.summary)}</h3>
     <div class="cols">
       <div><span class="k">Why now</span><ul>${body.why.map((w) => `<li>${evTag(w)}</li>`).join("")}</ul></div>
       <div><span class="k">Safe because</span><ul>${body.safe.map((w) => `<li>${evTag(w)}</li>`).join("")}</ul></div>

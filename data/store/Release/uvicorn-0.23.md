@@ -31,6 +31,19 @@ REQUIRES:
     source: https://pypi.org/project/uvicorn/0.23.2/
     spec: Python 3.8–3.11
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/uvicorn/0.23.2/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/uvicorn/0.23.2/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/uvicorn/0.23.2/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/uvicorn/0.23.2/
+    target: "[[Release/python-3.15]]"
 ---
 
 Uvicorn 0.23, latest patch 0.23.2, released 2023-07-15.

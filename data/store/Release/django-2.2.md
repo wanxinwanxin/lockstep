@@ -44,6 +44,9 @@ COMPATIBLE_WITH:
   - evidence: django-docs
     source: https://docs.djangoproject.com/en/2.2/ref/databases/#postgresql-notes
     target: "[[Release/postgresql-19]]"
+  - evidence: django-docs
+    source: https://docs.djangoproject.com/en/2.2/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-9.6]]"
   - evidence: classifier
     source: https://pypi.org/project/django/2.2.28/
     target: "[[Release/python-3.6]]"
@@ -69,6 +72,25 @@ REQUIRES:
     source: https://pypi.org/project/django/2.2.28/
     spec: Python 3.6–3.9
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/2.2.28/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/2.2.28/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/2.2.28/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/2.2.28/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/2.2.28/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
+    source: https://pypi.org/project/django/2.2.28/
+    target: "[[Release/python-3.15]]"
 ---
 
 Django 2.2 (LTS), latest patch 2.2.28, released 2019-04-01, end of life 2022-04-11.

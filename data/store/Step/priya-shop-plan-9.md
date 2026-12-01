@@ -8,6 +8,7 @@ status: todo
 summary: |-
   Upgrade the OS: Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12
 track: server
+untested: false
 why: Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01. PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
 BECAUSE:
   - reason: end of life 2027-06-01

@@ -50,6 +50,19 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/7.0.10/
     spec: Python 3.9–3.13
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 4.2, 5.0, 5.1, 5.2
+    source: https://pypi.org/project/wagtail/7.0.10/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 4.2, 5.0, 5.1, 5.2
+    source: https://pypi.org/project/wagtail/7.0.10/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/wagtail/7.0.10/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/wagtail/7.0.10/
+    target: "[[Release/python-3.15]]"
 ---
 
 Wagtail 7.0, latest patch 7.0.10, released 2025-05-06.
