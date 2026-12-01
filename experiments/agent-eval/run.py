@@ -53,9 +53,9 @@ def checkout(source: str, dest: Path) -> None:
         shutil.copytree(ROOT / source, dest)
 
 
-def eval_store() -> Path:
-    """The graph without the example stacks and plans, built once."""
-    store = WORK / "store-clean"
+def eval_store(cond: str = "B") -> Path:
+    """The graph without the example stacks and plans, built once per condition from the code checked out now."""
+    store = WORK / ("store-clean" if cond == "B" else f"store-clean-{cond}")
     if not store.exists():
         subprocess.run([str(LOCKSTEP), "--store", str(store), "build", "--no-examples"], check=True,
                        capture_output=True)
@@ -69,7 +69,7 @@ def prompt_for(task: dict, keys: list[str], cond: str) -> str:
          f"Cover {', '.join(keys)}. Do not edit any files. End your answer with the plan as a JSON code block: "
          '{"steps": [{"n": 1, "set": {"<key>": "<version>", ...}}, ...]}, using these keys and exact versions '
          '(for example "django": "4.2.16", "python": "3.10"); use null to remove a package and a new key to add one.')
-    if cond == "B":
+    if cond.startswith("B"):  # B2: condition B re-run with a later Lockstep (PROTOCOL.md, amendment)
         p += " Lockstep MCP tools are available."
     return p
 
@@ -89,11 +89,11 @@ def main(task_id: str, cond: str) -> None:
     cmd = ["claude", "-p", prompt, "--model", "sonnet", "--output-format", "stream-json", "--verbose",
            "--max-turns", "40", "--max-budget-usd", "1", "--setting-sources", "project",
            "--disallowedTools", "Bash,Edit,Write,NotebookEdit"]
-    if cond == "B":
+    if cond.startswith("B"):
         store = run_dir / "store"
         if store.exists():
             shutil.rmtree(store)
-        shutil.copytree(eval_store(), store, ignore=shutil.ignore_patterns(".relate.writer"))
+        shutil.copytree(eval_store(cond), store, ignore=shutil.ignore_patterns(".relate.writer"))
         mcp = {"mcpServers": {"lockstep": {"command": str(LOCKSTEP), "args": ["--store", str(store), "mcp"]}}}
         (run_dir / "mcp.json").write_text(json.dumps(mcp))
         skills = proj / ".claude" / "skills"

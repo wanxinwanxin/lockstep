@@ -73,3 +73,14 @@ skipped Django/Wagtail feature releases (their docs recommend going through each
 satisfy the declared constraints, which favours the condition that can read them. The uv check does not use the graph.
 
 Cap: 12 runs (6 tasks × 2 conditions), one run each. Transcripts are committed under `runs/`.
+
+## Amendment, 2026-12-01 evening (written before the B2 runs)
+
+After the first 12 runs, Lockstep changed: breaking releases are flagged, versions older than the graph are kept,
+and the graph gained curated facts (psycopg2 2.9 with Django 3.0, found by the CI proof in `proof/`; react-scripts
+3–4 on Node.js 17+). Regraded against the new graph, two of the morning B plans fail. The coordinator approved
+re-running condition B once per task with the current Lockstep, and raised the cap to 18 runs.
+
+**B2** is condition B exactly (same tasks, prompt, tools, limits and grader), run with Lockstep as of commit
+`57091a9`, on a clean store built from that commit. The morning A and B runs stay as they are; results report B2 next
+to them, graded by the same grader, leading with the `uv` check (the one that does not use Lockstep's graph).
