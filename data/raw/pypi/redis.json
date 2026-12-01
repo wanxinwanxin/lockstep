@@ -4,7 +4,9 @@
    "abi3": false,
    "cycle": "3",
    "django_classifiers": [],
+   "first": "3.0.0",
    "latest": "3.5.3",
+   "line": "3",
    "python_classifiers": [
     "3.5",
     "3.6",
@@ -23,7 +25,9 @@
    "abi3": false,
    "cycle": "4",
    "django_classifiers": [],
+   "first": "4.0.0",
    "latest": "4.6.0",
+   "line": "4",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -47,7 +51,9 @@
    "abi3": false,
    "cycle": "5",
    "django_classifiers": [],
+   "first": "5.0.0",
    "latest": "5.3.1",
+   "line": "5",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -70,7 +76,9 @@
    "abi3": false,
    "cycle": "6",
    "django_classifiers": [],
+   "first": "6.0.0",
    "latest": "6.4.0",
+   "line": "6",
    "python_classifiers": [
     "3.9",
     "3.10",
@@ -92,7 +100,9 @@
    "abi3": false,
    "cycle": "7",
    "django_classifiers": [],
+   "first": "7.0.0",
    "latest": "7.4.1",
+   "line": "7",
    "python_classifiers": [
     "3.10",
     "3.11",
@@ -114,7 +124,9 @@
    "abi3": false,
    "cycle": "8",
    "django_classifiers": [],
+   "first": "8.0.0",
    "latest": "8.2.0",
+   "line": "8",
    "python_classifiers": [
     "3.11",
     "3.12",
@@ -134,6 +146,6 @@
   }
  ],
  "page": "https://pypi.org/project/redis/",
- "retrieved": "2026-12-01T18:16:09+00:00",
+ "retrieved": "2026-12-01T18:44:27+00:00",
  "source": "https://pypi.org/pypi/redis/json"
 }

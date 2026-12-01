@@ -8,7 +8,9 @@
     "3.0",
     "3.1"
    ],
+   "first": "2.4.0",
    "latest": "2.4.0",
+   "line": "2.4",
    "python_classifiers": [
     "3.5",
     "3.6",
@@ -35,7 +37,9 @@
     "3.2",
     "4.0"
    ],
+   "first": "21.1",
    "latest": "21.1",
+   "line": "21.1",
    "python_classifiers": [
     "3.6",
     "3.7",
@@ -60,7 +64,9 @@
     "4.0",
     "4.1"
    ],
+   "first": "22.1",
    "latest": "22.1",
+   "line": "22.1",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -86,7 +92,9 @@
     "4.1",
     "4.2"
    ],
+   "first": "23.1",
    "latest": "23.1",
+   "line": "23.1",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -113,7 +121,9 @@
     "4.1",
     "4.2"
    ],
+   "first": "23.2",
    "latest": "23.2",
+   "line": "23.2",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -140,7 +150,9 @@
     "4.1",
     "4.2"
    ],
+   "first": "23.3",
    "latest": "23.3",
+   "line": "23.3",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -168,7 +180,9 @@
     "4.2",
     "5.0"
    ],
+   "first": "23.4",
    "latest": "23.4",
+   "line": "23.4",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -197,7 +211,9 @@
     "4.2",
     "5.0"
    ],
+   "first": "23.5",
    "latest": "23.5",
+   "line": "23.5",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -223,7 +239,9 @@
     "4.2",
     "5.0"
    ],
+   "first": "24.1",
    "latest": "24.1",
+   "line": "24.1",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -248,7 +266,9 @@
     "4.2",
     "5.0"
    ],
+   "first": "24.2",
    "latest": "24.2",
+   "line": "24.2",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -274,7 +294,9 @@
     "5.0",
     "5.1"
    ],
+   "first": "24.3",
    "latest": "24.3",
+   "line": "24.3",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -301,7 +323,9 @@
     "5.1",
     "5.2"
    ],
+   "first": "25.1",
    "latest": "25.1",
+   "line": "25.1",
    "python_classifiers": [
     "3.9",
     "3.10",
@@ -325,7 +349,9 @@
     "5.2",
     "6.0"
    ],
+   "first": "25.2",
    "latest": "25.2",
+   "line": "25.2",
    "python_classifiers": [
     "3.10",
     "3.11",
@@ -350,7 +376,9 @@
     "6.0",
     "6.1"
    ],
+   "first": "26.1",
    "latest": "26.1",
+   "line": "26.1",
    "python_classifiers": [
     "3.10",
     "3.11",
@@ -376,7 +404,9 @@
     "6.0",
     "6.1"
    ],
+   "first": "26.2",
    "latest": "26.2",
+   "line": "26.2",
    "python_classifiers": [
     "3.11",
     "3.12",
@@ -396,6 +426,6 @@
   }
  ],
  "page": "https://pypi.org/project/django-filter/",
- "retrieved": "2026-12-01T18:16:06+00:00",
+ "retrieved": "2026-12-01T18:44:24+00:00",
  "source": "https://pypi.org/pypi/django-filter/json"
 }

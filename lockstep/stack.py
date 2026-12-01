@@ -1,12 +1,15 @@
 """A stack: the releases one application runs on, and who provides each one."""
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
+from packaging.version import InvalidVersion, Version
 
-from .catalog import product_index
+from .catalog import RAW_DIR, product_index
 
 OS_PRODUCTS = ("ubuntu", "debian")
 
@@ -40,6 +43,42 @@ class Stack:
         return yaml.safe_dump(doc, sort_keys=False)
 
 
+@lru_cache(maxsize=None)
+def _pypi_cycles(product: str) -> tuple:
+    path = RAW_DIR / "pypi" / f"{product}.json"
+    if not path.exists():
+        return ()
+    return tuple(json.loads(path.read_text())["cycles"])
+
+
+def resolve_cycle(product: str, value: str) -> str:
+    """Map a pinned version or a release line to the graph's release node for it.
+
+    Most PyPI release lines are one node ("2.8"). A line whose later patches drop a Python version is split
+    into parts named by their last patch ("2.9.9", "2.9.10"): an exact pin maps to the part containing it,
+    a bare line ("2.9") to its newest part.
+    """
+    cycles = _pypi_cycles(product)
+    if not cycles:
+        return value
+    names = [c["cycle"] for c in cycles]
+    if value in names:
+        return value
+    parts = [c for c in cycles if c.get("line") == value]
+    if parts and value.count(".") <= 1:
+        return parts[-1]["cycle"]  # a bare release line means its newest part
+    try:
+        v = Version(value)
+    except InvalidVersion:
+        return value
+    for c in cycles:
+        if Version(c.get("first", c["latest"])) <= v <= Version(c["latest"]):
+            return c["cycle"]
+    line = f"{v.major}.{v.minor}"
+    parts = [c for c in cycles if c.get("line", c["cycle"]) == line]
+    return parts[-1]["cycle"] if parts else value
+
+
 def load_stack(path: Path | str) -> Stack:
     doc = yaml.safe_load(Path(path).read_text())
     known = product_index()
@@ -48,9 +87,9 @@ def load_stack(path: Path | str) -> Stack:
         if product not in known:
             raise ValueError(f"{path}: unknown product {product!r} (add it to data/catalog.yml)")
         if isinstance(value, dict):
-            comps[product] = Component(str(value["cycle"]), value.get("provided_by", "self"))
+            comps[product] = Component(resolve_cycle(product, str(value["cycle"])), value.get("provided_by", "self"))
         else:
-            comps[product] = Component(str(value), "os" if product in OS_PRODUCTS else "self")
+            comps[product] = Component(resolve_cycle(product, str(value)), "os" if product in OS_PRODUCTS else "self")
     return Stack(
         name=doc["name"],
         components=comps,

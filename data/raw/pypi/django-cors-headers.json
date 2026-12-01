@@ -9,7 +9,9 @@
     "4.1",
     "4.2"
    ],
+   "first": "3.0.0",
    "latest": "3.14.0",
+   "line": "3",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -37,7 +39,9 @@
     "5.2",
     "6.0"
    ],
+   "first": "4.0.0",
    "latest": "4.9.0",
+   "line": "4",
    "python_classifiers": [
     "3.9",
     "3.10",
@@ -59,6 +63,6 @@
   }
  ],
  "page": "https://pypi.org/project/django-cors-headers/",
- "retrieved": "2026-12-01T18:16:05+00:00",
+ "retrieved": "2026-12-01T18:44:23+00:00",
  "source": "https://pypi.org/pypi/django-cors-headers/json"
 }

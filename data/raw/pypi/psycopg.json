@@ -4,7 +4,9 @@
    "abi3": false,
    "cycle": "3.0",
    "django_classifiers": [],
+   "first": "3.0",
    "latest": "3.0.18",
+   "line": "3.0",
    "python_classifiers": [
     "3.6",
     "3.7",
@@ -28,7 +30,9 @@
    "abi3": false,
    "cycle": "3.1",
    "django_classifiers": [],
+   "first": "3.1",
    "latest": "3.1.20",
+   "line": "3.1",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -53,7 +57,9 @@
    "abi3": false,
    "cycle": "3.2",
    "django_classifiers": [],
+   "first": "3.2.0",
    "latest": "3.2.13",
+   "line": "3.2",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -79,7 +85,9 @@
    "abi3": false,
    "cycle": "3.3",
    "django_classifiers": [],
+   "first": "3.3.0",
    "latest": "3.3.9",
+   "line": "3.3",
    "python_classifiers": [
     "3.10",
     "3.11",
@@ -101,6 +109,6 @@
   }
  ],
  "page": "https://pypi.org/project/psycopg/",
- "retrieved": "2026-12-01T18:16:04+00:00",
+ "retrieved": "2026-12-01T18:44:22+00:00",
  "source": "https://pypi.org/pypi/psycopg/json"
 }

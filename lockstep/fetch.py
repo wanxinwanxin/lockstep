@@ -135,36 +135,67 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
 
     cycles = []
     for key in sorted(by_cycle, key=Version):
-        entries = sorted(by_cycle[key])
-        first_files = entries[0][2]
-        latest_v, latest, files = entries[-1]
-        released = min(f["upload_time"] for f in first_files)[:10]
-        vurl = f"https://pypi.org/pypi/{package}/{latest}/json"
-        info = get_json(vurl)["info"]
-        classifiers = info.get("classifiers") or []
-        py_classifiers = sorted({m.group(1) for c in classifiers if (m := _PY_CLASSIFIER.match(c))}, key=Version)
-        dj_classifiers = sorted({m.group(1) for c in classifiers if (m := _DJ_CLASSIFIER.match(c))}, key=Version)
-        wheel_tags = sorted({f["python_version"] for f in files if f.get("packagetype") == "bdist_wheel"})
-        abi3 = any("abi3" in f["filename"] for f in files if f.get("packagetype") == "bdist_wheel")
-        cycles.append({
-            "cycle": key,
-            "latest": latest,
-            "released": released,
-            "requires_python": info.get("requires_python") or None,
-            "requires_dist": [d for d in (info.get("requires_dist") or []) if "extra ==" not in d],
-            "python_classifiers": py_classifiers,
-            "django_classifiers": dj_classifiers,
-            "wheel_tags": wheel_tags,
-            "abi3": abi3,
-            "source": f"https://pypi.org/project/{package}/{latest}/",
-        })
-        time.sleep(0.05)
+        groups = _split_by_support(sorted(by_cycle[key])) if cycle == "minor" else [sorted(by_cycle[key])]
+        for gi, entries in enumerate(groups):
+            first_files = entries[0][2]
+            latest_v, latest, files = entries[-1]
+            released = min(f["upload_time"] for f in first_files)[:10]
+            vurl = f"https://pypi.org/pypi/{package}/{latest}/json"
+            info = get_json(vurl)["info"]
+            classifiers = info.get("classifiers") or []
+            py_classifiers = sorted({m.group(1) for c in classifiers if (m := _PY_CLASSIFIER.match(c))}, key=Version)
+            dj_classifiers = sorted({m.group(1) for c in classifiers if (m := _DJ_CLASSIFIER.match(c))}, key=Version)
+            wheel_tags = sorted({f["python_version"] for f in files if f.get("packagetype") == "bdist_wheel"})
+            abi3 = any("abi3" in f["filename"] for f in files if f.get("packagetype") == "bdist_wheel")
+            cycles.append({
+                # A release line splits only where a later patch drops a Python an earlier one supported;
+                # each part is then named by its last patch (psycopg2-binary 2.9.9, 2.9.10, ...)
+                "cycle": key if len(groups) == 1 else latest,
+                "line": key,
+                "first": entries[0][1],
+                "latest": latest,
+                "released": released,
+                "requires_python": info.get("requires_python") or None,
+                "requires_dist": [d for d in (info.get("requires_dist") or []) if "extra ==" not in d],
+                "python_classifiers": py_classifiers,
+                "django_classifiers": dj_classifiers,
+                "wheel_tags": wheel_tags,
+                "abi3": abi3,
+                "source": f"https://pypi.org/project/{package}/{latest}/",
+            })
+            time.sleep(0.05)
     _write(RAW_DIR / "pypi" / f"{package}.json", {
         "source": url,
         "page": f"https://pypi.org/project/{package}/",
         "retrieved": _now(),
         "cycles": cycles,
     })
+
+
+def _wheel_support(files: list) -> frozenset[int] | None:
+    """CPython 3 minors with a binary wheel, or None for pure-Python releases."""
+    tags = {f["python_version"] for f in files if f.get("packagetype") == "bdist_wheel"}
+    cp = {int(t[3:]) for t in tags if t.startswith("cp3") and t[3:].isdigit()}
+    if not cp:
+        return None
+    if any("abi3" in f["filename"] for f in files if f.get("packagetype") == "bdist_wheel"):
+        return frozenset(range(min(cp), 16))
+    return frozenset(cp)
+
+
+def _split_by_support(entries: list) -> list[list]:
+    """Split one release line where a later patch drops a Python version an earlier patch had wheels for."""
+    groups: list[list] = []
+    support: frozenset[int] | None = None
+    for entry in entries:
+        s = _wheel_support(entry[2])
+        if groups and (s is None or support is None or s >= support):
+            groups[-1].append(entry)
+            support = s if s is not None else support
+        else:
+            groups.append([entry])
+            support = s
+    return groups
 
 
 # --------------------------------------------------------------------------

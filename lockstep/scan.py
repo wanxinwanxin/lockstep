@@ -22,7 +22,7 @@ from packaging.requirements import InvalidRequirement, Requirement
 from packaging.version import InvalidVersion, Version
 
 from .catalog import product_index
-from .stack import Component, Stack
+from .stack import Component, Stack, resolve_cycle
 
 INTERESTING = re.compile(
     r"(^|/)(requirements[^/]*\.txt|pyproject\.toml|Pipfile|runtime\.txt|\.python-version|package\.json|"
@@ -113,6 +113,9 @@ class Findings:
         cycle = self.cycle_of(product, version)
         if not cycle:
             return
+        if self.index[product]["ecosystem"] == "pypi":
+            exact = re.match(r"^\d+(\.\d+)+", version.strip().lstrip("vV=^~<>! "))
+            cycle = resolve_cycle(product, exact.group(0) if exact else cycle)
         if product in self.found and not strong:
             return
         self.found[product] = (cycle, provided_by, where)

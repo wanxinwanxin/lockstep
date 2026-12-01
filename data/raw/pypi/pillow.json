@@ -4,7 +4,9 @@
    "abi3": false,
    "cycle": "7.0",
    "django_classifiers": [],
+   "first": "7.0.0",
    "latest": "7.0.0",
+   "line": "7.0",
    "python_classifiers": [
     "3.5",
     "3.6",
@@ -27,7 +29,9 @@
    "abi3": false,
    "cycle": "7.1",
    "django_classifiers": [],
+   "first": "7.1.0",
    "latest": "7.1.2",
+   "line": "7.1",
    "python_classifiers": [
     "3.5",
     "3.6",
@@ -50,7 +54,9 @@
    "abi3": false,
    "cycle": "7.2",
    "django_classifiers": [],
+   "first": "7.2.0",
    "latest": "7.2.0",
+   "line": "7.2",
    "python_classifiers": [
     "3.5",
     "3.6",
@@ -73,7 +79,9 @@
    "abi3": false,
    "cycle": "8.0",
    "django_classifiers": [],
+   "first": "8.0.0",
    "latest": "8.0.1",
+   "line": "8.0",
    "python_classifiers": [
     "3.6",
     "3.7",
@@ -97,7 +105,9 @@
    "abi3": false,
    "cycle": "8.1",
    "django_classifiers": [],
+   "first": "8.1.0",
    "latest": "8.1.2",
+   "line": "8.1",
    "python_classifiers": [
     "3.6",
     "3.7",
@@ -121,7 +131,9 @@
    "abi3": false,
    "cycle": "8.2",
    "django_classifiers": [],
+   "first": "8.2.0",
    "latest": "8.2.0",
+   "line": "8.2",
    "python_classifiers": [
     "3.6",
     "3.7",
@@ -145,7 +157,9 @@
    "abi3": false,
    "cycle": "8.3",
    "django_classifiers": [],
+   "first": "8.3.0",
    "latest": "8.3.2",
+   "line": "8.3",
    "python_classifiers": [
     "3.6",
     "3.7",
@@ -171,7 +185,9 @@
    "abi3": false,
    "cycle": "8.4",
    "django_classifiers": [],
+   "first": "8.4.0",
    "latest": "8.4.0",
+   "line": "8.4",
    "python_classifiers": [
     "3.6",
     "3.7",
@@ -197,7 +213,9 @@
    "abi3": false,
    "cycle": "9.0",
    "django_classifiers": [],
+   "first": "9.0.0",
    "latest": "9.0.1",
+   "line": "9.0",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -221,7 +239,9 @@
    "abi3": false,
    "cycle": "9.1",
    "django_classifiers": [],
+   "first": "9.1.0",
    "latest": "9.1.1",
+   "line": "9.1",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -245,7 +265,9 @@
    "abi3": false,
    "cycle": "9.2",
    "django_classifiers": [],
+   "first": "9.2.0",
    "latest": "9.2.0",
+   "line": "9.2",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -270,7 +292,9 @@
    "abi3": false,
    "cycle": "9.3",
    "django_classifiers": [],
+   "first": "9.3.0",
    "latest": "9.3.0",
+   "line": "9.3",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -296,7 +320,9 @@
    "abi3": false,
    "cycle": "9.4",
    "django_classifiers": [],
+   "first": "9.4.0",
    "latest": "9.4.0",
+   "line": "9.4",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -322,7 +348,9 @@
    "abi3": false,
    "cycle": "9.5",
    "django_classifiers": [],
+   "first": "9.5.0",
    "latest": "9.5.0",
+   "line": "9.5",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -349,7 +377,9 @@
    "abi3": false,
    "cycle": "10.0",
    "django_classifiers": [],
+   "first": "10.0.0",
    "latest": "10.0.1",
+   "line": "10.0",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -374,7 +404,9 @@
    "abi3": false,
    "cycle": "10.1",
    "django_classifiers": [],
+   "first": "10.1.0",
    "latest": "10.1.0",
+   "line": "10.1",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -400,7 +432,9 @@
    "abi3": false,
    "cycle": "10.2",
    "django_classifiers": [],
+   "first": "10.2.0",
    "latest": "10.2.0",
+   "line": "10.2",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -427,7 +461,9 @@
    "abi3": false,
    "cycle": "10.3",
    "django_classifiers": [],
+   "first": "10.3.0",
    "latest": "10.3.0",
+   "line": "10.3",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -453,7 +489,9 @@
    "abi3": false,
    "cycle": "10.4",
    "django_classifiers": [],
+   "first": "10.4.0",
    "latest": "10.4.0",
+   "line": "10.4",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -480,7 +518,9 @@
    "abi3": false,
    "cycle": "11.0",
    "django_classifiers": [],
+   "first": "11.0.0",
    "latest": "11.0.0",
+   "line": "11.0",
    "python_classifiers": [
     "3.9",
     "3.10",
@@ -506,7 +546,9 @@
    "abi3": false,
    "cycle": "11.1",
    "django_classifiers": [],
+   "first": "11.1.0",
    "latest": "11.1.0",
+   "line": "11.1",
    "python_classifiers": [
     "3.9",
     "3.10",
@@ -531,7 +573,9 @@
    "abi3": false,
    "cycle": "11.2",
    "django_classifiers": [],
+   "first": "11.2.1",
    "latest": "11.2.1",
+   "line": "11.2",
    "python_classifiers": [
     "3.9",
     "3.10",
@@ -557,7 +601,9 @@
    "abi3": false,
    "cycle": "11.3",
    "django_classifiers": [],
+   "first": "11.3.0",
    "latest": "11.3.0",
+   "line": "11.3",
    "python_classifiers": [
     "3.9",
     "3.10",
@@ -584,7 +630,9 @@
    "abi3": false,
    "cycle": "12.0",
    "django_classifiers": [],
+   "first": "12.0.0",
    "latest": "12.0.0",
+   "line": "12.0",
    "python_classifiers": [
     "3.10",
     "3.11",
@@ -609,7 +657,9 @@
    "abi3": false,
    "cycle": "12.1",
    "django_classifiers": [],
+   "first": "12.1.0",
    "latest": "12.1.1",
+   "line": "12.1",
    "python_classifiers": [
     "3.10",
     "3.11",
@@ -634,7 +684,9 @@
    "abi3": false,
    "cycle": "12.2",
    "django_classifiers": [],
+   "first": "12.2.0",
    "latest": "12.2.0",
+   "line": "12.2",
    "python_classifiers": [
     "3.10",
     "3.11",
@@ -659,7 +711,9 @@
    "abi3": false,
    "cycle": "12.3",
    "django_classifiers": [],
+   "first": "12.3.0",
    "latest": "12.3.0",
+   "line": "12.3",
    "python_classifiers": [
     "3.10",
     "3.11",
@@ -685,7 +739,9 @@
    "abi3": false,
    "cycle": "13.0",
    "django_classifiers": [],
+   "first": "13.0.0",
    "latest": "13.0.0",
+   "line": "13.0",
    "python_classifiers": [
     "3.11",
     "3.12",
@@ -709,6 +765,6 @@
   }
  ],
  "page": "https://pypi.org/project/pillow/",
- "retrieved": "2026-12-01T18:16:03+00:00",
+ "retrieved": "2026-12-01T18:44:21+00:00",
  "source": "https://pypi.org/pypi/pillow/json"
 }

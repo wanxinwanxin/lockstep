@@ -4,7 +4,9 @@
    "abi3": false,
    "cycle": "4.4",
    "django_classifiers": [],
+   "first": "4.4.0",
    "latest": "4.4.7",
+   "line": "4.4",
    "python_classifiers": [
     "3.5",
     "3.6",
@@ -28,7 +30,9 @@
    "abi3": false,
    "cycle": "5.0",
    "django_classifiers": [],
+   "first": "5.0.0",
    "latest": "5.0.5",
+   "line": "5.0",
    "python_classifiers": [
     "3.6",
     "3.7",
@@ -55,7 +59,9 @@
    "abi3": false,
    "cycle": "5.1",
    "django_classifiers": [],
+   "first": "5.1.0",
    "latest": "5.1.2",
+   "line": "5.1",
    "python_classifiers": [
     "3.6",
     "3.7",
@@ -84,7 +90,9 @@
    "abi3": false,
    "cycle": "5.2",
    "django_classifiers": [],
+   "first": "5.2.0",
    "latest": "5.2.7",
+   "line": "5.2",
    "python_classifiers": [
     "3.7",
     "3.8",
@@ -113,7 +121,9 @@
    "abi3": false,
    "cycle": "5.3",
    "django_classifiers": [],
+   "first": "5.3.0",
    "latest": "5.3.6",
+   "line": "5.3",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -145,7 +155,9 @@
    "abi3": false,
    "cycle": "5.4",
    "django_classifiers": [],
+   "first": "5.4.0",
    "latest": "5.4.0",
+   "line": "5.4",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -177,7 +189,9 @@
    "abi3": false,
    "cycle": "5.5",
    "django_classifiers": [],
+   "first": "5.5.0",
    "latest": "5.5.3",
+   "line": "5.5",
    "python_classifiers": [
     "3.8",
     "3.9",
@@ -208,7 +222,9 @@
    "abi3": false,
    "cycle": "5.6",
    "django_classifiers": [],
+   "first": "5.6.0",
    "latest": "5.6.3",
+   "line": "5.6",
    "python_classifiers": [
     "3.9",
     "3.10",
@@ -239,7 +255,9 @@
    "abi3": false,
    "cycle": "5.7",
    "django_classifiers": [],
+   "first": "5.7.0",
    "latest": "5.7.0",
+   "line": "5.7",
    "python_classifiers": [
     "3.10",
     "3.11",
@@ -268,6 +286,6 @@
   }
  ],
  "page": "https://pypi.org/project/celery/",
- "retrieved": "2026-12-01T18:16:00+00:00",
+ "retrieved": "2026-12-01T18:44:18+00:00",
  "source": "https://pypi.org/pypi/celery/json"
 }
