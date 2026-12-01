@@ -70,6 +70,7 @@ path through them. A plan is a walk through stack states that never leaves the c
   | `(OS Release)-[:SHIPS {package}]->(Release)` | Ubuntu 22.04 ships Python 3.10 and PostgreSQL 14 | Launchpad, sources.debian.org |
   | `(Release)-[:NEXT]->(Release)` | the next release line of the same product | endoflife.date, registries |
   | `(Product)-[:REPLACED_BY]->(Product)` | node-sass is deprecated in favour of sass | npm, project README |
+  | `(Release)-[:UNDECLARED {declared, source}]->(Release)` | allowed by the release's requirements, but newer than anything its classifiers declare | PyPI metadata |
   | `(Stack)-[:USES {provided_by}]->(Release)` | what an app runs on | `lockstep scan` |
 
 ## Setup and run
@@ -80,7 +81,7 @@ Prerequisites: Python 3.10+ and git. No API keys, no LLM, no server, and no netw
 git clone https://github.com/wanxinwanxin/lockstep && cd lockstep
 python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Relate's Python package)
 
-.venv/bin/lockstep stacks                                # two example stacks are in the store
+.venv/bin/lockstep stacks                                # three example stacks are in the store
 .venv/bin/lockstep status priya-shop                     # what is past end of life
 .venv/bin/lockstep why priya-shop django=5.2             # what blocks Django 5.2, and what would unblock it
 .venv/bin/lockstep plan priya-shop --until 2027-12-01 -v # the safe order, with reasons and evidence
@@ -193,8 +194,9 @@ Add a product by adding a few lines to [`data/catalog.yml`](data/catalog.yml).
 ```
 
 The tests cover graph facts, the `why` query, the scanner, saving a plan and marking steps done, and an MCP round trip.
-For both example stacks they also re-check every intermediate stack of the plan with an independent Cypher query
-against the store. If Node.js is installed, they run the browser planner parity check too.
+For all three example stacks they also re-check every intermediate stack of the plan with an independent Cypher query
+against the store; any pair resting on an `UNDECLARED` edge must be flagged by the step that introduces it. If Node.js
+is installed, they run the browser planner parity check too (12 tests in all).
 
 ## Where the data lives
 
@@ -205,7 +207,9 @@ against the store. If Node.js is installed, they run the browser planner parity 
 - `data/curated/`: the two facts that registries get wrong, each with its source: node-sass's real Node.js support matrix
   (from its README) and webpack 4's Node.js 16 ceiling (from webpack issue #14532).
 - `data/catalog.yml`: which products the graph covers.
-- `examples/`: the two example stacks.
+- `examples/`: the three example stacks. `priya-shop` is an illustrative 2020 VM deployment. The other two were scanned
+  from real public repos as they were in 2020 and 2021: `testdrivenio/django-on-docker@19554beaf1` and
+  `wagtail/bakerydemo@7803f451d2`.
 
 ---
 
@@ -214,7 +218,7 @@ against the store. If Node.js is installed, they run the browser planner parity 
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. Tested against a real 2020 repo (`testdrivenio/django-on-docker@19554beaf1`). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. Tested against two real old repos (`testdrivenio/django-on-docker@19554beaf1`, `wagtail/bakerydemo@7803f451d2`), including a case where the honest answer is "test this pair". |
 | Usefulness | Every app ages onto end-of-life releases. The hard part, and the part coding agents fail at, is the order. See [the plan for priya-shop](#the-plan-for-priya-shop). |
 | Documentation and reproducibility | Clone, `pip install -e .`, and run: no keys, no network, the store is in the repo. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; *lockstep* steps found by the search; OS-provided runtimes that move only with their OS. |
@@ -241,14 +245,25 @@ against the store. If Node.js is installed, they run the browser planner parity 
 ## How the planner works
 
 1. One Cypher query per relationship type pulls the compatibility subgraph around the stack's products out of Relate.
-2. A* search over stack states. A move is one deploy: bump one component, step the OS to its next LTS (which also moves
-   every runtime the stack takes from the OS), or replace a deprecated product. A state is valid when every `REQUIRES`
-   edge between its releases is met by a `COMPATIBLE_WITH` edge, or the two releases already run together today.
-3. When a bump breaks an edge that only a simultaneous bump can fix, the move carries both: a **lockstep** step. Lockstep
-   steps cost more, so they appear only when no safe order of single moves exists.
-4. Products that share no edges (the Python server and the Node.js frontend build) are planned as separate tracks.
-5. Each step is explained by replaying the plan: if this release had stayed, which later step would have broken which edge?
-6. `--save` writes the plan into the graph as `Step` nodes. `lockstep done` marks a step done and moves the stack's `USES` edges.
+2. A small constraint search picks the end state. The OS, runtimes, databases and frameworks take the smallest jump
+   that is supported on the goal date, and every pair of releases in the end state must be compatible.
+3. A* search over stack states toward that end state. A move is one deploy: bump one component, step the OS to its next
+   LTS (which also moves every runtime the stack takes from the OS), or replace a deprecated product. A state is valid
+   when every `REQUIRES` edge between its releases is met by a `COMPATIBLE_WITH` edge, or the two releases already run
+   together today.
+4. When a bump breaks an edge that only a simultaneous bump can fix, the move carries both: a **lockstep** step. A
+   lockstep costs as much as ten deploys, so it appears only when nothing else works. The heuristic spots such
+   unavoidable locksteps in advance (no chain of releases bridges the gap), which keeps the search fast.
+5. If no end state is compatible using declared support only, the planner allows `UNDECLARED` edges: a package whose
+   requirements allow a newer release that its classifiers don't declare. Each step that relies on one is marked
+   **TEST**, and the plan says which pair to test, or which package to replace.
+6. Products that share no edges (the Python server and the Node.js frontend build) are planned as separate tracks.
+7. Each step is explained by replaying the plan: if this release had stayed, which later step would have broken which edge?
+8. `--save` writes the plan into the graph as `Step` nodes. `lockstep done` marks a step done and moves the stack's `USES` edges.
+
+Example of point 5, from the real `wagtail/bakerydemo` (2021): django-storages has no release that declares Django 5.2,
+because its newest release, 1.14.6, declares Django up to 5.1. So the 15-step plan ends with *"Step 15 · Django 4.2 →
+5.2 · TEST: django-storages 1.14.6 does not declare Django 5.2 … but its requirements allow it"*.
 
 ## Evidence levels
 
@@ -262,6 +277,7 @@ Every `COMPATIBLE_WITH` edge says how it is known:
 | `engines` | npm `engines.node` |
 | `django-docs` | the Django release's database notes ("Django supports PostgreSQL 14 and higher") |
 | `readme-matrix`, `issue-tracker` | curated, cited facts the registries get wrong |
+| `UNDECLARED` (a separate edge type) | the package's requirements allow the release, but its classifiers stop earlier. Used only when nothing declared works, and always flagged |
 
 Pairs that already run together in your stack count as compatible even if no edge vouches for them;
 `lockstep status` lists them.
