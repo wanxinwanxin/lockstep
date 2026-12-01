@@ -16,18 +16,27 @@ pick an end state; Lockstep plans the path, and the graph explains each step.
 >    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01 -v`. No keys, no network.
 > 3. **The checklist:** [For judges](#for-judges), mapping each judging criterion to evidence.
 
-**Measured.** Claude Code (Sonnet) planned the upgrade of 6 old projects (5 of them real 2020–21 repos), with and without
-the Lockstep MCP server and skill. A grader with no LLM checked every intermediate stack
+**Proof by installing.** CI deploys every intermediate stack of the plan for a real 2020 repo,
+[testdrivenio/django-on-docker](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1), each in its own
+job on its own Python and PostgreSQL. It installs the pins, runs Django's checks and migrations, and serves two pages:
+**13 of 13 stacks deploy and run** ([results](proof/RESULTS.md),
+[run](https://github.com/wanxinwanxin/lockstep/actions/runs/46764935384)). The naive upgrade, the end state in one
+deploy, doesn't even install. The first run found the one step the graph got wrong: psycopg2 2.9 breaks Django 3.0,
+which neither package declares ([Django #32856](https://code.djangoproject.com/ticket/32856)). That is now a curated
+fact, and the plan moves Django first.
+
+**Agent eval.** Claude Code (Sonnet) planned the upgrade of 6 old projects (5 of them real 2020–21 repos), with and
+without the Lockstep MCP server and skill. A script with no LLM checked every intermediate stack
 ([protocol](experiments/agent-eval/PROTOCOL.md), committed before the first run;
-[results and transcripts](experiments/agent-eval/RESULTS.md)):
+[results and transcripts](experiments/agent-eval/RESULTS.md)). Only the first row is independent of Lockstep; the
+others use the graph Lockstep plans with, so they favour it:
 
 | | Claude Code + web | + Lockstep |
 |---|---|---|
-| Safe plans: goal met, every intermediate stack declared-compatible | 3 of 6 | **5 of 6** (no fully declared plan exists for the 6th) |
-| Intermediate stacks with a broken edge | 1 of 69 | **0 of 102** |
-| Pairs that rely on support nobody declared | 8 | **1** (the unavoidable one, flagged TEST) |
+| Stacks `uv pip compile` can't resolve (independent of Lockstep's graph) | 1 of 69 | **0 of 102** |
 | Django and Wagtail feature releases skipped against their docs | 29 | **0** |
-| Stacks `uv pip compile` could not resolve | 1 of 69 | **0 of 102** |
+| Safe plans (goal met, every stack declared compatible), graded by the graph at run time, as pre-registered | 3 of 6 | **5 of 6** |
+| The same, regraded with the two facts the graph learned since (one from the CI proof above) | 3 of 6 | 3 of 6 (Lockstep alone today: 5 of 6) |
 | Cost and time, 6 runs | $1.16, 8.9 min | **$0.65, 2.5 min** |
 
 [![The DRF 3.15.1 bridge as Lockstep draws it: the step moves DRF to 3.15.1, which runs with Python 3.8 and Django 3.2; DRF 3.12 and DRF 3.15.2 are ruled out](docs/img/bridge-graph.png)](https://wanxinwanxin.github.io/lockstep/?step=5)
@@ -35,6 +44,23 @@ the Lockstep MCP server and skill. A grader with no LLM checked every intermedia
 *Step 5 of the example plan, drawn from the graph. DRF 3.15.1 is the bridge: it runs with Django 3.2 and with the next
 Django releases. DRF 3.15.2 is ruled out (it dropped Django 3.2), and so is staying on DRF 3.12 (it doesn't support
 Django 4.0).*
+
+A plan calls a step **declared compatible** when every pair it touches is vouched for by the packages' own metadata
+or a cited curated fact. It never calls a step safe when it isn't:
+- **LOCKSTEP:** when no order of single upgrades works, the step moves several things in one deploy, and says why.
+- **BREAKING:** the step crosses a release that changes an API (NumPy 2, pydantic 2, SQLAlchemy 2, Python 3.12, … with
+  migration notes), so your code may have to change.
+- **TEST:** the step relies on support the package allows but never declared.
+- **UNVERIFIED:** the step moves a version older than the graph covers into it; every later step is checked.
+
+```
+$ lockstep plan dashboard-2022 --until 2027-12-01                (an illustrative Ubuntu 22.04 VM; trimmed)
+ 10. Upgrade the OS: Ubuntu 22.04 → 24.04, Node.js 12 → 18, PostgreSQL 14 → 16, Python 3.10 → 3.12
+     — in lockstep with Create React App (react-scripts) 4 → 5  LOCKSTEP  BREAKING: test it
+     why: Lockstep: react-scripts 4.0.3 does not support Node.js 18 (declares Node.js 10–16; issue-tracker);
+          react-scripts 5.0.1 does not support Node.js 12 (declares >=14.0.0; engines) — so both change in one deploy.
+     why: Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. …
+```
 
 ```
 $ lockstep why priya-shop django=5.2                       (source URLs trimmed)
@@ -116,7 +142,7 @@ Prerequisites: Python 3.10+ and git. No API keys, no LLM, no server, and no netw
 git clone https://github.com/wanxinwanxin/lockstep && cd lockstep
 python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Relate's Python package)
 
-.venv/bin/lockstep stacks                                # three example stacks are in the store
+.venv/bin/lockstep stacks                                # four example stacks are in the store
 .venv/bin/lockstep status priya-shop                     # what is past end of life
 .venv/bin/lockstep why priya-shop django=5.2             # what blocks Django 5.2, and what would unblock it
 .venv/bin/lockstep plan priya-shop --until 2027-12-01 -v # the safe order, with reasons and evidence
@@ -128,14 +154,16 @@ First result: a 17-step plan, each step explained (see [the example below](#the-
 Try it on your own project (a directory, or any public GitHub repo at a ref):
 
 ```bash
+cp -r data/store /tmp/lockstep-store && export LOCKSTEP_STORE=/tmp/lockstep-store   # writes go to a scratch copy
 .venv/bin/lockstep scan testdrivenio/django-on-docker@19554beaf1 --name dod --save   # a real Django repo, June 2020
 .venv/bin/lockstep plan dod --until 2027-12-01 --save
 .venv/bin/lockstep steps dod
 .venv/bin/lockstep done dod 1        # after step 1 is deployed and tested
 ```
 
-`scan --save`, `plan --save` and `done` write to the store in `data/store` (that is the point: plans and progress
-persist). To keep the committed store pristine, copy it first and pass `--store /tmp/my-store`.
+`scan --save`, `plan --save` and `done` write to the store (that is the point: plans and progress persist), so the
+first line points them at a scratch copy and the committed `data/store` stays as it is. `--store PATH` works too,
+before or after the command. The read-only commands above don't change any file.
 Scanning a GitHub repo needs the network (the GitHub API, 60 requests an hour without a token; set `GITHUB_TOKEN` for
 more); everything else runs offline.
 
@@ -178,7 +206,7 @@ The page loads Relate's WebAssembly build, loads the graph into it (`web/graph.j
 `lockstep export-web`), and then works only with Cypher in the tab:
 
 - the plan chart of each saved plan (one column per deploy), and for each step its reasons, `BECAUSE` edges and a live
-  query proving the stack after the step is compatible
+  query checking that every pair in the stack after the step is declared compatible
 - **the graph behind each step, drawn**: what the step moves in, the `COMPATIBLE_WITH`/`REQUIRES`/`UNDECLARED`/`SHIPS`
   edges it runs with, and the releases ruled out, all from Cypher in the tab; and each "why" answer drawn the same way
   (plain SVG; NVL's licence only allows it with Neo4j's own products)
@@ -210,10 +238,10 @@ mkdir -p ~/.claude/skills && cp -r .claude/skills/lockstep ~/.claude/skills/
 A real run: we gave Claude Code (Sonnet) the skill and the MCP server, in a copy of
 [`tests/fixtures/old-app`](tests/fixtures/old-app), and asked: *"This shop app has not been upgraded since 2020. Get it
 off end-of-life versions, with a goal date of 2027-12-01. Plan first and show me the plan. Then do step 1 only: edit the
-files, and mark the step done."* It loaded the skill, called `lockstep_scan`, `lockstep_status` and
-`lockstep_plan` (save), edited `requirements.txt` for step 1 only (`gunicorn==20.0.4` → `23.0.0`), and called
-`lockstep_mark_done`. It also flagged that the scanner had treated `psycopg2` as `psycopg2-binary`. That was a real
-modeling shortcut, and it is now fixed: `psycopg2` is its own product.
+files, and mark the step done."* In the session the video replays, it loaded the skill, called `lockstep_scan` and
+`lockstep_plan` (save), edited `requirements.txt` for step 1 only (`Pillow>=8.4.0` → `Pillow==10.4.0`), and called
+`lockstep_mark_done`. An earlier run flagged that the scanner had treated `psycopg2` as `psycopg2-binary`. That was a
+real modeling shortcut, and it is now fixed: `psycopg2` is its own product.
 
 ### Cypher worth trying
 
@@ -263,12 +291,13 @@ Add a product by adding a few lines to [`data/catalog.yml`](data/catalog.yml).
 ```
 
 The tests cover graph facts, the `why` query, the scanner, saving a plan and marking steps done, and an MCP round trip.
-For all three example stacks they also re-check every intermediate stack of the plan with an independent Cypher query
+For all four example stacks they also re-check every intermediate stack of the plan with an independent Cypher query
 against the store; any pair resting on an `UNDECLARED` edge must be flagged by the step that introduces it. A
-regression test pins the DRF 3.15.1 bridge. Others pin the NumPy 2 fact, the faster-search fallback, and the shapes
+regression test pins the DRF 3.15.1 bridge. Others pin the curated facts (NumPy 2, psycopg2 2.9 with Django 3.0),
+breaking releases, versions older than the graph, the dashboard's lockstep, the faster-search fallback, and the shapes
 real repos threw at the scanner (hashes, ranges, lock files, apt-installed Python, named Dockerfiles). If Node.js is
-installed, they run the browser planner parity check too, on the three examples and on the PostHog and wger stacks
-(20 tests in all). Tests work on a scratch copy of the store, so your own scans and `done` marks don't affect them.
+installed, they run the browser planner parity check too, on the four examples and on the PostHog and wger stacks
+(26 tests in all). The [plan proof](proof/RESULTS.md) runs in CI. Tests work on a scratch copy of the store, so your own scans and `done` marks don't affect them.
 
 ## Where the data lives
 
@@ -276,13 +305,15 @@ installed, they run the browser planner parity check too, on the three examples 
   `Step/` hold one file per node. `.relate/` holds Relate's manifest, schema and write-ahead log. Open it with
   `relate -d data/store`, or with `relate.connect("data/store")` in Python.
 - `data/raw/`: the cited extracts of every public API response the graph is built from, with retrieval timestamps.
-- `data/curated/`: the three facts that registries get wrong, each with its source: node-sass's real Node.js support
-  matrix (from its README), webpack 4's Node.js 16 ceiling (from webpack issue #14532), and NumPy 2's ABI break for
-  pandas before 2.2.2, Matplotlib before 3.8.4 and scikit-learn before 1.4.2 (from numpy/numpy#26191).
+- `data/curated/`: facts that registries get wrong, each with its source: node-sass's real Node.js support matrix (its
+  README), webpack 4's Node.js 16 ceiling (webpack#14532) and react-scripts 3–4's, inherited from it (CRA#11562), NumPy
+  2's ABI break for pandas before 2.2.2, Matplotlib before 3.8.4 and scikit-learn before 1.4.2 (numpy#26191),
+  psycopg2 2.9's break with Django 2.2 and 3.0 (Django #32856, found by the CI proof), and `breaking.yml`: 14 releases
+  that change an API, each with its migration notes.
 - `data/catalog.yml`: which products the graph covers.
-- `examples/`: the three example stacks. `priya-shop` is an illustrative 2020 VM deployment. The other two were scanned
-  from real public repos as they were in 2020 and 2021: `testdrivenio/django-on-docker@19554beaf1` and
-  `wagtail/bakerydemo@7803f451d2`.
+- `examples/`: the four example stacks. `priya-shop` (a 2020 VM) and `dashboard-2022` (a 2022 VM, with the lockstep
+  step) are illustrative. The other two were scanned from real public repos as they were in 2020 and 2021:
+  `testdrivenio/django-on-docker@19554beaf1` and `wagtail/bakerydemo@7803f451d2`.
 
 ---
 
@@ -291,8 +322,8 @@ installed, they run the browser planner parity check too, on the three examples 
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. The [agent eval](experiments/agent-eval/RESULTS.md) runs it on five real 2020–21 repos, including one where the honest answer is "test this pair"; [six more](#try-it-on-other-repos) were scanned and planned cold. 20 tests. |
-| Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Measured: with Lockstep, Claude Code made 5 of 6 safe plans against 3 of 6, with 0 broken intermediate stacks against 1, for half the cost ([results](experiments/agent-eval/RESULTS.md)). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. **CI deploys every planned stack of a real 2020 repo and runs it: 13 of 13** ([proof](proof/RESULTS.md)). The [agent eval](experiments/agent-eval/RESULTS.md) runs on five real 2020–21 repos; [six more](#try-it-on-other-repos) were scanned and planned cold. A real lockstep step in `dashboard-2022`. 26 tests. |
+| Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). A plan never calls a step safe when it isn't: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) are flagged with migration notes, versions outside the graph are flagged, never dropped. Measured: without Lockstep, Claude Code's plans skipped 29 feature releases and 1 of 69 stacks fails `uv pip compile`; with it, 0 of 102 ([results](experiments/agent-eval/RESULTS.md), graded honestly against today's graph too). |
 | Documentation and reproducibility | Clone, `pip install -e .`, and run: no keys, no network, the store is in the repo. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |
 
@@ -338,14 +369,21 @@ installed, they run the browser planner parity check too, on the three examples 
 6. If no end state is compatible using declared support only, the planner allows `UNDECLARED` edges: a package whose
    requirements allow a newer release that its classifiers don't declare. Each step that relies on one is marked
    **TEST**, and the plan says which pair to test, or which package to replace.
-7. Products that share no edges (the Python server and the Node.js frontend build) are planned as separate tracks.
+7. Versions are checked against what packages declare, but a declared-compatible upgrade can still break your code. A
+   step that crosses a **breaking release** (`data/curated/breaking.yml`: NumPy 2.0, pydantic 2, SQLAlchemy 2.0, pandas
+   2.0, Pillow 10, Celery 5, Flask 3, Channels 4, Wagtail 3, Python 3.12, Express 5, webpack 5, CRA 5, ESLint 9) is
+   flagged BREAKING with the migration notes, and costs more, so the planner crosses one only when the goal needs it
+   (a FastAPI app keeps pydantic 1.10 when it can).
+8. A version older than the graph covers (FastAPI 0.54) is never dropped: the plan's first step moves it to the
+   oldest release that fits the rest of the stack, flagged UNVERIFIED, and every later step is checked.
+9. Products that share no edges (the Python server and the Node.js frontend build) are planned as separate tracks.
    When the exact search runs out of its budget (stacks with a dozen libraries that can move in any order), a weighted
    search (A* with the heuristic counted three, then eight times) finds a plan. Lockstep and TEST moves are weighted
    the same, so it still avoids them, and the plan says a shorter one may exist. `UNDECLARED` edges are used only
    between the products the end state needs them for.
-8. Each step is explained by replaying the plan: if this release had stayed, which later step would have broken which
+10. Each step is explained by replaying the plan: if this release had stayed, which later step would have broken which
    edge? And for a library that stops short of its newest release: which edge rules out the next one?
-9. `--save` writes the plan into the graph as `Step` nodes. `lockstep done` marks a step done (in order, unless
+11. `--save` writes the plan into the graph as `Step` nodes. `lockstep done` marks a step done (in order, unless
    `--force`) and moves the stack's `USES` edges.
 
 **Release lines and their parts.** A `Release` node is a release line (Django 4.2, Pillow 12.3), described by its
@@ -371,6 +409,7 @@ Every `COMPATIBLE_WITH` edge says how it is known:
 | `engines` | npm `engines.node` |
 | `django-docs` | the Django release's database notes ("Django supports PostgreSQL 14 and higher", "… MySQL 8.0.11 and higher") |
 | `readme-matrix`, `issue-tracker` | curated, cited facts the registries get wrong |
+| `breaking` (a property on the first release of a line) | the release changes an API; steps that cross it are flagged BREAKING with its migration notes |
 | `UNDECLARED` (a separate edge type) | the package's requirements allow the release, but its classifiers stop earlier. Used only when nothing declared works, and always flagged |
 
 Pairs that already run together in your stack count as compatible even if no edge vouches for them;

@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -261,7 +262,8 @@ def cmd_mcp(args) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="lockstep", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--store", default=str(STORE_DIR), help="Relate store (default: data/store, a markdown-vault directory)")
+    ap.add_argument("--store", default=os.environ.get("LOCKSTEP_STORE") or str(STORE_DIR),
+                    help="Relate store (default: $LOCKSTEP_STORE, else data/store, a markdown-vault directory)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("fetch", help="refresh data/raw from the public sources (network)")
@@ -309,7 +311,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--save", action="store_true", help="store the plan in the graph")
     p.add_argument("--jump", action="store_true",
                    help="allow skipping release lines that Django's and Wagtail's docs say to go through one at a time")
-    p.add_argument("-v", "--verbose", action="store_true", help="show why each step is safe")
+    p.add_argument("-v", "--verbose", action="store_true", help="show what the packages declare at each step")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_plan)
 
