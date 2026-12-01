@@ -125,8 +125,10 @@ await sleep(1200);
 await scrollTo("#detail", 20);
 await sleep(3600);
 await scrollTo(".chart-wrap", 10);
-await clickSel('.chart .hdr[data-col="6"]');
-await caption("Step 6 is a <em>lockstep</em>: DRF 3.14 doesn't declare Django 4.2, DRF 3.17 doesn't declare 3.2. One deploy.");
+const lockCol = await page.evaluate(() =>
+  [...document.querySelectorAll(".chart .hdr")].find((h) => h.querySelector(".lockbadge"))?.dataset.col);
+await clickSel(`.chart .hdr[data-col="${lockCol}"]`);
+await caption(`Step ${lockCol} is a <em>lockstep</em>: DRF 3.14 doesn't declare Django 4.2, DRF 3.17 doesn't declare 3.2. One deploy.`);
 await sleep(2600);
 await scrollTo("#detail", 20);
 await sleep(3200);
@@ -159,7 +161,7 @@ await sleep(5000);
 
 // 6. The store
 mark("store");
-await page.goto(`${base}/video/scenes/file.html?path=data/store/Step/priya-shop-plan-6.md&lines=34`);
+await page.goto(`${base}/video/scenes/file.html?path=data/store/Step/priya-shop-plan-${lockCol}.md&lines=34`);
 await caption("The store is a markdown-vault directory in the repo. Every step and its <em>BECAUSE</em> edges are a readable file.");
 await sleep(6500);
 

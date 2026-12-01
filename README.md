@@ -4,7 +4,7 @@
 
 **Live explorer, with Relate running in your browser tab (WebAssembly, nothing to install): https://wanxinwanxin.github.io/lockstep/**
 
-[![The lockstep chart: one column per deploy, one row per component; step 6 moves Django and Django REST framework together](docs/img/chart.png)](https://wanxinwanxin.github.io/lockstep/?step=6)
+[![The lockstep chart: one column per deploy, one row per component; step 7 moves Django and Django REST framework together](docs/img/chart.png)](https://wanxinwanxin.github.io/lockstep/?step=7)
 
 ```
 $ lockstep why priya-shop django=5.2
@@ -52,7 +52,7 @@ path through them. A plan is a walk through stack states that never leaves the c
   - You can inspect the store on GitHub without installing anything, e.g. [`data/store/Release/django-3.2.md`](data/store/Release/django-3.2.md).
   - You can review it in a pull request. Correcting a compatibility fact is a one-line PR.
   - A saved plan is also browsable: each step is a node whose `BECAUSE` links point at the releases that force it, e.g.
-    the lockstep step [`data/store/Step/priya-shop-plan-6.md`](data/store/Step/priya-shop-plan-6.md).
+    the lockstep step [`data/store/Step/priya-shop-plan-7.md`](data/store/Step/priya-shop-plan-7.md).
   - A directory, unlike `:memory:`, persists. Plans and progress (`lockstep done`) survive between agent sessions.
 - **What the graph models:**
 
@@ -234,12 +234,12 @@ is installed, they run the browser planner parity check too (12 tests in all).
 | 3 | psycopg2-binary 2.8 → 2.9.10 | psycopg2-binary 2.8.6 has no Python 3.10 wheel; 2.9.10 has wheels for 3.8 to 3.13, so it fits both sides of step 5 |
 | 4 | DRF 3.12 → 3.14 | DRF 3.12.4 declares Python up to 3.9 |
 | 5 | **Ubuntu 20.04 → 22.04** (Python 3.8 → 3.10, PostgreSQL 12 → 14) | Ubuntu 20.04 is past end of life; upgrades go one LTS at a time |
-| 6 | **Django 3.2 → 4.2, in lockstep with DRF 3.14 → 3.17** | DRF 3.14 does not declare Django 4.2, and DRF 3.17 does not declare Django 3.2: neither can go first |
-| 7 | Django 4.2 → 5.2 | Django 4.2 reached end of life on 2026-04-07 |
-| 8 | Pillow 8.4 → 12.3 | Pillow 8.4.0 has no Python 3.12 wheel, and Python 3.12 arrives in step 9 |
+| 6 | Pillow 8.4 → 12.3 | Pillow 8.4.0 has no Python 3.12 wheel, and Python 3.12 arrives in step 9 |
+| 7 | **Django 3.2 → 4.2, in lockstep with DRF 3.14 → 3.17** | DRF 3.14 does not declare Django 4.2, and DRF 3.17 does not declare Django 3.2: neither can go first |
+| 8 | Django 4.2 → 5.2 | Django 4.2 reached end of life on 2026-04-07 |
 | 9 | Ubuntu 22.04 → 24.04 (Python 3.10 → 3.12, PostgreSQL 14 → 16) | Ubuntu 22.04 reaches end of life before the goal date |
-| 10 | Replace node-sass 4 with sass 1.99 | node-sass is deprecated, and no release supports Node.js 21+ |
-| 11 | webpack 4 → 5 | webpack 4 fails on Node.js 17+ ([webpack#14532](https://github.com/webpack/webpack/issues/14532)) |
+| 10 | webpack 4 → 5 | webpack 4 fails on Node.js 17+ ([webpack#14532](https://github.com/webpack/webpack/issues/14532)) |
+| 11 | Replace node-sass 4 with sass 1.99 | node-sass is deprecated, and no release supports Node.js 21+ |
 | 12 | Node.js 14 → 24 | Node.js 14 reached end of life on 2023-04-30 |
 
 ## How the planner works

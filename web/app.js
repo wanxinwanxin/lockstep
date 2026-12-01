@@ -431,8 +431,8 @@ WHERE EXISTS { MATCH (lib)<-[:RELEASE_OF]-(:Release)-[:COMPATIBLE_WITH]->(a) }
   AND NOT EXISTS { MATCH (a)<-[:COMPATIBLE_WITH]-(r:Release)-[:COMPATIBLE_WITH]->(b) WHERE r.product = lib.name }
 RETURN a.product AS product, a.cycle AS from, b.cycle AS to, lib.name AS library
 ORDER BY product, from, library`],
-  ["Why is step 6 there?", `MATCH (s:Step {name: 'priya-shop-plan-6'})-[b:BECAUSE]->(r:Release)
-RETURN r.name AS because_of, b.reason AS reason, b.source AS source`],
+  ["Why is the lockstep step there?", `MATCH (s:Step {lockstep: true})-[b:BECAUSE]->(r:Release)
+RETURN s.name AS step, r.name AS because_of, b.reason AS reason, b.source AS source`],
   ["Supported today, per product", `MATCH (r:Release)-[:RELEASE_OF]->(p:Product)
 WHERE r.eol IS NOT NULL AND r.eol > date()
 RETURN p.title AS product, collect(r.cycle) AS supported_release_lines
