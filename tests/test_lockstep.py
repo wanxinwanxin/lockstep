@@ -150,3 +150,13 @@ def test_mcp_roundtrip():
     assert "lockstep_plan" in {t["name"] for t in out[1]["result"]["tools"]}
     assert json.loads(out[2]["result"]["content"][0]["text"])["blocked"] is True
     assert out[3]["result"]["isError"] is True
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
+def test_browser_planner_parity(tmp_path):
+    """web/planner.js on Relate WebAssembly must give the same plans as lockstep/planner.py."""
+    dump = tmp_path / "plans.json"
+    dump.write_text(subprocess.run([sys.executable, "-m", "lockstep.parity_dump"], capture_output=True, text=True,
+                                   cwd=ROOT, check=True).stdout)
+    res = subprocess.run(["node", "web/test/parity.mjs", str(dump)], capture_output=True, text=True, cwd=ROOT, timeout=300)
+    assert res.returncode == 0, res.stdout + res.stderr
