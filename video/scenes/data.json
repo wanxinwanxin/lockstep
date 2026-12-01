@@ -16,10 +16,21 @@
     "tool": "lockstep_scan",
     "args": {
      "target": "~/shop",
+     "name": "shop",
      "save": true
     },
     "result": [
-     "ubuntu 20.04 (OS) · django 3.2 · djangorestframework 3.12 · celery 5.0 · psycopg2 2.8 · pillow 8.4 · gunicorn 20.0.4 · nodejs 14 · webpack 4 · node-sass 4 · python 3.8 (OS) · postgresql 12 (OS)"
+     "ubuntu 20.04 (OS) · python 3.8 (OS) · django 3.2 · djangorestframework 3.12 · celery 5.0 · psycopg2 2.8 · pillow 8.4 · gunicorn 20.0.4 · nodejs 14 · webpack 4 · node-sass 4 · postgresql 12 (OS)"
+    ]
+   },
+   {
+    "tool": "lockstep_status",
+    "args": {
+     "stack": "shop",
+     "on": "2027-12-01"
+    },
+    "result": [
+     "✗ Ubuntu 20.04, Node.js 14, Python 3.8, PostgreSQL 12, Django 3.2  past end of life by 2027-12-01"
     ]
    },
    {
@@ -31,10 +42,10 @@
     },
     "result": [
      "17 steps, saved as shop-plan",
-     " 1. Upgrade: Pillow 8.4 → 10.4",
+     " 1. Upgrade: Pillow 8.4 → 10.4  [BREAKING]",
      " 2. Upgrade: Gunicorn 20.0.4 → 23.0",
      " 3. Upgrade: Celery 5.0 → 5.5",
-     " 4. Upgrade: psycopg2 (source build) 2.8 → 2.9.9",
+     " 4. Upgrade: psycopg2 (source build) 2.8 → 2.9.10",
      " 5. Upgrade: Django REST framework 3.12 → 3.15.1",
      " 6. Upgrade: Django 3.2 → 4.0",
      " 7. Upgrade: Django 4.0 → 4.1",
@@ -44,10 +55,19 @@
      "11. Upgrade: Django 4.2 → 5.0",
      "12. Upgrade: Django 5.0 → 5.1",
      "13. Upgrade: Django 5.1 → 5.2",
-     "14. Upgrade the OS: Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12",
-     "15. Upgrade: webpack 4 → 5",
+     "14. Upgrade the OS: Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12  [BREAKING]",
+     "15. Upgrade: webpack 4 → 5  [BREAKING]",
      "16. Replace: node-sass 4 → Dart Sass (sass) 1.99",
      "17. Upgrade: Node.js 14 → 24"
+    ]
+   },
+   {
+    "tool": "Grep",
+    "args": {
+     "pattern": "(?i)pillow|ANTIALIAS|from PIL|import PIL"
+    },
+    "result": [
+     "requirements.txt:5:Pillow>=8.4.0"
     ]
    },
    {
@@ -72,6 +92,6 @@
     ]
    }
   ],
-  "final": "Step 1 is done and marked in Lockstep, but I couldn't commit it because Bash is disabled in this session. I also didn't run any tests: the repo has none I found, and I had no way to run them.\n\n**Plan** (goal 2027-12-01, 17 steps from Lockstep, grouped):\n1. ✅ Pillow 8.4 → 10.4 (the newest release that still supports Python 3.8)\n2. Gunicorn 20.0.4 → 23.0, Celery 5.0 → 5.5, psycopg2 2.8 → 2.9.9\n3. Django REST framework 3.12 → 3.15.1\n4. Django 3.2 → 4.0 → 4.1 → 4.2, one release at a time\n5. Ubuntu 20.04 → 22.04, with PostgreSQL 12 → 14 and Python 3.8 → 3.10\n6. Django REST framework → 3.17, then Django 4.2 → 5.0 → 5.1 → 5.2\n7. Ubuntu 22.04 → 24.04, with PostgreSQL 14 → 16 and Python 3.10 → 3.12\n8. Frontend: webpack 4 → 5, node-sass → Dart Sass 1.99, then Node.js 14 → 24\n\n**Changed:** `requirements.txt` now has `Pillow==10.4.0` instead of `Pillow>=8.4.0`. A search found no use of PIL APIs that Pillow 10 removed.\n\n**To do:** commit `requirements.txt` yourself, or re-enable Bash and I'll do it."
+  "final": "**Plan** (goal 2027-12-01, from Lockstep; 17 steps in 3 groups)\n1. Pillow 8.4 → 10.4. **Done.**\n2. Gunicorn → 23.0, Celery → 5.5, psycopg2 → 2.9.10 (steps 2–4).\n3. DRF → 3.15.1, then Django 3.2 → 4.0 → 4.1 → 4.2 (steps 5–8).\n4. OS: Ubuntu 22.04, PostgreSQL 14, Python 3.10 (step 9).\n5. DRF → 3.17, then Django 4.2 → 5.0 → 5.1 → 5.2 (steps 10–13).\n6. OS: Ubuntu 24.04, PostgreSQL 16, Python 3.12 (step 14). This is a breaking step.\n7. Frontend: webpack 5 (breaking), node-sass → Dart Sass, Node 14 → 24 (steps 15–17).\n\n**Step 1 result**\n- I changed `requirements.txt` from `Pillow>=8.4.0` to `Pillow==10.4.0`, then marked step 1 done in Lockstep.\n- Pillow 10.4 declares Python 3.8 support (wheel metadata). Pillow 11 doesn't, so 10.4 is the newest version that fits the current runtime.\n- Pillow 10 removed `Image.ANTIALIAS` and similar names. A search found no Pillow imports in the repo, so no code needed changing.\n\n**Not done**\n- I haven't run any tests. The repo has no test suite, and Bash is disabled here.\n- The commit didn't happen for the same reason. `requirements.txt` has an uncommitted change, so please commit it or let me retry once Bash is available.\n- DRF 3.12 with Django 3.2 is a pairing Lockstep can't confirm. It already runs today, so I left it alone until step 5."
  }
 }

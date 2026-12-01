@@ -76,7 +76,7 @@ window.playAgent = async () => {
     add(`<span class="tool">⏺ ${esc(ev.tool)}</span><span class="dim">(${esc(args)})</span>\n`);
     await sleep(350);
     let res = ev.result || [];
-    if (ev.tool === "lockstep_plan") res = res.slice(0, 1).concat(res.slice(1).filter((r) => /LOCKSTEP|^\s*1\.|OS/.test(r)));
+    if (ev.tool === "lockstep_plan") res = res.slice(0, 1).concat(res.slice(1).filter((r) => /LOCKSTEP|BREAKING|^\s*1\.|OS/.test(r)));
     for (const [i, r] of res.entries()) {
       const pre = i === 0 ? "  ⎿ " : "    ";
       const cls = r.startsWith("+ ") ? "add" : r.startsWith("- ") ? "del" : "";
@@ -87,7 +87,9 @@ window.playAgent = async () => {
     await sleep(500);
     await trimTo(26);
   }
-  const fin = (a.final || "").split("\n").filter((l) => l.trim()).slice(-4);
+  const all = (a.final || "").split("\n").filter((l) => l.trim());
+  const at = all.findIndex((l) => /step 1 result/i.test(l));
+  const fin = at >= 0 ? all.slice(at + 1, at + 4) : all.slice(-4);
   add(`<span class="tool">⏺</span> ${fin.map((l) => esc(l.replace(/\*\*/g, ""))).join("\n  ")}\n`);
   await trimTo(26);
 };

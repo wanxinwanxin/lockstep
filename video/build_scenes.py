@@ -65,7 +65,14 @@ def condense(transcript: Path) -> dict:
                 continue
             name, args = c["name"], c["input"]
             res = results.get(c["id"], {})
-            if res.get("error") or name in ("ToolSearch", "Glob", "Read", "Grep", "Skill", "mcp__lockstep__lockstep_stacks"):
+            if res.get("error") or name in ("ToolSearch", "Glob", "Read", "Skill", "mcp__lockstep__lockstep_stacks"):
+                continue
+            if name == "Grep":  # keep code searches made because of a plan's flags (e.g. Pillow 10 removed ANTIALIAS)
+                if "antialias" not in str(args.get("pattern", "")).lower():
+                    continue
+                text = (res.get("text") or "").strip()
+                hits = [] if not text or text.lower().startswith("no ") else [_short(x)[:90] for x in text.splitlines()[:3]]
+                events.append({"tool": "Grep", "args": {"pattern": args["pattern"]}, "result": hits or ["no matches"]})
                 continue
             try:
                 data = json.loads(res.get("text") or "null")
@@ -81,7 +88,9 @@ def condense(transcript: Path) -> dict:
                 ev["result"] = ["✗ " + ", ".join(f"{r['title']} {r['cycle']}" for r in data["components"] if r["past_eol"]) + f"  past end of life{when}"]
             elif short == "lockstep_plan" and data:
                 ev["result"] = [f"{len(data['steps'])} steps, saved as {data['saved_as']}"] + [
-                    f"{s['n']:>2}. {s['summary']}" + ("  [LOCKSTEP]" if s["lockstep"] else "") for s in data["steps"]]
+                    f"{s['n']:>2}. {s['summary']}" + ("  [LOCKSTEP]" if s["lockstep"] else "")
+                    + ("  [BREAKING]" if s.get("breaking") else "") + ("  [TEST]" if s.get("untested") else "")
+                    for s in data["steps"]]
             elif short == "lockstep_mark_done" and data:
                 ev["result"] = [f"done: {data['step']['summary']}"] + [f"stack now uses {m['new']}" for m in data["moved"]]
             elif name == "Edit":
