@@ -5,36 +5,31 @@ lockstep: false
 n: 10
 name: bakerydemo-2021-plan-10
 status: todo
-summary: "Upgrade: Wagtail 4.0 → 4.1"
+summary: "Upgrade: PostgreSQL 9.6 → 16"
 track: server
 untested: false
 why: |-
-  Wagtail 4.0 is past end of life (2023-02-01). Must happen before step 22: Wagtail 4.0.4 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.1 is a stepping stone.
+  PostgreSQL 9.6 is past end of life (2021-11-11). Must happen before step 13: Django 4.0.10 does not support PostgreSQL 9.6 (declares PostgreSQL 10 and higher; evidence: django-docs).
 BECAUSE:
-  - reason: Wagtail 4.0 does not support Django 4.2
-    source: https://pypi.org/project/wagtail/4.0.4/
-    target: "[[Release/django-4.2]]"
-  - reason: end of life 2023-02-01
-    source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-4.0]]"
-  - reason: stepping stone on the documented upgrade path
-    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
-    target: "[[Release/wagtail-4.1]]"
+  - reason: Django 4.0 does not support PostgreSQL 9.6
+    source: https://docs.djangoproject.com/en/4.0/ref/databases/#postgresql-notes
+    target: "[[Release/django-4.0]]"
+  - reason: end of life 2021-11-11
+    source: https://endoflife.date/postgresql
+    target: "[[Release/postgresql-9.6]]"
 FROM:
-  - "[[Release/wagtail-4.0]]"
+  - "[[Release/postgresql-9.6]]"
 MOVES:
-  - from: wagtail-4.0
+  - from: postgresql-9.6
     lockstep: false
-    target: "[[Release/wagtail-4.1]]"
+    target: "[[Release/postgresql-16]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-11]]"
 ---
 
 Why now:
-- Wagtail 4.0 is past end of life (2023-02-01).
-- Must happen before step 22: Wagtail 4.0.4 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.1 is a stepping stone.
+- PostgreSQL 9.6 is past end of life (2021-11-11).
+- Must happen before step 13: Django 4.0.10 does not support PostgreSQL 9.6 (declares PostgreSQL 10 and higher; evidence: django-docs).
 
 Safe because:
-- Wagtail 4.1.9 supports Django 3.2 (classifier).
-- Wagtail 4.1.9 supports Python 3.7 (classifier).
+- Django 3.2.25 supports PostgreSQL 16 (django-docs).

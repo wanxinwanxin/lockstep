@@ -5,39 +5,31 @@ lockstep: false
 n: 35
 name: bakerydemo-2021-plan-35
 status: todo
-summary: "Upgrade: Django 5.1 → 5.2"
+summary: "Upgrade: Wagtail 7.2 → 7.3"
 track: server
-untested: true
-why: |-
-  Django 5.1 is past end of life (2025-12-03). Must happen before step 36: Wagtail 7.3.4 does not support Django 5.1 (declares Django 4.2, 5.2, 6.0; evidence: classifier). Test this step: django-storages 1.14.6 does not declare Django 5.2 (it declares Django 3.2, 4.1, 4.2, 5.0, 5.1), but its requirements allow it. No declared plan reaches the goal.
+untested: false
+why: Wagtail 7.2 is past end of life (2026-05-04). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 7.3 is a stepping stone.
 BECAUSE:
-  - reason: end of life 2025-12-03
-    source: https://endoflife.date/django
-    target: "[[Release/django-5.1]]"
-  - reason: django-storages 1.14 does not declare Django 5.2; untested
-    source: https://pypi.org/project/django-storages/1.14.6/
-    target: "[[Release/django-5.2]]"
-  - reason: Wagtail 7.3 does not support Django 5.1
-    source: https://pypi.org/project/wagtail/7.3.4/
+  - reason: end of life 2026-05-04
+    source: https://endoflife.date/wagtail
+    target: "[[Release/wagtail-7.2]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
     target: "[[Release/wagtail-7.3]]"
 FROM:
-  - "[[Release/django-5.1]]"
+  - "[[Release/wagtail-7.2]]"
 MOVES:
-  - from: django-5.1
+  - from: wagtail-7.2
     lockstep: false
-    target: "[[Release/django-5.2]]"
+    target: "[[Release/wagtail-7.3]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-36]]"
 ---
 
 Why now:
-- Django 5.1 is past end of life (2025-12-03).
-- Must happen before step 36: Wagtail 7.3.4 does not support Django 5.1 (declares Django 4.2, 5.2, 6.0; evidence: classifier).
-- Test this step: django-storages 1.14.6 does not declare Django 5.2 (it declares Django 3.2, 4.1, 4.2, 5.0, 5.1), but its requirements allow it. No declared plan reaches the goal.
+- Wagtail 7.2 is past end of life (2026-05-04).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 7.3 is a stepping stone.
 
 Safe because:
-- Django 5.2.19 supports PostgreSQL 16 (django-docs).
-- Django 5.2.19 supports Python 3.12 (classifier).
-- django-storages 1.14.6 with Django 5.2: not declared, but allowed by its requirements (test it).
-- Wagtail 7.2.3 supports Django 5.2 (classifier).
-- WhiteNoise 6.12.0 supports Django 5.2 (classifier).
+- Wagtail 7.3.4 supports Django 5.2 (classifier).
+- Wagtail 7.3.4 supports Python 3.10 (classifier).

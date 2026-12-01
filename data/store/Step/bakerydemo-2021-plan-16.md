@@ -5,28 +5,23 @@ lockstep: false
 n: 16
 name: bakerydemo-2021-plan-16
 status: todo
-summary: "Upgrade: WhiteNoise 6.0 → 6.7"
+summary: "Upgrade: django-storages 1.13 → 1.14"
 track: server
 untested: false
-why: |-
-  Why not WhiteNoise 6.8.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0, 5.1; evidence: classifier).
-BECAUSE:
-  - reason: WhiteNoise 6.8 does not support Django 4.0
-    source: https://pypi.org/project/whitenoise/6.8.2/
-    target: "[[Release/whitenoise-6.8]]"
+why: Keeps the later steps compatible.
 FROM:
-  - "[[Release/whitenoise-6.0]]"
+  - "[[Release/django-storages-1.13]]"
 MOVES:
-  - from: whitenoise-6.0
+  - from: django-storages-1.13
     lockstep: false
-    target: "[[Release/whitenoise-6.7]]"
+    target: "[[Release/django-storages-1.14]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-17]]"
 ---
 
 Why now:
-- Why not WhiteNoise 6.8.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0, 5.1; evidence: classifier).
+- Keeps the later steps compatible.
 
 Safe because:
-- WhiteNoise 6.7.0 supports Django 4.0 (classifier).
-- WhiteNoise 6.7.0 supports Python 3.8 (classifier).
+- django-storages 1.14.6 supports Django 4.1 (classifier).
+- django-storages 1.14.6 supports Python 3.10 (classifier).

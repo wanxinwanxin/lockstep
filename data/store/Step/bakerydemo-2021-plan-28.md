@@ -9,7 +9,7 @@ summary: "Upgrade: Wagtail 6.2 → 6.3"
 track: server
 untested: false
 why: |-
-  Wagtail 6.2 is past end of life (2025-02-03). Must happen before step 35: Wagtail 6.2.4 does not support Django 5.2 (declares Django 4.2, 5.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.3 is a stepping stone.
+  Wagtail 6.2 is past end of life (2025-02-03). Must happen before step 32: Wagtail 6.2.4 does not support Django 5.2 (declares Django 4.2, 5.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.3 is a stepping stone.
 BECAUSE:
   - reason: Wagtail 6.2 does not support Django 5.2
     source: https://pypi.org/project/wagtail/6.2.4/
@@ -32,9 +32,9 @@ THEN:
 
 Why now:
 - Wagtail 6.2 is past end of life (2025-02-03).
-- Must happen before step 35: Wagtail 6.2.4 does not support Django 5.2 (declares Django 4.2, 5.0; evidence: classifier).
+- Must happen before step 32: Wagtail 6.2.4 does not support Django 5.2 (declares Django 4.2, 5.0; evidence: classifier).
 - Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.3 is a stepping stone.
 
 Safe because:
 - Wagtail 6.3.8 supports Django 5.0 (classifier).
-- Wagtail 6.3.8 supports Python 3.12 (classifier).
+- Wagtail 6.3.8 supports Python 3.10 (classifier).

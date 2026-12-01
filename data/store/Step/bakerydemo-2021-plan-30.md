@@ -32,4 +32,4 @@ Why now:
 
 Safe because:
 - Wagtail 6.4.2 supports Django 5.1 (classifier).
-- Wagtail 6.4.2 supports Python 3.12 (classifier).
+- Wagtail 6.4.2 supports Python 3.10 (classifier).

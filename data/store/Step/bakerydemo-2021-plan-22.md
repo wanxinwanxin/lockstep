@@ -5,39 +5,36 @@ lockstep: false
 n: 22
 name: bakerydemo-2021-plan-22
 status: todo
-summary: "Upgrade: Django 4.1 → 4.2"
+summary: "Upgrade: Wagtail 5.0 → 5.1"
 track: server
 untested: false
 why: |-
-  Django 4.1 is past end of life (2023-12-01). Must happen before step 23: Wagtail 6.0.6 does not support Django 4.1 (declares Django 4.2, 5.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone.
+  Wagtail 5.0 is past end of life (2023-11-01). Must happen before step 24: Wagtail 5.0.5 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.1 is a stepping stone.
 BECAUSE:
-  - reason: end of life 2023-12-01
-    source: https://endoflife.date/django
-    target: "[[Release/django-4.1]]"
+  - reason: Wagtail 5.0 does not support Django 5.0
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/django-5.0]]"
+  - reason: end of life 2023-11-01
+    source: https://endoflife.date/wagtail
+    target: "[[Release/wagtail-5.0]]"
   - reason: stepping stone on the documented upgrade path
-    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
-    target: "[[Release/django-4.2]]"
-  - reason: Wagtail 6.0 does not support Django 4.1
-    source: https://pypi.org/project/wagtail/6.0.6/
-    target: "[[Release/wagtail-6.0]]"
+    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
+    target: "[[Release/wagtail-5.1]]"
 FROM:
-  - "[[Release/django-4.1]]"
+  - "[[Release/wagtail-5.0]]"
 MOVES:
-  - from: django-4.1
+  - from: wagtail-5.0
     lockstep: false
-    target: "[[Release/django-4.2]]"
+    target: "[[Release/wagtail-5.1]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-23]]"
 ---
 
 Why now:
-- Django 4.1 is past end of life (2023-12-01).
-- Must happen before step 23: Wagtail 6.0.6 does not support Django 4.1 (declares Django 4.2, 5.0; evidence: classifier).
-- Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone.
+- Wagtail 5.0 is past end of life (2023-11-01).
+- Must happen before step 24: Wagtail 5.0.5 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.1 is a stepping stone.
 
 Safe because:
-- Django 4.2.30 supports PostgreSQL 16 (django-docs).
-- Django 4.2.30 supports Python 3.8 (classifier).
-- django-storages 1.14.6 supports Django 4.2 (classifier).
-- Wagtail 5.2.8 supports Django 4.2 (classifier).
-- WhiteNoise 6.7.0 supports Django 4.2 (classifier).
+- Wagtail 5.1.3 supports Django 4.2 (classifier).
+- Wagtail 5.1.3 supports Python 3.10 (classifier).

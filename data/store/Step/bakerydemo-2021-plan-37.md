@@ -5,25 +5,28 @@ lockstep: false
 n: 37
 name: bakerydemo-2021-plan-37
 status: todo
-summary: "Upgrade: Wagtail 7.3 → 7.4"
+summary: "Upgrade: Python 3.10 → 3.12"
 track: server
 untested: false
-why: Wagtail 7.3 is past end of life (2026-08-25).
+why: Python 3.10 is past end of life (2026-10-01).
 BECAUSE:
-  - reason: end of life 2026-08-25
-    source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-7.3]]"
+  - reason: end of life 2026-10-01
+    source: https://endoflife.date/python
+    target: "[[Release/python-3.10]]"
 FROM:
-  - "[[Release/wagtail-7.3]]"
+  - "[[Release/python-3.10]]"
 MOVES:
-  - from: wagtail-7.3
+  - from: python-3.10
     lockstep: false
-    target: "[[Release/wagtail-7.4]]"
+    target: "[[Release/python-3.12]]"
 ---
 
 Why now:
-- Wagtail 7.3 is past end of life (2026-08-25).
+- Python 3.10 is past end of life (2026-10-01).
 
 Safe because:
-- Wagtail 7.4.4 supports Django 5.2 (classifier).
+- Django 5.2.19 supports Python 3.12 (classifier).
+- django-storages 1.14.6 supports Python 3.12 (classifier).
+- psycopg2 (source build) 2.9.9 supports Python 3.12 (classifier).
 - Wagtail 7.4.4 supports Python 3.12 (classifier).
+- WhiteNoise 6.12.0 supports Python 3.12 (classifier).

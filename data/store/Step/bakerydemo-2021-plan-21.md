@@ -5,16 +5,16 @@ lockstep: false
 n: 21
 name: bakerydemo-2021-plan-21
 status: todo
-summary: "Upgrade: django-storages 1.13 → 1.14"
+summary: "Upgrade: WhiteNoise 6.7 → 6.12"
 track: server
 untested: false
 why: Keeps the later steps compatible.
 FROM:
-  - "[[Release/django-storages-1.13]]"
+  - "[[Release/whitenoise-6.7]]"
 MOVES:
-  - from: django-storages-1.13
+  - from: whitenoise-6.7
     lockstep: false
-    target: "[[Release/django-storages-1.14]]"
+    target: "[[Release/whitenoise-6.12]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-22]]"
 ---
@@ -23,5 +23,5 @@ Why now:
 - Keeps the later steps compatible.
 
 Safe because:
-- django-storages 1.14.6 supports Django 4.1 (classifier).
-- django-storages 1.14.6 supports Python 3.8 (classifier).
+- WhiteNoise 6.12.0 supports Django 4.2 (classifier).
+- WhiteNoise 6.12.0 supports Python 3.10 (classifier).

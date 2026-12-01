@@ -9,7 +9,7 @@ summary: "Upgrade: Wagtail 3.0 → 4.0"
 track: server
 untested: false
 why: |-
-  Wagtail 3.0 is past end of life (2022-11-01). Must happen before step 17: Wagtail 3.0.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.0 is a stepping stone.
+  Wagtail 3.0 is past end of life (2022-11-01). Must happen before step 15: Wagtail 3.0.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.0 is a stepping stone.
 BECAUSE:
   - reason: Wagtail 3.0 does not support Django 4.1
     source: https://pypi.org/project/wagtail/3.0.3/
@@ -32,7 +32,7 @@ THEN:
 
 Why now:
 - Wagtail 3.0 is past end of life (2022-11-01).
-- Must happen before step 17: Wagtail 3.0.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier).
+- Must happen before step 15: Wagtail 3.0.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier).
 - Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.0 is a stepping stone.
 
 Safe because:
