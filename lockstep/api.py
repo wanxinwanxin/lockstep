@@ -144,7 +144,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         saved = _save_plan(conn, p) if save and p.steps else None
     return {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
-        "problems": p.problems, "saved_as": saved,
+        "problems": p.problems, "notes": p.notes, "saved_as": saved,
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves),
                    "moves": [{"from": a, "to": b} for a, b in s.moves], "why": s.why, "safe": s.safe,

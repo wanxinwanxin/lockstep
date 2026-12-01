@@ -80,6 +80,8 @@ class Subgraph:
         requires: dict[str, dict[str, dict]] = {}
         for r in G.rows(conn, G.SUBGRAPH_REQUIRES, {"products": products}):
             requires.setdefault(r["a"], {})[r["product"]] = r
+        # Sorted, so explanations come out in the same order whatever order the store returns rows in
+        requires = {a: dict(sorted(v.items())) for a, v in requires.items()}
         ships: dict[str, dict[str, list[str]]] = {}
         ship_info = {}
         for r in G.rows(conn, G.SUBGRAPH_SHIPS, {"products": products}):
@@ -112,6 +114,7 @@ class Plan:
     steps: list[Step]
     problems: list[str] = field(default_factory=list)
     explored: int = 0
+    notes: list[str] = field(default_factory=list)
 
 
 class Planner:
@@ -123,12 +126,24 @@ class Planner:
         self.targets = targets or {}
         self.provided = {p: c.provided_by for p, c in stack.components.items()}
         self.os_product = stack.os_product
-        self.start = {p: f"{p}-{c.cycle}" for p, c in stack.components.items()}
+        # Sorted, so the search is deterministic whatever order the store returns rows in
+        self.start = {p: f"{p}-{stack.components[p].cycle}" for p in sorted(stack.components)}
         missing = [n for n in self.start.values() if n not in sub.releases]
         if missing:
             raise ValueError(f"releases not in the graph: {', '.join(missing)}")
         # Pairs that already run together in production count as compatible
         self.observed = {(a, b) for a in self.start.values() for b in self.start.values() if a != b}
+        # When no release of a product is supported until the goal date, aim for its longest-supported one
+        self.best_eol: dict[str, dt.date] = {}
+        self.notes: list[str] = []
+        for p in sorted(self.start):
+            eols = [self.sub.releases[r]["eol"] for r in sub.by_product.get(p, [])]
+            if eols and all(e is not None and e <= until for e in eols):
+                best = max(eols)
+                self.best_eol[p] = best
+                rel = next(r for r in sub.by_product[p] if self.sub.releases[r]["eol"] == best)
+                self.notes.append(f"No {self.sub.releases[rel]['title']} release is supported until {until.isoformat()} yet; "
+                                  f"aiming for {self.sub.releases[rel]['title']} {self.sub.releases[rel]['cycle']}, supported until {best.isoformat()}.")
 
     # ------------------------------------------------------------------ rules
 
@@ -155,13 +170,15 @@ class Planner:
                     out.append((a, b))
         return out
 
-    def ships_ok(self, state: dict[str, str]) -> bool:
+    def ships_ok(self, state: dict[str, str], track: set[str]) -> bool:
         os_rel = state.get(self.os_product) if self.os_product else None
-        if not os_rel:
+        if not os_rel or self.os_product not in track:
             return True
         shipped = self.sub.ships.get(os_rel, {})
         for p, a in state.items():
             if self.provided.get(p) == "os" and p not in OS_PRODUCTS and a not in shipped.get(p, []):
+                if os_rel == self.start.get(self.os_product) and a == self.start.get(p):
+                    continue  # the OS and runtime the stack runs today count as a working pair
                 return False
         return True
 
@@ -181,7 +198,7 @@ class Planner:
             if products is not None and p not in products:
                 continue
             eol = self.effective_eol(state, p)
-            if eol is not None and eol <= self.until:
+            if eol is not None and eol <= self.until and (p not in self.best_eol or eol < self.best_eol[p]):
                 out.append(p)
             elif p in self.targets and _v(self.rel(state[p])["cycle"]) < _v(self.targets[p]):
                 out.append(p)
@@ -372,7 +389,7 @@ class Planner:
                     yield from self._finish("replace", [(a, b)], new, {q}, track | {q})
 
     def _finish(self, action, moved, new, fixed, track):
-        if not self.ships_ok(new):
+        if not self.ships_ok(new, track):
             return
         if not self.broken_edges(new, fixed):
             yield action, moved, new, 1.0, len(moved)
@@ -440,7 +457,7 @@ class Planner:
                 state = new
                 states.append(dict(state))
         plan = Plan(self.stack.name, self.until, self.targets, dict(self.start),
-                    state if not problems else None, steps, problems, explored)
+                    state if not problems else None, steps, problems, explored, notes=list(self.notes))
         self._explain(plan, states)
         return plan
 

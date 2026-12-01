@@ -186,6 +186,8 @@ def cmd_plan(args) -> None:
         if args.verbose:
             for w in s["safe"]:
                 print(f"      {dim('ok: ')} {w}")
+    for n in res.get("notes", []):
+        print(yellow(f"  note: {n}"))
     for p in res["problems"]:
         print(red(f"  problem: {p}"))
     if res["end"]:
