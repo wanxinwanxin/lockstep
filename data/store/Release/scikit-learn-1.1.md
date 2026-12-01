@@ -40,24 +40,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.1.3/
     target: "[[Release/numpy-1.26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.1.3/
-    target: "[[Release/numpy-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.1.3/
-    target: "[[Release/numpy-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.1.3/
-    target: "[[Release/numpy-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.1.3/
-    target: "[[Release/numpy-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.1.3/
-    target: "[[Release/numpy-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.1.3/
-    target: "[[Release/numpy-2.5]]"
   - evidence: wheel
     source: https://pypi.org/project/scikit-learn/1.1.3/
     target: "[[Release/python-3.10]]"
@@ -123,9 +105,9 @@ NEXT:
 RELEASE_OF:
   - "[[Product/scikit-learn]]"
 REQUIRES:
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.1.3/
-    spec: NumPy 1.17–2.5 (>=1.17.3)
+  - evidence: issue-tracker
+    source: https://github.com/scikit-learn/scikit-learn/issues/27075
+    spec: NumPy 1.17–1.26 (built against NumPy 1; scikit-learn 1.4.2 is the first release for NumPy 2)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/scikit-learn/1.1.3/

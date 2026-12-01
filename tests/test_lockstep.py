@@ -133,6 +133,16 @@ def test_weighted_fallback_still_plans_safely(store, monkeypatch):
     assert any("faster search" in n for n in plan["notes"])
 
 
+def test_numpy_2_needs_a_new_enough_dependant(store):
+    """pandas <2.2.2, Matplotlib <3.8.4, scikit-learn <1.4.2 allow numpy 2 in metadata but break on its ABI."""
+    q = "MATCH (:Release {name: $a})-[c:COMPATIBLE_WITH]->(:Release {name: $b}) RETURN count(c) AS n"
+    with G.open_store(store, read_only=True) as conn:
+        ok = lambda a, b: G.rows(conn, q, {"a": a, "b": b})[0]["n"] > 0
+        assert not ok("pandas-2.0", "numpy-2.0") and ok("pandas-2.0", "numpy-1.26") and ok("pandas-2.2", "numpy-2.0")
+        assert not ok("matplotlib-3.6", "numpy-2.0") and ok("matplotlib-3.8", "numpy-2.0")
+        assert not ok("scikit-learn-1.2", "numpy-2.0") and ok("scikit-learn-1.4", "numpy-2.0")
+
+
 def test_priya_plan_shape(store):
     plan = api.plan("priya-shop", UNTIL, store=store)
     moves = [(m["from"], m["to"]) for s in plan["steps"] for m in s["moves"]]

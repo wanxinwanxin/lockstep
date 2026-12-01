@@ -329,6 +329,39 @@ def build_graph_data() -> GraphData:
                 elif evidence:
                     _add_requires(g, a, other, f"{index[other]['title']} {_range_text(ok_cycles)} ({spec_text})", evidence, src)
 
+    # Curated ABI breaks that metadata doesn't declare (NumPy 2): older release lines of the dependants get
+    # NumPy 1 only. Lines whose own metadata already caps numpy<2 keep that evidence.
+    curated = {}
+    for path in sorted(CURATED_DIR.glob("*.yml")):
+        doc = yaml.safe_load(path.read_text())
+        curated[doc["product"]] = doc
+    for cur in curated.values():
+        target = cur["product"]
+        if not cur.get("first_supporting") or target not in g.products:
+            continue
+        breaks_at = _v(cur["breaks_at"])
+        new_lines = {b["name"] for b in g.releases_of(target) if _v(b["cycle"]) >= breaks_at}
+        old_lines = [b for b in g.releases_of(target) if _v(b["cycle"]) < breaks_at]
+        for pkg, first in cur["first_supporting"].items():
+            for a in g.releases_of(pkg):
+                if _v(a.get("latest") or a["cycle"]) >= _v(first["version"]):
+                    continue
+                allows_new = any(e["from"] == a["name"] and e["to"] in new_lines for e in g.compat)
+                has_req = any(r["from"] == a["name"] and r["to"] == target for r in g.requires)
+                if has_req and not allows_new:
+                    continue
+                g.compat = [e for e in g.compat if not (e["from"] == a["name"] and e["to"] in new_lines)]
+                if not has_req:
+                    for b in old_lines:
+                        _add_compat(g, a, b, cur["evidence"], cur["source"])
+                old_names = {b["name"] for b in old_lines}
+                ok_cycles = sorted({g.releases[e["to"]]["cycle"] for e in g.compat
+                                    if e["from"] == a["name"] and e["to"] in old_names}, key=_v)
+                g.requires = [r for r in g.requires if not (r["from"] == a["name"] and r["to"] == target)]
+                _add_requires(g, a, target, f"{g.products[target]['title']} {_range_text(ok_cycles)} (built against "
+                              f"NumPy 1; {g.products[pkg]['title']} {first['version']} is the first release for NumPy 2)",
+                              cur["evidence"], first.get("source") or cur["source"])
+
     # Django -> PostgreSQL / MySQL / MariaDB floors from the Django docs ("Django supports MySQL 8.0.11 and higher")
     floors = _load(RAW_DIR / "docs" / "django-databases.json")["floors"]
     anchors = {"postgresql": "#postgresql-notes", "mysql": "#mysql-notes", "mariadb": "#mariadb-notes"}
@@ -348,11 +381,7 @@ def build_graph_data() -> GraphData:
                 if _v(r["cycle"]) >= floor:
                     _add_compat(g, a, r, "django-docs", src)
 
-    # npm engines -> Node.js
-    curated = {}
-    for path in sorted(CURATED_DIR.glob("*.yml")):
-        doc = yaml.safe_load(path.read_text())
-        curated[doc["product"]] = doc
+    # npm engines -> Node.js (curated matrices override the engines field)
     for name, cycles in npm.items():
         cur = curated.get(name)
         for cyc, c in cycles.items():

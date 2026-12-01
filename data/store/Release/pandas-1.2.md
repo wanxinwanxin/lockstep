@@ -43,24 +43,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/1.2.5/
     target: "[[Release/numpy-1.26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/1.2.5/
-    target: "[[Release/numpy-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/1.2.5/
-    target: "[[Release/numpy-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/1.2.5/
-    target: "[[Release/numpy-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/1.2.5/
-    target: "[[Release/numpy-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/1.2.5/
-    target: "[[Release/numpy-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/1.2.5/
-    target: "[[Release/numpy-2.5]]"
   - evidence: wheel
     source: https://pypi.org/project/pandas/1.2.5/
     target: "[[Release/python-3.7]]"
@@ -75,9 +57,9 @@ NEXT:
 RELEASE_OF:
   - "[[Product/pandas]]"
 REQUIRES:
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/1.2.5/
-    spec: NumPy 1.16–2.5 (>=1.16.5)
+  - evidence: issue-tracker
+    source: https://github.com/pandas-dev/pandas/issues/55519
+    spec: NumPy 1.16–1.26 (built against NumPy 1; pandas 2.2.2 is the first release for NumPy 2)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/pandas/1.2.5/
