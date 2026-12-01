@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lockstep explorer</title>
+<meta name="description" content="The upgrade order your stack can actually take, and the graph path that explains every step. Relate by Neo4j running in your browser via WebAssembly.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">⫴</span>
+    <div>
+      <h1>Lockstep</h1>
+      <p class="tag">The upgrade order your stack can actually take, and the graph path that explains every step.</p>
+    </div>
+  </div>
+  <div class="engine" id="engine" title="Relate, compiled to WebAssembly, holds the whole graph in this tab">
+    <span class="dot" id="engine-dot"></span><span id="engine-text">Loading Relate (WebAssembly)…</span>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <p>Every box below is a node in a <a href="https://relatedb.ai">Relate</a> graph running <b>inside this page</b>:
+    releases of Ubuntu, Debian, Python, Node.js, PostgreSQL, Django and common packages, linked by
+    <code>REQUIRES</code>, <code>COMPATIBLE_WITH</code>, <code>SHIPS</code> and <code>NEXT</code> edges from public sources.
+    Pick a stack. Each column is one deploy, and every column is a stack the graph proves compatible.
+    Click a step to see why it has to happen there.</p>
+  </section>
+
+  <section class="controls">
+    <div class="stacks" id="stack-tabs" role="tablist" aria-label="Stack"></div>
+    <div class="legend" aria-label="Legend">
+      <span><i class="sw ok"></i>supported past the goal date</span>
+      <span><i class="sw soon"></i>end of life before the goal date</span>
+      <span><i class="sw dead"></i>past end of life today</span>
+      <span><i class="sw none"></i>no end-of-life date</span>
+    </div>
+  </section>
+
+  <section class="chart-wrap">
+    <div class="chart-head">
+      <h2 id="chart-title">Plan</h2>
+      <p id="chart-goal" class="muted"></p>
+    </div>
+    <div class="chart-scroll"><div id="chart" class="chart"></div></div>
+  </section>
+
+  <section class="detail" id="detail" aria-live="polite">
+    <p class="muted">Select a step in the chart.</p>
+  </section>
+
+  <section class="why">
+    <h2>Why can't this stack just move to…</h2>
+    <div class="why-form">
+      <label>Product <select id="why-product"></select></label>
+      <label>Release <select id="why-release"></select></label>
+      <button id="why-go" class="btn">Ask the graph</button>
+    </div>
+    <div id="why-out"></div>
+  </section>
+
+  <section class="console">
+    <h2>Cypher console <span class="muted small">(Relate in this tab, read and write; reload to reset)</span></h2>
+    <div class="samples" id="samples"></div>
+    <textarea id="cypher" spellcheck="false" rows="7"></textarea>
+    <div class="console-bar">
+      <button id="run" class="btn">Run ▸</button><span id="run-meta" class="muted small"></span>
+    </div>
+    <div id="result" class="result"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Data: endoflife.date, PyPI, npm, Launchpad, sources.debian.org, Django docs. Graph engine:
+  <a href="https://relatedb.ai">Relate</a> by Neo4j (WebAssembly build, in memory).
+  Same Cypher as the <code>lockstep</code> CLI and MCP server:
+  <a href="https://github.com/wanxinwanxin/lockstep">github.com/wanxinwanxin/lockstep</a>.
+  Built by Xin Wan with Claude (Anthropic) as AI teammate.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
