@@ -1,0 +1,147 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "2.8",
+   "django_classifiers": [],
+   "first": "2.8",
+   "latest": "2.8.6",
+   "line": "2.8",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-04-04",
+   "requires_dist": [],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/psycopg2/2.8.6/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.9.6",
+   "django_classifiers": [],
+   "first": "2.9",
+   "latest": "2.9.6",
+   "line": "2.9",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2021-06-16",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/psycopg2/2.9.6/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.9.9",
+   "django_classifiers": [],
+   "first": "2.9.7",
+   "latest": "2.9.9",
+   "line": "2.9",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-08-05",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/psycopg2/2.9.9/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.9.12",
+   "django_classifiers": [],
+   "first": "2.9.10",
+   "latest": "2.9.12",
+   "line": "2.9",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2024-10-16",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/psycopg2/2.9.12/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.9.13",
+   "django_classifiers": [],
+   "first": "2.9.13",
+   "latest": "2.9.13",
+   "line": "2.9",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-09-09",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/psycopg2/2.9.13/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/psycopg2/",
+ "retrieved": "2026-12-01T18:58:12+00:00",
+ "source": "https://pypi.org/pypi/psycopg2/json"
+}

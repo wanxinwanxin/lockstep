@@ -32,7 +32,7 @@ SKIP_DIRS = {"node_modules", ".venv", "venv", ".git", "dist", "build", "site-pac
 MAX_DEPTH = 3
 
 # Packages that share a release line (and constraints) with a catalog product
-ALIASES = {"psycopg2": "psycopg2-binary", "psycopg-binary": "psycopg", "psycopg-c": "psycopg"}
+ALIASES = {"psycopg-binary": "psycopg", "psycopg-c": "psycopg"}
 
 DEBIAN_CODENAMES = {"buster": "10", "bullseye": "11", "bookworm": "12", "trixie": "13"}
 UBUNTU_CODENAMES = {"bionic": "18.04", "focal": "20.04", "jammy": "22.04", "noble": "24.04", "resolute": "26.04"}

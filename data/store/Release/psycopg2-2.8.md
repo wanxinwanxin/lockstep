@@ -1,0 +1,36 @@
+---
+type: Release
+cycle: "2.8"
+latest: 2.8.6
+lts: false
+name: psycopg2-2.8
+product: psycopg2
+registry_source: https://pypi.org/project/psycopg2/2.8.6/
+released:
+  __type: date
+  value: 2019-04-04
+COMPATIBLE_WITH:
+  - evidence: wheel
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.6]]"
+  - evidence: wheel
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.7]]"
+  - evidence: wheel
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.8]]"
+  - evidence: wheel
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/psycopg2-2.9.6]]"
+RELEASE_OF:
+  - "[[Product/psycopg2]]"
+REQUIRES:
+  - evidence: wheel
+    source: https://pypi.org/project/psycopg2/2.8.6/
+    spec: Python 3.6–3.9
+    target: "[[Product/python]]"
+---
+
+psycopg2 (source build) 2.8, latest patch 2.8.6, released 2019-04-04.

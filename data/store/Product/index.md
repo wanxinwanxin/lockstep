@@ -10,6 +10,7 @@
 - [[Product/celery]]
 - [[Product/pillow]]
 - [[Product/psycopg2-binary]]
+- [[Product/psycopg2]]
 - [[Product/psycopg]]
 - [[Product/gunicorn]]
 - [[Product/django-cors-headers]]

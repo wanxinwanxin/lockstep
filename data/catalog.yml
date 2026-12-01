@@ -67,6 +67,10 @@ pypi:
     title: psycopg2-binary
     since: "2.8"
     requires: [python]
+  psycopg2:
+    title: psycopg2 (source build)
+    since: "2.8"
+    requires: [python]
   psycopg:
     title: psycopg 3
     since: "3.0"

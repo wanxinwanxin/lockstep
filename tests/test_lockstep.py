@@ -116,7 +116,7 @@ def test_scan_fixture():
     assert c["ubuntu"] == {"cycle": "20.04", "provided_by": "os"}
     assert c["python"] == {"cycle": "3.8", "provided_by": "os"}
     assert c["django"]["cycle"] == "3.2"
-    assert c["psycopg2-binary"]["cycle"] == "2.8"  # psycopg2 is an alias of the same release line
+    assert c["psycopg2"]["cycle"] == "2.8"  # the source-build package, not psycopg2-binary
     assert c["nodejs"]["cycle"] == "14"
     assert c["webpack"]["cycle"] == "4" and c["node-sass"]["cycle"] == "4"
 
