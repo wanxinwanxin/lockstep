@@ -243,12 +243,32 @@ def write_results_md(results: list[dict]) -> None:
             lines.append(f"| {t} | {c} | {'yes' if r['safe'] else 'no'} | {'yes' if r['goal_met'] else 'no'} | {r['steps']} | "
                          f"{r['broken_stacks']} | {r['untested_pairs']} | {r['skipped_feature_releases']} | "
                          f"{r['uv_fail']}/{r['uv_checked']} | {issues} |")
+    as_run = HERE / "results-as-run.json"
+    if as_run.exists():
+        old = json.loads(as_run.read_text())
+        safe = lambda rs, c: f"{sum(r['safe'] for r in rs if r['condition'] == c)} of {sum(r['condition'] == c for r in rs)}"
+        broken = lambda rs, c: (f"{sum(r['broken_stacks'] for r in rs if r['condition'] == c)} of "
+                                f"{sum(r['steps'] for r in rs if r['condition'] == c)}")
+        lines += ["", "## Graded at run time, and regraded today", "",
+                  "The graph keeps learning. Since the runs it gained two facts that break real deploys and that no "
+                  "package declares: psycopg2 2.9 breaks Django 3.0 (found by the CI proof in `proof/`), and "
+                  "react-scripts 4 can't build on Node.js 17+. The plans recorded with Lockstep that morning "
+                  "followed that day's graph, so two of them now fail the check. The agents were not re-run: that "
+                  "would take 6 runs past the 12-run cap.", "",
+                  "| | A: Claude Code + web | B: + Lockstep (runs of 2026-12-01) | Lockstep alone, today |",
+                  "|---|---|---|---|",
+                  f"| Safe plans, graded by the graph of the runs (pre-registered) | {safe(old, 'A')} | {safe(old, 'B')} | {safe(old, 'L')} |",
+                  f"| Safe plans, regraded by today's graph | {safe(results, 'A')} | {safe(results, 'B')} | {safe(results, 'L')} |",
+                  f"| Intermediate stacks with a broken edge, today's graph | {broken(results, 'A')} | {broken(results, 'B')} | {broken(results, 'L')} |",
+                  "| Stacks `uv pip compile` can't resolve (independent of the graph) | "
+                  + " | ".join(f"{a['uv_fail']} of {a['uv_checked']}" for a in (agg('A'), agg('B'), agg('L'))) + " |"]
     lines += ["", "## Notes", "",
               "- Plans with Lockstep are longer (102 intermediate stacks against 69) because they go through each Django and "
               "Wagtail feature release, as those projects' docs recommend. The baseline skipped 29 of them.",
               "- T3 (bakerydemo) has no fully declared end state: no django-storages release declares Django 5.2. Every "
               "condition's best there is one untested pair, which Lockstep flags as a TEST step.",
-              "- Checks 1–4 use the same graph Lockstep plans with (see PROTOCOL.md); the uv column does not.",
+              "- Checks 1–4 use the same graph Lockstep plans with (see PROTOCOL.md), so they favour Lockstep; the uv "
+              "column does not, and it is the only check here that is independent of Lockstep.",
               "- Audit before publishing: the first grading counted 7 broken stacks in T1-A that were the grader's fault. "
               "psycopg2 2.9.10 declares Python 3.8, but the graph had grouped it with 2.9.11-2.9.12 by its Windows-only "
               "wheels. The graph now reads only Linux wheels, and every plan, A, B and Lockstep's own, was regraded with it.",
