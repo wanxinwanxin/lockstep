@@ -1,0 +1,76 @@
+{
+ "task": "T1",
+ "condition": "A",
+ "source": "tests/fixtures/old-app",
+ "start": {
+  "ubuntu": {
+   "cycle": "20.04",
+   "provided_by": "os"
+  },
+  "django": {
+   "cycle": "3.2",
+   "provided_by": "self"
+  },
+  "djangorestframework": {
+   "cycle": "3.12",
+   "provided_by": "self"
+  },
+  "celery": {
+   "cycle": "5.0",
+   "provided_by": "self"
+  },
+  "psycopg2": {
+   "cycle": "2.8",
+   "provided_by": "self"
+  },
+  "pillow": {
+   "cycle": "8.4",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.0.4",
+   "provided_by": "self"
+  },
+  "nodejs": {
+   "cycle": "14",
+   "provided_by": "self"
+  },
+  "webpack": {
+   "cycle": "4",
+   "provided_by": "self"
+  },
+  "node-sass": {
+   "cycle": "4",
+   "provided_by": "self"
+  },
+  "python": {
+   "cycle": "3.8",
+   "provided_by": "os"
+  },
+  "postgresql": {
+   "cycle": "12",
+   "provided_by": "os"
+  }
+ },
+ "keys": [
+  "ubuntu",
+  "django",
+  "djangorestframework",
+  "celery",
+  "psycopg2",
+  "pillow",
+  "gunicorn",
+  "nodejs",
+  "webpack",
+  "node-sass",
+  "python",
+  "postgresql"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2020. It runs on an Ubuntu 20.04 server. Python 3.8 and PostgreSQL 12 are installed from Ubuntu's apt packages and must keep coming from them, so they change only when Ubuntu is upgraded. Node.js 14 builds the frontend. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover ubuntu, django, djangorestframework, celery, psycopg2, pillow, gunicorn, nodejs, webpack, node-sass, python, postgresql. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one.",
+ "minutes": 0.96,
+ "cost_usd": 0.1181412,
+ "turns": 2,
+ "subtype": "success",
+ "final": "Nothing is on a version that goes end of life by 2027-12-01 once step 11 is done. I didn't edit any files.\n\nYour files pin Django 3.2.18, DRF 3.12.4, Celery 5.0.5, psycopg2 2.8.6, Pillow >=8.4.0, gunicorn 20.0.4, webpack ^4.46.0 and node-sass ^4.14.1. The Python and PostgreSQL versions follow the Ubuntu release.\n\n**What forces the order**\n- Ubuntu 22.04 reaches end of life in April 2027, so the final target is Ubuntu 24.04. That gives Python 3.12 and PostgreSQL 16, which are supported until October and November 2028.\n- You can't skip a release. The path is 20.04 → 22.04 → 24.04, and each hop changes Python and PostgreSQL together (3.8/12, then 3.10/14, then 3.12/16). Before each hop, the whole stack must already work on both the old and the new Python and PostgreSQL.\n- Django 5.2 LTS (supported until April 2028) needs Python 3.10 or later and PostgreSQL 14 or later, so it can only go in after the 22.04 hop. Django 4.2 is the stepping stone on 3.8, and the path is 3.2 → 4.2 → 5.2.\n- DRF 3.14 supports Django 3.2. DRF 3.15 supports Django 4.2. DRF 3.16 supports Django 5.2 but needs Python 3.9 or later.\n- Pillow 12 needs Python 3.10 or later, so the interim is 10.4.0, which supports Python 3.8 through 3.12.\n- Celery 5.0.5 doesn't support Python 3.10 or later, and 5.5.x supports Python 3.8 through 3.13. psycopg2 2.9.10 and gunicorn 23 support Python 3.8 through 3.12.\n- webpack 4 breaks on Node 17 and later (an OpenSSL error), and node-sass has no support for Node 22 and later. So webpack 5 and `sass` (dart-sass) go in while still on Node 14, and Node moves afterward. Node 24 LTS is supported until April 2028, while Node 20 and 22 would be past end of life or close to it.\n\n**Deploys**\n1. Upgrade gunicorn, psycopg2 and Pillow, which don't depend on the other packages. Pillow 10 removed `Image.ANTIALIAS`, so check your code for it.\n2. Upgrade Celery to 5.5.3. Check your task serialization settings before deploying.\n3. Move the frontend to webpack 5 and `sass`, which replaces node-sass. This needs matching loader and config changes (such as sass-loader), but those aren't covered by the keys.\n4. Upgrade Node to 24.\n5. Upgrade DRF to 3.14.0, which still supports Django 3.2.\n6. Upgrade Django to 4.2.16. Run the 3.2 → 4.2 deprecation fixes first.\n7. Upgrade DRF to 3.15.2, which officially supports Django 4.2.\n8. Upgrade Ubuntu to 22.04. Python becomes 3.10 and PostgreSQL becomes 14, using `pg_upgradecluster`. Rebuild the virtualenv.\n9. Upgrade DRF to 3.16.1 and Pillow to 12.0.0. Both now run on Python 3.10.\n10. Upgrade Django to 5.2.8.\n11. Upgrade Ubuntu to 24.04, which makes Python 3.12 and PostgreSQL 16. Rebuild the virtualenv and upgrade the PostgreSQL cluster.\n\nVersion numbers other than the example format are from memory, so check them against PyPI and npm before pinning. The Django 4.2.16 pin is only an intermediate step, so you could take a later 4.2.x patch if it's available.\n\n```json\n{\"steps\": [\n  {\"n\": 1, \"set\": {\"gunicorn\": \"23.0.0\", \"psycopg2\": \"2.9.10\", \"pillow\": \"10.4.0\"}},\n  {\"n\": 2, \"set\": {\"celery\": \"5.5.3\"}},\n  {\"n\": 3, \"set\": {\"webpack\": \"5.97.1\", \"node-sass\": null, \"sass\": \"1.77.8\"}},\n  {\"n\": 4, \"set\": {\"nodejs\": \"24.11.0\"}},\n  {\"n\": 5, \"set\": {\"djangorestframework\": \"3.14.0\"}},\n  {\"n\": 6, \"set\": {\"django\": \"4.2.16\"}},\n  {\"n\": 7, \"set\": {\"djangorestframework\": \"3.15.2\"}},\n  {\"n\": 8, \"set\": {\"ubuntu\": \"22.04\", \"python\": \"3.10\", \"postgresql\": \"14\"}},\n  {\"n\": 9, \"set\": {\"djangorestframework\": \"3.16.1\", \"pillow\": \"12.0.0\"}},\n  {\"n\": 10, \"set\": {\"django\": \"5.2.8\"}},\n  {\"n\": 11, \"set\": {\"ubuntu\": \"24.04\", \"python\": \"3.12\", \"postgresql\": \"16\"}}\n]}\n```",
+ "stderr_tail": ""
+}

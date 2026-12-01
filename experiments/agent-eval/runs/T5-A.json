@@ -1,0 +1,61 @@
+{
+ "task": "T5",
+ "condition": "A",
+ "source": "testdrivenio/flask-react-aws@aa77294b5d",
+ "start": {
+  "nodejs": {
+   "cycle": "16",
+   "provided_by": "self"
+  },
+  "react-scripts": {
+   "cycle": "4",
+   "provided_by": "self"
+  },
+  "eslint": {
+   "cycle": "7",
+   "provided_by": "self"
+  },
+  "prettier": {
+   "cycle": "2",
+   "provided_by": "self"
+  },
+  "python": {
+   "cycle": "3.9",
+   "provided_by": "self"
+  },
+  "debian": {
+   "cycle": "10",
+   "provided_by": "os"
+  },
+  "flask": {
+   "cycle": "1.1",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.1",
+   "provided_by": "self"
+  },
+  "psycopg2-binary": {
+   "cycle": "2.8",
+   "provided_by": "self"
+  }
+ },
+ "keys": [
+  "nodejs",
+  "react-scripts",
+  "eslint",
+  "prettier",
+  "python",
+  "debian",
+  "flask",
+  "gunicorn",
+  "psycopg2-binary"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2021. It runs in Docker; the base images in its Dockerfiles set the Debian, Python and Node.js versions, and the database version. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover nodejs, react-scripts, eslint, prettier, python, debian, flask, gunicorn, psycopg2-binary. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one.",
+ "minutes": 1.46,
+ "cost_usd": 0.1729563,
+ "turns": 11,
+ "subtype": "success",
+ "final": "# Upgrade plan: nothing past end of life on 2027-12-01\n\nI read only the manifests, Dockerfiles and `.eslintrc.json`. I didn't read the app source, run any builds, or look up release data. The EOL dates and version numbers below come from memory, so confirm them before you pin anything. I edited no files.\n\n## Current state and target\n\n| Item | Now | Problem | Target |\n|---|---|---|---|\n| Debian | buster (`python:3.9.5-slim-buster`) | EOL, and its apt repos have moved to the archive, so `apt-get update` fails on rebuild | 13 (trixie), reached via 12 |\n| Python | 3.9 | EOL Oct 2025. 3.10 goes EOL Oct 2026 and 3.11 in Oct 2027, which is before the deadline | 3.12 (EOL Oct 2028) |\n| Node | 16 | EOL. 18 and 20 are also EOL, and 22 goes EOL Apr 2027 | 24 (EOL Apr 2028) |\n| react-scripts | 4.0.3 | Webpack 4 breaks on Node 17+ (OpenSSL 3), and the package is unmaintained | 5.0.1 as a bridge, then removed in favour of Vite |\n| eslint | 7 | EOL | 8.57.1 as a bridge, then 10 |\n| prettier | 2.3 | Old | 3.x |\n| flask | 1.1.4 | Pins old Werkzeug and Jinja2 | 3.1.x, via 2.2.5 |\n| gunicorn | 20.1.0 | Doesn't officially support Python 3.12 | 23.0.0 |\n| psycopg2-binary | 2.8.6 | No wheels for Python 3.10 or later | 2.9.10 |\n| Postgres | 13-alpine | EOL Nov 2025 | 16 or 17 |\n\nPostgres has no key in your list, so it isn't in the JSON. Bump `services/users/src/db/Dockerfile` to `postgres:16-alpine` (or 17) as a separate data migration. Use `pg_dump` and restore, because the data directory doesn't carry across major versions. The app is compatible at every step because psycopg2 2.9.x talks to any of those servers. Postgres 15 would go EOL in Nov 2027, so don't stop there.\n\n## Why this order\n\n1. **Debian first.** Buster can no longer rebuild, so this is the most urgent change. `python:3.9-slim-bookworm` exists and works with the current pins.\n2. **Pin two unpinned transitive dependencies in step 1.** A fresh build today would otherwise pull SQLAlchemy 2.x, which breaks Flask-SQLAlchemy 2.5.1. It would also pull MarkupSafe 3.x, which breaks Jinja2 2.11 (`soft_unicode` was removed). The pins fix this without changing behaviour.\n3. **Libraries before the Python bump.** psycopg2-binary 2.9.x and gunicorn 23 both run on Python 3.9, so they go in first. Python 3.12 then lands with nothing left that doesn't support it.\n4. **Flask via 2.2.5.** Flask-SQLAlchemy 2.5.1 still works on Flask 2.2 (it only warns) but breaks on 2.3 and later. Going 1.1.4 to 2.2.5 to 3.1 splits the risk. flask-restx has to move to 1.x with Flask 2.x, because 0.4.0 breaks on Werkzeug 2.1 and later.\n5. **One runtime change per deploy.** Python 3.12 goes in on bookworm and Debian 13 follows, so a failure points at one cause.\n6. **Client: bridge, then Node, then Vite.** react-scripts 5.0.1 (Webpack 5) has to land while still on Node 16, because react-scripts 4 can't run on newer Node. Then Node 24 goes in. Last come the Vite migration, which removes react-scripts, and eslint 10. eslint 10 needs flat config, so `.eslintrc.json` has to be rewritten and `babel-eslint` replaced.\n\n## Changes outside the version bumps\n\n- Update both client Dockerfiles. They hard-code `npm install react-scripts@4.0.3`, so change that line to 5.0.1 in step 7 and remove it in step 9.\n- Run `prettier:write` in step 7. Prettier 3 changes its default `trailingComma` to `all`, so the formatting changes.\n- Step 6 needs code changes for SQLAlchemy 2.0 and Flask-SQLAlchemy 3. The legacy `Model.query` style still works, but check `db.engine.execute` and session usage.\n- Step 6 also needs a smoke test of Flask-Admin 1.6.1 on Flask 3. If it fails, move Flask-Admin to the 2.x line.\n- Step 9 needs tests moved from `react-scripts test` to vitest, and `index.html` moved to the Vite root.\n- Change `react` version `16.0` in the ESLint settings to `detect`.\n\n```json\n{\"steps\": [\n  {\"n\": 1, \"set\": {\"debian\": \"12\", \"markupsafe\": \"2.0.1\", \"sqlalchemy\": \"1.4.54\"}},\n  {\"n\": 2, \"set\": {\"psycopg2-binary\": \"2.9.10\", \"gunicorn\": \"23.0.0\"}},\n  {\"n\": 3, \"set\": {\"flask\": \"2.2.5\", \"werkzeug\": \"2.2.3\", \"flask-restx\": \"1.3.0\"}},\n  {\"n\": 4, \"set\": {\"python\": \"3.12\"}},\n  {\"n\": 5, \"set\": {\"debian\": \"13\"}},\n  {\"n\": 6, \"set\": {\"flask\": \"3.1.2\", \"werkzeug\": \"3.1.3\", \"flask-sqlalchemy\": \"3.1.1\", \"sqlalchemy\": \"2.0.44\", \"flask-admin\": \"1.6.1\", \"markupsafe\": null}},\n  {\"n\": 7, \"set\": {\"react-scripts\": \"5.0.1\", \"eslint\": \"8.57.1\", \"prettier\": \"3.6.2\"}},\n  {\"n\": 8, \"set\": {\"nodejs\": \"24\"}},\n  {\"n\": 9, \"set\": {\"react-scripts\": null, \"vite\": \"7.1.0\", \"@vitejs/plugin-react\": \"5.0.0\", \"eslint\": \"10.0.0\"}}\n]}\n```",
+ "stderr_tail": ""
+}

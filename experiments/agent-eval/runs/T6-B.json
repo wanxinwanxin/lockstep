@@ -1,0 +1,76 @@
+{
+ "task": "T6",
+ "condition": "B",
+ "source": "testdrivenio/django-celery-project@c8d516ac6e",
+ "start": {
+  "postgresql": {
+   "cycle": "12",
+   "provided_by": "self"
+  },
+  "celery": {
+   "cycle": "4.4",
+   "provided_by": "self"
+  },
+  "channels": {
+   "cycle": "3.0.4",
+   "provided_by": "self"
+  },
+  "django": {
+   "cycle": "3.1",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.0.4",
+   "provided_by": "self"
+  },
+  "pillow": {
+   "cycle": "8.0",
+   "provided_by": "self"
+  },
+  "psycopg2-binary": {
+   "cycle": "2.8",
+   "provided_by": "self"
+  },
+  "redis": {
+   "cycle": "3.5",
+   "provided_by": "self"
+  },
+  "requests": {
+   "cycle": "2.25",
+   "provided_by": "self"
+  },
+  "uvicorn": {
+   "cycle": "0.13",
+   "provided_by": "self"
+  },
+  "python": {
+   "cycle": "3.9",
+   "provided_by": "self"
+  },
+  "debian": {
+   "cycle": "10",
+   "provided_by": "os"
+  }
+ },
+ "keys": [
+  "postgresql",
+  "celery",
+  "channels",
+  "django",
+  "gunicorn",
+  "pillow",
+  "psycopg2-binary",
+  "redis",
+  "requests",
+  "uvicorn",
+  "python",
+  "debian"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2021. It runs in Docker; the base images in its Dockerfiles and compose file set the Debian, Python and database versions. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover postgresql, celery, channels, django, gunicorn, pillow, psycopg2-binary, redis, requests, uvicorn, python, debian. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one. Lockstep MCP tools are available.",
+ "minutes": 0.58,
+ "cost_usd": 0.1181364,
+ "turns": 6,
+ "subtype": "success",
+ "final": "The plan has 21 deploys. Every step keeps the whole stack compatible, and nothing is past end of life on 2027-12-01. I scanned the project and ran `lockstep_plan` with that goal date, so each step comes from the Lockstep graph and cites the compatibility evidence it found. I edited no files and haven't saved progress with `lockstep_mark_done`.\n\n**Where you start:** Debian 10, Python 3.9, PostgreSQL 12, Django 3.1, Celery 4.4, Channels 3.0.4, and old pins for the other packages.\n\n**Where you end:** Debian 12, Python 3.12, PostgreSQL 16, Django 5.2, Celery 5.6, Channels 4.2, Gunicorn 23.0, Pillow 11.3, psycopg2-binary 2.9.12, redis-py 7.0, Requests 2.32.5 and Uvicorn 0.39.\n\n**Why the order works:**\n- **Debian (steps 1–2):** Debian 10 is already past end of life. Debian only upgrades one release at a time, so it goes 10 → 11 → 12.\n- **Package bumps on Python 3.9 (steps 3–9):** Uvicorn, Pillow, redis-py, Requests, Celery, Gunicorn and psycopg2-binary all have old versions that don't declare Python 3.10 support. Each one moves to its newest release that still supports 3.9. The next release up each of them drops 3.9, so the plan stops one short.\n- **Django 3.2 → 4.2 (steps 10–13):** Django's docs say to upgrade one feature release at a time. Each step is compatible with PostgreSQL 12 and Python 3.9, and with Channels 3.0.4 per `requires_dist`.\n- **Channels 3.0.5 (step 14):** This is needed before Python 3.10, because 3.0.4 doesn't declare it. Channels 4.0 doesn't support Django 4.2, so 4.x has to wait.\n- **Python 3.10 (step 15):** Python 3.9 is past end of life. Django 5.0 needs Python 3.10 or later, so this must come before step 16.\n- **Django 5.0 (step 16):** Django 4.2 is past end of life.\n- **Channels 4.2 (step 17):** Channels 3.0.5 doesn't support Python 3.12, and 4.2.2 supports Django 5.0. Channels 4.3 would need Django 5.1 or later.\n- **PostgreSQL 16 (step 18):** Django 5.1 needs PostgreSQL 13 or later, and PostgreSQL 12 is past end of life. Django 5.0.14 supports PostgreSQL 16 per the Django docs. Check for a data migration, since this is a major version jump.\n- **Django 5.1 → 5.2 (steps 19–20):** Both are compatible with PostgreSQL 16, Python 3.10 and Channels 4.2.2.\n- **Python 3.12 (step 21):** Python 3.10 is past end of life by 2026-10-01. Every pinned package declares 3.12 support.\n\n**Not checked:**\n- **Catalog gaps:** channels-redis, django-celery-beat, flower, pytest and the other test libraries aren't in Lockstep's catalog. Check them yourself at the Celery 5 (step 7), Channels 4 (step 17) and Python 3.12 (step 21) steps.\n- **Patch versions:** The packages use the exact versions the plan states. Debian, Python and PostgreSQL use the release line, which is how the image tags are set. Debian 11 and 12 map to the `-bullseye` and `-bookworm` image variants.\n\n```json\n{\"steps\": [\n{\"n\": 1, \"set\": {\"debian\": \"11\"}},\n{\"n\": 2, \"set\": {\"debian\": \"12\"}},\n{\"n\": 3, \"set\": {\"uvicorn\": \"0.39.0\"}},\n{\"n\": 4, \"set\": {\"pillow\": \"11.3.0\"}},\n{\"n\": 5, \"set\": {\"redis\": \"7.0.1\"}},\n{\"n\": 6, \"set\": {\"requests\": \"2.32.5\"}},\n{\"n\": 7, \"set\": {\"celery\": \"5.6.3\"}},\n{\"n\": 8, \"set\": {\"gunicorn\": \"23.0.0\"}},\n{\"n\": 9, \"set\": {\"psycopg2-binary\": \"2.9.12\"}},\n{\"n\": 10, \"set\": {\"django\": \"3.2.25\"}},\n{\"n\": 11, \"set\": {\"django\": \"4.0.10\"}},\n{\"n\": 12, \"set\": {\"django\": \"4.1.13\"}},\n{\"n\": 13, \"set\": {\"django\": \"4.2.30\"}},\n{\"n\": 14, \"set\": {\"channels\": \"3.0.5\"}},\n{\"n\": 15, \"set\": {\"python\": \"3.10\"}},\n{\"n\": 16, \"set\": {\"django\": \"5.0.14\"}},\n{\"n\": 17, \"set\": {\"channels\": \"4.2.2\"}},\n{\"n\": 18, \"set\": {\"postgresql\": \"16\"}},\n{\"n\": 19, \"set\": {\"django\": \"5.1.15\"}},\n{\"n\": 20, \"set\": {\"django\": \"5.2.19\"}},\n{\"n\": 21, \"set\": {\"python\": \"3.12\"}}\n]}\n```",
+ "stderr_tail": ""
+}

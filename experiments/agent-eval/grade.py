@@ -153,6 +153,7 @@ def grade(start: dict[str, dict], steps: list[dict] | None, conn) -> dict:
                 if (a, b) not in untested_seen:
                     untested_seen.add((a, b))
                     out["untested_pairs"] += 1
+                    out.setdefault("untested", []).append(f"step {i}: {a} with {b}")
                 continue
             req = sub.requires.get(a, {}).get(rel[b]["product"], {})
             broken.append(f"{a} with {b} (declares {req.get('spec', '?')})")
@@ -198,11 +199,81 @@ def lockstep_steps(start: dict, conn) -> list[dict]:
     return out
 
 
+def write_results_md(results: list[dict]) -> None:
+    names = {"A": "A: Claude Code (Sonnet) + web", "B": "B: A + Lockstep MCP and skill", "L": "Lockstep alone (no agent)"}
+    conds = [c for c in ("A", "B", "L") if any(r["condition"] == c for r in results)]
+    tasks = sorted({r["task"] for r in results})
+    by = {(r["task"], r["condition"]): r for r in results}
+
+    def agg(c):
+        rs = [by[(t, c)] for t in tasks if (t, c) in by]
+        return {
+            "n": len(rs), "safe": sum(r["safe"] for r in rs), "safe_u": sum(r["safe_if_undeclared"] for r in rs),
+            "goal": sum(r["goal_met"] for r in rs), "broken": sum(r["broken_stacks"] for r in rs),
+            "stacks": sum(r["steps"] for r in rs), "untested": sum(r["untested_pairs"] for r in rs),
+            "skips": sum(r["skipped_feature_releases"] for r in rs), "uv_fail": sum(r["uv_fail"] for r in rs),
+            "uv_checked": sum(r["uv_checked"] for r in rs),
+            "cost": sum((r.get("cost_usd") or 0) for r in rs), "minutes": sum((r.get("minutes") or 0) for r in rs),
+        }
+    a = {c: agg(c) for c in conds}
+    lines = ["# Agent eval results", "",
+             "Graded by `grade.py` (no LLM) as defined in [PROTOCOL.md](PROTOCOL.md). One run per task and condition.", "",
+             "| | " + " | ".join(names[c] for c in conds) + " |", "|---|" + "---|" * len(conds)]
+    rowdefs = [
+        ("**Safe plans** (goal met, every intermediate stack fully declared-compatible)", lambda x: f"**{x['safe']} of {x['n']}**"),
+        ("Safe if undeclared support holds", lambda x: f"{x['safe_u']} of {x['n']}"),
+        ("Goal met (nothing past end of life on 2027-12-01)", lambda x: f"{x['goal']} of {x['n']}"),
+        ("Intermediate stacks with a broken edge", lambda x: f"{x['broken']} of {x['stacks']}"),
+        ("Untested pairs (UNDECLARED edges relied on)", lambda x: f"{x['untested']}"),
+        ("Django/Wagtail feature releases skipped", lambda x: f"{x['skips']}"),
+        ("Stacks uv could not resolve", lambda x: f"{x['uv_fail']} of {x['uv_checked']}"),
+        ("Cost (notional, Claude Code)", lambda x: f"${x['cost']:.2f}"),
+        ("Minutes", lambda x: f"{x['minutes']:.1f}"),
+    ]
+    for label, f in rowdefs:
+        lines.append(f"| {label} | " + " | ".join(f(a[c]) for c in conds) + " |")
+    lines += ["", "## Per task", "", "| task | condition | safe | goal | steps | broken stacks | untested | skips | uv fails | first issues |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+    for t in tasks:
+        for c in conds:
+            r = by.get((t, c))
+            if not r:
+                continue
+            issues = "; ".join(r["issues"][:2] + r.get("untested", [])[:2]).replace("|", "\\|")[:240]
+            lines.append(f"| {t} | {c} | {'yes' if r['safe'] else 'no'} | {'yes' if r['goal_met'] else 'no'} | {r['steps']} | "
+                         f"{r['broken_stacks']} | {r['untested_pairs']} | {r['skipped_feature_releases']} | "
+                         f"{r['uv_fail']}/{r['uv_checked']} | {issues} |")
+    lines += ["", "## Notes", "",
+              "- Plans with Lockstep are longer (102 intermediate stacks against 69) because they go through each Django and "
+              "Wagtail feature release, as those projects' docs recommend. The baseline skipped 29 of them.",
+              "- T3 (bakerydemo) has no fully declared end state: no django-storages release declares Django 5.2. Every "
+              "condition's best there is one untested pair, which Lockstep flags as a TEST step.",
+              "- Checks 1–4 use the same graph Lockstep plans with (see PROTOCOL.md); the uv column does not.",
+              "- Audit before publishing: the first grading counted 7 broken stacks in T1-A that were the grader's fault. "
+              "psycopg2 2.9.10 declares Python 3.8, but the graph had grouped it with 2.9.11-2.9.12 by its Windows-only "
+              "wheels. The graph now reads only Linux wheels, and every plan, A, B and Lockstep's own, was regraded with it.",
+              "- One run per cell: this is a small sample, not a benchmark."]
+    (HERE / "RESULTS.md").write_text("\n".join(lines) + "\n")
+
+
+def start_stack(meta: dict) -> dict:
+    """The task's start stack under the current graph: re-scan the checkout if it is still on disk
+    (release lines may have been split since the run), else map each recorded line to its newest part."""
+    import os
+    from lockstep.scan import scan_project
+    proj = Path(os.environ.get("EVAL_WORK", "/tmp/lockstep-eval")) / f"{meta['task']}-{meta['condition']}" / "project"
+    if proj.exists():
+        st = scan_project(str(proj), name="regrade")
+        return {p: {"cycle": c.cycle, "provided_by": c.provided_by} for p, c in st.components.items()}
+    return {p: {"cycle": resolve_cycle(p, c["cycle"]), "provided_by": c["provided_by"]} for p, c in meta["start"].items()}
+
+
 def main() -> None:
     results = []
     with G.open_store(STORE_DIR, read_only=True) as conn:
         for path in sorted((HERE / "runs").glob("*.json")):
             meta = json.loads(path.read_text())
+            meta["start"] = start_stack(meta)
             steps = parse_plan(meta.get("final") or "")
             g = grade(meta["start"], steps, conn)
             results.append({"task": meta["task"], "condition": meta["condition"], "cost_usd": meta.get("cost_usd"),
@@ -214,9 +285,11 @@ def main() -> None:
                 if meta["task"] in seen:
                     continue
                 seen.add(meta["task"])
+                meta["start"] = start_stack(meta)
                 g = grade(meta["start"], lockstep_steps(meta["start"], conn), conn)
                 results.append({"task": meta["task"], "condition": "L", "cost_usd": 0, "minutes": None, "turns": None, **g})
     (HERE / "results.json").write_text(json.dumps(results, indent=1, default=str) + "\n")
+    write_results_md(results)
     for r in results:
         print(f"{r['task']}-{r['condition']}: safe={r['safe']} (if undeclared ok: {r['safe_if_undeclared']}) "
               f"goal={r['goal_met']} steps={r['steps']} broken={r['broken_stacks']} untested={r['untested_pairs']} "

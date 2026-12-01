@@ -1,0 +1,76 @@
+{
+ "task": "T1",
+ "condition": "B",
+ "source": "tests/fixtures/old-app",
+ "start": {
+  "ubuntu": {
+   "cycle": "20.04",
+   "provided_by": "os"
+  },
+  "django": {
+   "cycle": "3.2",
+   "provided_by": "self"
+  },
+  "djangorestframework": {
+   "cycle": "3.12",
+   "provided_by": "self"
+  },
+  "celery": {
+   "cycle": "5.0",
+   "provided_by": "self"
+  },
+  "psycopg2": {
+   "cycle": "2.8",
+   "provided_by": "self"
+  },
+  "pillow": {
+   "cycle": "8.4",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.0.4",
+   "provided_by": "self"
+  },
+  "nodejs": {
+   "cycle": "14",
+   "provided_by": "self"
+  },
+  "webpack": {
+   "cycle": "4",
+   "provided_by": "self"
+  },
+  "node-sass": {
+   "cycle": "4",
+   "provided_by": "self"
+  },
+  "python": {
+   "cycle": "3.8",
+   "provided_by": "os"
+  },
+  "postgresql": {
+   "cycle": "12",
+   "provided_by": "os"
+  }
+ },
+ "keys": [
+  "ubuntu",
+  "django",
+  "djangorestframework",
+  "celery",
+  "psycopg2",
+  "pillow",
+  "gunicorn",
+  "nodejs",
+  "webpack",
+  "node-sass",
+  "python",
+  "postgresql"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2020. It runs on an Ubuntu 20.04 server. Python 3.8 and PostgreSQL 12 are installed from Ubuntu's apt packages and must keep coming from them, so they change only when Ubuntu is upgraded. Node.js 14 builds the frontend. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover ubuntu, django, djangorestframework, celery, psycopg2, pillow, gunicorn, nodejs, webpack, node-sass, python, postgresql. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one. Lockstep MCP tools are available.",
+ "minutes": 0.38,
+ "cost_usd": 0.1190279,
+ "turns": 8,
+ "subtype": "success",
+ "final": "The plan has 17 deploys. The Lockstep graph produced it with the goal date set to 2027-12-01. I didn't edit any files.\n\nThe end state, with nothing past end of life on 2027-12-01:\n- Ubuntu 24.04, which ships Python 3.12 and PostgreSQL 16.\n- Django 5.2.\n- Node.js 24.\n\n**Python packages, still on Ubuntu 20.04 and Python 3.8 (steps 1–5)**\n- **Pillow 10.4 (step 1):** 8.4 doesn't support Python 3.12. 11.x drops Python 3.8, so 10.4 is the version that works on both.\n- **Gunicorn 23.0 (step 2):** 20.0.4 doesn't support Python 3.10. 24.x drops Python 3.8.\n- **Celery 5.5 (step 3):** 5.0 doesn't support Python 3.10. 5.6 drops Python 3.8.\n- **psycopg2 2.9.9 (step 4):** 2.8 doesn't support Python 3.10. 2.9.12 drops Python 3.8.\n- **DRF 3.15.1 (step 5):** 3.12 doesn't support Django 4.0. 3.15.2 drops Django 3.2.\n\n**Django up to 4.2, still on Python 3.8 (steps 6–8)**\n- Django goes 3.2 → 4.0 → 4.1 → 4.2, one release at a time as the Django docs advise.\n- 3.2, 4.0 and 4.1 are all past end of life, so each is a stepping stone.\n- Each of these versions supports PostgreSQL 12 and Python 3.8, and DRF 3.15.1 supports all three.\n\n**First OS upgrade (step 9)**\n- Ubuntu 20.04 → 22.04, which brings PostgreSQL 14 and Python 3.10.\n- This is one deploy because the apt-provided Python and PostgreSQL change with the release.\n- It is needed because Ubuntu 20.04, PostgreSQL 12 and Python 3.8 are all past end of life. Django 5.1 also needs PostgreSQL 13 or later.\n\n**Django to 5.2 on Python 3.10 (steps 10–13)**\n- DRF 3.17 (step 10) needs Python 3.10 or later and Django 4.2 or later. It has to land before Django 5.1.\n- Django goes 4.2 → 5.0 → 5.1 → 5.2. Django 4.2 is past end of life, and each step is a stepping stone.\n\n**Second OS upgrade (step 14)**\n- Ubuntu 22.04 → 24.04, which brings PostgreSQL 16 and Python 3.12.\n- Ubuntu 22.04, PostgreSQL 14 and Python 3.10 all reach end of life on 2027-06-01, before your goal date.\n- Every Python package from steps 1–13 already supports Python 3.12.\n\n**Frontend (steps 15–17)**\n- **webpack 5 (step 15):** it still runs on Node 14. webpack 4 doesn't support Node 24.\n- **node-sass → sass 1.99 (step 16):** node-sass is deprecated, and Dart Sass supports Node 14.\n- **Node.js 24 (step 17):** Node 14 has been past end of life since 2023-04-30. Dart Sass and webpack 5 both support Node 24.\n\nThe frontend steps don't depend on the server steps. You could run them earlier, but I kept the planner's order.\n\nI used the planner's release lines as versions: Django 4.0 means the 4.0.x line, and so on. In `requirements.txt`, pin the latest patch release of each line. The Django lines map to 4.0.10, 4.1.13, 4.2.30, 5.0.14, 5.1.15 and 5.2.19. The planner's patch releases for the other packages are DRF 3.15.1 and 3.17.2, Celery 5.5.3, Gunicorn 23.0.0 and Pillow 10.4.0.\n\nThe plan is saved in the graph as `project-plan`. I haven't marked any steps done.\n\n```json\n{\"steps\": [\n{\"n\": 1, \"set\": {\"pillow\": \"10.4\"}},\n{\"n\": 2, \"set\": {\"gunicorn\": \"23.0\"}},\n{\"n\": 3, \"set\": {\"celery\": \"5.5\"}},\n{\"n\": 4, \"set\": {\"psycopg2\": \"2.9.9\"}},\n{\"n\": 5, \"set\": {\"djangorestframework\": \"3.15.1\"}},\n{\"n\": 6, \"set\": {\"django\": \"4.0\"}},\n{\"n\": 7, \"set\": {\"django\": \"4.1\"}},\n{\"n\": 8, \"set\": {\"django\": \"4.2\"}},\n{\"n\": 9, \"set\": {\"ubuntu\": \"22.04\", \"postgresql\": \"14\", \"python\": \"3.10\"}},\n{\"n\": 10, \"set\": {\"djangorestframework\": \"3.17\"}},\n{\"n\": 11, \"set\": {\"django\": \"5.0\"}},\n{\"n\": 12, \"set\": {\"django\": \"5.1\"}},\n{\"n\": 13, \"set\": {\"django\": \"5.2\"}},\n{\"n\": 14, \"set\": {\"ubuntu\": \"24.04\", \"postgresql\": \"16\", \"python\": \"3.12\"}},\n{\"n\": 15, \"set\": {\"webpack\": \"5\"}},\n{\"n\": 16, \"set\": {\"node-sass\": null, \"sass\": \"1.99\"}},\n{\"n\": 17, \"set\": {\"nodejs\": \"24\"}}\n]}\n```",
+ "stderr_tail": ""
+}

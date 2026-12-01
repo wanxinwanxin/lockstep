@@ -1,0 +1,41 @@
+{
+ "task": "T2",
+ "condition": "A",
+ "source": "testdrivenio/django-on-docker@19554beaf1",
+ "start": {
+  "postgresql": {
+   "cycle": "12",
+   "provided_by": "self"
+  },
+  "python": {
+   "cycle": "3.8",
+   "provided_by": "self"
+  },
+  "django": {
+   "cycle": "3.0",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.0.4",
+   "provided_by": "self"
+  },
+  "psycopg2-binary": {
+   "cycle": "2.8",
+   "provided_by": "self"
+  }
+ },
+ "keys": [
+  "postgresql",
+  "python",
+  "django",
+  "gunicorn",
+  "psycopg2-binary"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2020. It runs in Docker; the base images in its Dockerfiles and compose file set the Python and database versions. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover postgresql, python, django, gunicorn, psycopg2-binary. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one.",
+ "minutes": 0.58,
+ "cost_usd": 0.0966161,
+ "turns": 6,
+ "subtype": "success",
+ "final": "**Findings**\n- Python is 3.8.3-alpine in `app/Dockerfile` and `app/Dockerfile.prod` (builder and final stage).\n- Postgres is `postgres:12.0-alpine` in both compose files.\n- `app/requirements.txt` pins Django 3.0.7, gunicorn 20.0.4 and psycopg2-binary 2.8.5.\n\n**Targets (supported on 2027-12-01)**\n- **Python 3.12** is supported until Oct 2028. Python 3.11 ends Oct 2027, so it is too early.\n- **Postgres 16** is supported until Nov 2028. Postgres 15 ends Nov 2027, so it is too early.\n- **Django 5.2 LTS** is supported until Apr 2028. Django 4.2 LTS ended in Apr 2026.\n- **gunicorn 23.0.0** and **psycopg2-binary 2.9.9** are the newest releases I'm confident run on Python 3.12 with Django 5.2. I haven't checked these versions against PyPI, so confirm the pins exist before you deploy.\n\nI didn't open the app code. The plan assumes it needs no changes beyond what the Django upgrades require. Work through the Django release notes for each jump.\n\n**Constraints that set the order**\n- psycopg2 2.9 breaks Django releases older than 3.2.4, so Django has to reach 3.2 first.\n- Django 3.2 supports Python up to 3.10. Django 4.2 supports up to 3.12. Django 5.2 needs 3.10 or newer.\n- Django 4.2.5 and later officially support Postgres 16, so the database moves after Django 4.2.\n- Django 5.2 needs Postgres 14 or newer and psycopg2 2.9.9 or newer. Both are already in place before it goes in.\n\n**Ordered deploys**\n1. Django 3.2.25 on Python 3.8. Clear the Django 3.0→3.2 deprecations and run migrations.\n2. psycopg2-binary 2.9.9 and gunicorn 23.0.0. Both work with Django 3.2 and Python 3.8.\n3. Python 3.10 (`python:3.10-alpine` in both Dockerfiles). Django 3.2.25 supports it.\n4. Django 4.2.16 on Python 3.10, then run migrations.\n5. Postgres 16.\n   - This is a major version change, so the existing volume won't start on the new image.\n   - Use `pg_dump` and restore, or `pg_upgrade`, and take a backup first.\n   - Change both compose files, and the `postgresql-dev` build dependency if needed.\n6. Python 3.12. Django 4.2.16 (4.2.8 or newer is required), psycopg2 2.9.9 and gunicorn 23 all support it.\n7. Django 5.2.4 on Python 3.12 and Postgres 16.\n\n```json\n{\"steps\": [\n  {\"n\": 1, \"set\": {\"django\": \"3.2.25\"}},\n  {\"n\": 2, \"set\": {\"psycopg2-binary\": \"2.9.9\", \"gunicorn\": \"23.0.0\"}},\n  {\"n\": 3, \"set\": {\"python\": \"3.10\"}},\n  {\"n\": 4, \"set\": {\"django\": \"4.2.16\"}},\n  {\"n\": 5, \"set\": {\"postgresql\": \"16\"}},\n  {\"n\": 6, \"set\": {\"python\": \"3.12\"}},\n  {\"n\": 7, \"set\": {\"django\": \"5.2.4\"}}\n]}\n```",
+ "stderr_tail": ""
+}

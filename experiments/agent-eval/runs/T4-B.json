@@ -1,0 +1,46 @@
+{
+ "task": "T4",
+ "condition": "B",
+ "source": "testdrivenio/flask-on-docker@957eb97a1c",
+ "start": {
+  "postgresql": {
+   "cycle": "12",
+   "provided_by": "self"
+  },
+  "python": {
+   "cycle": "3.8",
+   "provided_by": "self"
+  },
+  "debian": {
+   "cycle": "10",
+   "provided_by": "os"
+  },
+  "flask": {
+   "cycle": "1.1",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.0.4",
+   "provided_by": "self"
+  },
+  "psycopg2-binary": {
+   "cycle": "2.8",
+   "provided_by": "self"
+  }
+ },
+ "keys": [
+  "postgresql",
+  "python",
+  "debian",
+  "flask",
+  "gunicorn",
+  "psycopg2-binary"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2020. It runs in Docker; the base images in its Dockerfiles and compose file set the Debian, Python and database versions. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover postgresql, python, debian, flask, gunicorn, psycopg2-binary. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one. Lockstep MCP tools are available.",
+ "minutes": 0.31,
+ "cost_usd": 0.07321749999999999,
+ "turns": 4,
+ "subtype": "success",
+ "final": "The plan has seven deploys. I scanned the project and ran Lockstep's planner with a goal date of 2027-12-01. I didn't edit any files.\n\n**Current versions**\n- Debian 10 and Python 3.8.1, from `python:3.8.1-slim-buster` in `services/web/Dockerfile.prod`.\n- PostgreSQL 12, from `postgres:12-alpine` in `docker-compose.yml`.\n- Flask 1.1, gunicorn 20.0.4 and psycopg2-binary 2.8, from `services/web/requirements.txt`.\n\n**Plan**\n1. **Debian 10 → 11.** Debian 10 is already past end of life. Debian upgrades go one release at a time, so 11 is a stepping stone.\n2. **Debian 11 → 12.** Debian 11 reached end of life on 2026-08-31.\n3. **Gunicorn 20.0.4 → 23.0.** Python 3.12 needs this first, because 20.0.4 only declares support up to Python 3.8. I didn't pick 24.0, because it needs Python 3.10 or later and the stack is still on 3.8 at this step. 23.0.0 supports both 3.8 and 3.12.\n4. **Flask 1.1 → 3.0 (3.0.3).** Flask 1.1 doesn't support Python 3.12, so this has to come before the Python move. Flask 3.1 needs Python 3.9 or later, so 3.0.3 is the version that works on both 3.8 and 3.12. This is a major jump, so run the app's tests.\n5. **psycopg2-binary 2.8 → 2.9.10.** Version 2.8 has no Python 3.12 support. 2.9.12 needs Python 3.9 or later, so I chose 2.9.10, which works on 3.8 and 3.12.\n6. **Python 3.8 → 3.12.** Python 3.8 is past end of life (2024-10-07). Steps 3 to 5 already put every package on versions that support 3.12.\n7. **PostgreSQL 12 → 16.** PostgreSQL 12 is past end of life (2024-11-21). This step is independent of the others and needs a data migration (`pg_upgrade` or dump/restore) because the data directory format changes.\n\nI haven't checked that every end-of-life date is after 2027-12-01 for the target versions. Python 3.12, Debian 12 and PostgreSQL 16 should all stay supported past that date, but I haven't confirmed it against the planner's output.\n\nLockstep didn't check `flask-sqlalchemy`, because it isn't in its catalog. Flask-SQLAlchemy has to move to a release that works with Flask 3.0 and SQLAlchemy 2.x, and that should happen in step 4. I haven't identified a version for it, so it isn't in the JSON.\n\n```json\n{\"steps\": [\n  {\"n\": 1, \"set\": {\"debian\": \"11\"}},\n  {\"n\": 2, \"set\": {\"debian\": \"12\"}},\n  {\"n\": 3, \"set\": {\"gunicorn\": \"23.0\"}},\n  {\"n\": 4, \"set\": {\"flask\": \"3.0\"}},\n  {\"n\": 5, \"set\": {\"psycopg2-binary\": \"2.9.10\"}},\n  {\"n\": 6, \"set\": {\"python\": \"3.12\"}},\n  {\"n\": 7, \"set\": {\"postgresql\": \"16\"}}\n]}\n```",
+ "stderr_tail": ""
+}

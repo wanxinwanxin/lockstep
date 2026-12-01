@@ -32,6 +32,15 @@ TOOLS_B = TOOLS_A + [f"mcp__lockstep__lockstep_{t}" for t in
                      ("scan", "stacks", "status", "why", "plan", "steps", "cypher", "traps")] + ["Skill"]
 
 
+def redact(text: str) -> str:
+    """Shorten local paths (scratch folders, the home directory) before transcripts are committed."""
+    import re
+    text = text.replace(str(WORK), "~eval")
+    text = re.sub(r"/home/[^/\"\\\s]+/\.claude[^/]*/projects/[^/\"\\\s]+", "~claude/project", text)
+    text = text.replace(str(ROOT), "<repo>")
+    return re.sub(r"/home/[^/\"\\\s]+", "~", text)
+
+
 def checkout(source: str, dest: Path) -> None:
     if dest.exists():
         shutil.rmtree(dest)
@@ -99,7 +108,7 @@ def main(task_id: str, cond: str) -> None:
     minutes = (time.time() - t0) / 60
     out_dir = HERE / "runs"
     out_dir.mkdir(exist_ok=True)
-    transcript = proc.stdout.replace(str(WORK), "~eval")
+    transcript = redact(proc.stdout)
     (out_dir / f"{task_id}-{cond}.jsonl").write_text(transcript)
     result = {}
     for line in proc.stdout.splitlines():
@@ -113,7 +122,7 @@ def main(task_id: str, cond: str) -> None:
         "task": task_id, "condition": cond, "source": task["source"], "start": start, "keys": keys,
         "prompt": prompt, "minutes": round(minutes, 2), "cost_usd": result.get("total_cost_usd"),
         "turns": result.get("num_turns"), "subtype": result.get("subtype"),
-        "final": (result.get("result") or "").replace(str(WORK), "~eval"),
+        "final": redact(result.get("result") or ""),
         "stderr_tail": proc.stderr[-500:],
     }
     (out_dir / f"{task_id}-{cond}.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")

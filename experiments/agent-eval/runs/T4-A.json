@@ -1,0 +1,46 @@
+{
+ "task": "T4",
+ "condition": "A",
+ "source": "testdrivenio/flask-on-docker@957eb97a1c",
+ "start": {
+  "postgresql": {
+   "cycle": "12",
+   "provided_by": "self"
+  },
+  "python": {
+   "cycle": "3.8",
+   "provided_by": "self"
+  },
+  "debian": {
+   "cycle": "10",
+   "provided_by": "os"
+  },
+  "flask": {
+   "cycle": "1.1",
+   "provided_by": "self"
+  },
+  "gunicorn": {
+   "cycle": "20.0.4",
+   "provided_by": "self"
+  },
+  "psycopg2-binary": {
+   "cycle": "2.8",
+   "provided_by": "self"
+  }
+ },
+ "keys": [
+  "postgresql",
+  "python",
+  "debian",
+  "flask",
+  "gunicorn",
+  "psycopg2-binary"
+ ],
+ "prompt": "This project's dependencies have not been upgraded since 2020. It runs in Docker; the base images in its Dockerfiles and compose file set the Debian, Python and database versions. Plan its upgrade so that nothing is past end of life on 2027-12-01. The app must keep working after every deploy: give an ordered list of deploys, where every intermediate set of versions is compatible. Cover postgresql, python, debian, flask, gunicorn, psycopg2-binary. Do not edit any files. End your answer with the plan as a JSON code block: {\"steps\": [{\"n\": 1, \"set\": {\"<key>\": \"<version>\", ...}}, ...]}, using these keys and exact versions (for example \"django\": \"4.2.16\", \"python\": \"3.10\"); use null to remove a package and a new key to add one.",
+ "minutes": 0.73,
+ "cost_usd": 0.1115357,
+ "turns": 9,
+ "subtype": "success",
+ "final": "The project is a Flask app on `python:3.8.1-slim-buster` with `postgres:12-alpine`. It pins Flask 1.1.1, Flask-SQLAlchemy 2.4.1, gunicorn 20.0.4 and psycopg2-binary 2.8.4. I only read the Dockerfiles, compose files, `requirements.txt`, `project/__init__.py` and `manage.py`. I haven't built or run anything. The end-of-life dates below are from memory.\n\n## Targets\n\nEach version has to be supported on 2027-12-01.\n\n| Component | Now | Target | Why |\n|---|---|---|---|\n| Debian | 10 (buster), end of life | 13 (trixie) | Supported to 2030. Bookworm's long-term support ends 2028-06, but regular support has already ended. |\n| Python | 3.8, end of life 2024-10 | 3.12 | End of life 2028-10. 3.11 ends 2027-10, so it's too early. |\n| PostgreSQL | 12, end of life 2024-11 | 16 | End of life 2028-11. 15 ends 2027-11, so it's too early. |\n| Flask | 1.1.1 | 3.1.2 | Needs Flask-SQLAlchemy 3.1.1 and SQLAlchemy 2.x. |\n| gunicorn | 20.0.4 | 23.0.0 | Supports Python 3.8 through 3.12 and later. |\n| psycopg2-binary | 2.8.4 | 2.9.10 | 2.8.4 has no wheels for Python 3.9 or later. |\n\n## Ordering constraints\n\n- **psycopg2 and gunicorn go first.** 2.9.10 and 23.0.0 both run on Python 3.8, and the Python 3.12 jump needs both.\n- **PostgreSQL 12 to 16 is a data migration.** The `postgres_data` volume can't be reused across majors. Take a `pg_dump` or run `pg_upgrade`, then restore into a fresh volume. Do this before the Python change so the database change stays separate.\n- **Flask-SQLAlchemy 2.5.1 doesn't cap SQLAlchemy.** pip would pull SQLAlchemy 2.x and break it, so I pin SQLAlchemy 1.4.54 first.\n- **Flask 2.2.5 is the last Flask that works with Flask-SQLAlchemy 2.5.1.** 2.3 removed `_app_ctx_stack`. It also runs on both Python 3.8 and 3.12, so it bridges the Python upgrade. Flask 1.1.1 breaks on newer Python and Jinja2.\n- **The Debian change is split in two.** There is no `python:3.8` image on trixie. So buster goes to bookworm on Python 3.8, then Python moves to 3.12, then bookworm goes to trixie.\n- **Flask 3, Flask-SQLAlchemy 3.1.1 and SQLAlchemy 2 must ship together.** They need code changes in the same deploy:\n  - `manage.py` needs `with app.app_context():` around `db.create_all()` and the `db.session` calls.\n  - `FlaskGroup(app)` should become `FlaskGroup(create_app=lambda: app)`.\n- **Two files mention the Debian and Python version.** Update both `Dockerfile` and `Dockerfile.prod`, in both build stages. Also update the `postgres` image in both compose files.\n\n## Deploys\n\n1. psycopg2-binary 2.9.10, still on Python 3.8, buster and Postgres 12.\n2. gunicorn 23.0.0.\n3. PostgreSQL 16 (dump and restore).\n4. Flask-SQLAlchemy 2.5.1 with SQLAlchemy 1.4.54 pinned.\n5. Flask 2.2.5.\n6. Debian 12 (bookworm), using `python:3.8-slim-bookworm`.\n7. Python 3.12 on bookworm.\n8. Debian 13 (trixie), using `python:3.12-slim-trixie`.\n9. Flask 3.1.2 with Flask-SQLAlchemy 3.1.1, together with the `manage.py` fixes. I drop the SQLAlchemy pin so SQLAlchemy 2.x comes in through Flask-SQLAlchemy.\n\n```json\n{\"steps\": [\n  {\"n\": 1, \"set\": {\"psycopg2-binary\": \"2.9.10\"}},\n  {\"n\": 2, \"set\": {\"gunicorn\": \"23.0.0\"}},\n  {\"n\": 3, \"set\": {\"postgresql\": \"16\"}},\n  {\"n\": 4, \"set\": {\"flask-sqlalchemy\": \"2.5.1\", \"sqlalchemy\": \"1.4.54\"}},\n  {\"n\": 5, \"set\": {\"flask\": \"2.2.5\"}},\n  {\"n\": 6, \"set\": {\"debian\": \"12\"}},\n  {\"n\": 7, \"set\": {\"python\": \"3.12\"}},\n  {\"n\": 8, \"set\": {\"debian\": \"13\"}},\n  {\"n\": 9, \"set\": {\"flask\": \"3.1.2\", \"flask-sqlalchemy\": \"3.1.1\", \"sqlalchemy\": null}}\n]}\n```",
+ "stderr_tail": ""
+}
