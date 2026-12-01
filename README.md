@@ -25,19 +25,21 @@ deploy, doesn't even install. The first run found the one step the graph got wro
 which neither package declares ([Django #32856](https://code.djangoproject.com/ticket/32856)). That is now a curated
 fact, and the plan moves Django first.
 
-**Agent eval.** Claude Code (Sonnet) planned the upgrade of 6 old projects (5 of them real 2020–21 repos), with and
-without the Lockstep MCP server and skill. A script with no LLM checked every intermediate stack
-([protocol](experiments/agent-eval/PROTOCOL.md), committed before the first run;
-[results and transcripts](experiments/agent-eval/RESULTS.md)). Only the first row is independent of Lockstep; the
-others use the graph Lockstep plans with, so they favour it:
+**Agent eval.** Claude Code (Sonnet) planned the upgrade of 6 old projects (5 real 2020–21 repos) with and without
+Lockstep's MCP server and skill; a script with no LLM checked every intermediate stack
+([protocol](experiments/agent-eval/PROTOCOL.md), committed before the first run). The first row is independent of
+Lockstep's graph; the others use it. The evening re-run, approved after Lockstep learned two breaks, ran under an
+amendment committed beforehand ([results, transcripts](experiments/agent-eval/RESULTS.md)):
 
-| | Claude Code + web | + Lockstep |
-|---|---|---|
-| Stacks `uv pip compile` can't resolve (independent of Lockstep's graph) | 1 of 69 | **0 of 102** |
-| Django and Wagtail feature releases skipped against their docs | 29 | **0** |
-| Safe plans (goal met, every stack declared compatible), graded by the graph at run time, as pre-registered | 3 of 6 | **5 of 6** |
-| The same, regraded with the two facts the graph learned since (one from the CI proof above) | 3 of 6 | 3 of 6 (Lockstep alone today: 5 of 6) |
-| Cost and time, 6 runs | $1.16, 8.9 min | **$0.65, 2.5 min** |
+| | Claude Code + web | + Lockstep, morning | + Lockstep, evening re-run |
+|---|---|---|---|
+| Stacks `uv pip compile` can't resolve (independent of Lockstep's graph) | 1 of 69 | 0 of 102 | **0 of 104** |
+| Django and Wagtail feature releases skipped against their docs | 29 | 0 | **0** |
+| Safe plans, graded by the graph of their run (pre-registered) | 3 of 6 | 5 of 6 | **5 of 6** |
+| Safe plans, graded by today's graph | 3 of 6 | 3 of 6 | **5 of 6** |
+| Cost and time, 6 runs | $1.16, 8.9 min | $0.65, 2.5 min | **$0.69, 2.2 min** |
+
+No fully declared plan exists for the sixth project (bakerydemo); the best is one pair flagged TEST.
 
 [![The DRF 3.15.1 bridge as Lockstep draws it: the step moves DRF to 3.15.1, which runs with Python 3.8 and Django 3.2; DRF 3.12 and DRF 3.15.2 are ruled out](docs/img/bridge-graph.png)](https://wanxinwanxin.github.io/lockstep/?step=5)
 
