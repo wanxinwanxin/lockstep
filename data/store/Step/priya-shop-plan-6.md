@@ -38,7 +38,7 @@ Why now:
 - Lockstep: Django REST framework 3.14.0 does not support Django 4.2 (declares Django 3.0–4.1 (Django 3.0, 3.1, 3.2, 4.0, 4.1); classifier); Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2–6.0 (Django 4.2, 5.0, 5.1, 5.2, 6.0); classifier) — so both change in one deploy.
 
 Safe because:
-- Django 4.2.30 supports Python 3.10 (classifier).
 - Django 4.2.30 supports PostgreSQL 14 (django-docs).
+- Django 4.2.30 supports Python 3.10 (classifier).
 - Django REST framework 3.17.2 supports Django 4.2 (classifier).
 - Django REST framework 3.17.2 supports Python 3.10 (classifier).

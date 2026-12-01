@@ -1,5 +1,6 @@
 // Lockstep explorer: Relate (WebAssembly) in the tab, the same Cypher as the CLI.
 import init, { RelateDb } from "./vendor/relate-wasm/relate.js";
+import { planStack, cmpVersion } from "./planner.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -80,8 +81,15 @@ function statusClass(state, product) {
 
 // ------------------------------------------------------------------ stacks + chart
 
-function loadStack(name) {
+function stackStart(name) {
   const uses = rows(`MATCH (s:Stack {name: $s})-[u:USES]->(r:Release) RETURN r.product AS product, r.name AS rel, u.provided_by AS by`, { s: name });
+  const state = {}, provided = {};
+  for (const u of uses) { state[u.product] = u.rel; provided[u.product] = u.by || "self"; }
+  return { state, provided };
+}
+
+// A saved plan: Plan and Step nodes stored in the graph by `lockstep plan --save`
+function loadStack(name) {
   const plan = rows(`MATCH (s:Stack {name: $s})<-[:FOR]-(p:Plan) RETURN p.goal AS goal, toString(p.until) AS until, p.name AS name`, { s: name })[0];
   const steps = rows(`
     MATCH (:Stack {name: $s})<-[:FOR]-(:Plan)-[:HAS_STEP]->(st:Step)
@@ -91,14 +99,43 @@ function loadStack(name) {
            st.status AS status, st.track AS track, st.lockstep AS lockstep,
            collect({from: m.from, to: t.name, lockstep: m.lockstep}) AS moves
     ORDER BY n`, { s: name });
-  const provided = {};
-  let state = {};
-  for (const u of uses) { state[u.product] = u.rel; provided[u.product] = u.by || "self"; }
+  const { state, provided } = stackStart(name);
   // Rewind steps already marked done, so column 0 is where the stack started
   for (const st of [...steps].reverse()) {
     if (st.status !== "done") continue;
     for (const m of st.moves) { delete state[R.get(m.to).product]; state[R.get(m.from).product] = m.from; }
   }
+  if (plan) $("#goal").value = plan.until;
+  setView(name, state, provided, steps, plan?.until ?? null, plan ? `${plan.goal}` : "",
+          plan ? `Saved plan, read from the graph's Plan and Step nodes.` : "No saved plan: press Plan in this tab.");
+}
+
+// A plan computed in this tab by web/planner.js over the graph in Relate
+function planHere(name, components, until) {
+  const t0 = performance.now();
+  let plan;
+  try {
+    plan = planStack(rows, { name, components }, until);
+  } catch (e) {
+    $("#chart-goal").textContent = "Could not plan: " + e.message;
+    return;
+  }
+  const ms = performance.now() - t0;
+  const steps = plan.steps.map((st) => ({
+    n: st.n, summary: st.summary, action: st.action, body: st.body, lockstep: st.lockstep, track: st.track,
+    because: st.because, moves: st.moves.map(([a, b], i) => ({ from: a, to: b, lockstep: i >= st.nPrimary })),
+  }));
+  const start = {}, provided = {};
+  for (const [p, c] of Object.entries(components)) { start[p] = `${p}-${c.cycle}`; provided[p] = c.provided_by; }
+  const goal = `nothing past end of life on ${until}, no deprecated packages`;
+  const how = `Planned in this tab: ${plan.explored.toLocaleString()} stack states searched in ${(ms / 1000).toFixed(1)} s.` +
+    (plan.notes.length ? " Note: " + plan.notes.join(" ") : "") + (plan.problems.length ? " " + plan.problems.join(" ") : "");
+  setView(name, start, provided, steps, until, goal, how);
+}
+
+function setView(name, start, provided, steps, until, goal, how) {
+  provided = { ...provided };
+  let state = { ...start };
   const states = [{ ...state }];
   for (const st of steps) {
     state = { ...state };
@@ -117,10 +154,57 @@ function loadStack(name) {
     const fa = states.findIndex((s) => a in s), fb = states.findIndex((s) => b in s);
     return fa - fb || a.localeCompare(b);
   });
-  view = { stack: name, states, steps, provided, until: plan?.until ?? null, goal: plan?.goal ?? "", sel: 0, rows: order };
+  view = { stack: name, states, steps, provided, until, goal, how, sel: 0, rows: order };
   renderChart();
   renderDetail();
   fillWhyProducts();
+}
+
+// ------------------------------------------------------------------ stack editor
+
+const EDIT_KINDS = ["os", "runtime", "database", "framework", "library", "tool"];
+
+function openEditor() {
+  const { state, provided } = stackStart(view.stack in customStacks ? view.stack : view.stack);
+  const comps = customStacks[view.stack] || Object.fromEntries(Object.entries(state).map(([p, r]) => [p, { cycle: R.get(r).cycle, provided_by: provided[p] }]));
+  const products = [...P.values()].filter((p) => p.name !== "sass" || comps.sass).sort((a, b) =>
+    EDIT_KINDS.indexOf(a.kind) - EDIT_KINDS.indexOf(b.kind) || a.title.localeCompare(b.title));
+  const byProduct = {};
+  for (const r of R.values()) (byProduct[r.product] ||= []).push(r);
+  for (const list of Object.values(byProduct)) list.sort((x, y) => cmpVersion(x.cycle, y.cycle));
+  $("#editor-grid").innerHTML = products.map((p) => {
+    const cur = comps[p.name];
+    const os = p.kind === "runtime" || p.kind === "database";
+    return `<label class="ed"><span>${esc(p.title)}</span>
+      <select data-p="${esc(p.name)}"><option value="">not used</option>${(byProduct[p.name] || []).map((r) =>
+        `<option value="${esc(r.cycle)}"${cur && cur.cycle === r.cycle ? " selected" : ""}>${esc(r.cycle)}${r.eol ? " · EOL " + esc(r.eol) : ""}</option>`).join("")}</select>
+      ${os ? `<span class="fromos"><input type="checkbox" data-os="${esc(p.name)}"${cur && cur.provided_by === "os" ? " checked" : ""}> from the OS packages</span>` : ""}
+    </label>`;
+  }).join("");
+  $("#editor").hidden = false;
+  $("#editor").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function readEditor() {
+  const comps = {};
+  $("#editor-grid").querySelectorAll("select[data-p]").forEach((sel) => {
+    if (!sel.value) return;
+    const p = sel.dataset.p;
+    const box = $("#editor-grid").querySelector(`input[data-os="${p}"]`);
+    comps[p] = { cycle: sel.value, provided_by: OS.has(p) ? "os" : box && box.checked ? "os" : "self" };
+  });
+  return comps;
+}
+
+const customStacks = {};
+
+function saveCustomStack(name, comps) {
+  // Write the stack into the in-tab graph so the "why" queries can use it
+  q(`MATCH (s:Stack {name: $s}) DETACH DELETE s`, { s: name });
+  q(`CREATE (:Stack {name: $s, description: 'built in the browser'})`, { s: name });
+  q(`UNWIND $c AS c MATCH (s:Stack {name: $s}), (r:Release {name: c.rel}) CREATE (s)-[:USES {provided_by: c.by}]->(r)`,
+    { s: name, c: Object.entries(comps).map(([p, c]) => ({ rel: `${p}-${c.cycle}`, by: c.provided_by })) });
+  customStacks[name] = comps;
 }
 
 function stepLabel(st) {
@@ -132,7 +216,7 @@ function stepLabel(st) {
 function renderChart() {
   const { states, steps, rows: order } = view;
   $("#chart-title").textContent = `Plan for ${view.stack}`;
-  $("#chart-goal").textContent = view.goal ? `Goal: ${view.goal}. ${steps.length} deploys; every column is a compatible stack.` : "No saved plan.";
+  $("#chart-goal").textContent = (view.goal ? `Goal: ${view.goal}. ${steps.length} deploys; every column is a compatible stack. ` : "") + (view.how || "");
   const el = $("#chart");
   el.style.gridTemplateColumns = `max-content repeat(${states.length}, minmax(64px, max-content))`;
   let html = `<div class="rowlabel corner"></div>`;
@@ -218,13 +302,13 @@ function renderDetail() {
   }
   const st = view.steps[ci - 1];
   const body = parseBody(st.body);
-  const because = rows(`MATCH (:Step {name: $n})-[b:BECAUSE]->(r:Release) RETURN r.name AS release, b.reason AS reason, b.source AS source`, { n: st.name });
+  const because = st.because || rows(`MATCH (:Step {name: $n})-[b:BECAUSE]->(r:Release) RETURN r.name AS release, b.reason AS reason, b.source AS source`, { n: st.name });
   el.innerHTML = `<h3>Step ${st.n}${st.lockstep ? ` <span class="lockbadge">LOCKSTEP</span>` : ""} · ${esc(st.summary)}</h3>
     <div class="cols">
       <div><span class="k">Why now</span><ul>${body.why.map((w) => `<li>${evTag(w)}</li>`).join("")}</ul></div>
       <div><span class="k">Safe because</span><ul>${body.safe.map((w) => `<li>${evTag(w)}</li>`).join("")}</ul></div>
     </div>
-    ${because.length ? `<div class="proof"><span class="k">BECAUSE edges in the graph</span><ul>${because.map((b) =>
+    ${because.length ? `<div class="proof"><span class="k">${st.name ? "BECAUSE edges in the graph" : "Because"}</span><ul>${because.map((b) =>
       `<li><code>${esc(b.release)}</code>: ${esc(b.reason)}${b.source ? ` <a href="${esc(b.source)}" target="_blank" rel="noopener">source</a>` : ""}</li>`).join("")}</ul></div>` : ""}
     <div class="proof"><span class="k">Is the stack after this step compatible?</span>${proofTable(state)}</div>`;
 }
@@ -377,11 +461,39 @@ async function main() {
     tabs.innerHTML = stacks.map((s) => `<button role="tab" data-s="${esc(s.name)}" title="${esc(s.description)}">${esc(s.name)}</button>`).join("");
     const select = (name) => {
       tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.s === name)));
-      loadStack(name);
+      if (customStacks[name]) planHere(name, customStacks[name], $("#goal").value || "2027-12-01");
+      else loadStack(name);
     };
     tabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => select(b.dataset.s)));
     const wanted = new URLSearchParams(location.search).get("stack");
     select(stacks.some((s) => s.name === wanted) ? wanted : stacks[0].name);
+    $("#replan").addEventListener("click", () => {
+      const until = $("#goal").value;
+      if (!until) return;
+      const comps = customStacks[view.stack] || (() => {
+        const { state, provided } = stackStart(view.stack);
+        return Object.fromEntries(Object.entries(state).map(([p, r]) => [p, { cycle: R.get(r).cycle, provided_by: provided[p] }]));
+      })();
+      $("#chart-goal").textContent = "Planning in this tab…";
+      setTimeout(() => planHere(view.stack, comps, until), 20);
+    });
+    $("#edit").addEventListener("click", openEditor);
+    $("#editor-cancel").addEventListener("click", () => { $("#editor").hidden = true; });
+    $("#editor-plan").addEventListener("click", () => {
+      const comps = readEditor();
+      if (!Object.keys(comps).length) return;
+      const name = "my-stack";
+      saveCustomStack(name, comps);
+      if (!tabs.querySelector(`[data-s="${name}"]`)) {
+        tabs.insertAdjacentHTML("beforeend", `<button role="tab" data-s="${name}" title="built in the browser">${name}</button>`);
+        tabs.querySelector(`[data-s="${name}"]`).addEventListener("click", () => select(name));
+      }
+      tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.s === name)));
+      $("#editor").hidden = true;
+      $("#chart-goal").textContent = "Planning in this tab…";
+      setTimeout(() => planHere(name, comps, $("#goal").value || "2027-12-01"), 20);
+      $(".chart-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     $("#why-product").addEventListener("change", fillWhyReleases);
     $("#why-go").addEventListener("click", runWhy);
     $("#samples").innerHTML = SAMPLES.map(([label], i) => `<button data-i="${i}">${esc(label)}</button>`).join("");

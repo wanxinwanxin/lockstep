@@ -27,5 +27,5 @@ Why now:
 - Must happen before step 5: Django REST framework 3.12.4 does not support Python 3.10 (declares Python 3.6–3.9; evidence: classifier).
 
 Safe because:
-- Django REST framework 3.14.0 supports Python 3.8 (classifier).
 - Django REST framework 3.14.0 supports Django 3.2 (classifier).
+- Django REST framework 3.14.0 supports Python 3.8 (classifier).

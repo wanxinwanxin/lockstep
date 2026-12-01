@@ -32,5 +32,5 @@ Why now:
 - Django upgrades go one LTS at a time, so Django 3.2 is a stepping stone.
 
 Safe because:
-- Django 3.2.25 supports Python 3.8 (classifier).
 - Django 3.2.25 supports PostgreSQL 16 (django-docs).
+- Django 3.2.25 supports Python 3.8 (classifier).

@@ -32,5 +32,5 @@ Why now:
 - Django upgrades go one LTS at a time, so Django 4.2 is a stepping stone.
 
 Safe because:
-- Django 4.2.30 supports Python 3.8 (classifier).
 - Django 4.2.30 supports PostgreSQL 16 (django-docs).
+- Django 4.2.30 supports Python 3.8 (classifier).

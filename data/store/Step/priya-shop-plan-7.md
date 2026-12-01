@@ -26,6 +26,6 @@ Why now:
 - Django 4.2 is past end of life (2026-04-07).
 
 Safe because:
-- Django 5.2.19 supports Python 3.10 (classifier).
 - Django 5.2.19 supports PostgreSQL 14 (django-docs).
+- Django 5.2.19 supports Python 3.10 (classifier).
 - Django REST framework 3.17.2 supports Django 5.2 (classifier).

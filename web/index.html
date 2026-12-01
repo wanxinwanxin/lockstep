@@ -32,12 +32,25 @@
 
   <section class="controls">
     <div class="stacks" id="stack-tabs" role="tablist" aria-label="Stack"></div>
+    <div class="plan-controls">
+      <button id="edit" class="btn ghost">✎ Edit stack</button>
+      <label class="goal">Goal: supported until <input type="date" id="goal" value="2027-12-01"></label>
+      <button id="replan" class="btn">Plan in this tab</button>
+    </div>
     <div class="legend" aria-label="Legend">
       <span><i class="sw ok"></i>supported past the goal date</span>
       <span><i class="sw soon"></i>end of life before the goal date</span>
       <span><i class="sw dead"></i>past end of life today</span>
       <span><i class="sw none"></i>no end-of-life date</span>
     </div>
+  </section>
+
+  <section class="editor" id="editor" hidden>
+    <h2>Your stack</h2>
+    <p class="muted small">Pick the releases your app runs today. Tick "from the OS packages" when the server installs that runtime
+    or database with apt (then it can only change when the OS does). The planner runs here, over the graph in Relate.</p>
+    <div class="editor-grid" id="editor-grid"></div>
+    <div class="console-bar"><button id="editor-plan" class="btn">Plan this stack</button><button id="editor-cancel" class="btn ghost">Cancel</button></div>
   </section>
 
   <section class="chart-wrap">
