@@ -137,10 +137,13 @@ await caption(`Step ${bridgeCol}: DRF 3.15.1, not the latest. It is the only DRF
 await sleep(2600);
 await scrollTo("#detail", 20);
 await caption("Why not 3.15.2? The graph says: it doesn't support Django 3.2, which the stack still runs.");
-await sleep(3600);
+await sleep(3400);
+await scrollTo("#step-graph", 150);
+await caption("The step, drawn from the graph: what moves in, what it runs with, and what was ruled out");
+await sleep(5000);
 await scrollTo("#detail .proof:last-child", 260);
 await caption("Every step is checked live: a Cypher query in Relate, milliseconds, in the tab");
-await sleep(3500);
+await sleep(3000);
 
 // 4. Plan in the tab, and why
 mark("replan");
@@ -164,6 +167,12 @@ await caption("For coding agents: MCP tools and a Claude Code skill. Replay of a
 await page.evaluate(() => window.playAgent());
 await caption("Claude scans the app, saves the plan in the graph, does step 1 only, and marks it done");
 await sleep(5000);
+
+// 5b. The measurement
+mark("eval");
+await page.goto(`${base}/video/scenes/card.html?mode=eval`);
+await caption("");
+await sleep(8000);
 
 // 6. The store
 mark("store");
