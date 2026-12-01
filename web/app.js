@@ -234,6 +234,12 @@ function renderChart() {
   });
   el.innerHTML = html;
   el.querySelectorAll("[data-col]").forEach((c) => c.addEventListener("click", () => { view.sel = +c.dataset.col; renderChart(); renderDetail(); }));
+  // Keep the selected column in view on long plans (horizontal scroll only)
+  const selHdr = el.querySelector(".hdr.sel"), box = el.parentElement;
+  if (selHdr && box) {
+    const left = selHdr.offsetLeft - box.clientWidth / 2 + selHdr.offsetWidth / 2;
+    if (selHdr.offsetLeft < box.scrollLeft || selHdr.offsetLeft + selHdr.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = Math.max(0, left);
+  }
 }
 
 function parseBody(body) {
