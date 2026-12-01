@@ -1,0 +1,385 @@
+{
+ "retrieved": "2026-12-01T18:16:18+00:00",
+ "series": {
+  "bionic": {
+   "nodejs": {
+    "packages": [
+     "nodejs 8.10.0~dfsg-2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "8"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-10 10.3-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-10",
+    "versions": [
+     "10"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.6.5-3"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.6"
+    ]
+   }
+  },
+  "focal": {
+   "nodejs": {
+    "packages": [
+     "nodejs 10.19.0~dfsg-3ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "10"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-12 12.2-4"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-12",
+    "versions": [
+     "12"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.8.2-0ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.8"
+    ]
+   }
+  },
+  "jammy": {
+   "nodejs": {
+    "packages": [
+     "nodejs 12.22.9~dfsg-1ubuntu3"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "12"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-14 14.2-1ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-14",
+    "versions": [
+     "14"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.10.4-0ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.10"
+    ]
+   }
+  },
+  "lunar": {
+   "nodejs": {
+    "packages": [
+     "nodejs 18.13.0+dfsg1-1ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "18"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-15 15.2-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-15",
+    "versions": [
+     "15"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.11.2-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.11"
+    ]
+   }
+  },
+  "mantic": {
+   "nodejs": {
+    "packages": [
+     "nodejs 18.13.0+dfsg1-1ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "18"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-15 15.4-1ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-15",
+    "versions": [
+     "15"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.11.4-5"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.11"
+    ]
+   }
+  },
+  "noble": {
+   "nodejs": {
+    "packages": [
+     "nodejs 18.19.1+dfsg-6ubuntu5"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "18"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-16 16.2-1ubuntu4"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-16",
+    "versions": [
+     "16"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.12.3-0ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.12"
+    ]
+   }
+  },
+  "plucky": {
+   "nodejs": {
+    "packages": [
+     "nodejs 20.18.1+dfsg-1ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "20"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-17 17.4-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-17",
+    "versions": [
+     "17"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.13.3-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.13"
+    ]
+   }
+  },
+  "precise": {
+   "nodejs": {
+    "packages": [
+     "nodejs 0.6.12~dfsg1-1ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "0"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.2.3-0ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.2"
+    ]
+   }
+  },
+  "questing": {
+   "nodejs": {
+    "packages": [
+     "nodejs 20.19.4+dfsg-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "20"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-17 17.6-1build1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-17",
+    "versions": [
+     "17"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.13.7-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.13"
+    ]
+   }
+  },
+  "resolute": {
+   "nodejs": {
+    "packages": [
+     "nodejs 22.22.1+dfsg+~cs22.19.15-1ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "22"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-18 18.3-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-18",
+    "versions": [
+     "18"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.14.3-0ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.14"
+    ]
+   }
+  },
+  "stonking": {
+   "nodejs": {
+    "packages": [
+     "nodejs 24.19.0+dfsg+~cs24.13.3-1ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "24"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-18 18.6-3build2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-18",
+    "versions": [
+     "18"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.14.7-3"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.14"
+    ]
+   }
+  },
+  "tenacious": {
+   "nodejs": {
+    "packages": [
+     "nodejs 24.22.2+dfsg+~cs24.19.2-1ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "24"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-18 18.7-1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/postgresql-18",
+    "versions": [
+     "18"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.14.7-3"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.14"
+    ]
+   }
+  },
+  "trusty": {
+   "nodejs": {
+    "packages": [
+     "nodejs 0.10.25~dfsg2-2ubuntu1"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "0"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.4.0-0ubuntu2"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.4"
+    ]
+   }
+  },
+  "xenial": {
+   "nodejs": {
+    "packages": [
+     "nodejs 4.2.6~dfsg-1ubuntu4"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/nodejs",
+    "versions": [
+     "4"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.5.1-3"
+    ],
+    "source": "https://launchpad.net/ubuntu/+source/python3-defaults",
+    "versions": [
+     "3.5"
+    ]
+   }
+  }
+ },
+ "source": "https://api.launchpad.net/1.0/ubuntu/+archive/primary (getPublishedSources, pocket=Release)"
+}

@@ -1,0 +1,135 @@
+{
+ "cycles": [
+  {
+   "cycle": "2",
+   "deprecated": null,
+   "engines_node": ">=12.2.0",
+   "first": "2.0.0",
+   "latest": "2.9.18",
+   "peer": {
+    "less": "*",
+    "sass": "*",
+    "stylus": "*"
+   },
+   "source": "https://www.npmjs.com/package/vite/v/2.9.18"
+  },
+  {
+   "cycle": "3",
+   "deprecated": null,
+   "engines_node": "^14.18.0 || >=16.0.0",
+   "first": "3.0.0",
+   "latest": "3.2.11",
+   "peer": {
+    "@types/node": ">= 14",
+    "less": "*",
+    "sass": "*",
+    "stylus": "*",
+    "sugarss": "*",
+    "terser": "^5.4.0"
+   },
+   "source": "https://www.npmjs.com/package/vite/v/3.2.11"
+  },
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": "^14.18.0 || >=16.0.0",
+   "first": "4.0.0",
+   "latest": "4.5.14",
+   "peer": {
+    "@types/node": ">= 14",
+    "less": "*",
+    "lightningcss": "^1.21.0",
+    "sass": "*",
+    "stylus": "*",
+    "sugarss": "*",
+    "terser": "^5.4.0"
+   },
+   "source": "https://www.npmjs.com/package/vite/v/4.5.14"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": "^18.0.0 || >=20.0.0",
+   "first": "5.0.0",
+   "latest": "5.4.21",
+   "peer": {
+    "@types/node": "^18.0.0 || >=20.0.0",
+    "less": "*",
+    "lightningcss": "^1.21.0",
+    "sass": "*",
+    "sass-embedded": "*",
+    "stylus": "*",
+    "sugarss": "*",
+    "terser": "^5.4.0"
+   },
+   "source": "https://www.npmjs.com/package/vite/v/5.4.21"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": "^18.0.0 || ^20.0.0 || >=22.0.0",
+   "first": "6.0.0",
+   "latest": "6.4.6",
+   "peer": {
+    "@types/node": "^18.0.0 || ^20.0.0 || >=22.0.0",
+    "jiti": ">=1.21.0",
+    "less": "*",
+    "lightningcss": "^1.21.0",
+    "sass": "*",
+    "sass-embedded": "*",
+    "stylus": "*",
+    "sugarss": "*",
+    "terser": "^5.16.0",
+    "tsx": "^4.8.1",
+    "yaml": "^2.4.2"
+   },
+   "source": "https://www.npmjs.com/package/vite/v/6.4.6"
+  },
+  {
+   "cycle": "7",
+   "deprecated": null,
+   "engines_node": "^20.19.0 || >=22.12.0",
+   "first": "7.0.0",
+   "latest": "7.3.8",
+   "peer": {
+    "@types/node": "^20.19.0 || >=22.12.0",
+    "jiti": ">=1.21.0",
+    "less": "^4.0.0",
+    "lightningcss": "^1.21.0",
+    "sass": "^1.70.0",
+    "sass-embedded": "^1.70.0",
+    "stylus": ">=0.54.8",
+    "sugarss": "^5.0.0",
+    "terser": "^5.16.0",
+    "tsx": "^4.8.1",
+    "yaml": "^2.4.2"
+   },
+   "source": "https://www.npmjs.com/package/vite/v/7.3.8"
+  },
+  {
+   "cycle": "8",
+   "deprecated": null,
+   "engines_node": "^20.19.0 || >=22.12.0",
+   "first": "8.0.0",
+   "latest": "8.4.0",
+   "peer": {
+    "@types/node": "^20.19.0 || >=22.12.0",
+    "@vitejs/devtools": "^0.7.1 || ^0.8.0",
+    "esbuild": "^0.27.0 || ^0.28.0",
+    "jiti": ">=1.21.0",
+    "less": "^4.0.0",
+    "sass": "^1.70.0",
+    "sass-embedded": "^1.70.0",
+    "stylus": ">=0.54.8",
+    "sugarss": "^5.0.0",
+    "terser": "^5.16.0",
+    "tsx": "^4.8.1",
+    "yaml": "^2.4.2"
+   },
+   "source": "https://www.npmjs.com/package/vite/v/8.4.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/vite",
+ "retrieved": "2026-12-01T18:16:09+00:00",
+ "source": "https://registry.npmjs.org/vite"
+}

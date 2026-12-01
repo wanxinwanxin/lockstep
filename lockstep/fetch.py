@@ -1,0 +1,374 @@
+"""Fetch public release and compatibility data into data/raw/.
+
+Every file in data/raw/ is a compact extract of one public API response,
+with the URL it came from and when it was retrieved. `lockstep build` reads
+only these files, so the graph can be rebuilt offline and every edge points
+back to a public source.
+
+Sources (all public, no keys):
+  - endoflife.date API v1: release cycles, release dates, end-of-life dates
+  - PyPI JSON API: wheels, classifiers, requires_python, requires_dist
+  - npm registry: engines and peerDependencies per version
+  - Launchpad API (Ubuntu) and sources.debian.org API (Debian): which
+    Python, Node.js and PostgreSQL each OS release ships
+  - Django documentation: the oldest PostgreSQL each Django release supports
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from packaging.version import InvalidVersion, Version
+
+from .catalog import RAW_DIR, load_catalog
+
+USER_AGENT = "lockstep/0.1 (+https://github.com/wanxinwanxin/lockstep)"
+
+
+def _get(url: str, accept: str | None = None, retries: int = 3) -> bytes:
+    headers = {"User-Agent": USER_AGENT}
+    if accept:
+        headers["Accept"] = accept
+    last: Exception | None = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                raise
+            last = exc
+        except Exception as exc:  # network hiccup: retry
+            last = exc
+        time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f"GET {url} failed: {last}")
+
+
+def get_json(url: str, accept: str | None = None):
+    return json.loads(_get(url, accept))
+
+
+def _now() -> str:
+    return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
+
+
+def _write(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n")
+
+
+def _cycle_key(version: str, cycle: str) -> str | None:
+    try:
+        v = Version(version)
+    except InvalidVersion:
+        return None
+    if v.is_prerelease or v.is_devrelease:
+        return None
+    if cycle == "major":
+        return str(v.major)
+    return f"{v.major}.{v.minor}"
+
+
+def _ge(a: str, b: str) -> bool:
+    try:
+        return Version(a) >= Version(b)
+    except InvalidVersion:
+        return False
+
+
+# --------------------------------------------------------------------------
+# endoflife.date
+# --------------------------------------------------------------------------
+
+def fetch_endoflife(product: str) -> None:
+    url = f"https://endoflife.date/api/v1/products/{product}"
+    data = get_json(url)["result"]
+    releases = []
+    for r in data["releases"]:
+        releases.append({
+            "cycle": r["name"],
+            "codename": r.get("codename"),
+            "label": r.get("label"),
+            "released": r.get("releaseDate"),
+            "lts": bool(r.get("isLts")),
+            "eol": r.get("eolFrom"),
+            "eoas": r.get("eoasFrom"),
+            "eoes": r.get("eoesFrom"),
+            "latest": (r.get("latest") or {}).get("name"),
+            "custom": r.get("custom") or {},
+        })
+    _write(RAW_DIR / "endoflife" / f"{product}.json", {
+        "source": url,
+        "page": f"https://endoflife.date/{product}",
+        "retrieved": _now(),
+        "releases": releases,
+    })
+
+
+# --------------------------------------------------------------------------
+# PyPI
+# --------------------------------------------------------------------------
+
+_PY_CLASSIFIER = re.compile(r"^Programming Language :: Python :: (3\.\d+)$")
+_DJ_CLASSIFIER = re.compile(r"^Framework :: Django :: (\d+\.\d+)$")
+_CP_TAG = re.compile(r"^cp3(\d+)$")
+
+
+def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
+    url = f"https://pypi.org/pypi/{package}/json"
+    project = get_json(url)
+    by_cycle: dict[str, list[tuple[Version, str, list]]] = {}
+    for version, files in project["releases"].items():
+        if not files or all(f.get("yanked") for f in files):
+            continue
+        key = _cycle_key(version, cycle)
+        if key is None or not _ge(key, since):
+            continue
+        by_cycle.setdefault(key, []).append((Version(version), version, files))
+
+    cycles = []
+    for key in sorted(by_cycle, key=Version):
+        entries = sorted(by_cycle[key])
+        first_files = entries[0][2]
+        latest_v, latest, files = entries[-1]
+        released = min(f["upload_time"] for f in first_files)[:10]
+        vurl = f"https://pypi.org/pypi/{package}/{latest}/json"
+        info = get_json(vurl)["info"]
+        classifiers = info.get("classifiers") or []
+        py_classifiers = sorted({m.group(1) for c in classifiers if (m := _PY_CLASSIFIER.match(c))}, key=Version)
+        dj_classifiers = sorted({m.group(1) for c in classifiers if (m := _DJ_CLASSIFIER.match(c))}, key=Version)
+        wheel_tags = sorted({f["python_version"] for f in files if f.get("packagetype") == "bdist_wheel"})
+        abi3 = any("abi3" in f["filename"] for f in files if f.get("packagetype") == "bdist_wheel")
+        cycles.append({
+            "cycle": key,
+            "latest": latest,
+            "released": released,
+            "requires_python": info.get("requires_python") or None,
+            "requires_dist": [d for d in (info.get("requires_dist") or []) if "extra ==" not in d],
+            "python_classifiers": py_classifiers,
+            "django_classifiers": dj_classifiers,
+            "wheel_tags": wheel_tags,
+            "abi3": abi3,
+            "source": f"https://pypi.org/project/{package}/{latest}/",
+        })
+        time.sleep(0.05)
+    _write(RAW_DIR / "pypi" / f"{package}.json", {
+        "source": url,
+        "page": f"https://pypi.org/project/{package}/",
+        "retrieved": _now(),
+        "cycles": cycles,
+    })
+
+
+# --------------------------------------------------------------------------
+# npm
+# --------------------------------------------------------------------------
+
+def fetch_npm(package: str, since: str) -> None:
+    url = f"https://registry.npmjs.org/{package}"
+    doc = get_json(url, accept="application/vnd.npm.install-v1+json")
+    by_major: dict[str, list[tuple[Version, str, dict]]] = {}
+    for version, meta in doc["versions"].items():
+        key = _cycle_key(version, "major")
+        if key is None or not _ge(key, since):
+            continue
+        by_major.setdefault(key, []).append((Version(version), version, meta))
+    cycles = []
+    for key in sorted(by_major, key=Version):
+        entries = sorted(by_major[key])
+        first = entries[0][1]
+        latest_v, latest, meta = entries[-1]
+        cycles.append({
+            "cycle": key,
+            "first": first,
+            "latest": latest,
+            "engines_node": (meta.get("engines") or {}).get("node"),
+            "peer": meta.get("peerDependencies") or {},
+            "deprecated": meta.get("deprecated"),
+            "source": f"https://www.npmjs.com/package/{package}/v/{latest}",
+        })
+    _write(RAW_DIR / "npm" / f"{package}.json", {
+        "source": url,
+        "page": f"https://www.npmjs.com/package/{package}",
+        "retrieved": _now(),
+        "cycles": cycles,
+    })
+
+
+# --------------------------------------------------------------------------
+# Distributions: what each OS release ships
+# --------------------------------------------------------------------------
+
+def _launchpad_sources(name: str, exact: bool = True) -> list[dict]:
+    url = (
+        "https://api.launchpad.net/1.0/ubuntu/+archive/primary?ws.op=getPublishedSources"
+        f"&source_name={name}&exact_match={'true' if exact else 'false'}&pocket=Release&status=Published"
+    )
+    out = []
+    while url:
+        page = get_json(url)
+        out.extend(page["entries"])
+        url = page.get("next_collection_link")
+    return out
+
+
+def fetch_ubuntu_ships(catalog: dict) -> None:
+    runtime = catalog["runtime"]
+    database = catalog["database"]
+    ships: dict[str, dict[str, dict]] = {}
+
+    def add(series: str, product: str, version: str, source_pkg: str, url: str) -> None:
+        ships.setdefault(series, {}).setdefault(product, {"versions": [], "packages": [], "source": url})
+        rec = ships[series][product]
+        if version not in rec["versions"]:
+            rec["versions"].append(version)
+            rec["packages"].append(source_pkg)
+
+    for product, spec in runtime.items():
+        src = spec["distro_source"]
+        lp_url = f"https://launchpad.net/ubuntu/+source/{src}"
+        for e in _launchpad_sources(src):
+            series = e["distro_series_link"].rsplit("/", 1)[1]
+            ver = e["source_package_version"]
+            m = re.match(r"^(?:\d+:)?(\d+)\.(\d+)", ver)
+            if not m:
+                continue
+            cyc = f"{m.group(1)}.{m.group(2)}" if spec.get("cycle", "minor") == "minor" else m.group(1)
+            add(series, product, cyc, f"{src} {ver}", lp_url)
+    for product, spec in database.items():
+        pat = re.compile("^" + spec["distro_source_pattern"] + "$")
+        for e in _launchpad_sources("postgresql-", exact=False):
+            m = pat.match(e["source_package_name"])
+            if not m:
+                continue
+            series = e["distro_series_link"].rsplit("/", 1)[1]
+            add(series, product, m.group(1), f"{e['source_package_name']} {e['source_package_version']}",
+                f"https://launchpad.net/ubuntu/+source/{e['source_package_name']}")
+    _write(RAW_DIR / "distro" / "ubuntu.json", {
+        "source": "https://api.launchpad.net/1.0/ubuntu/+archive/primary (getPublishedSources, pocket=Release)",
+        "retrieved": _now(),
+        "series": ships,
+    })
+
+
+DEBIAN_SUITES = {
+    "buster": "10", "bullseye": "11", "bookworm": "12", "trixie": "13", "forky": "14",
+}
+
+
+def fetch_debian_ships(catalog: dict) -> None:
+    ships: dict[str, dict[str, dict]] = {}
+
+    def add(suite: str, product: str, version: str, pkg: str, url: str) -> None:
+        if suite not in DEBIAN_SUITES:
+            return
+        ships.setdefault(suite, {}).setdefault(product, {"versions": [], "packages": [], "source": url})
+        rec = ships[suite][product]
+        if version not in rec["versions"]:
+            rec["versions"].append(version)
+            rec["packages"].append(pkg)
+
+    for product, spec in catalog["runtime"].items():
+        src = spec["distro_source"]
+        url = f"https://sources.debian.org/api/src/{src}/"
+        for v in get_json(url)["versions"]:
+            m = re.match(r"^(?:\d+:)?(\d+)\.(\d+)", v["version"])
+            if not m:
+                continue
+            cyc = f"{m.group(1)}.{m.group(2)}" if spec.get("cycle", "minor") == "minor" else m.group(1)
+            for suite in v["suites"]:
+                add(suite, product, cyc, f"{src} {v['version']}", f"https://tracker.debian.org/pkg/{src}")
+    for product, spec in catalog["database"].items():
+        for major in range(9, 21):
+            name = f"postgresql-{major}"
+            try:
+                doc = get_json(f"https://sources.debian.org/api/src/{name}/")
+            except urllib.error.HTTPError:
+                continue
+            if "versions" not in doc:
+                continue
+            for v in doc["versions"]:
+                for suite in v["suites"]:
+                    add(suite, product, str(major), f"{name} {v['version']}", f"https://tracker.debian.org/pkg/{name}")
+    _write(RAW_DIR / "distro" / "debian.json", {
+        "source": "https://sources.debian.org/api/src/<package>/",
+        "retrieved": _now(),
+        "suites": ships,
+        "suite_versions": DEBIAN_SUITES,
+    })
+
+
+# --------------------------------------------------------------------------
+# Django documentation: PostgreSQL floor per Django release
+# --------------------------------------------------------------------------
+
+_PG_FLOOR = re.compile(r"supports\s+PostgreSQL\s+(\d+(?:\.\d+)?)\s+and\s+higher", re.I)
+
+
+def fetch_django_postgres() -> None:
+    eol = json.loads((RAW_DIR / "endoflife" / "django.json").read_text())
+    floors = {}
+    for r in eol["releases"]:
+        cyc = r["cycle"]
+        if not _ge(cyc, "2.2"):
+            continue
+        url = f"https://docs.djangoproject.com/en/{cyc}/ref/databases/"
+        try:
+            html = _get(url).decode("utf-8", "replace")
+        except Exception as exc:  # docs for a release may be missing
+            print(f"  django docs {cyc}: {exc}", file=sys.stderr)
+            continue
+        text = re.sub(r"<[^>]+>", " ", html)
+        text = re.sub(r"\s+", " ", text)
+        m = _PG_FLOOR.search(text)
+        if m:
+            floors[cyc] = {"postgresql_min": m.group(1), "source": url + "#postgresql-notes"}
+        time.sleep(0.1)
+    _write(RAW_DIR / "docs" / "django-postgresql.json", {
+        "source": "https://docs.djangoproject.com/en/<release>/ref/databases/",
+        "retrieved": _now(),
+        "floors": floors,
+    })
+
+
+# --------------------------------------------------------------------------
+
+def fetch_all(only: list[str] | None = None) -> None:
+    catalog = load_catalog()
+    want = set(only or [])
+
+    def wanted(name: str) -> bool:
+        return not want or name in want
+
+    for group in ("os", "runtime", "database"):
+        for name, spec in catalog[group].items():
+            if wanted(name):
+                print(f"endoflife.date: {spec['eol']}")
+                fetch_endoflife(spec["eol"])
+    for name, spec in catalog["pypi"].items():
+        if spec.get("eol") and wanted(name):
+            print(f"endoflife.date: {spec['eol']}")
+            fetch_endoflife(spec["eol"])
+        if wanted(name):
+            print(f"PyPI: {name}")
+            fetch_pypi(name, spec["since"], spec.get("cycle", "minor"))
+    for name, spec in catalog["npm"].items():
+        if wanted(name):
+            print(f"npm: {name}")
+            fetch_npm(name, spec["since"])
+    if wanted("ubuntu"):
+        print("Launchpad: Ubuntu packages")
+        fetch_ubuntu_ships(catalog)
+    if wanted("debian"):
+        print("sources.debian.org: Debian packages")
+        fetch_debian_ships(catalog)
+    if wanted("django"):
+        print("Django docs: PostgreSQL floors")
+        fetch_django_postgres()

@@ -1,0 +1,401 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "2.4",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "latest": "2.4.0",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-09-27",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/django-filter/2.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "21.1",
+   "django_classifiers": [
+    "2.2",
+    "3.1",
+    "3.2",
+    "4.0"
+   ],
+   "latest": "21.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-09-24",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-filter/21.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "22.1",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "latest": "22.1",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-06-17",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-filter/22.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "23.1",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "latest": "23.1",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-03-26",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-filter/23.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "23.2",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "latest": "23.2",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-04-30",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-filter/23.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "23.3",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "latest": "23.3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-09-17",
+   "requires_dist": [
+    "Django>=3.2"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-filter/23.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "23.4",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "latest": "23.4",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-20",
+   "requires_dist": [
+    "Django>=3.2"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-filter/23.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "23.5",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "latest": "23.5",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-12-05",
+   "requires_dist": [
+    "Django>=3.2"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-filter/23.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "24.1",
+   "django_classifiers": [
+    "4.2",
+    "5.0"
+   ],
+   "latest": "24.1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-03-08",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-filter/24.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "24.2",
+   "django_classifiers": [
+    "4.2",
+    "5.0"
+   ],
+   "latest": "24.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-03-27",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-filter/24.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "24.3",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1"
+   ],
+   "latest": "24.3",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-08-02",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-filter/24.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "25.1",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "latest": "25.1",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2025-02-14",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-filter/25.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "25.2",
+   "django_classifiers": [
+    "5.2",
+    "6.0"
+   ],
+   "latest": "25.2",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-10-05",
+   "requires_dist": [
+    "Django>=5.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-filter/25.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "26.1",
+   "django_classifiers": [
+    "5.2",
+    "6.0",
+    "6.1"
+   ],
+   "latest": "26.1",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-11",
+   "requires_dist": [
+    "Django>=5.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-filter/26.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "26.2",
+   "django_classifiers": [
+    "5.2",
+    "6.0",
+    "6.1"
+   ],
+   "latest": "26.2",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-03",
+   "requires_dist": [
+    "Django>=5.2"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/django-filter/26.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-filter/",
+ "retrieved": "2026-12-01T18:16:06+00:00",
+ "source": "https://pypi.org/pypi/django-filter/json"
+}

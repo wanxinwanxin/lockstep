@@ -1,0 +1,286 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [],
+   "latest": "2.2.28",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2019-04-01",
+   "requires_dist": [
+    "pytz",
+    "sqlparse (>=0.2.2)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/django/2.2.28/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.0",
+   "django_classifiers": [],
+   "latest": "3.0.14",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2019-12-02",
+   "requires_dist": [
+    "asgiref (~=3.2)",
+    "pytz",
+    "sqlparse (>=0.2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django/3.0.14/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.1",
+   "django_classifiers": [],
+   "latest": "3.1.14",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-08-04",
+   "requires_dist": [
+    "asgiref (<4,>=3.2.10)",
+    "pytz",
+    "sqlparse (>=0.2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django/3.1.14/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.2",
+   "django_classifiers": [],
+   "latest": "3.2.25",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-04-06",
+   "requires_dist": [
+    "asgiref (<4,>=3.3.2)",
+    "pytz",
+    "sqlparse (>=0.2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django/3.2.25/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.0",
+   "django_classifiers": [],
+   "latest": "4.0.10",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-12-07",
+   "requires_dist": [
+    "asgiref (<4,>=3.4.1)",
+    "sqlparse (>=0.2.2)",
+    "backports.zoneinfo ; python_version < \"3.9\"",
+    "tzdata ; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django/4.0.10/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.1",
+   "django_classifiers": [],
+   "latest": "4.1.13",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-08-03",
+   "requires_dist": [
+    "asgiref (<4,>=3.5.2)",
+    "sqlparse (>=0.2.2)",
+    "backports.zoneinfo ; python_version < \"3.9\"",
+    "tzdata ; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django/4.1.13/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.2",
+   "django_classifiers": [],
+   "latest": "4.2.30",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-04-03",
+   "requires_dist": [
+    "asgiref<4,>=3.6.0",
+    "backports.zoneinfo; python_version < \"3.9\"",
+    "sqlparse>=0.3.1",
+    "tzdata; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django/4.2.30/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.0",
+   "django_classifiers": [],
+   "latest": "5.0.14",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-12-04",
+   "requires_dist": [
+    "asgiref<4,>=3.7.0",
+    "sqlparse>=0.3.1",
+    "tzdata; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django/5.0.14/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.1",
+   "django_classifiers": [],
+   "latest": "5.1.15",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-08-07",
+   "requires_dist": [
+    "asgiref<4,>=3.8.1",
+    "sqlparse>=0.3.1",
+    "tzdata; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django/5.1.15/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.2",
+   "django_classifiers": [],
+   "latest": "5.2.19",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-04-02",
+   "requires_dist": [
+    "asgiref>=3.8.1",
+    "sqlparse>=0.3.1",
+    "tzdata; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django/5.2.19/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.0",
+   "django_classifiers": [],
+   "latest": "6.0.10",
+   "python_classifiers": [
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-03",
+   "requires_dist": [
+    "asgiref>=3.9.1",
+    "sqlparse>=0.5.0",
+    "tzdata; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.12",
+   "source": "https://pypi.org/project/django/6.0.10/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.1",
+   "django_classifiers": [],
+   "latest": "6.1.3",
+   "python_classifiers": [
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-08-05",
+   "requires_dist": [
+    "asgiref>=3.9.1",
+    "sqlparse>=0.5.0",
+    "tzdata; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.12",
+   "source": "https://pypi.org/project/django/6.1.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django/",
+ "retrieved": "2026-12-01T18:15:59+00:00",
+ "source": "https://pypi.org/pypi/django/json"
+}

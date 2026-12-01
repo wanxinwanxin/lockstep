@@ -1,0 +1,61 @@
+{
+ "cycles": [
+  {
+   "cycle": "4",
+   "deprecated": "Node Sass is no longer supported. Please use `sass` or `sass-embedded` instead.",
+   "engines_node": ">=0.10.0",
+   "first": "4.0.0",
+   "latest": "4.14.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/node-sass/v/4.14.1"
+  },
+  {
+   "cycle": "5",
+   "deprecated": "Node Sass is no longer supported. Please use `sass` or `sass-embedded` instead.",
+   "engines_node": ">=10",
+   "first": "5.0.0",
+   "latest": "5.0.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/node-sass/v/5.0.0"
+  },
+  {
+   "cycle": "6",
+   "deprecated": "Node Sass is no longer supported. Please use `sass` or `sass-embedded` instead.",
+   "engines_node": ">=12",
+   "first": "6.0.0",
+   "latest": "6.0.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/node-sass/v/6.0.1"
+  },
+  {
+   "cycle": "7",
+   "deprecated": "Node Sass is no longer supported. Please use `sass` or `sass-embedded` instead.",
+   "engines_node": ">=12",
+   "first": "7.0.0",
+   "latest": "7.0.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/node-sass/v/7.0.3"
+  },
+  {
+   "cycle": "8",
+   "deprecated": "Node Sass is no longer supported. Please use `sass` or `sass-embedded` instead.",
+   "engines_node": ">=14",
+   "first": "8.0.0",
+   "latest": "8.0.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/node-sass/v/8.0.0"
+  },
+  {
+   "cycle": "9",
+   "deprecated": "Node Sass is no longer supported. Please use `sass` or `sass-embedded` instead.",
+   "engines_node": ">=16",
+   "first": "9.0.0",
+   "latest": "9.0.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/node-sass/v/9.0.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/node-sass",
+ "retrieved": "2026-12-01T18:16:10+00:00",
+ "source": "https://registry.npmjs.org/node-sass"
+}

@@ -1,0 +1,25 @@
+{
+ "cycles": [
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": ">=6.11.5",
+   "first": "4.0.0",
+   "latest": "4.47.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/webpack/v/4.47.0"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": ">=10.13.0",
+   "first": "5.0.0",
+   "latest": "5.113.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/webpack/v/5.113.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/webpack",
+ "retrieved": "2026-12-01T18:16:09+00:00",
+ "source": "https://registry.npmjs.org/webpack"
+}

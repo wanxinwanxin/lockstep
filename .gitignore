@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+# Relate runtime files (lock and writer markers); the store itself is committed
+data/store/.relate.lock
+data/store/.relate.writer
+*.auth-token
+.env
+data/store/.relate/wal/.relate.lock
+data/store/.relate/wal/.relate.writer

@@ -1,0 +1,160 @@
+{
+ "retrieved": "2026-12-01T18:16:21+00:00",
+ "source": "https://sources.debian.org/api/src/<package>/",
+ "suite_versions": {
+  "bookworm": "12",
+  "bullseye": "11",
+  "buster": "10",
+  "forky": "14",
+  "trixie": "13"
+ },
+ "suites": {
+  "bookworm": {
+   "nodejs": {
+    "packages": [
+     "nodejs 18.20.4+dfsg-1~deb12u2"
+    ],
+    "source": "https://tracker.debian.org/pkg/nodejs",
+    "versions": [
+     "18"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-15 15.18-0+deb12u1"
+    ],
+    "source": "https://tracker.debian.org/pkg/postgresql-15",
+    "versions": [
+     "15"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.11.2-1"
+    ],
+    "source": "https://tracker.debian.org/pkg/python3-defaults",
+    "versions": [
+     "3.11"
+    ]
+   }
+  },
+  "bullseye": {
+   "nodejs": {
+    "packages": [
+     "nodejs 12.22.12~dfsg-1~deb11u4"
+    ],
+    "source": "https://tracker.debian.org/pkg/nodejs",
+    "versions": [
+     "12"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-13 13.16-0+deb11u1"
+    ],
+    "source": "https://tracker.debian.org/pkg/postgresql-13",
+    "versions": [
+     "13"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.9.2-3"
+    ],
+    "source": "https://tracker.debian.org/pkg/python3-defaults",
+    "versions": [
+     "3.9"
+    ]
+   }
+  },
+  "buster": {
+   "nodejs": {
+    "packages": [
+     "nodejs 10.24.0~dfsg-1~deb10u1"
+    ],
+    "source": "https://tracker.debian.org/pkg/nodejs",
+    "versions": [
+     "10"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-11 11.16-0+deb10u1"
+    ],
+    "source": "https://tracker.debian.org/pkg/postgresql-11",
+    "versions": [
+     "11"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.7.3-1"
+    ],
+    "source": "https://tracker.debian.org/pkg/python3-defaults",
+    "versions": [
+     "3.7"
+    ]
+   }
+  },
+  "forky": {
+   "nodejs": {
+    "packages": [
+     "nodejs 24.22.2+dfsg+~cs24.19.2-1"
+    ],
+    "source": "https://tracker.debian.org/pkg/nodejs",
+    "versions": [
+     "24"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-18 18.7-1",
+     "postgresql-19 19.0-2"
+    ],
+    "source": "https://tracker.debian.org/pkg/postgresql-18",
+    "versions": [
+     "18",
+     "19"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.14.7-3"
+    ],
+    "source": "https://tracker.debian.org/pkg/python3-defaults",
+    "versions": [
+     "3.14"
+    ]
+   }
+  },
+  "trixie": {
+   "nodejs": {
+    "packages": [
+     "nodejs 20.19.2+dfsg-1+deb13u3"
+    ],
+    "source": "https://tracker.debian.org/pkg/nodejs",
+    "versions": [
+     "20"
+    ]
+   },
+   "postgresql": {
+    "packages": [
+     "postgresql-17 17.12-0+deb13u1"
+    ],
+    "source": "https://tracker.debian.org/pkg/postgresql-17",
+    "versions": [
+     "17"
+    ]
+   },
+   "python": {
+    "packages": [
+     "python3-defaults 3.13.5-1"
+    ],
+    "source": "https://tracker.debian.org/pkg/python3-defaults",
+    "versions": [
+     "3.13"
+    ]
+   }
+  }
+ }
+}

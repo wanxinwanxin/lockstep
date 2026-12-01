@@ -1,0 +1,52 @@
+{
+ "cycles": [
+  {
+   "cycle": "3",
+   "deprecated": null,
+   "engines_node": ">=4.2.0",
+   "first": "3.0.1",
+   "latest": "3.9.10",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/typescript/v/3.9.10"
+  },
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": ">=4.2.0",
+   "first": "4.0.2",
+   "latest": "4.9.5",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/typescript/v/4.9.5"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": ">=14.17",
+   "first": "5.0.2",
+   "latest": "5.9.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/typescript/v/5.9.3"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": ">=14.17",
+   "first": "6.0.2",
+   "latest": "6.0.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/typescript/v/6.0.3"
+  },
+  {
+   "cycle": "7",
+   "deprecated": null,
+   "engines_node": ">=16.20.0",
+   "first": "7.0.2",
+   "latest": "7.0.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/typescript/v/7.0.2"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/typescript",
+ "retrieved": "2026-12-01T18:16:10+00:00",
+ "source": "https://registry.npmjs.org/typescript"
+}

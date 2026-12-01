@@ -1,0 +1,64 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "3",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "latest": "3.14.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2019-05-10",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-cors-headers/3.14.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2",
+    "6.0"
+   ],
+   "latest": "4.9.0",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2023-05-12",
+   "requires_dist": [
+    "asgiref>=3.6",
+    "django>=4.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-cors-headers/4.9.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-cors-headers/",
+ "retrieved": "2026-12-01T18:16:05+00:00",
+ "source": "https://pypi.org/pypi/django-cors-headers/json"
+}

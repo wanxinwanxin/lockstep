@@ -1,0 +1,106 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "3.0",
+   "django_classifiers": [],
+   "latest": "3.0.18",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-10-12",
+   "requires_dist": [
+    "typing-extensions (>=3.10) ; python_version < \"3.8\"",
+    "backports.zoneinfo (>=0.2.0) ; python_version < \"3.9\"",
+    "tzdata ; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/psycopg/3.0.18/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.1",
+   "django_classifiers": [],
+   "latest": "3.1.20",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2022-08-30",
+   "requires_dist": [
+    "typing-extensions>=4.1",
+    "backports.zoneinfo>=0.2.0; python_version < \"3.9\"",
+    "tzdata; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/psycopg/3.1.20/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.2",
+   "django_classifiers": [],
+   "latest": "3.2.13",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2024-06-30",
+   "requires_dist": [
+    "backports.zoneinfo>=0.2.0; python_version < \"3.9\"",
+    "typing-extensions>=4.6; python_version < \"3.13\"",
+    "tzdata; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/psycopg/3.2.13/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.3",
+   "django_classifiers": [],
+   "latest": "3.3.9",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2025-12-01",
+   "requires_dist": [
+    "typing-extensions>=4.6; python_version < \"3.13\"",
+    "tzdata; sys_platform == \"win32\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/psycopg/3.3.9/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/psycopg/",
+ "retrieved": "2026-12-01T18:16:04+00:00",
+ "source": "https://pypi.org/pypi/psycopg/json"
+}

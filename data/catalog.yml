@@ -1,0 +1,129 @@
+# Lockstep catalog: the products the compatibility graph covers.
+# Add a product here, run `lockstep fetch && lockstep build`, and it joins the graph.
+#
+# kind:      os | runtime | database | framework | library | tool
+# eol:       endoflife.date product id (release dates and end-of-life dates)
+# since:     oldest release cycle to include
+# cycle:     how releases group into cycles: minor (X.Y) or major (X)
+# requires:  products this one declares constraints against; the edge source
+#            is read from the package registry (PyPI wheels, classifiers,
+#            requires_python, requires_dist; npm engines and peerDependencies)
+
+os:
+  ubuntu:
+    title: Ubuntu
+    eol: ubuntu
+    since: "18.04"
+    lts_only: true
+    distro: launchpad
+  debian:
+    title: Debian
+    eol: debian
+    since: "10"
+    distro: debian
+
+runtime:
+  python:
+    title: Python
+    eol: python
+    since: "3.6"
+    cycle: minor
+    distro_source: python3-defaults
+  nodejs:
+    title: Node.js
+    eol: nodejs
+    since: "8"
+    cycle: major
+    distro_source: nodejs
+
+database:
+  postgresql:
+    title: PostgreSQL
+    eol: postgresql
+    since: "10"
+    cycle: major
+    distro_source_pattern: "postgresql-(\\d+)"
+
+pypi:
+  django:
+    title: Django
+    kind: framework
+    eol: django
+    since: "2.2"
+    requires: [python, postgresql]
+  djangorestframework:
+    title: Django REST framework
+    since: "3.10"
+    requires: [python, django]
+  celery:
+    title: Celery
+    since: "4.4"
+    requires: [python]
+  pillow:
+    title: Pillow
+    since: "7.0"
+    requires: [python]
+  psycopg2-binary:
+    title: psycopg2-binary
+    since: "2.8"
+    requires: [python]
+  psycopg:
+    title: psycopg 3
+    since: "3.0"
+    requires: [python]
+  gunicorn:
+    title: Gunicorn
+    since: "20.0"
+    requires: [python]
+  django-cors-headers:
+    title: django-cors-headers
+    cycle: major
+    since: "3"
+    requires: [python, django]
+  django-filter:
+    title: django-filter
+    since: "2.4"
+    requires: [python, django]
+  numpy:
+    title: NumPy
+    since: "1.18"
+    requires: [python]
+  pandas:
+    title: pandas
+    since: "1.0"
+    requires: [python, numpy]
+  redis:
+    title: redis-py
+    cycle: major
+    since: "3"
+    requires: [python]
+
+npm:
+  webpack:
+    title: webpack
+    since: "4"
+    requires: [nodejs]
+  vite:
+    title: Vite
+    since: "2"
+    requires: [nodejs]
+  typescript:
+    title: TypeScript
+    since: "3"
+    requires: [nodejs]
+  eslint:
+    title: ESLint
+    since: "6"
+    requires: [nodejs]
+  next:
+    title: Next.js
+    since: "10"
+    requires: [nodejs]
+  sass:
+    title: Dart Sass (sass)
+    since: "1"
+    requires: [nodejs]
+  node-sass:
+    title: node-sass
+    since: "4"
+    requires: [nodejs]

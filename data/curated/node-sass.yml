@@ -1,0 +1,19 @@
+# node-sass compiles a native binding per Node.js ABI, so its npm `engines`
+# field (">=0.10.0" on 4.x) says nothing about which Node.js majors it really
+# runs on. The project's README publishes the real matrix; this file copies it.
+product: node-sass
+source: https://github.com/sass/node-sass#node-version-support-policy
+evidence: readme-matrix
+# node-sass major -> Node.js majors it supports (from the README table:
+# "Node 14 | 4.14+, <9.0", "Node 20 | 9.0+", ...)
+compat:
+  "4": ["8", "10", "11", "12", "13", "14"]
+  "5": ["10", "12", "14", "15"]
+  "6": ["12", "14", "15", "16"]
+  "7": ["12", "14", "16", "17"]
+  "8": ["14", "16", "18", "19"]
+  "9": ["16", "18", "19", "20"]
+replaced_by:
+  product: sass
+  note: "Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement."
+  source: https://www.npmjs.com/package/node-sass

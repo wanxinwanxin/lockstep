@@ -1,0 +1,16 @@
+{
+ "cycles": [
+  {
+   "cycle": "1",
+   "deprecated": null,
+   "engines_node": ">=20.19.0",
+   "first": "1.0.0",
+   "latest": "1.108.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/sass/v/1.108.2"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/sass",
+ "retrieved": "2026-12-01T18:16:10+00:00",
+ "source": "https://registry.npmjs.org/sass"
+}
