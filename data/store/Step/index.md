@@ -1,5 +1,11 @@
 # Step
 
+- [[Step/django-on-docker-2020-plan-1]]
+- [[Step/django-on-docker-2020-plan-2]]
+- [[Step/django-on-docker-2020-plan-3]]
+- [[Step/django-on-docker-2020-plan-4]]
+- [[Step/django-on-docker-2020-plan-5]]
+- [[Step/django-on-docker-2020-plan-6]]
 - [[Step/priya-shop-plan-1]]
 - [[Step/priya-shop-plan-2]]
 - [[Step/priya-shop-plan-3]]

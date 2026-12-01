@@ -4,25 +4,24 @@ action: upgrade
 n: 7
 name: priya-shop-plan-7
 status: todo
-summary: "Upgrade: Django REST framework 3.15 → 3.17"
+summary: "Upgrade: Pillow 8.4 → 12.3"
 why: |-
-  Must happen before step 8: Django REST framework 3.15.2 does not support Django 5.2 (declares Django 4.2–5.0 (Django 4.2, 5.0); evidence: classifier).
+  Must happen before step 8: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel).
 BECAUSE:
-  - reason: Django REST framework 3.15 does not support Django 5.2
-    source: https://pypi.org/project/djangorestframework/3.15.2/
-    target: "[[Release/django-5.2]]"
+  - reason: Pillow 8.4 does not support Python 3.12
+    source: https://pypi.org/project/pillow/8.4.0/
+    target: "[[Release/python-3.12]]"
 FROM:
-  - "[[Release/djangorestframework-3.15]]"
+  - "[[Release/pillow-8.4]]"
 MOVES:
-  - from: djangorestframework-3.15
-    target: "[[Release/djangorestframework-3.17]]"
+  - from: pillow-8.4
+    target: "[[Release/pillow-12.3]]"
 THEN:
   - "[[Step/priya-shop-plan-8]]"
 ---
 
 Why now:
-- Must happen before step 8: Django REST framework 3.15.2 does not support Django 5.2 (declares Django 4.2–5.0 (Django 4.2, 5.0); evidence: classifier).
+- Must happen before step 8: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel).
 
 Safe because:
-- Django REST framework 3.17.2 supports Python 3.12 (classifier).
-- Django REST framework 3.17.2 supports Django 4.2 (classifier).
+- Pillow 12.3.0 supports Python 3.10 (wheel).
