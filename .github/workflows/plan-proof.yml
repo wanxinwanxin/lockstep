@@ -1,0 +1,82 @@
+# Proof by installing: deploy every intermediate stack of Lockstep's plan for a real 2020 repo,
+# testdrivenio/django-on-docker@19554beaf1, and run it. One job per deploy, each on the step's own Python and
+# PostgreSQL: install the planned pins, Django's system checks, migrations on a fresh database, two pages
+# served by gunicorn. A last job tries the end state in one deploy on the start's Python, which should fail.
+name: Plan proof
+
+on:
+  push:
+    branches: [main]
+    paths: ["lockstep/**", "data/**", "proof/**", ".github/workflows/plan-proof.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.states.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - id: states
+        run: echo "matrix=$(python proof/plan_states.py django-on-docker-2020 --until 2027-12-01)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: plan
+    runs-on: ubuntu-latest
+    name: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgresql }}
+        env:
+          POSTGRES_USER: hello
+          POSTGRES_PASSWORD: hello
+          POSTGRES_DB: hello
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Check out the app as it was in 2020
+        run: |
+          git clone -q https://github.com/testdrivenio/django-on-docker /tmp/app
+          git -C /tmp/app checkout -q 19554beaf1
+      - name: Deploy this stack and run it
+        env:
+          N: ${{ matrix.n }}
+          LABEL: ${{ matrix.label }}
+          PY: ${{ matrix.python }}
+          PG: ${{ matrix.postgresql }}
+          PINS: ${{ matrix.pins }}
+          EXPECT: ${{ matrix.expect }}
+          DB: postgres
+          APP: /tmp/app
+          OUT: result-${{ matrix.n }}.json
+        run: proof/deploy_check.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.n }}
+          path: result-${{ matrix.n }}.json
+          if-no-files-found: ignore
+
+  summary:
+    needs: deploy
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+          merge-multiple: true
+      - run: python3 proof/summary.py results >> "$GITHUB_STEP_SUMMARY"
