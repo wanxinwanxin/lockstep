@@ -10,3 +10,4 @@ data/store/.relate.writer
 .env
 data/store/.relate/wal/.relate.lock
 data/store/.relate/wal/.relate.writer
+*.egg-info/
