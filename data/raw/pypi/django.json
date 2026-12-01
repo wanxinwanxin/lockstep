@@ -2,6 +2,74 @@
  "cycles": [
   {
    "abi3": false,
+   "cycle": "1.11",
+   "django_classifiers": [],
+   "first": "1.11",
+   "latest": "1.11.29",
+   "line": "1.11",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2017-04-04",
+   "requires_dist": [
+    "pytz"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django/1.11.29/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [],
+   "first": "2.0",
+   "latest": "2.0.13",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2017-12-02",
+   "requires_dist": [
+    "pytz"
+   ],
+   "requires_python": ">=3.4",
+   "source": "https://pypi.org/project/django/2.0.13/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [],
+   "first": "2.1",
+   "latest": "2.1.15",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-08-01",
+   "requires_dist": [
+    "pytz"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/django/2.1.15/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
    "cycle": "2.2",
    "django_classifiers": [],
    "first": "2.2",
@@ -305,6 +373,6 @@
   }
  ],
  "page": "https://pypi.org/project/django/",
- "retrieved": "2026-12-01T18:44:17+00:00",
+ "retrieved": "2026-12-01T19:21:41+00:00",
  "source": "https://pypi.org/pypi/django/json"
 }

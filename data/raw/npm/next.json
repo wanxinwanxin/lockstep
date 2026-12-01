@@ -1,6 +1,18 @@
 {
  "cycles": [
   {
+   "cycle": "9",
+   "deprecated": null,
+   "engines_node": ">=10.13.0",
+   "first": "9.0.0",
+   "latest": "9.5.5",
+   "peer": {
+    "react": "^16.6.0",
+    "react-dom": "^16.6.0"
+   },
+   "source": "https://www.npmjs.com/package/next/v/9.5.5"
+  },
+  {
    "cycle": "10",
    "deprecated": null,
    "engines_node": ">=10.13.0",
@@ -108,6 +120,6 @@
   }
  ],
  "page": "https://www.npmjs.com/package/next",
- "retrieved": "2026-12-01T18:16:10+00:00",
+ "retrieved": "2026-12-01T19:22:53+00:00",
  "source": "https://registry.npmjs.org/next"
 }

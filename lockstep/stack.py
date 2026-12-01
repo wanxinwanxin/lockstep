@@ -51,6 +51,33 @@ def _pypi_cycles(product: str) -> tuple:
     return tuple(json.loads(path.read_text())["cycles"])
 
 
+@lru_cache(maxsize=None)
+def known_cycles(product: str) -> tuple[str, ...]:
+    """Release lines the graph has for a product, read from data/raw (no store needed)."""
+    spec = product_index().get(product)
+    if not spec:
+        return ()
+    if spec["ecosystem"] == "pypi":
+        return tuple(c["cycle"] for c in _pypi_cycles(product))
+    if spec["ecosystem"] == "npm":
+        path = RAW_DIR / "npm" / f"{product}.json"
+        return tuple(c["cycle"] for c in json.loads(path.read_text())["cycles"]) if path.exists() else ()
+    path = RAW_DIR / "endoflife" / f"{spec.get('eol', product)}.json"
+    if not path.exists():
+        return ()
+    out = []
+    for r in json.loads(path.read_text())["releases"]:
+        try:
+            if Version(r["cycle"]) < Version(spec["since"]):
+                continue
+        except InvalidVersion:
+            continue
+        if spec.get("lts_only") and not r["lts"]:
+            continue
+        out.append(r["cycle"])
+    return tuple(out)
+
+
 def resolve_cycle(product: str, value: str) -> str:
     """Map a pinned version or a release line to the graph's release node for it.
 

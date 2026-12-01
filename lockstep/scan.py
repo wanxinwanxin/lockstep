@@ -22,10 +22,10 @@ from packaging.requirements import InvalidRequirement, Requirement
 from packaging.version import InvalidVersion, Version
 
 from .catalog import product_index
-from .stack import Component, Stack, resolve_cycle
+from .stack import Component, Stack, known_cycles, resolve_cycle
 
 INTERESTING = re.compile(
-    r"(^|/)(requirements[^/]*\.txt|pyproject\.toml|Pipfile|runtime\.txt|\.python-version|package\.json|"
+    r"(^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|pyproject\.toml|Pipfile|runtime\.txt|\.python-version|package\.json|"
     r"\.nvmrc|\.node-version|Dockerfile[^/]*|(docker-)?compose[^/]*\.ya?ml|lockstep\.ya?ml)$"
 )
 SKIP_DIRS = {"node_modules", ".venv", "venv", ".git", "dist", "build", "site-packages", "__pycache__", ".tox"}
@@ -96,19 +96,29 @@ class Findings:
         self.index = product_index()
         self.found: dict[str, tuple[str, str, str]] = {}  # product -> (cycle, provided_by, where)
         self.notes: list[str] = []
+        self.unknown: set[str] = set()
 
     def cycle_of(self, product: str, version: str) -> str | None:
+        """The graph's release line for a version: the longest prefix the graph knows (9.6 before 9, 3.12 before 3)."""
         version = version.strip().lstrip("vV=^~<>! ")
         m = re.match(r"^(\d+)(?:\.(\d+))?", version)
         if not m:
             return None
-        if self.index[product]["cycle"] == "major" or m.group(2) is None:
+        major_minor = f"{m.group(1)}.{m.group(2)}" if m.group(2) is not None else None
+        known = known_cycles(product)
+        if known:
+            if major_minor and major_minor in known:
+                return major_minor
+            if m.group(1) in known:
+                return m.group(1)
+        if self.index[product]["cycle"] == "major" or major_minor is None:
             return m.group(1)
-        return f"{m.group(1)}.{m.group(2)}"
+        return major_minor
 
     def add(self, product: str, version: str, where: str, provided_by: str = "self", strong: bool = True) -> None:
         product = ALIASES.get(product, product)
         if product not in self.index:
+            self.unknown.add(product)
             return
         cycle = self.cycle_of(product, version)
         if not cycle:
@@ -129,6 +139,7 @@ def _python_req(f: Findings, req_text: str, where: str) -> None:
     name = req.name.lower().replace("_", "-")
     name = ALIASES.get(name, name)
     if name not in f.index or f.index[name]["ecosystem"] != "pypi":
+        f.unknown.add(name)
         return
     pinned = [s.version for s in req.specifier if s.operator in ("==", "===", "~=", ">=")]
     if pinned:
@@ -236,7 +247,9 @@ def parse_package_json(f: Findings, path: str, text: str) -> None:
         return
     for section in ("dependencies", "devDependencies"):
         for name, spec in (doc.get(section) or {}).items():
-            if name in f.index and f.index[name]["ecosystem"] == "npm" and isinstance(spec, str):
+            if name not in f.index:
+                f.unknown.add(name)
+            elif f.index[name]["ecosystem"] == "npm" and isinstance(spec, str):
                 m = re.search(r"\d+(\.\d+)*", spec)
                 if m:
                     f.add(name, m.group(0), path)
@@ -265,7 +278,7 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
     for path in sorted(files, key=lambda p: (p.count("/"), p)):
         text = files[path]
         base = path.rsplit("/", 1)[-1]
-        if base.startswith("requirements") and base.endswith(".txt"):
+        if re.search(r"(^|/)(requirements[^/]*|requirements/[^/]+)\.txt$", path):
             parse_requirements(f, path, text)
         elif base == "pyproject.toml":
             parse_pyproject(f, path, text)
@@ -285,8 +298,16 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
     for product, (cycle, provided_by, where) in f.found.items():
         if cycle == "?":
             continue
+        known = known_cycles(product)
+        if known and cycle not in known:
+            oldest = min(known, key=lambda c: Version(c))
+            f.notes.append(f"{product} {cycle} ({where}) is not in the graph (it covers {oldest} and later); left out")
+            continue
         comps[product] = Component(cycle, provided_by)
         f.notes.append(f"{product} {cycle} from {where}")
+    if f.unknown:
+        names = sorted(f.unknown)
+        f.notes.append(f"{len(names)} packages not in the catalog, not checked: " + ", ".join(names[:12]) + (" …" if len(names) > 12 else ""))
     os_present = any(p in comps for p in ("ubuntu", "debian"))
     for product, (cycle, provided_by, where) in f.found.items():
         if cycle == "?" and provided_by == "os":

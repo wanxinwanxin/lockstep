@@ -2,6 +2,127 @@
  "cycles": [
   {
    "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.0.2",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-02-02",
+   "requires_dist": [
+    "Django (>=1.11)",
+    "asgiref (~=2.1)",
+    "daphne (~=2.0)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/channels/2.0.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [],
+   "first": "2.1.0",
+   "latest": "2.1.7",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-04-12",
+   "requires_dist": [
+    "Django (>=1.11)",
+    "asgiref (~=2.3)",
+    "daphne (~=2.2)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/channels/2.1.7/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [],
+   "first": "2.2.0",
+   "latest": "2.2.0",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-04-14",
+   "requires_dist": [
+    "Django (>=1.11)",
+    "asgiref (~=3.0)",
+    "daphne (~=2.3)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/channels/2.2.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.3",
+   "django_classifiers": [],
+   "first": "2.3.0",
+   "latest": "2.3.1",
+   "line": "2.3",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-09-18",
+   "requires_dist": [
+    "Django (>=1.11)",
+    "asgiref (~=3.2)",
+    "daphne (~=2.3)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/channels/2.3.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.4",
+   "django_classifiers": [],
+   "first": "2.4.0",
+   "latest": "2.4.0",
+   "line": "2.4",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-12-18",
+   "requires_dist": [
+    "Django (>=2.2)",
+    "asgiref (~=3.2)",
+    "daphne (~=2.3)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/channels/2.4.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
    "cycle": "3.0",
    "django_classifiers": [],
    "first": "3.0.0",
@@ -145,6 +266,6 @@
   }
  ],
  "page": "https://pypi.org/project/channels/",
- "retrieved": "2026-12-01T19:18:25+00:00",
+ "retrieved": "2026-12-01T19:22:14+00:00",
  "source": "https://pypi.org/pypi/channels/json"
 }

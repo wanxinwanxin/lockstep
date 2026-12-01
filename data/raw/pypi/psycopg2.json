@@ -2,6 +2,34 @@
  "cycles": [
   {
    "abi3": false,
+   "cycle": "2.7",
+   "django_classifiers": [],
+   "first": "2.7",
+   "latest": "2.7.7",
+   "line": "2.7",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2017-03-01",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/psycopg2/2.7.7/",
+   "wheel_tags": [
+    "cp27",
+    "cp33",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
    "cycle": "2.8",
    "django_classifiers": [],
    "first": "2.8",
@@ -142,6 +170,6 @@
   }
  ],
  "page": "https://pypi.org/project/psycopg2/",
- "retrieved": "2026-12-01T18:58:12+00:00",
+ "retrieved": "2026-12-01T19:21:53+00:00",
  "source": "https://pypi.org/pypi/psycopg2/json"
 }

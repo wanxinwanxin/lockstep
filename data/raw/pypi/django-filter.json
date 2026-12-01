@@ -2,6 +2,112 @@
  "cycles": [
   {
    "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "2.0.0",
+   "latest": "2.0.0",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-07-13",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-filter/2.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "2.1.0",
+   "latest": "2.1.0",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-01-20",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": ">=3.4",
+   "source": "https://pypi.org/project/django-filter/2.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "2.2.0",
+   "latest": "2.2.0",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-07-16",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": ">=3.4",
+   "source": "https://pypi.org/project/django-filter/2.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.3",
+   "django_classifiers": [
+    "2.2",
+    "3.0"
+   ],
+   "first": "2.3.0",
+   "latest": "2.3.0",
+   "line": "2.3",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-06-05",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/django-filter/2.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
    "cycle": "2.4",
    "django_classifiers": [
     "2.2",
@@ -426,6 +532,6 @@
   }
  ],
  "page": "https://pypi.org/project/django-filter/",
- "retrieved": "2026-12-01T18:44:24+00:00",
+ "retrieved": "2026-12-01T19:22:01+00:00",
  "source": "https://pypi.org/pypi/django-filter/json"
 }

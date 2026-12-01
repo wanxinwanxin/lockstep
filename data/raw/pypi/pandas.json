@@ -2,6 +2,34 @@
  "cycles": [
   {
    "abi3": false,
+   "cycle": "0.25",
+   "django_classifiers": [],
+   "first": "0.25.0",
+   "latest": "0.25.3",
+   "line": "0.25",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-07-19",
+   "requires_dist": [
+    "python-dateutil (>=2.6.1)",
+    "pytz (>=2017.2)",
+    "numpy (>=1.13.3)"
+   ],
+   "requires_python": ">=3.5.3",
+   "source": "https://pypi.org/project/pandas/0.25.3/",
+   "wheel_tags": [
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
    "cycle": "1.0",
    "django_classifiers": [],
    "first": "1.0.0",
@@ -364,6 +392,6 @@
   }
  ],
  "page": "https://pypi.org/project/pandas/",
- "retrieved": "2026-12-01T18:44:26+00:00",
+ "retrieved": "2026-12-01T19:22:05+00:00",
  "source": "https://pypi.org/pypi/pandas/json"
 }

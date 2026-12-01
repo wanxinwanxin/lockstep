@@ -2,6 +2,239 @@
  "cycles": [
   {
    "abi3": false,
+   "cycle": "0.11",
+   "django_classifiers": [],
+   "first": "0.11.0",
+   "latest": "0.11.8",
+   "line": "0.11",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-12-20",
+   "requires_dist": [
+    "click (==7.*)",
+    "h11 (<0.10,>=0.8)",
+    "websockets (==8.*)",
+    "httptools (==0.1.*) ; sys_platform != \"win32\" and sys_platform != \"cygwin\" and platform_python_implementation != \"PyPy\"",
+    "uvloop (>=0.14.0) ; sys_platform != \"win32\" and sys_platform != \"cygwin\" and platform_python_implementation != \"PyPy\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/uvicorn/0.11.8/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.12",
+   "django_classifiers": [],
+   "first": "0.12.0",
+   "latest": "0.12.3",
+   "line": "0.12",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-09-28",
+   "requires_dist": [
+    "click (==7.*)",
+    "h11 (>=0.8)",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/uvicorn/0.12.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.13",
+   "django_classifiers": [],
+   "first": "0.13.0",
+   "latest": "0.13.4",
+   "line": "0.13",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-12-08",
+   "requires_dist": [
+    "click (==7.*)",
+    "h11 (>=0.8)",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/uvicorn/0.13.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.14",
+   "django_classifiers": [],
+   "first": "0.14.0",
+   "latest": "0.14.0",
+   "line": "0.14",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-06-01",
+   "requires_dist": [
+    "asgiref (>=3.3.4)",
+    "click (>=7.*)",
+    "h11 (>=0.8)",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/uvicorn/0.14.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.15",
+   "django_classifiers": [],
+   "first": "0.15.0",
+   "latest": "0.15.0",
+   "line": "0.15",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-08-13",
+   "requires_dist": [
+    "asgiref (>=3.4.0)",
+    "click (>=7.0)",
+    "h11 (>=0.8)",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/uvicorn/0.15.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.16",
+   "django_classifiers": [],
+   "first": "0.16.0",
+   "latest": "0.16.0",
+   "line": "0.16",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-12-08",
+   "requires_dist": [
+    "asgiref (>=3.4.0)",
+    "click (>=7.0)",
+    "h11 (>=0.8)",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/uvicorn/0.16.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.17",
+   "django_classifiers": [],
+   "first": "0.17.0.post1",
+   "latest": "0.17.6",
+   "line": "0.17",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-01-24",
+   "requires_dist": [
+    "asgiref (>=3.4.0)",
+    "click (>=7.0)",
+    "h11 (>=0.8)",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/uvicorn/0.17.6/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.18",
+   "django_classifiers": [],
+   "first": "0.18.0",
+   "latest": "0.18.3",
+   "line": "0.18",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-06-23",
+   "requires_dist": [
+    "click>=7.0",
+    "h11>=0.8",
+    "typing-extensions; python_version < '3.8'"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/uvicorn/0.18.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.19",
+   "django_classifiers": [],
+   "first": "0.19.0",
+   "latest": "0.19.0",
+   "line": "0.19",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-10-19",
+   "requires_dist": [
+    "click>=7.0",
+    "h11>=0.8",
+    "typing-extensions; python_version < '3.8'"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/uvicorn/0.19.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
    "cycle": "0.20",
    "django_classifiers": [],
    "first": "0.20.0",
@@ -940,6 +1173,6 @@
   }
  ],
  "page": "https://pypi.org/project/uvicorn/",
- "retrieved": "2026-12-01T19:17:48+00:00",
+ "retrieved": "2026-12-01T19:22:44+00:00",
  "source": "https://pypi.org/pypi/uvicorn/json"
 }

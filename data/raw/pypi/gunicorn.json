@@ -2,6 +2,51 @@
  "cycles": [
   {
    "abi3": false,
+   "cycle": "19.9",
+   "django_classifiers": [],
+   "first": "19.9.0",
+   "latest": "19.9.0",
+   "line": "19.9",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-07-03",
+   "requires_dist": [],
+   "requires_python": ">=2.6, !=3.0.*, !=3.1.*",
+   "source": "https://pypi.org/project/gunicorn/19.9.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "19.10",
+   "django_classifiers": [],
+   "first": "19.10.0",
+   "latest": "19.10.0",
+   "line": "19.10",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-11-23",
+   "requires_dist": [],
+   "requires_python": ">=2.6, !=3.0.*, !=3.1.*",
+   "source": "https://pypi.org/project/gunicorn/19.10.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
    "cycle": "20.0",
    "django_classifiers": [],
    "first": "20.0.0",
@@ -404,6 +449,6 @@
   }
  ],
  "page": "https://pypi.org/project/gunicorn/",
- "retrieved": "2026-12-01T18:44:23+00:00",
+ "retrieved": "2026-12-01T19:21:55+00:00",
  "source": "https://pypi.org/pypi/gunicorn/json"
 }
