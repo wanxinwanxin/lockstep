@@ -29,5 +29,7 @@ breaking:
      note: "Express 5 removed deprecated methods and changed path matching"}
   - {product: webpack, at: "5", source: "https://webpack.js.org/migrate/5/",
      note: "webpack 5 removed automatic Node.js polyfills and changed its configuration"}
+  - {product: react-scripts, at: "5", source: "https://github.com/facebook/create-react-app/blob/main/CHANGELOG.md#500-2021-12-14",
+     note: "Create React App 5 moved to webpack 5, Jest 27 and ESLint 8, so custom configuration and Node.js polyfills change"}
   - {product: eslint, at: "9", source: "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
      note: "ESLint 9 uses the flat config file (eslint.config.js) by default"}

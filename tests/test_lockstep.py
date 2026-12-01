@@ -119,7 +119,7 @@ def _assert_every_state_compatible(store, plan):
         assert state == plan["end"]
 
 
-@pytest.mark.parametrize("stack", ["priya-shop", "django-on-docker-2020", "bakerydemo-2021"])
+@pytest.mark.parametrize("stack", ["priya-shop", "django-on-docker-2020", "bakerydemo-2021", "dashboard-2022"])
 def test_plan_every_state_is_compatible(store, stack):
     _assert_every_state_compatible(store, api.plan(stack, UNTIL, store=store))
 
@@ -240,6 +240,16 @@ def test_version_outside_the_graph_is_never_dropped(tmp_path, scratch_store):
     with G.open_store(scratch_store, read_only=True) as conn:
         st2 = api.load_stack(conn, "fa054")
     assert st2.components["fastapi"].cycle == "0.60" and not st2.unknown
+
+
+def test_dashboard_needs_a_real_lockstep(store):
+    """Ubuntu 22.04 -> 24.04 moves the OS's Node.js 12 -> 18 in one deploy. react-scripts 4 builds on Node.js 16 at most
+    (webpack 4), react-scripts 5 needs 14+: no release runs on both, so react-scripts rides along with the OS."""
+    plan = api.plan("dashboard-2022", UNTIL, store=store)
+    lock = [s for s in plan["steps"] if s["lockstep"]]
+    assert len(lock) == 1 and lock[0]["action"] == "os-upgrade"
+    assert {(m["from"], m["to"]) for m in lock[0]["moves"]} >= {("nodejs-12", "nodejs-18"), ("react-scripts-4", "react-scripts-5")}
+    assert any(w.startswith("Lockstep: Create React App (react-scripts) 4.0.3 does not support Node.js 18") for w in lock[0]["why"])
 
 
 def test_psycopg2_29_waits_for_django_31(store):

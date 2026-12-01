@@ -13,7 +13,7 @@ track: frontend build
 untested: false
 unverified: false
 why: |-
-  Must happen before step 17: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker). Breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration. The packages declare it compatible, but your code may have to change; test this step.
+  Must happen before step 17: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8–16; evidence: issue-tracker). Breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
   - reason: webpack 4 does not support Node.js 24
     source: https://github.com/webpack/webpack/issues/14532
@@ -33,7 +33,7 @@ THEN:
 ---
 
 Why now:
-- Must happen before step 17: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16; evidence: issue-tracker).
+- Must happen before step 17: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8–16; evidence: issue-tracker).
 - Breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration. The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:

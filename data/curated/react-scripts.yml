@@ -1,0 +1,11 @@
+# react-scripts 3 and 4 (Create React App) pin webpack 4 (4.42.0 and 4.44.2 in their npm dependencies), so
+# they inherit webpack 4's Node.js ceiling: builds fail on Node.js 17 and later with
+# "error:0308010C:digital envelope routines::unsupported" (create-react-app#11562; webpack#14532).
+# Their npm `engines` (">=8.10", "^10.12.0 || >=12.0.0") don't say so. react-scripts 5 moved to webpack 5
+# and declares Node.js >=14 itself.
+product: react-scripts
+source: https://github.com/facebook/create-react-app/issues/11562
+evidence: issue-tracker
+compat:
+  "3": ["8", "9", "10", "11", "12", "13", "14", "15", "16"]
+  "4": ["10", "11", "12", "13", "14", "15", "16"]

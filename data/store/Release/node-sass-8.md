@@ -27,7 +27,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: readme-matrix
     source: https://github.com/sass/node-sass#node-version-support-policy
-    spec: Node.js 14, 16, 18, 19
+    spec: Node.js 14–19
     target: "[[Product/nodejs]]"
 ---
 

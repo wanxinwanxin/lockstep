@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Create React App 5 moved to webpack 5, Jest 27 and ESLint 8, so custom configuration and Node.js polyfills change
+breaking_source: https://github.com/facebook/create-react-app/blob/main/CHANGELOG.md#500-2021-12-14
 cycle: "5"
 latest: 5.0.1
 lts: false
@@ -55,4 +57,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-Create React App (react-scripts) 5, latest patch 5.0.1.
+Create React App (react-scripts) 5, latest patch 5.0.1. Breaking release: Create React App 5 moved to webpack 5, Jest 27 and ESLint 8, so custom configuration and Node.js polyfills change (https://github.com/facebook/create-react-app/blob/main/CHANGELOG.md#500-2021-12-14).

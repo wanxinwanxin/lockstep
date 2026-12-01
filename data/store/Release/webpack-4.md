@@ -41,7 +41,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: issue-tracker
     source: https://github.com/webpack/webpack/issues/14532
-    spec: Node.js 8, 9, 10, 11, 12, 13, 14, 15, 16
+    spec: Node.js 8–16
     target: "[[Product/nodejs]]"
 ---
 

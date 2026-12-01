@@ -402,7 +402,7 @@ def build_graph_data() -> GraphData:
                     if node["cycle"] in allowed:
                         ok_cycles.append(node["cycle"])
                         _add_compat(g, a, node, cur["evidence"], cur["source"])
-                _add_requires(g, a, "nodejs", f"Node.js {', '.join(sorted(allowed, key=_v))}", cur["evidence"], cur["source"])
+                _add_requires(g, a, "nodejs", f"Node.js {_range_text(sorted(allowed, key=_v))}", cur["evidence"], cur["source"])
                 continue
             evidence = "engines"
             for node in nodes:
