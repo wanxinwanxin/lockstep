@@ -1,0 +1,230 @@
+"""Open the Lockstep store and run the Cypher behind every command."""
+from __future__ import annotations
+
+import datetime as dt
+import os
+from contextlib import contextmanager
+from pathlib import Path
+
+import relate
+
+from .catalog import STORE_DIR
+
+
+@contextmanager
+def open_store(store: Path | str = STORE_DIR, read_only: bool = False):
+    os.environ.setdefault("RELATE_SNAPSHOT_FORMAT", "markdown")
+    conn = relate.connect(str(store), read_only=read_only)
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+def rows(conn, query: str, params: dict | None = None) -> list[dict]:
+    return [dict(r) for r in conn.execute(query, params or {})]
+
+
+def to_date(value) -> dt.date | None:
+    if value is None:
+        return None
+    if isinstance(value, dt.date):
+        return value
+    if hasattr(value, "to_native"):
+        return value.to_native()
+    return dt.date.fromisoformat(str(value)[:10])
+
+
+# --------------------------------------------------------------------------
+# Stacks
+# --------------------------------------------------------------------------
+
+SAVE_STACK = """
+MERGE (s:Stack {name: $name})
+SET s.description = $description, s.source = $source
+WITH s
+OPTIONAL MATCH (s)-[old:USES]->()
+DELETE old
+WITH DISTINCT s
+UNWIND $components AS c
+MATCH (r:Release {name: c.release})
+CREATE (s)-[:USES {provided_by: c.provided_by}]->(r)
+"""
+
+
+def save_stack(conn, stack) -> None:
+    conn.execute(SAVE_STACK, {
+        "name": stack.name,
+        "description": stack.description,
+        "source": stack.source,
+        "components": [
+            {"release": f"{p}-{c.cycle}", "provided_by": c.provided_by}
+            for p, c in stack.components.items()
+        ],
+    })
+
+
+# --------------------------------------------------------------------------
+# Status: what is past end of life, counting who provides it
+# --------------------------------------------------------------------------
+
+STATUS = """
+MATCH (s:Stack {name: $stack})-[u:USES]->(r:Release)-[:RELEASE_OF]->(p:Product)
+OPTIONAL MATCH (s)-[:USES]->(os:Release)-[sh:SHIPS]->(r)
+WHERE u.provided_by = 'os'
+WITH p, r, u, os, sh,
+     CASE WHEN os IS NOT NULL AND (r.eol IS NULL OR os.eol > r.eol) THEN os.eol ELSE r.eol END AS effective_eol
+RETURN p.name AS product, p.title AS title, p.kind AS kind, r.cycle AS cycle, r.latest AS latest,
+       r.eol AS upstream_eol, os.name AS patched_by, effective_eol,
+       effective_eol IS NOT NULL AND effective_eol <= date($on) AS past_eol,
+       r.eol_source AS source
+ORDER BY CASE p.kind WHEN 'os' THEN 0 WHEN 'runtime' THEN 1 WHEN 'database' THEN 2 WHEN 'framework' THEN 3 WHEN 'library' THEN 4 ELSE 5 END, p.name
+"""
+
+# Pairs inside the stack that the graph does not vouch for
+CONFLICTS = """
+MATCH (s:Stack {name: $stack})-[:USES]->(a:Release)-[req:REQUIRES]->(p:Product)<-[:RELEASE_OF]-(b:Release)<-[:USES]-(s)
+WHERE NOT (a)-[:COMPATIBLE_WITH]->(b)
+RETURN a.name AS release, b.name AS conflicts_with, req.spec AS requires, req.evidence AS evidence, req.source AS source
+"""
+
+
+# --------------------------------------------------------------------------
+# Why: is a target release blocked by the stack, and what would unblock it?
+# --------------------------------------------------------------------------
+
+WHY = """
+MATCH (t:Release {name: $target})-[req:REQUIRES]->(p:Product)
+MATCH (s:Stack {name: $stack})-[u:USES]->(cur:Release)-[:RELEASE_OF]->(p)
+OPTIONAL MATCH (t)-[ok:COMPATIBLE_WITH]->(cur)
+OPTIONAL MATCH (t)-[:COMPATIBLE_WITH]->(alt:Release)-[:RELEASE_OF]->(p)
+WITH t, req, p, u, cur, ok, alt ORDER BY alt.released
+WITH t, req, p, u, cur, ok, collect(alt.cycle) AS works_with
+RETURN p.name AS product, p.title AS title, cur.cycle AS current, u.provided_by AS provided_by,
+       ok IS NOT NULL AS satisfied, req.spec AS requires, req.evidence AS evidence, req.source AS source,
+       works_with
+ORDER BY satisfied, product
+"""
+
+# For a blocked runtime or database the stack takes from its OS: which OS releases ship one that works?
+WHY_OS = """
+MATCH (t:Release {name: $target})-[:COMPATIBLE_WITH]->(alt:Release {product: $product})
+MATCH (os:Release)-[sh:SHIPS]->(alt)
+MATCH (s:Stack {name: $stack})-[:USES]->(cur_os:Release)
+WHERE cur_os.product = os.product AND os.released >= cur_os.released
+RETURN os.name AS os_release, os.product AS os_product, os.cycle AS os_cycle, alt.cycle AS ships,
+       sh.package AS package, sh.source AS source, os.eol AS os_eol
+ORDER BY os.released
+"""
+
+# Which releases would a given move break? (the reverse view: who depends on this product)
+DEPENDENTS = """
+MATCH (s:Stack {name: $stack})-[:USES]->(a:Release)-[req:REQUIRES]->(:Product {name: $product})
+OPTIONAL MATCH (a)-[ok:COMPATIBLE_WITH]->(:Release {name: $candidate})
+RETURN a.name AS release, a.product AS product, a.cycle AS cycle, ok IS NOT NULL AS still_ok,
+       req.spec AS requires, req.evidence AS evidence, req.source AS source
+ORDER BY still_ok, release
+"""
+
+
+# --------------------------------------------------------------------------
+# Planner input: the compatibility subgraph around a stack's products
+# --------------------------------------------------------------------------
+
+SUBGRAPH_RELEASES = """
+MATCH (r:Release)-[:RELEASE_OF]->(p:Product)
+WHERE p.name IN $products
+RETURN r.name AS name, p.name AS product, p.title AS title, p.kind AS kind, r.cycle AS cycle,
+       r.latest AS latest, r.released AS released, r.eol AS eol, r.lts AS lts, r.eol_source AS eol_source
+"""
+
+SUBGRAPH_COMPAT = """
+MATCH (a:Release)-[c:COMPATIBLE_WITH]->(b:Release)
+WHERE a.product IN $products AND b.product IN $products
+RETURN a.name AS a, b.name AS b, c.evidence AS evidence, c.source AS source
+"""
+
+SUBGRAPH_REQUIRES = """
+MATCH (a:Release)-[r:REQUIRES]->(p:Product)
+WHERE a.product IN $products AND p.name IN $products
+RETURN a.name AS a, p.name AS product, r.spec AS spec, r.evidence AS evidence, r.source AS source
+"""
+
+SUBGRAPH_SHIPS = """
+MATCH (os:Release)-[s:SHIPS]->(x:Release)
+WHERE os.product IN $products
+RETURN os.name AS os, x.name AS release, x.product AS product, s.package AS package, s.source AS source
+"""
+
+SUBGRAPH_NEXT = """
+MATCH (a:Release)-[:NEXT]->(b:Release)
+WHERE a.product IN $products
+RETURN a.name AS a, b.name AS b
+"""
+
+SUBGRAPH_REPLACED = """
+MATCH (a:Product)-[r:REPLACED_BY]->(b:Product)
+WHERE a.name IN $products
+RETURN a.name AS product, b.name AS replacement, r.note AS note, r.source AS source
+"""
+
+
+# --------------------------------------------------------------------------
+# Plans: persisted so an agent can execute them step by step
+# --------------------------------------------------------------------------
+
+SAVE_PLAN = """
+MATCH (s:Stack {name: $stack})
+OPTIONAL MATCH (s)<-[:FOR]-(old:Plan)-[:HAS_STEP]->(oldstep:Step)
+DETACH DELETE oldstep
+WITH DISTINCT s
+OPTIONAL MATCH (s)<-[:FOR]-(oldplan:Plan)
+DETACH DELETE oldplan
+WITH DISTINCT s
+CREATE (plan:Plan {name: $name, created: date($created), goal: $goal, until: date($until), steps: size($steps)})-[:FOR]->(s)
+WITH plan
+UNWIND $steps AS st
+CREATE (plan)-[:HAS_STEP {n: st.n}]->(step:Step {name: $name + '-' + toString(st.n), n: st.n,
+        action: st.action, summary: st.summary, why: st.why, status: 'todo', body: st.body})
+WITH step, st
+UNWIND st.moves AS mv
+MATCH (f:Release {name: mv.from}), (t:Release {name: mv.to})
+CREATE (step)-[:FROM]->(f)
+CREATE (step)-[:MOVES {from: mv.from}]->(t)
+"""
+
+LINK_STEP_REASONS = """
+UNWIND $links AS l
+MATCH (step:Step {name: l.step}), (r:Release {name: l.release})
+CREATE (step)-[:BECAUSE {reason: l.reason, source: l.source}]->(r)
+"""
+
+LINK_STEP_ORDER = """
+UNWIND $pairs AS pair
+MATCH (a:Step {name: pair.a}), (b:Step {name: pair.b})
+CREATE (a)-[:THEN]->(b)
+"""
+
+PLAN_STEPS = """
+MATCH (:Stack {name: $stack})<-[:FOR]-(plan:Plan)-[:HAS_STEP]->(step:Step)
+OPTIONAL MATCH (step)-[:FROM]->(f:Release)
+OPTIONAL MATCH (step)-[:MOVES]->(t:Release)
+WITH plan, step, collect(DISTINCT f.name) AS from_releases, collect(DISTINCT t.name) AS to_releases
+RETURN plan.name AS plan, plan.goal AS goal, step.n AS n, step.action AS action, step.summary AS summary,
+       step.why AS why, step.status AS status, from_releases, to_releases
+ORDER BY n
+"""
+
+MARK_STEP = """
+MATCH (:Stack {name: $stack})<-[:FOR]-(:Plan)-[:HAS_STEP]->(step:Step {n: $n})
+SET step.status = $status, step.updated = date($today)
+RETURN step.name AS step, step.summary AS summary, step.status AS status
+"""
+
+APPLY_STEP = """
+MATCH (s:Stack {name: $stack})<-[:FOR]-(:Plan)-[:HAS_STEP]->(step:Step {n: $n})-[mv:MOVES]->(t:Release)
+MATCH (s)-[u:USES]->(old:Release {name: mv.from})
+CREATE (s)-[:USES {provided_by: u.provided_by}]->(t)
+DELETE u
+RETURN old.name AS old, t.name AS new
+"""
