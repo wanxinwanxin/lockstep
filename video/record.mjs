@@ -98,7 +98,10 @@ await sleep(3800);
 // 2. The CLI: status and why
 mark("cli");
 await page.goto(`${base}/video/scenes/term.html`);
-await caption("Lockstep: a <em>Relate</em> graph of 291 releases and 2,348 compatibility edges, from public sources");
+const g = JSON.parse(fs.readFileSync(path.join(root, "web", "graph.json")));
+const nReleases = g.nodes.Release.length;
+const nCompat = Object.values(g.rels.COMPATIBLE_WITH).reduce((n, list) => n + list.length, 0);
+await caption(`Lockstep: a <em>Relate</em> graph of ${nReleases} releases and ${nCompat.toLocaleString("en-US")} compatibility edges, from public sources`);
 await page.evaluate(() => window.playCli(0));
 await sleep(3500);
 await page.evaluate(() => window.clearTerm());
