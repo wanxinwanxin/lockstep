@@ -195,11 +195,17 @@ class Planner:
         return len([p for p in unmet if p not in os_group]) + (1 if os_group else 0)
 
     def staleness(self, state: dict[str, str]) -> int:
+        """Tie-breaker: libraries and tools prefer their newest release; OS, runtimes,
+        databases and frameworks prefer the smallest jump from where the stack started."""
         total = 0
         for p, a in state.items():
             rs = self.sub.by_product.get(p, [])
-            if a in rs:
+            if a not in rs:
+                continue
+            if self.rel(a)["kind"] in ("library", "tool"):
                 total += len(rs) - 1 - rs.index(a)
+            elif p in self.start and self.start[p] in rs:
+                total += rs.index(a) - rs.index(self.start[p])
         return total
 
     # ------------------------------------------------------------------ tracks
@@ -276,6 +282,13 @@ class Planner:
                 picks.append(fitting[0])
         if later[-1] not in picks:
             picks.append(later[-1])
+        # The smallest jump that meets the goal date (matters for runtimes and databases)
+        for b in later:
+            eol = self.rel(b)["eol"]
+            if eol is None or eol > self.until:
+                if b not in picks:
+                    picks.append(b)
+                break
         return picks
 
     def _repair(self, state: dict[str, str], fixed: set[str], track: set[str]):
@@ -432,8 +445,7 @@ class Planner:
         return plan
 
     def _track_label(self, track: set[str]) -> str:
-        kinds = {self.sub.releases[self.start[p]]["kind"] for p in track if p in self.start}
-        if self.os_product in track:
+        if self.os_product in track or "python" in track:
             return "server"
         if "nodejs" in track:
             return "frontend build"
