@@ -52,7 +52,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: issue-tracker
     source: https://github.com/pandas-dev/pandas/issues/55519
-    spec: NumPy 1.20–1.26 (built against NumPy 1; pandas 2.2.2 is the first release for NumPy 2)
+    spec: NumPy 1.20–1.26 (built against NumPy 1; pandas 2.2.2 is the first release for NumPy 2.0)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/pandas/2.0.3/

@@ -6,32 +6,37 @@ lockstep: false
 n: 2
 name: django-on-docker-2020-plan-2
 status: todo
-summary: "Upgrade: psycopg2-binary 2.8.6 → 2.9.10"
+summary: "Upgrade: Django 3.0 → 3.1"
 track: server
 untested: false
 unverified: false
 why: |-
-  Must happen before step 8: psycopg2-binary 2.8.6 does not support Python 3.12 (declares Python 3.6–3.9; evidence: wheel). Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
+  Django 3.0 is past end of life (2021-04-06). Must happen before step 3: Django 3.0.14 does not support psycopg2-binary 2.9.10 (declares psycopg2-binary 2.7.4–2.8.6 (psycopg2 2.9 breaks Django's UTC check; Django 3.1 is the first release for psycopg2-binary 2.9); evidence: issue-tracker). Django's docs recommend upgrading one feature release at a time, so Django 3.1 is a stepping stone.
 BECAUSE:
-  - reason: psycopg2-binary 2.9.12 does not support Python 3.8
-    source: https://pypi.org/project/psycopg2-binary/2.9.12/
-    target: "[[Release/psycopg2-binary-2.9.12]]"
-  - reason: psycopg2-binary 2.8.6 does not support Python 3.12
-    source: https://pypi.org/project/psycopg2-binary/2.8.6/
-    target: "[[Release/python-3.12]]"
-FROM:
-  - "[[Release/psycopg2-binary-2.8.6]]"
-MOVES:
-  - from: psycopg2-binary-2.8.6
-    lockstep: false
+  - reason: end of life 2021-04-06
+    source: https://endoflife.date/django
+    target: "[[Release/django-3.0]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-3.1]]"
+  - reason: Django 3.0 does not support psycopg2-binary 2.9.10
+    source: https://code.djangoproject.com/ticket/32856
     target: "[[Release/psycopg2-binary-2.9.10]]"
+FROM:
+  - "[[Release/django-3.0]]"
+MOVES:
+  - from: django-3.0
+    lockstep: false
+    target: "[[Release/django-3.1]]"
 THEN:
   - "[[Step/django-on-docker-2020-plan-3]]"
 ---
 
 Why now:
-- Must happen before step 8: psycopg2-binary 2.8.6 does not support Python 3.12 (declares Python 3.6–3.9; evidence: wheel).
-- Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
+- Django 3.0 is past end of life (2021-04-06).
+- Must happen before step 3: Django 3.0.14 does not support psycopg2-binary 2.9.10 (declares psycopg2-binary 2.7.4–2.8.6 (psycopg2 2.9 breaks Django's UTC check; Django 3.1 is the first release for psycopg2-binary 2.9); evidence: issue-tracker).
+- Django's docs recommend upgrading one feature release at a time, so Django 3.1 is a stepping stone.
 
 Declared compatible:
-- psycopg2-binary 2.9.10 supports Python 3.8 (wheel).
+- Django 3.1.14 supports PostgreSQL 12 (django-docs).
+- Django 3.1.14 supports Python 3.8 (classifier).

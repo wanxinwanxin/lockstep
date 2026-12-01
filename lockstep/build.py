@@ -329,8 +329,8 @@ def build_graph_data() -> GraphData:
                 elif evidence:
                     _add_requires(g, a, other, f"{index[other]['title']} {_range_text(ok_cycles)} ({spec_text})", evidence, src)
 
-    # Curated ABI breaks that metadata doesn't declare (NumPy 2): older release lines of the dependants get
-    # NumPy 1 only. Lines whose own metadata already caps numpy<2 keep that evidence.
+    # Curated breaks that metadata doesn't declare (NumPy 2's ABI; psycopg2 2.9 with Django < 3.1): older release
+    # lines of the dependants get the older releases only. Lines whose own metadata already caps it keep that evidence.
     curated = {}
     for path in sorted(CURATED_DIR.glob("*.yml")):
         doc = yaml.safe_load(path.read_text())
@@ -359,8 +359,9 @@ def build_graph_data() -> GraphData:
                 ok_cycles = sorted({g.releases[e["to"]]["cycle"] for e in g.compat
                                     if e["from"] == a["name"] and e["to"] in old_names}, key=_v)
                 g.requires = [r for r in g.requires if not (r["from"] == a["name"] and r["to"] == target)]
-                _add_requires(g, a, target, f"{g.products[target]['title']} {_range_text(ok_cycles)} (built against "
-                              f"NumPy 1; {g.products[pkg]['title']} {first['version']} is the first release for NumPy 2)",
+                title = g.products[target]["title"]
+                _add_requires(g, a, target, f"{title} {_range_text(ok_cycles)} ({cur['reason']}; {g.products[pkg]['title']} "
+                              f"{first['version']} is the first release for {title} {cur['breaks_at']})",
                               cur["evidence"], first.get("source") or cur["source"])
 
     # Breaking releases (data/curated/breaking.yml): the first release at or after each listed version

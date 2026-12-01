@@ -59,7 +59,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: issue-tracker
     source: https://github.com/matplotlib/matplotlib/issues/26778
-    spec: NumPy 1.16–1.26 (built against NumPy 1; Matplotlib 3.8.4 is the first release for NumPy 2)
+    spec: NumPy 1.16–1.26 (built against NumPy 1; Matplotlib 3.8.4 is the first release for NumPy 2.0)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/matplotlib/3.4.3/

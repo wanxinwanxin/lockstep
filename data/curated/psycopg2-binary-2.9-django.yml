@@ -1,0 +1,12 @@
+# psycopg2 2.9 passes timezone offsets as timedelta, not minutes, so Django 2.2 and 3.0 fail on their first
+# query: "AssertionError: database connection isn't set to UTC". Django closed it as wontfix and documented
+# "psycopg2 < 2.9 is required" for 2.2 (3.0 was already past end of life); Django 3.1 and later work.
+# Neither package declares this. Found by Lockstep's CI proof (proof/, the plan-proof workflow), which
+# deployed django-on-docker's plan step by step on PostgreSQL.
+product: psycopg2-binary
+source: https://code.djangoproject.com/ticket/32856
+evidence: issue-tracker
+breaks_at: "2.9"
+reason: psycopg2 2.9 breaks Django's UTC check
+first_supporting:
+  django: {version: "3.1", source: "https://code.djangoproject.com/ticket/32856"}

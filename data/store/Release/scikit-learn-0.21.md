@@ -107,7 +107,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: issue-tracker
     source: https://github.com/scikit-learn/scikit-learn/issues/27075
-    spec: NumPy 1.16–1.26 (built against NumPy 1; scikit-learn 1.4.2 is the first release for NumPy 2)
+    spec: NumPy 1.16–1.26 (built against NumPy 1; scikit-learn 1.4.2 is the first release for NumPy 2.0)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/scikit-learn/0.21.3/

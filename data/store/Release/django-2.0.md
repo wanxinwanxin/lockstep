@@ -95,6 +95,27 @@ COMPATIBLE_WITH:
   - evidence: django-docs
     source: https://docs.djangoproject.com/en/2.0/ref/databases/#postgresql-notes
     target: "[[Release/postgresql-9.6]]"
+  - evidence: issue-tracker
+    source: https://code.djangoproject.com/ticket/32856
+    target: "[[Release/psycopg2-2.7.4]]"
+  - evidence: issue-tracker
+    source: https://code.djangoproject.com/ticket/32856
+    target: "[[Release/psycopg2-2.7.7]]"
+  - evidence: issue-tracker
+    source: https://code.djangoproject.com/ticket/32856
+    target: "[[Release/psycopg2-2.8]]"
+  - evidence: issue-tracker
+    source: https://code.djangoproject.com/ticket/32856
+    target: "[[Release/psycopg2-binary-2.7.4]]"
+  - evidence: issue-tracker
+    source: https://code.djangoproject.com/ticket/32856
+    target: "[[Release/psycopg2-binary-2.7.7]]"
+  - evidence: issue-tracker
+    source: https://code.djangoproject.com/ticket/32856
+    target: "[[Release/psycopg2-binary-2.8.4]]"
+  - evidence: issue-tracker
+    source: https://code.djangoproject.com/ticket/32856
+    target: "[[Release/psycopg2-binary-2.8.6]]"
   - evidence: classifier
     source: https://pypi.org/project/django/2.0.13/
     target: "[[Release/python-3.6]]"
@@ -114,6 +135,14 @@ REQUIRES:
     source: https://docs.djangoproject.com/en/2.0/ref/databases/#postgresql-notes
     spec: PostgreSQL 9.3 and higher
     target: "[[Product/postgresql]]"
+  - evidence: issue-tracker
+    source: https://code.djangoproject.com/ticket/32856
+    spec: psycopg2 (source build) 2.7.4–2.8 (psycopg2 2.9 breaks Django's UTC check; Django 3.1 is the first release for psycopg2 (source build) 2.9)
+    target: "[[Product/psycopg2]]"
+  - evidence: issue-tracker
+    source: https://code.djangoproject.com/ticket/32856
+    spec: psycopg2-binary 2.7.4–2.8.6 (psycopg2 2.9 breaks Django's UTC check; Django 3.1 is the first release for psycopg2-binary 2.9)
+    target: "[[Product/psycopg2-binary]]"
   - evidence: classifier
     source: https://pypi.org/project/django/2.0.13/
     spec: Python 3.6–3.7

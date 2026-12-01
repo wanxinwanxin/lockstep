@@ -242,6 +242,14 @@ def test_version_outside_the_graph_is_never_dropped(tmp_path, scratch_store):
     assert st2.components["fastapi"].cycle == "0.60" and not st2.unknown
 
 
+def test_psycopg2_29_waits_for_django_31(store):
+    """Found by the CI proof (plan-proof workflow): Django 3.0 + psycopg2 2.9 fails on PostgreSQL with
+    "database connection isn't set to UTC" (Django ticket #32856). Django moves to 3.1 first."""
+    plan = api.plan("django-on-docker-2020", UNTIL, store=store)
+    moves = [m["to"] for s in plan["steps"] for m in s["moves"]]
+    assert moves.index("django-3.1") < moves.index("psycopg2-binary-2.9.10")
+
+
 def test_store_option_after_subcommand(tmp_path, scratch_store):
     out = subprocess.run([sys.executable, "-m", "lockstep.cli", "stacks", "--store", str(scratch_store)],
                          capture_output=True, text=True)
