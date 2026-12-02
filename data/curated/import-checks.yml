@@ -1,0 +1,1012 @@
+# Written by scripts/import_matrix.py: pairs of release lines the graph allowed together that fail to
+# import, each found by installing in a throwaway venv (uv) and confirmed in the provider's wheels
+# (the name or module is gone). The build turns each into a FAILS_WITH edge.
+facts:
+- from: flask-2.0
+  to: werkzeug-3.0
+  error: 'ImportError: cannot import name ''url_quote'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_quote
+  seen: flask-2.0 + werkzeug-3.0
+  traceback: "mport-matrix-h1clukzv/venv-flask-2.0 + werkzeug-3.0/lib/python3.9/site-packages/flask/cli.py\", line 18, in\
+    \ <module>\n    from .helpers import get_debug_flag\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-2.0 + werkzeug-3.0/lib/python3.9/site-packages/flask/helpers.py\"\
+    , line 16, in <module>\n    from werkzeug.urls import url_quote\nImportError: cannot import name 'url_quote' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-h1clukzv/venv-flask-2.0 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-2.0
+  to: werkzeug-3.1
+  error: 'ImportError: cannot import name ''url_quote'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_quote
+  seen: flask-2.0 + werkzeug-3.0
+  traceback: "mport-matrix-h1clukzv/venv-flask-2.0 + werkzeug-3.0/lib/python3.9/site-packages/flask/cli.py\", line 18, in\
+    \ <module>\n    from .helpers import get_debug_flag\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-2.0 + werkzeug-3.0/lib/python3.9/site-packages/flask/helpers.py\"\
+    , line 16, in <module>\n    from werkzeug.urls import url_quote\nImportError: cannot import name 'url_quote' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-h1clukzv/venv-flask-2.0 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-2.1
+  to: werkzeug-3.0
+  error: 'ImportError: cannot import name ''url_quote'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_quote
+  seen: flask-2.1 + werkzeug-3.0
+  traceback: "mport-matrix-h1clukzv/venv-flask-2.1 + werkzeug-3.0/lib/python3.9/site-packages/flask/cli.py\", line 17, in\
+    \ <module>\n    from .helpers import get_debug_flag\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-2.1 + werkzeug-3.0/lib/python3.9/site-packages/flask/helpers.py\"\
+    , line 14, in <module>\n    from werkzeug.urls import url_quote\nImportError: cannot import name 'url_quote' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-h1clukzv/venv-flask-2.1 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-2.1
+  to: werkzeug-3.1
+  error: 'ImportError: cannot import name ''url_quote'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_quote
+  seen: flask-2.1 + werkzeug-3.0
+  traceback: "mport-matrix-h1clukzv/venv-flask-2.1 + werkzeug-3.0/lib/python3.9/site-packages/flask/cli.py\", line 17, in\
+    \ <module>\n    from .helpers import get_debug_flag\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-2.1 + werkzeug-3.0/lib/python3.9/site-packages/flask/helpers.py\"\
+    , line 14, in <module>\n    from werkzeug.urls import url_quote\nImportError: cannot import name 'url_quote' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-h1clukzv/venv-flask-2.1 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-babel-2.0
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''locked_cached_property'' from ''flask.helpers'''
+  missing: flask.helpers.locked_cached_property
+  seen: flask-babel-2.0 + flask-3.0 + werkzeug-3.0
+  traceback: "_module\n  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-babel-2.0\
+    \ + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_babel/__init__.py\", line 17, in <module>\n    from flask.helpers\
+    \ import locked_cached_property\nImportError: cannot import name 'locked_cached_property' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-babel-2.0\
+    \ + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-babel-2.0
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''locked_cached_property'' from ''flask.helpers'''
+  missing: flask.helpers.locked_cached_property
+  seen: flask-babel-2.0 + flask-3.0 + werkzeug-3.0
+  traceback: "_module\n  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-babel-2.0\
+    \ + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_babel/__init__.py\", line 17, in <module>\n    from flask.helpers\
+    \ import locked_cached_property\nImportError: cannot import name 'locked_cached_property' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-babel-2.0\
+    \ + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-babel-3.1
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''locked_cached_property'' from ''flask.helpers'''
+  missing: flask.helpers.locked_cached_property
+  seen: flask-babel-3.1 + flask-3.0 + werkzeug-3.0
+  traceback: "_module\n  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-babel-3.1\
+    \ + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_babel/__init__.py\", line 19, in <module>\n    from flask.helpers\
+    \ import locked_cached_property\nImportError: cannot import name 'locked_cached_property' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-babel-3.1\
+    \ + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-babel-3.1
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''locked_cached_property'' from ''flask.helpers'''
+  missing: flask.helpers.locked_cached_property
+  seen: flask-babel-3.1 + flask-3.0 + werkzeug-3.0
+  traceback: "_module\n  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-babel-3.1\
+    \ + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_babel/__init__.py\", line 19, in <module>\n    from flask.helpers\
+    \ import locked_cached_property\nImportError: cannot import name 'locked_cached_property' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-babel-3.1\
+    \ + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-login-0.5
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-login-0.5 + flask-2.2 + werkzeug-3.0
+  traceback: "y\", line 24, in <module>\n    from .utils import (login_url as make_login_url, _create_identifier,\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-login-0.5 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_login/utils.py\"\
+    , line 13, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-login-0.5 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-login-0.5
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-login-0.5 + flask-2.2 + werkzeug-3.0
+  traceback: "y\", line 24, in <module>\n    from .utils import (login_url as make_login_url, _create_identifier,\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-login-0.5 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_login/utils.py\"\
+    , line 13, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-login-0.5 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-login-0.5
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-login-0.5 + flask-2.2 + werkzeug-3.0
+  traceback: "y\", line 24, in <module>\n    from .utils import (login_url as make_login_url, _create_identifier,\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-login-0.5 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_login/utils.py\"\
+    , line 13, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-login-0.5 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-login-0.5
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-login-0.5 + flask-2.2 + werkzeug-3.0
+  traceback: "y\", line 24, in <module>\n    from .utils import (login_url as make_login_url, _create_identifier,\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-login-0.5 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_login/utils.py\"\
+    , line 13, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-login-0.5 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.2
+  to: flask-2.0
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.2 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 19, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.2
+  to: flask-2.1
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.2 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 19, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.2
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.2 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 19, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.2
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.2 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 19, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.2
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.2 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 19, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.2
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.2 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 19, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.2\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.3
+  to: flask-2.0
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.3 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 20, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.3
+  to: flask-2.1
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.3 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 20, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.3
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.3 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 20, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.3
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.3 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 20, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.3
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.3 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 20, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.3
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''_endpoint_from_view_func'' from ''flask.helpers'''
+  missing: flask.helpers._endpoint_from_view_func
+  seen: flask-restx-0.3 + flask-2.0 + werkzeug-2.0
+  traceback: "packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask_restx/api.py\", line 20, in <module>\n    from flask.helpers\
+    \ import _endpoint_from_view_func\nImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.3\
+    \ + flask-2.0 + werkzeug-2.0/lib/python3.9/site-packages/flask/helpers.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.5
+  to: flask-1.0
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-0.5 + flask-3.0 + werkzeug-3.0
+  traceback: "ap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 23, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.5
+  to: flask-1.1
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-0.5 + flask-3.0 + werkzeug-3.0
+  traceback: "ap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 23, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.5
+  to: flask-3.0
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-0.5 + flask-3.0 + werkzeug-3.0
+  traceback: "ap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 23, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.5
+  to: flask-3.1
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-0.5 + flask-3.0 + werkzeug-3.0
+  traceback: "ap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 5, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 23, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.5
+  to: werkzeug-2.2
+  error: 'ImportError: cannot import name ''parse_rule'' from ''werkzeug.routing'''
+  missing: werkzeug.routing.parse_rule
+  seen: flask-restx-0.5 + flask-2.2 + werkzeug-3.0
+  traceback: "n3.9/site-packages/flask_restx/api.py\", line 50, in <module>\n    from .swagger import Swagger\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/swagger.py\", line 18, in <module>\n    from werkzeug.routing\
+    \ import parse_rule\nImportError: cannot import name 'parse_rule' from 'werkzeug.routing' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/routing/__init__.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.5
+  to: werkzeug-2.3
+  error: 'ImportError: cannot import name ''parse_rule'' from ''werkzeug.routing'''
+  missing: werkzeug.routing.parse_rule
+  seen: flask-restx-0.5 + flask-2.2 + werkzeug-3.0
+  traceback: "n3.9/site-packages/flask_restx/api.py\", line 50, in <module>\n    from .swagger import Swagger\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/swagger.py\", line 18, in <module>\n    from werkzeug.routing\
+    \ import parse_rule\nImportError: cannot import name 'parse_rule' from 'werkzeug.routing' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/routing/__init__.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.5
+  to: werkzeug-3.0
+  error: 'ImportError: cannot import name ''parse_rule'' from ''werkzeug.routing'''
+  missing: werkzeug.routing.parse_rule
+  seen: flask-restx-0.5 + flask-2.2 + werkzeug-3.0
+  traceback: "n3.9/site-packages/flask_restx/api.py\", line 50, in <module>\n    from .swagger import Swagger\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/swagger.py\", line 18, in <module>\n    from werkzeug.routing\
+    \ import parse_rule\nImportError: cannot import name 'parse_rule' from 'werkzeug.routing' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/routing/__init__.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-0.5
+  to: werkzeug-3.1
+  error: 'ImportError: cannot import name ''parse_rule'' from ''werkzeug.routing'''
+  missing: werkzeug.routing.parse_rule
+  seen: flask-restx-0.5 + flask-2.2 + werkzeug-3.0
+  traceback: "n3.9/site-packages/flask_restx/api.py\", line 50, in <module>\n    from .swagger import Swagger\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/swagger.py\", line 18, in <module>\n    from werkzeug.routing\
+    \ import parse_rule\nImportError: cannot import name 'parse_rule' from 'werkzeug.routing' (/tmp/import-matrix-h1clukzv/venv-flask-restx-0.5\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/routing/__init__.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.0.1
+  to: flask-1.0
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.0.1 + flask-3.0 + werkzeug-3.0
+  traceback: ", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.1 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.1 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.0.1
+  to: flask-1.1
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.0.1 + flask-3.0 + werkzeug-3.0
+  traceback: ", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.1 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.1 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.0.1
+  to: flask-3.0
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.0.1 + flask-3.0 + werkzeug-3.0
+  traceback: ", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.1 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.1 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.0.1
+  to: flask-3.1
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.0.1 + flask-3.0 + werkzeug-3.0
+  traceback: ", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.1 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.1 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.0.6
+  to: flask-1.0
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.0.6 + flask-3.0 + werkzeug-3.0
+  traceback: ", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.6 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.6 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.0.6
+  to: flask-1.1
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.0.6 + flask-3.0 + werkzeug-3.0
+  traceback: ", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.6 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.6 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.0.6
+  to: flask-3.0
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.0.6 + flask-3.0 + werkzeug-3.0
+  traceback: ", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.6 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.6 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.0.6
+  to: flask-3.1
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.0.6 + flask-3.0 + werkzeug-3.0
+  traceback: ", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.6 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.0.6 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.1
+  to: flask-1.0
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.1 + flask-3.0 + werkzeug-3.0
+  traceback: "ap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.1 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.1 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.1
+  to: flask-1.1
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.1 + flask-3.0 + werkzeug-3.0
+  traceback: "ap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.1 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.1 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.1
+  to: flask-3.0
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.1 + flask-3.0 + werkzeug-3.0
+  traceback: "ap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.1 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.1 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-restx-1.1
+  to: flask-3.1
+  error: 'ModuleNotFoundError: No module named ''flask.scaffold'''
+  missing: flask.scaffold
+  seen: flask-restx-1.1 + flask-3.0 + werkzeug-3.0
+  traceback: "ap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.1 + flask-3.0\
+    \ + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/__init__.py\", line 2, in <module>\n    from .api import Api\
+    \  # noqa\n  File \"/tmp/import-matrix-h1clukzv/venv-flask-restx-1.1 + flask-3.0 + werkzeug-3.0/lib/python3.9/site-packages/flask_restx/api.py\"\
+    , line 20, in <module>\n    from flask.scaffold import _endpoint_from_view_func\nModuleNotFoundError: No module named\
+    \ 'flask.scaffold'\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.0
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-socketio-3.0 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.0\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 21, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.0
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-socketio-3.0 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.0\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 21, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.0
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-socketio-3.0 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.0\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 21, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.0
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-socketio-3.0 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.0\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 21, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.1
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-socketio-3.1 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.1\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 21, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.1
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-socketio-3.1 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.1\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 21, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.1
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-socketio-3.1 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.1\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 21, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.1
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-socketio-3.1 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.1\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 21, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.2
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-socketio-3.2 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.2\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 22, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.2
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-socketio-3.2 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.2\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 22, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.2
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-socketio-3.2 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.2\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 22, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-3.2
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-socketio-3.2 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.2\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 22, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-3.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.0
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-socketio-4.0 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.0\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 22, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.0
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-socketio-4.0 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.0\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 22, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.0
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-socketio-4.0 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.0\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 22, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.0
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-socketio-4.0 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.0\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 22, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.1
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-socketio-4.1 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.1\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.1
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-socketio-4.1 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.1\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.1
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-socketio-4.1 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.1\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.1
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-socketio-4.1 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.1\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.2
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-socketio-4.2 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.2\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.2
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-socketio-4.2 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.2\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.2
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-socketio-4.2 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.2\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.2
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-socketio-4.2 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.2\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.3
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-socketio-4.3 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.3\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.3
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-socketio-4.3 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.3\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.3
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-socketio-4.3 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.3\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-socketio-4.3
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''run_with_reloader'' from ''werkzeug.serving'''
+  missing: werkzeug.serving.run_with_reloader
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-socketio-4.3 + flask-2.2 + werkzeug-3.0
+  traceback: "  File \"<frozen importlib._bootstrap>\", line 228, in _call_with_frames_removed\n  File \"/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.3\
+    \ + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_socketio/__init__.py\", line 24, in <module>\n    from\
+    \ werkzeug.serving import run_with_reloader\nImportError: cannot import name 'run_with_reloader' from 'werkzeug.serving'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-socketio-4.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/serving.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.14.2
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0
+  traceback: "ckages/flask_wtf/__init__.py\", line 15, in <module>\n    from .csrf import CSRFProtect, CsrfProtect\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/csrf.py\"\
+    , line 10, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.14.2
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0
+  traceback: "ckages/flask_wtf/__init__.py\", line 15, in <module>\n    from .csrf import CSRFProtect, CsrfProtect\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/csrf.py\"\
+    , line 10, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.14.2
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0
+  traceback: "ckages/flask_wtf/__init__.py\", line 15, in <module>\n    from .csrf import CSRFProtect, CsrfProtect\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/csrf.py\"\
+    , line 10, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.14.2
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0
+  traceback: "ckages/flask_wtf/__init__.py\", line 15, in <module>\n    from .csrf import CSRFProtect, CsrfProtect\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/csrf.py\"\
+    , line 10, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.2 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.14.3
+  to: flask-2.2
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-2.2 allows lacks it (from 2.2.3 on)
+  seen: flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0
+  traceback: "ackages/flask_wtf/__init__.py\", line 3, in <module>\n    from .csrf import CSRFProtect, CsrfProtect\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/csrf.py\"\
+    , line 10, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.14.3
+  to: flask-2.3
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-2.3 allows lacks it (from 2.3.8 on)
+  seen: flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0
+  traceback: "ackages/flask_wtf/__init__.py\", line 3, in <module>\n    from .csrf import CSRFProtect, CsrfProtect\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/csrf.py\"\
+    , line 10, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.14.3
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0
+  traceback: "ackages/flask_wtf/__init__.py\", line 3, in <module>\n    from .csrf import CSRFProtect, CsrfProtect\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/csrf.py\"\
+    , line 10, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.14.3
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''safe_str_cmp'' from ''werkzeug.security'''
+  missing: werkzeug.security.safe_str_cmp
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0
+  traceback: "ackages/flask_wtf/__init__.py\", line 3, in <module>\n    from .csrf import CSRFProtect, CsrfProtect\n  File\
+    \ \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/csrf.py\"\
+    , line 10, in <module>\n    from werkzeug.security import safe_str_cmp\nImportError: cannot import name 'safe_str_cmp'\
+    \ from 'werkzeug.security' (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.14.3 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/security.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.15
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''url_encode'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_encode
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-wtf-0.15 + flask-2.2 + werkzeug-3.0
+  traceback: "/lib/python3.9/site-packages/flask_wtf/recaptcha/fields.py\", line 3, in <module>\n    from . import widgets\n\
+    \  File \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.15 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/recaptcha/widgets.py\"\
+    , line 2, in <module>\n    from werkzeug.urls import url_encode\nImportError: cannot import name 'url_encode' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.15 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-0.15
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''url_encode'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_encode
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-wtf-0.15 + flask-2.2 + werkzeug-3.0
+  traceback: "/lib/python3.9/site-packages/flask_wtf/recaptcha/fields.py\", line 3, in <module>\n    from . import widgets\n\
+    \  File \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.15 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/recaptcha/widgets.py\"\
+    , line 2, in <module>\n    from werkzeug.urls import url_encode\nImportError: cannot import name 'url_encode' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-wtf-0.15 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-1.0
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''url_encode'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_encode
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-wtf-1.0 + flask-2.2 + werkzeug-3.0
+  traceback: ".0/lib/python3.9/site-packages/flask_wtf/recaptcha/fields.py\", line 3, in <module>\n    from . import widgets\n\
+    \  File \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-1.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/recaptcha/widgets.py\"\
+    , line 4, in <module>\n    from werkzeug.urls import url_encode\nImportError: cannot import name 'url_encode' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-wtf-1.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-1.0
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''url_encode'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_encode
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-wtf-1.0 + flask-2.2 + werkzeug-3.0
+  traceback: ".0/lib/python3.9/site-packages/flask_wtf/recaptcha/fields.py\", line 3, in <module>\n    from . import widgets\n\
+    \  File \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-1.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/recaptcha/widgets.py\"\
+    , line 4, in <module>\n    from werkzeug.urls import url_encode\nImportError: cannot import name 'url_encode' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-wtf-1.0 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-1.1.1
+  to: flask-3.0
+  error: 'ImportError: cannot import name ''url_encode'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_encode
+  why: every Werkzeug flask-3.0 allows lacks it (from 3.0.6 on)
+  seen: flask-wtf-1.1.1 + flask-2.2 + werkzeug-3.0
+  traceback: "ib/python3.9/site-packages/flask_wtf/recaptcha/fields.py\", line 3, in <module>\n    from . import widgets\n\
+    \  File \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-1.1.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/recaptcha/widgets.py\"\
+    , line 3, in <module>\n    from werkzeug.urls import url_encode\nImportError: cannot import name 'url_encode' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-wtf-1.1.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
+- from: flask-wtf-1.1.1
+  to: flask-3.1
+  error: 'ImportError: cannot import name ''url_encode'' from ''werkzeug.urls'''
+  missing: werkzeug.urls.url_encode
+  why: every Werkzeug flask-3.1 allows lacks it (from 3.1.9 on)
+  seen: flask-wtf-1.1.1 + flask-2.2 + werkzeug-3.0
+  traceback: "ib/python3.9/site-packages/flask_wtf/recaptcha/fields.py\", line 3, in <module>\n    from . import widgets\n\
+    \  File \"/tmp/import-matrix-i4niqia4/venv-flask-wtf-1.1.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/flask_wtf/recaptcha/widgets.py\"\
+    , line 3, in <module>\n    from werkzeug.urls import url_encode\nImportError: cannot import name 'url_encode' from 'werkzeug.urls'\
+    \ (/tmp/import-matrix-i4niqia4/venv-flask-wtf-1.1.1 + flask-2.2 + werkzeug-3.0/lib/python3.9/site-packages/werkzeug/urls.py)\n"
+  python: '3.9'
+  checked: '2026-12-02'
