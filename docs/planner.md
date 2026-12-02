@@ -85,6 +85,15 @@ django-5.2 on stack priya-shop: blocked
   ✗ djangorestframework-3.12 declares Django 2.2, 3.0, 3.1  [classifier]
 ```
 
+### Time budget
+
+A plan gets 30 s (`lockstep plan --budget SECONDS`; MCP `budget`), the set-aside fallback below included. Inside it the
+exact search hands over to the faster one after 4 s once past 8,000 states, and after 12 s in any case; each faster
+attempt gets 5 s; after strict searches that ran out of budget the relaxed exact search is skipped; and 6 s are kept back
+so the last-resort search always runs. Past the budget, `lockstep plan` returns the best plan found so far, says which
+part was cut short, and gives the command for a longer search (wger 2.0: the last-resort plan in 30 s, the set-aside
+plan with `--budget 180`). The CI-proven example plans finish long before any of these limits and are unchanged.
+
 ### When a plan struggles
 
 The exact search hands over to a faster weighted one when it runs out of budget, and says so. On a big Django app the
