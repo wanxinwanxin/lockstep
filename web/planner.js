@@ -896,8 +896,7 @@ export class Planner {
             [chain, n] = this.searchTrack(state, track, nStates, weight, work);
             explored += n;
             if (chain) { approximate = approximate || weight !== 1.0; break; }
-            if (weight === 1.0 && this.tooSlow) this.fastSlices = 2;
-            else if (weight !== 1.0) this.fastSlices = 1; // the doubled slice is for that one search only
+            if (weight === 1.0 && this.tooSlow) this.fastSlices = 2; // for the greedier searches that follow
           }
           this.fastSlices = 1;
           if (chain) { openRelaxed = openRelaxed || (allowedOptions[i] === null && allowedOptions.length > 1); break; }

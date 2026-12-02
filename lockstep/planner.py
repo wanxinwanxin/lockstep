@@ -1084,9 +1084,9 @@ class Planner:
                             approximate = approximate or weight != 1.0
                             break
                         if weight == 1.0 and self.too_slow:
-                            self.fast_slices = 2  # knboard: 350 states/s; the greedier search needs about 6,000
-                        elif weight != 1.0:
-                            self.fast_slices = 1  # the doubled slice is for that one search only
+                            # knboard: 350 states/s; the greedier searches need about 6,000 (bakerydemo's cold scan:
+                            # the untargeted one finds its plan only with the doubled slice too)
+                            self.fast_slices = 2
                     self.fast_slices = 1
                     if chain is not None:
                         open_relaxed = open_relaxed or (allowed is None and len(allowed_options) > 1)
