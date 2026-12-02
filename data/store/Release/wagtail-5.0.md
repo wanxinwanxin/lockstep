@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...)
+breaking_source: https://docs.wagtail.org/en/stable/releases/5.0.html#removal-of-deprecated-features
 cycle: "5.0"
 eol:
   __type: date
@@ -66,4 +68,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 5.0, latest patch 5.0.5, released 2023-05-02, end of life 2023-11-01.
+Wagtail 5.0, latest patch 5.0.5, released 2023-05-02, end of life 2023-11-01. Breaking release: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...) (https://docs.wagtail.org/en/stable/releases/5.0.html#removal-of-deprecated-features).

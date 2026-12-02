@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext()
+breaking_source: https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0
 cycle: "4.0"
 eol:
   __type: date
@@ -212,4 +214,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django 4.0, latest patch 4.0.10, released 2021-12-07, end of life 2023-04-01.
+Django 4.0, latest patch 4.0.10, released 2021-12-07, end of life 2023-04-01. Breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext() (https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0).

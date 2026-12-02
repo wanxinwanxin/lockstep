@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Wagtail 6.0 removed the ModelAdmin app (now the separate wagtail-modeladmin package)
+breaking_source: https://docs.wagtail.org/en/stable/releases/6.0.html#removal-of-modeladmin-app
 cycle: "6.0"
 eol:
   __type: date
@@ -66,4 +68,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Wagtail 6.0, latest patch 6.0.6, released 2024-02-07, end of life 2024-08-01.
+Wagtail 6.0, latest patch 6.0.6, released 2024-02-07, end of life 2024-08-01. Breaking release: Wagtail 6.0 removed the ModelAdmin app (now the separate wagtail-modeladmin package) (https://docs.wagtail.org/en/stable/releases/6.0.html#removal-of-modeladmin-app).

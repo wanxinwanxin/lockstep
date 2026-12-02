@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True
+breaking_source: https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0
 cycle: "5.0"
 eol:
   __type: date
@@ -194,4 +196,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django 5.0, latest patch 5.0.14, released 2023-12-04, end of life 2025-04-02.
+Django 5.0, latest patch 5.0.14, released 2023-12-04, end of life 2025-04-02. Breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True (https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0).

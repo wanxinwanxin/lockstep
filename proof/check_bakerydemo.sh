@@ -15,9 +15,10 @@ else
   psql_db app
   (cd "$APP" && export DJANGO_SETTINGS_MODULE=bakerydemo.settings.production DJANGO_SECRET_KEY=ci-only \
      DATABASE_URL="postgres://hello:hello@$PGHOST:5432/app" CACHE_URL=locmem://
-   o=$($py manage.py check 2>&1) || { echo "check: $(echo "$o" | grep -m1 -E 'Error|error' )"; exit 1; }
-   o=$($py manage.py migrate --noinput 2>&1) || { echo "migrate: $(echo "$o" | grep -m1 -E 'Error|error')"; exit 1; }
-   o=$($py manage.py collectstatic --noinput 2>&1) || { echo "collectstatic: $(echo "$o" | grep -m1 -E 'Error|error')"; exit 1; }
+   # on failure, keep the exception line (the last line of the traceback)
+   o=$($py manage.py check 2>&1) || { echo "check: $(echo "$o" | grep -v '^\s*$' | tail -1)"; exit 1; }
+   o=$($py manage.py migrate --noinput 2>&1) || { echo "migrate: $(echo "$o" | grep -v '^\s*$' | tail -1)"; exit 1; }
+   o=$($py manage.py collectstatic --noinput 2>&1) || { echo "collectstatic: $(echo "$o" | grep -v '^\s*$' | tail -1)"; exit 1; }
    o=$(get_pages /admin/login/) || { echo "GET /admin/login/: $o"; exit 1; }) > /tmp/app.log 2>&1
   if [ $? -eq 0 ]; then APP_OUTCOME=pass; APP_DETAIL="checks, migrations and the admin login page run unchanged"
   else APP_DETAIL="$(tail -2 /tmp/app.log)"; fi

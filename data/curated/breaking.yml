@@ -2,8 +2,9 @@
 # change. Packages still *declare* compatibility across these, so the graph alone would call such a step safe.
 # The planner never does: a step that crosses one is flagged BREAKING with the migration notes below, and costs
 # more, so the planner crosses one only when the goal needs it.
-# (Django and Wagtail feature releases also remove deprecated APIs; their documented one-release-at-a-time
-# upgrade path already covers that. Wagtail 3.0's module renames are listed because they break every import.)
+# Django and Wagtail feature releases remove deprecated APIs too, and both go one release at a time. The ones listed
+# here remove what old app code is most likely to use: the plan proof (proof/) found bakerydemo's 2021 code break at
+# exactly Django 4.0 (url()), Wagtail 5.0 (wagtail.core) and Wagtail 6.0 (ModelAdmin).
 breaking:
   - {product: numpy, at: "2.0", source: "https://numpy.org/doc/stable/numpy_2_0_migration_guide.html",
      note: "NumPy 2.0 removed long-deprecated names (np.float_, np.NaN, np.Inf, ...) and changed its C ABI"}
@@ -21,8 +22,16 @@ breaking:
      note: "Flask 3.0 removed the code deprecated in 2.x"}
   - {product: channels, at: "4.0", source: "https://channels.readthedocs.io/en/latest/releases/4.0.0.html",
      note: "Channels 4 no longer bundles the Daphne server, which moves to its own app"}
+  - {product: django, at: "4.0", source: "https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0",
+     note: "Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext()"}
+  - {product: django, at: "5.0", source: "https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0",
+     note: "Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True"}
   - {product: wagtail, at: "3.0", source: "https://docs.wagtail.org/en/stable/releases/3.0.html",
      note: "Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change"}
+  - {product: wagtail, at: "5.0", source: "https://docs.wagtail.org/en/stable/releases/5.0.html#removal-of-deprecated-features",
+     note: "Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...)"}
+  - {product: wagtail, at: "6.0", source: "https://docs.wagtail.org/en/stable/releases/6.0.html#removal-of-modeladmin-app",
+     note: "Wagtail 6.0 removed the ModelAdmin app (now the separate wagtail-modeladmin package)"}
   - {product: python, at: "3.12", source: "https://docs.python.org/3/whatsnew/3.12.html",
      note: "Python 3.12 removed distutils, imp, asynchat and asyncore"}
   - {product: express, at: "5", source: "https://expressjs.com/en/guide/migrating-5.html",
