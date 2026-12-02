@@ -41,6 +41,15 @@ async function loadGraphIntoRelate(setStatus) {
 
 // ------------------------------------------------------------------ status
 
+const SHIP_COMPONENT = new Map();  // "os release|release" -> main | universe
+function shipComponent(osRel, rel) {
+  const k = osRel + "|" + rel;
+  if (!SHIP_COMPONENT.has(k)) {
+    const r = rows(`MATCH (:Release {name: $o})-[s:SHIPS]->(:Release {name: $r}) RETURN s.component AS c`, { o: osRel, r: rel });
+    SHIP_COMPONENT.set(k, r.length ? r[0].c : null);
+  }
+  return SHIP_COMPONENT.get(k);
+}
 function effEol(state, product) {
   const r = R.get(state[product]);
   if (!r || !r.eol) return null;
@@ -48,7 +57,8 @@ function effEol(state, product) {
   if (view.provided[product] === "os") {
     const os = Object.keys(state).find((p) => OS.has(p));
     const o = os && R.get(state[os]);
-    if (o && o.eol && o.eol > eol) eol = o.eol;
+    // universe is community-maintained: the OS's support period doesn't extend what it ships there (Node.js)
+    if (o && o.eol && o.eol > eol && shipComponent(state[os], state[product]) !== "universe") eol = o.eol;
   }
   return eol;
 }

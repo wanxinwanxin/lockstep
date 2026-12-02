@@ -137,6 +137,8 @@ def cmd_status(args) -> None:
         note = ""
         if r["patched_by"] and r["upstream_eol"] and eol and r["upstream_eol"] < eol:
             note = dim(f"  (upstream ended {r['upstream_eol']}; {r['patched_by']} patches it until {eol})")
+        elif r.get("component") == "universe":
+            note = dim("  (from the OS's universe repository: community-maintained, so the OS's support doesn't extend it)")
         print(f"  {r['title']:<24} {r['cycle']:<7} {mark} {when}{note}")
     for u in res.get("outside_graph", []):
         print(f"  {u['product']:<24} {u['cycle']:<7} " + yellow("? " + u["note"]))

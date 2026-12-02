@@ -37,7 +37,8 @@ export const SUBGRAPH = {
   requires: `MATCH (a:Release)-[r:REQUIRES]->(p:Product) WHERE a.product IN $products AND p.name IN $products
              RETURN a.name AS a, p.name AS product, r.spec AS spec, r.evidence AS evidence, r.source AS source`,
   ships: `MATCH (os:Release)-[s:SHIPS]->(x:Release) WHERE os.product IN $products
-          RETURN os.name AS os, x.name AS release, x.product AS product, s.package AS package, s.source AS source`,
+          RETURN os.name AS os, x.name AS release, x.product AS product, s.package AS package, s.source AS source,
+                 s.component AS component`,
   next: `MATCH (a:Release)-[:NEXT]->(b:Release) WHERE a.product IN $products RETURN a.name AS a, b.name AS b`,
   products: `MATCH (p:Product) WHERE p.name IN $products
              RETURN p.name AS name, p.title AS title, p.upgrade_path AS path, p.upgrade_source AS source`,
@@ -163,6 +164,27 @@ export class Planner {
     for (const p of Object.keys(this.start).sort()) {
       const all = sub.byProduct[p] || [];
       const rels = all.includes(this.start[p]) ? all.slice(all.indexOf(this.start[p])) : all; // only releases it can move to
+      const osP = this.osProduct;
+      if (this.provided[p] === "os" && osP && osP in this.start && !OS_PRODUCTS.includes(p)) {
+        const rsOs = sub.byProduct[osP] || [];
+        const oss = rsOs.includes(this.start[osP]) ? rsOs.slice(rsOs.indexOf(this.start[osP])) : [];
+        const shipped = rels.filter((r) => oss.some((o) => ((sub.ships[o] || {})[p] || []).includes(r)));
+        const allUniverse = oss.every((o) => ((sub.ships[o] || {})[p] || []).filter((r) => shipped.includes(r)).every((r) => this.universe(o, r)));
+        if (shipped.length && allUniverse) {
+          const eols = shipped.map((r) => sub.releases[r].eol);
+          if (eols.every((e) => e && e <= until)) {
+            this.bestEol[p] = "0000-01-01"; // no OS upgrade can fix it: the goal leaves it alone
+            const best = eols.reduce((m, e) => (e > m ? e : m));
+            const rel = shipped.find((x) => sub.releases[x].eol === best);
+            const t = sub.releases[rel].title;
+            this.notes.push(`${t} comes from ${sub.releases[this.start[osP]].title}'s universe repository, which the OS ` +
+              `doesn't support, so it ends with ${t} itself: every ${t} the OS ships is past its end of life by ` +
+              `${until} (the newest, ${t} ${sub.releases[rel].cycle}, ends ${best}). ` +
+              `The plan leaves ${t} to the OS; for a supported one, install it from NodeSource or nvm.`);
+            continue;
+          }
+        }
+      }
       const eols = rels.map((r) => sub.releases[r].eol);
       if (eols.length && eols.every((e) => e && e <= until)) {
         const best = eols.reduce((m, e) => (e > m ? e : m));
@@ -271,10 +293,16 @@ export class Planner {
     return true;
   }
 
+  universe(osRel, rel) {
+    // shipped in universe: community-maintained, not covered by the OS's support (see lockstep/planner.py)
+    const info = osRel ? this.sub.shipInfo.get(osRel + "|" + rel) : null;
+    return !!info && info.component === "universe";
+  }
   effectiveEol(state, p) {
     const eol = this.rel(state[p]).eol;
     if (!eol) return null;
-    if (this.provided[p] === "os" && this.osProduct in state && !OS_PRODUCTS.includes(p)) {
+    if (this.provided[p] === "os" && this.osProduct in state && !OS_PRODUCTS.includes(p) &&
+        !this.universe(state[this.osProduct], state[p])) {
       const osEol = this.rel(state[this.osProduct]).eol;
       if (osEol && osEol > eol) return osEol;
     }

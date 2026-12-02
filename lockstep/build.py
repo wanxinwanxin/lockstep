@@ -6,7 +6,7 @@ Graph model
 (:Release {name, product, cycle, latest, released, eol, lts, codename, body})
 (:Release)-[:RELEASE_OF]->(:Product)
 (:Release)-[:NEXT]->(:Release)                 next cycle of the same product
-(:Release)-[:SHIPS {package, source}]->(:Release)
+(:Release)-[:SHIPS {package, source, component}]->(:Release)
                                                an OS release ships a runtime or database
 (:Release)-[:REQUIRES {spec, evidence, source}]->(:Product)
                                                a release declares a constraint on a product
@@ -327,10 +327,12 @@ def build_graph_data() -> GraphData:
     for rel in g.releases_of("ubuntu"):
         series = (rel.get("codename") or "").split(" ")[0].lower()
         for product, rec in (ubuntu["series"].get(series) or {}).items():
-            for ver, pkg in zip(rec["versions"], rec["packages"]):
+            comps = rec.get("components") or [None] * len(rec["versions"])
+            for ver, pkg, comp in zip(rec["versions"], rec["packages"], comps):
                 target = g.release_name(product, ver)
                 if target in g.releases:
-                    g.ships.append({"from": rel["name"], "to": target, "package": pkg, "source": rec["source"]})
+                    g.ships.append({"from": rel["name"], "to": target, "package": pkg, "source": rec["source"],
+                                    "component": comp})
     debian = _load(RAW_DIR / "distro" / "debian.json")
     by_number = {v: k for k, v in debian["suite_versions"].items()}
     for rel in g.releases_of("debian"):
@@ -595,7 +597,7 @@ LOAD_STATEMENTS = [
     ("ships", """
         UNWIND $rows AS row
         MATCH (a:Release {name: row.from}), (b:Release {name: row.to})
-        CREATE (a)-[:SHIPS {package: row.package, source: row.source}]->(b)"""),
+        CREATE (a)-[:SHIPS {package: row.package, source: row.source, component: row.component}]->(b)"""),
     ("requires", """
         UNWIND $rows AS row
         MATCH (a:Release {name: row.from}), (p:Product {name: row.to})

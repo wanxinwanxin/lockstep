@@ -3,6 +3,9 @@
  "series": {
   "bionic": {
    "mariadb": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "mariadb-10.1 1:10.1.29-6"
     ],
@@ -12,6 +15,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-5.7 5.7.21-1ubuntu1"
     ],
@@ -21,6 +27,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 8.10.0~dfsg-2"
     ],
@@ -30,6 +39,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-10 10.3-1"
     ],
@@ -39,6 +51,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.6.5-3"
     ],
@@ -50,6 +65,9 @@
   },
   "focal": {
    "mariadb": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "mariadb-10.3 1:10.3.22-1ubuntu1"
     ],
@@ -59,6 +77,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-8.0 8.0.19-0ubuntu5"
     ],
@@ -68,6 +89,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 10.19.0~dfsg-3ubuntu1"
     ],
@@ -77,6 +101,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-12 12.2-4"
     ],
@@ -86,6 +113,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.8.2-0ubuntu2"
     ],
@@ -97,6 +127,9 @@
   },
   "jammy": {
    "mariadb": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "mariadb-10.6 1:10.6.7-2ubuntu1"
     ],
@@ -106,6 +139,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-8.0 8.0.28-0ubuntu4"
     ],
@@ -115,6 +151,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 12.22.9~dfsg-1ubuntu3"
     ],
@@ -124,6 +163,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-14 14.2-1ubuntu1"
     ],
@@ -133,6 +175,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.10.4-0ubuntu2"
     ],
@@ -144,6 +189,10 @@
   },
   "lunar": {
    "mariadb": {
+    "components": [
+     "universe",
+     "universe"
+    ],
     "packages": [
      "mariadb 1:10.11.2-1",
      "mariadb-10.6 1:10.6.11-1"
@@ -155,6 +204,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-8.0 8.0.32-0ubuntu4"
     ],
@@ -164,6 +216,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 18.13.0+dfsg1-1ubuntu2"
     ],
@@ -173,6 +228,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-15 15.2-1"
     ],
@@ -182,6 +240,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.11.2-1"
     ],
@@ -193,6 +254,9 @@
   },
   "mantic": {
    "mariadb": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "mariadb 1:10.11.4-1"
     ],
@@ -202,6 +266,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-8.0 8.0.34-1ubuntu1"
     ],
@@ -211,6 +278,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 18.13.0+dfsg1-1ubuntu2"
     ],
@@ -220,6 +290,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-15 15.4-1ubuntu1"
     ],
@@ -229,6 +302,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.11.4-5"
     ],
@@ -240,6 +316,9 @@
   },
   "noble": {
    "mariadb": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "mariadb 1:10.11.7-2ubuntu2"
     ],
@@ -249,6 +328,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-8.0 8.0.36-2ubuntu3"
     ],
@@ -258,6 +340,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 18.19.1+dfsg-6ubuntu5"
     ],
@@ -267,6 +352,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-16 16.2-1ubuntu4"
     ],
@@ -276,6 +364,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.12.3-0ubuntu1"
     ],
@@ -287,6 +378,9 @@
   },
   "plucky": {
    "mariadb": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "mariadb 1:11.4.5-1"
     ],
@@ -296,6 +390,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-8.4 8.4.4-0ubuntu2"
     ],
@@ -305,6 +402,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 20.18.1+dfsg-1ubuntu2"
     ],
@@ -314,6 +414,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-17 17.4-1"
     ],
@@ -323,6 +426,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.13.3-1"
     ],
@@ -334,6 +440,9 @@
   },
   "precise": {
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-5.5 5.5.22-0ubuntu1"
     ],
@@ -343,6 +452,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 0.6.12~dfsg1-1ubuntu1"
     ],
@@ -352,6 +464,10 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "universe",
+     "main"
+    ],
     "packages": [
      "postgresql-8.4 8.4.11-1",
      "postgresql-9.1 9.1.3-2"
@@ -363,6 +479,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.2.3-0ubuntu1"
     ],
@@ -374,6 +493,9 @@
   },
   "questing": {
    "mariadb": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "mariadb 1:11.8.3-1build1"
     ],
@@ -383,6 +505,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-8.4 8.4.6-0ubuntu3"
     ],
@@ -392,6 +517,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 20.19.4+dfsg-1"
     ],
@@ -401,6 +529,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-17 17.6-1build1"
     ],
@@ -410,6 +541,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.13.7-1"
     ],
@@ -421,6 +555,9 @@
   },
   "resolute": {
    "mariadb": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mariadb 1:11.8.6-5"
     ],
@@ -430,6 +567,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-8.4 8.4.8-0ubuntu1"
     ],
@@ -439,6 +579,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 22.22.1+dfsg+~cs22.19.15-1ubuntu1"
     ],
@@ -448,6 +591,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-18 18.3-1"
     ],
@@ -457,6 +603,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.14.3-0ubuntu2"
     ],
@@ -468,6 +617,9 @@
   },
   "stonking": {
    "mariadb": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mariadb 1:11.8.9+ds-4ubuntu2"
     ],
@@ -477,6 +629,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-9.7 9.7.2-4ubuntu1"
     ],
@@ -486,6 +641,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 24.19.0+dfsg+~cs24.13.3-1ubuntu1"
     ],
@@ -495,6 +653,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-18 18.6-3build2"
     ],
@@ -504,6 +665,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.14.7-3"
     ],
@@ -515,6 +679,9 @@
   },
   "tenacious": {
    "mariadb": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mariadb 1:11.8.9+ds-4ubuntu2"
     ],
@@ -524,6 +691,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-9.7 9.7.2-4ubuntu1"
     ],
@@ -533,6 +703,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 24.22.2+dfsg+~cs24.19.2-1ubuntu1"
     ],
@@ -542,6 +715,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-18 18.7-1"
     ],
@@ -551,6 +727,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.14.7-3"
     ],
@@ -562,6 +741,9 @@
   },
   "trusty": {
    "mariadb": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "mariadb-5.5 5.5.36-1"
     ],
@@ -571,6 +753,10 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main",
+     "universe"
+    ],
     "packages": [
      "mysql-5.5 5.5.35+dfsg-1ubuntu1",
      "mysql-5.6 5.6.16-1~exp1"
@@ -582,6 +768,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 0.10.25~dfsg2-2ubuntu1"
     ],
@@ -591,6 +780,10 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "universe",
+     "main"
+    ],
     "packages": [
      "postgresql-9.1 9.1.13-1",
      "postgresql-9.3 9.3.4-1"
@@ -602,6 +795,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.4.0-0ubuntu2"
     ],
@@ -613,6 +809,9 @@
   },
   "xenial": {
    "mariadb": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "mariadb-10.0 10.0.24-7"
     ],
@@ -622,6 +821,9 @@
     ]
    },
    "mysql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "mysql-5.7 5.7.11-0ubuntu6"
     ],
@@ -631,6 +833,9 @@
     ]
    },
    "nodejs": {
+    "components": [
+     "universe"
+    ],
     "packages": [
      "nodejs 4.2.6~dfsg-1ubuntu4"
     ],
@@ -640,6 +845,9 @@
     ]
    },
    "postgresql": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "postgresql-9.5 9.5.2-1"
     ],
@@ -649,6 +857,9 @@
     ]
    },
    "python": {
+    "components": [
+     "main"
+    ],
     "packages": [
      "python3-defaults 3.5.1-3"
     ],

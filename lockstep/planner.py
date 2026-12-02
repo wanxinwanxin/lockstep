@@ -249,6 +249,25 @@ class Planner:
         for p in sorted(self.start):
             rs = sub.by_product.get(p, [])
             ahead = rs[rs.index(self.start[p]):] if self.start[p] in rs else rs  # only releases it can move to
+            os_p = self.os_product
+            if self.provided.get(p) == "os" and os_p in self.start and p not in OS_PRODUCTS:
+                # what the OS can provide: the releases it ships, from here on
+                oss = rs_os[rs_os.index(self.start[os_p]):] if self.start[os_p] in (rs_os := sub.by_product.get(os_p, [])) else []
+                shipped = [r for r in ahead if any(r in sub.ships.get(o, {}).get(p, []) for o in oss)]
+                if shipped and all(self.universe(o, r) for o in oss for r in sub.ships.get(o, {}).get(p, []) if r in shipped):
+                    eols = [self.sub.releases[r]["eol"] for r in shipped]
+                    if eols and all(e is not None and e <= until for e in eols):
+                        # no OS upgrade can fix it: the goal leaves it alone rather than chase a newer OS for it
+                        self.best_eol[p] = dt.date.min
+                        best = max(eols)
+                        rel = next(r for r in shipped if self.sub.releases[r]["eol"] == best)
+                        t = self.sub.releases[rel]["title"]
+                        self.notes.append(
+                            f"{t} comes from {self.sub.releases[self.start[os_p]]['title']}'s universe repository, which the OS "
+                            f"doesn't support, so it ends with {t} itself: every {t} the OS ships is past its end of life by "
+                            f"{until.isoformat()} (the newest, {t} {self.sub.releases[rel]['cycle']}, ends {best.isoformat()}). "
+                            f"The plan leaves {t} to the OS; for a supported one, install it from NodeSource or nvm.")
+                        continue
             eols = [self.sub.releases[r]["eol"] for r in ahead]
             if eols and all(e is not None and e <= until for e in eols):
                 best = max(eols)
@@ -323,11 +342,17 @@ class Planner:
                 return False
         return True
 
+    def universe(self, os_rel: str | None, rel: str) -> bool:
+        """Does this OS release ship this release in universe (community-maintained, not covered by the OS's support)?"""
+        info = self.sub.ship_info.get((os_rel, rel)) if os_rel else None
+        return bool(info) and info.get("component") == "universe"
+
     def effective_eol(self, state: dict[str, str], p: str) -> dt.date | None:
         eol = self.rel(state[p])["eol"]
         if eol is None:
             return None
-        if self.provided.get(p) == "os" and self.os_product in state and p not in OS_PRODUCTS:
+        if self.provided.get(p) == "os" and self.os_product in state and p not in OS_PRODUCTS \
+                and not self.universe(state[self.os_product], state[p]):
             os_eol = self.rel(state[self.os_product])["eol"]
             if os_eol and os_eol > eol:
                 return os_eol

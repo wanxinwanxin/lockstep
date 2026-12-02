@@ -350,12 +350,13 @@ def fetch_ubuntu_ships(catalog: dict) -> None:
     database = catalog["database"]
     ships: dict[str, dict[str, dict]] = {}
 
-    def add(series: str, product: str, version: str, source_pkg: str, url: str) -> None:
-        ships.setdefault(series, {}).setdefault(product, {"versions": [], "packages": [], "source": url})
+    def add(series: str, product: str, version: str, source_pkg: str, url: str, component: str | None = None) -> None:
+        ships.setdefault(series, {}).setdefault(product, {"versions": [], "packages": [], "components": [], "source": url})
         rec = ships[series][product]
         if version not in rec["versions"]:
             rec["versions"].append(version)
             rec["packages"].append(source_pkg)
+            rec["components"].append(component)  # main, or universe (community-maintained)
 
     for product, spec in runtime.items():
         src = spec["distro_source"]
@@ -367,7 +368,7 @@ def fetch_ubuntu_ships(catalog: dict) -> None:
             if not m:
                 continue
             cyc = f"{m.group(1)}.{m.group(2)}" if spec.get("cycle", "minor") == "minor" else m.group(1)
-            add(series, product, cyc, f"{src} {ver}", lp_url)
+            add(series, product, cyc, f"{src} {ver}", lp_url, e.get("component_name"))
     for product, spec in database.items():
         pat = re.compile("^" + spec["distro_source_pattern"] + "$")
         for e in _launchpad_sources(spec.get("distro_source_prefix", product), exact=False):
@@ -379,7 +380,7 @@ def fetch_ubuntu_ships(catalog: dict) -> None:
                 continue
             series = e["distro_series_link"].rsplit("/", 1)[1]
             add(series, product, ver, f"{e['source_package_name']} {e['source_package_version']}",
-                f"https://launchpad.net/ubuntu/+source/{e['source_package_name']}")
+                f"https://launchpad.net/ubuntu/+source/{e['source_package_name']}", e.get("component_name"))
     _write(RAW_DIR / "distro" / "ubuntu.json", {
         "source": "https://api.launchpad.net/1.0/ubuntu/+archive/primary (getPublishedSources, pocket=Release)",
         "retrieved": _now(),

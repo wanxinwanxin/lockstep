@@ -78,9 +78,12 @@ MATCH (s:Stack {name: $stack})-[u:USES]->(r:Release)-[:RELEASE_OF]->(p:Product)
 OPTIONAL MATCH (s)-[:USES]->(os:Release)-[sh:SHIPS]->(r)
 WHERE u.provided_by = 'os'
 WITH p, r, u, os, sh,
-     CASE WHEN os IS NOT NULL AND (r.eol IS NULL OR os.eol > r.eol) THEN os.eol ELSE r.eol END AS effective_eol
+     // universe is community-maintained: Ubuntu's support period doesn't extend what it ships there (Node.js)
+     CASE WHEN os IS NOT NULL AND coalesce(sh.component, 'main') <> 'universe' AND (r.eol IS NULL OR os.eol > r.eol)
+          THEN os.eol ELSE r.eol END AS effective_eol
 RETURN p.name AS product, p.title AS title, p.kind AS kind, r.cycle AS cycle, r.latest AS latest,
-       r.eol AS upstream_eol, os.name AS patched_by, effective_eol,
+       r.eol AS upstream_eol, CASE WHEN sh.component = 'universe' THEN null ELSE os.name END AS patched_by,
+       sh.component AS component, effective_eol,
        effective_eol IS NOT NULL AND effective_eol <= date($on) AS past_eol,
        r.eol_source AS source
 ORDER BY CASE p.kind WHEN 'os' THEN 0 WHEN 'runtime' THEN 1 WHEN 'database' THEN 2 WHEN 'framework' THEN 3 WHEN 'library' THEN 4 ELSE 5 END, p.name
@@ -186,7 +189,8 @@ RETURN a.name AS a, p.name AS product, r.spec AS spec, r.evidence AS evidence, r
 SUBGRAPH_SHIPS = """
 MATCH (os:Release)-[s:SHIPS]->(x:Release)
 WHERE os.product IN $products
-RETURN os.name AS os, x.name AS release, x.product AS product, s.package AS package, s.source AS source
+RETURN os.name AS os, x.name AS release, x.product AS product, s.package AS package, s.source AS source,
+       s.component AS component
 """
 
 SUBGRAPH_NEXT = """
