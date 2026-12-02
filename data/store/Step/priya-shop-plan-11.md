@@ -12,7 +12,8 @@ n: 11
 name: priya-shop-plan-11
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: |-
   Upgrade the OS: Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12
@@ -71,4 +72,4 @@ Declared compatible:
 - psycopg2-binary 2.9.10 supports Python 3.12 (wheel).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

@@ -12,30 +12,6 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/flask-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/flask-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/flask-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
     target: "[[Release/werkzeug-0.14]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-caching/1.3.3/
@@ -43,27 +19,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-caching/1.3.3/
     target: "[[Release/werkzeug-0.16]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/werkzeug-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/werkzeug-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/werkzeug-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/werkzeug-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/werkzeug-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/werkzeug-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.3.3/
-    target: "[[Release/werkzeug-3.1]]"
 NEXT:
   - "[[Release/flask-caching-1.4]]"
 RELEASE_OF:
@@ -71,7 +26,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-caching/1.3.3/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask none (any)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-caching/1.3.3/
@@ -79,9 +34,33 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-caching/1.3.3/
-    spec: Werkzeug 0.14–3.1 (>=0.12)
+    spec: Werkzeug 0.14–0.16 (>=0.12)
     target: "[[Product/werkzeug]]"
 UNDECLARED:
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/flask-1.0]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/flask-1.1]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.3, 3.5
     source: https://pypi.org/project/flask-caching/1.3.3/
     target: "[[Release/python-3.10]]"
@@ -112,6 +91,27 @@ UNDECLARED:
   - declared: Python 3.3, 3.5
     source: https://pypi.org/project/flask-caching/1.3.3/
     target: "[[Release/python-3.9]]"
+  - declared: Werkzeug >=0.12, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/werkzeug-1.0]]"
+  - declared: Werkzeug >=0.12, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/werkzeug-2.0]]"
+  - declared: Werkzeug >=0.12, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/werkzeug-2.1]]"
+  - declared: Werkzeug >=0.12, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/werkzeug-2.2]]"
+  - declared: Werkzeug >=0.12, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/werkzeug-2.3]]"
+  - declared: Werkzeug >=0.12, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/werkzeug-3.0]]"
+  - declared: Werkzeug >=0.12, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.3.3/
+    target: "[[Release/werkzeug-3.1]]"
 ---
 
 Flask-Caching 1.3, latest patch 1.3.3, released 2017-06-17.

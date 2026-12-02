@@ -10,33 +10,34 @@ released:
   __type: date
   value: 2017-01-06
 COMPATIBLE_WITH:
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.2/
-    target: "[[Release/flask-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.2/
-    target: "[[Release/flask-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.2/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.2/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.2/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.2/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.2/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.2/
-    target: "[[Release/flask-3.1]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-wtf/0.14.2/
     target: "[[Release/python-3.6]]"
+FAILS_WITH:
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-2.2]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-2.3]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.0]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.1]]"
 NEXT:
   - "[[Release/flask-wtf-0.14.3]]"
 RELEASE_OF:
@@ -44,13 +45,25 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-wtf/0.14.2/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask none (any)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-wtf/0.14.2/
     spec: Python 3.6
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.2/
+    target: "[[Release/flask-1.0]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.2/
+    target: "[[Release/flask-1.1]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.2/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.2/
+    target: "[[Release/flask-2.1]]"
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/flask-wtf/0.14.2/
     target: "[[Release/python-3.10]]"

@@ -21,18 +21,6 @@ COMPATIBLE_WITH:
     target: "[[Release/pyparsing-2.4]]"
   - evidence: requires_dist
     source: https://pypi.org/project/packaging/16.8/
-    target: "[[Release/pyparsing-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/packaging/16.8/
-    target: "[[Release/pyparsing-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/packaging/16.8/
-    target: "[[Release/pyparsing-3.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/packaging/16.8/
-    target: "[[Release/pyparsing-3.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/packaging/16.8/
     target: "[[Release/six-1.11]]"
   - evidence: requires_dist
     source: https://pypi.org/project/packaging/16.8/
@@ -59,7 +47,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/packaging/16.8/
-    spec: pyparsing 2.2–3.3 (any)
+    spec: pyparsing 2.2–2.4 (any)
     target: "[[Product/pyparsing]]"
   - evidence: classifier
     source: https://pypi.org/project/packaging/16.8/
@@ -70,6 +58,18 @@ REQUIRES:
     spec: six 1.11–1.17 (any)
     target: "[[Product/six]]"
 UNDECLARED:
+  - declared: pyparsing any, written when 2.x was the newest
+    source: https://pypi.org/project/packaging/16.8/
+    target: "[[Release/pyparsing-3.0]]"
+  - declared: pyparsing any, written when 2.x was the newest
+    source: https://pypi.org/project/packaging/16.8/
+    target: "[[Release/pyparsing-3.1]]"
+  - declared: pyparsing any, written when 2.x was the newest
+    source: https://pypi.org/project/packaging/16.8/
+    target: "[[Release/pyparsing-3.2]]"
+  - declared: pyparsing any, written when 2.x was the newest
+    source: https://pypi.org/project/packaging/16.8/
+    target: "[[Release/pyparsing-3.3]]"
   - declared: Python 3.2, 3.3, 3.4
     source: https://pypi.org/project/packaging/16.8/
     target: "[[Release/python-3.10]]"

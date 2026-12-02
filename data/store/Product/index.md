@@ -48,6 +48,8 @@
 - [[Product/elasticsearch]]
 - [[Product/flake8]]
 - [[Product/flask-restx]]
+- [[Product/flask-restplus]]
+- [[Product/flask-script]]
 - [[Product/isort]]
 - [[Product/flask-migrate]]
 - [[Product/itsdangerous]]

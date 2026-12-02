@@ -18,16 +18,20 @@ NEXT:
 RELEASE_OF:
   - "[[Product/ubuntu]]"
 SHIPS:
-  - package: mysql-5.7 5.7.21-1ubuntu1
+  - component: main
+    package: mysql-5.7 5.7.21-1ubuntu1
     source: https://launchpad.net/ubuntu/+source/mysql-5.7
     target: "[[Release/mysql-5.7]]"
-  - package: nodejs 8.10.0~dfsg-2
+  - component: universe
+    package: nodejs 8.10.0~dfsg-2
     source: https://launchpad.net/ubuntu/+source/nodejs
     target: "[[Release/nodejs-8]]"
-  - package: postgresql-10 10.3-1
+  - component: main
+    package: postgresql-10 10.3-1
     source: https://launchpad.net/ubuntu/+source/postgresql-10
     target: "[[Release/postgresql-10]]"
-  - package: python3-defaults 3.6.5-3
+  - component: main
+    package: python3-defaults 3.6.5-3
     source: https://launchpad.net/ubuntu/+source/python3-defaults
     target: "[[Release/python-3.6]]"
 ---

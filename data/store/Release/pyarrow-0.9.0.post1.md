@@ -43,24 +43,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pyarrow/0.9.0.post1/
     target: "[[Release/numpy-1.26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/0.9.0.post1/
-    target: "[[Release/numpy-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/0.9.0.post1/
-    target: "[[Release/numpy-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/0.9.0.post1/
-    target: "[[Release/numpy-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/0.9.0.post1/
-    target: "[[Release/numpy-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/0.9.0.post1/
-    target: "[[Release/numpy-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/0.9.0.post1/
-    target: "[[Release/numpy-2.5]]"
   - evidence: classifier
     source: https://pypi.org/project/pyarrow/0.9.0.post1/
     target: "[[Release/python-3.6]]"
@@ -92,7 +74,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/pyarrow/0.9.0.post1/
-    spec: NumPy 1.16–2.5 (>=1.10)
+    spec: NumPy 1.16–1.26 (>=1.10)
     target: "[[Product/numpy]]"
   - evidence: classifier
     source: https://pypi.org/project/pyarrow/0.9.0.post1/
@@ -103,6 +85,24 @@ REQUIRES:
     spec: six 1.11–1.17 (>=1.0.0)
     target: "[[Product/six]]"
 UNDECLARED:
+  - declared: NumPy >=1.10, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/0.9.0.post1/
+    target: "[[Release/numpy-2.0]]"
+  - declared: NumPy >=1.10, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/0.9.0.post1/
+    target: "[[Release/numpy-2.1]]"
+  - declared: NumPy >=1.10, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/0.9.0.post1/
+    target: "[[Release/numpy-2.2]]"
+  - declared: NumPy >=1.10, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/0.9.0.post1/
+    target: "[[Release/numpy-2.3]]"
+  - declared: NumPy >=1.10, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/0.9.0.post1/
+    target: "[[Release/numpy-2.4]]"
+  - declared: NumPy >=1.10, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/0.9.0.post1/
+    target: "[[Release/numpy-2.5]]"
   - declared: Python 3.4, 3.5, 3.6
     source: https://pypi.org/project/pyarrow/0.9.0.post1/
     target: "[[Release/python-3.10]]"

@@ -107,6 +107,43 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.3.0/
     target: "[[Release/werkzeug-1.0]]"
+FAILS_WITH:
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-2.0]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-2.1]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-2.2]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-2.3]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.0]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name '_endpoint_from_view_func' from 'flask.helpers'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.1]]"
 NEXT:
   - "[[Release/flask-restx-0.4]]"
 RELEASE_OF:
@@ -137,24 +174,6 @@ REQUIRES:
     spec: Werkzeug 0.14–1.0 (any)
     target: "[[Product/werkzeug]]"
 UNDECLARED:
-  - declared: Flask >=0.8, written when 1.x was the newest
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-2.0]]"
-  - declared: Flask >=0.8, written when 1.x was the newest
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-2.1]]"
-  - declared: Flask >=0.8, written when 1.x was the newest
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-2.2]]"
-  - declared: Flask >=0.8, written when 1.x was the newest
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-2.3]]"
-  - declared: Flask >=0.8, written when 1.x was the newest
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-3.0]]"
-  - declared: Flask >=0.8, written when 1.x was the newest
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-3.1]]"
   - declared: jsonschema any, written when 3.x was the newest
     source: https://pypi.org/project/flask-restx/0.3.0/
     target: "[[Release/jsonschema-4.17.3]]"

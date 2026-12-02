@@ -13,7 +13,8 @@ n: 18
 name: bakerydemo-2021-plan-18
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: Wagtail 4.2 → 5.0"
 track: server
@@ -60,4 +61,4 @@ Declared compatible:
 - Wagtail 5.0.5 supports Python 3.10 (classifier).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

@@ -73,6 +73,19 @@ COMPATIBLE_WITH:
   - evidence: requires_python
     source: https://pypi.org/project/flask-wtf/1.0.1/
     target: "[[Release/python-3.9]]"
+FAILS_WITH:
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'url_encode' from 'werkzeug.urls'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.0]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'url_encode' from 'werkzeug.urls'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.1]]"
 NEXT:
   - "[[Release/flask-wtf-1.1.1]]"
 RELEASE_OF:
@@ -90,13 +103,6 @@ REQUIRES:
     source: https://pypi.org/project/flask-wtf/1.0.1/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
-UNDECLARED:
-  - declared: Flask any, written when 2.x was the newest
-    source: https://pypi.org/project/flask-wtf/1.0.1/
-    target: "[[Release/flask-3.0]]"
-  - declared: Flask any, written when 2.x was the newest
-    source: https://pypi.org/project/flask-wtf/1.0.1/
-    target: "[[Release/flask-3.1]]"
 ---
 
 Flask-WTF 1.0, latest patch 1.0.1, released 2021-11-07.

@@ -91,6 +91,19 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.1.3/
     target: "[[Release/werkzeug-2.3]]"
+FAILS_WITH:
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'url_quote' from 'werkzeug.urls'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/werkzeug-3.0]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'url_quote' from 'werkzeug.urls'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/werkzeug-3.1]]"
 NEXT:
   - "[[Release/flask-2.2]]"
 RELEASE_OF:
@@ -151,12 +164,6 @@ UNDECLARED:
   - declared: importlib-metadata >=3.6.0, written when 4.x was the newest
     source: https://pypi.org/project/flask/2.1.3/
     target: "[[Release/importlib-metadata-9.1.0]]"
-  - declared: Werkzeug >=2.0, written when 2.x was the newest
-    source: https://pypi.org/project/flask/2.1.3/
-    target: "[[Release/werkzeug-3.0]]"
-  - declared: Werkzeug >=2.0, written when 2.x was the newest
-    source: https://pypi.org/project/flask/2.1.3/
-    target: "[[Release/werkzeug-3.1]]"
 ---
 
 Flask 2.1, latest patch 2.1.3, released 2022-03-28.

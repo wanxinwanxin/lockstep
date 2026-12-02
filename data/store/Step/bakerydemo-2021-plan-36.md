@@ -28,7 +28,8 @@ outside_test:
   - |-
     google-cloud-storage 1.20.0 declares Python 3.5, 3.6, 3.7 (classifier): 3.12 is newer than it says
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: Python 3.10 → 3.12"
 track: server
@@ -80,4 +81,4 @@ Not checked (pins outside the graph):
 - uwsgi 2.0.31 says nothing about which Python it supports
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

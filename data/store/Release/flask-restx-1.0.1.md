@@ -15,12 +15,6 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/1.0.1/
-    target: "[[Release/flask-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/1.0.1/
-    target: "[[Release/flask-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/1.0.1/
     target: "[[Release/flask-2.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/1.0.1/
@@ -121,6 +115,31 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/1.0.1/
     target: "[[Release/werkzeug-2.3]]"
+FAILS_WITH:
+  - checked: 2026-12-02
+    error: "ModuleNotFoundError: No module named 'flask.scaffold'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-1.0]]"
+  - checked: 2026-12-02
+    error: "ModuleNotFoundError: No module named 'flask.scaffold'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-1.1]]"
+  - checked: 2026-12-02
+    error: "ModuleNotFoundError: No module named 'flask.scaffold'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.0]]"
+  - checked: 2026-12-02
+    error: "ModuleNotFoundError: No module named 'flask.scaffold'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.1]]"
 NEXT:
   - "[[Release/flask-restx-1.0.6]]"
 RELEASE_OF:
@@ -147,12 +166,6 @@ REQUIRES:
     spec: Werkzeug 0.14–2.3 (!=2.0.0)
     target: "[[Product/werkzeug]]"
 UNDECLARED:
-  - declared: Flask !=2.0.0,>=0.8, written when 2.x was the newest
-    source: https://pypi.org/project/flask-restx/1.0.1/
-    target: "[[Release/flask-3.0]]"
-  - declared: Flask !=2.0.0,>=0.8, written when 2.x was the newest
-    source: https://pypi.org/project/flask-restx/1.0.1/
-    target: "[[Release/flask-3.1]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/flask-restx/1.0.1/
     target: "[[Release/python-3.10]]"

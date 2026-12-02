@@ -55,6 +55,19 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/flask-wtf/0.15.1/
     target: "[[Release/python-3.9]]"
+FAILS_WITH:
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'url_encode' from 'werkzeug.urls'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.0]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'url_encode' from 'werkzeug.urls'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.1]]"
 NEXT:
   - "[[Release/flask-wtf-1.0]]"
 RELEASE_OF:
@@ -73,12 +86,6 @@ REQUIRES:
     spec: Python 3.6–3.9
     target: "[[Product/python]]"
 UNDECLARED:
-  - declared: Flask any, written when 2.x was the newest
-    source: https://pypi.org/project/flask-wtf/0.15.1/
-    target: "[[Release/flask-3.0]]"
-  - declared: Flask any, written when 2.x was the newest
-    source: https://pypi.org/project/flask-wtf/0.15.1/
-    target: "[[Release/flask-3.1]]"
   - declared: Python 3.6, 3.7, 3.8, 3.9
     source: https://pypi.org/project/flask-wtf/0.15.1/
     target: "[[Release/python-3.10]]"

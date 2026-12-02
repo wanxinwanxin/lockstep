@@ -10,30 +10,6 @@ released:
   __type: date
   value: 2017-09-28
 COMPATIBLE_WITH:
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-3.1]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/python-3.6]]"
@@ -49,15 +25,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/sqlalchemy-1.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/sqlalchemy-2.0.44]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/sqlalchemy-2.0.58]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/sqlalchemy-2.1]]"
 NEXT:
   - "[[Release/flask-sqlalchemy-2.4]]"
 RELEASE_OF:
@@ -65,7 +32,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    spec: Flask 1.0–3.1 (>=0.10)
+    spec: Flask none (>=0.10)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
@@ -73,9 +40,33 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    spec: SQLAlchemy 1.2–2.1 (>=0.8.0)
+    spec: SQLAlchemy 1.2–1.4 (>=0.8.0)
     target: "[[Product/sqlalchemy]]"
 UNDECLARED:
+  - declared: Flask >=0.10, written when 0.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-1.0]]"
+  - declared: Flask >=0.10, written when 0.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-1.1]]"
+  - declared: Flask >=0.10, written when 0.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask >=0.10, written when 0.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask >=0.10, written when 0.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask >=0.10, written when 0.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask >=0.10, written when 0.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=0.10, written when 0.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/python-3.10]]"
@@ -103,6 +94,15 @@ UNDECLARED:
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/python-3.9]]"
+  - declared: SQLAlchemy >=0.8.0, written when 1.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/sqlalchemy-2.0.44]]"
+  - declared: SQLAlchemy >=0.8.0, written when 1.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/sqlalchemy-2.0.58]]"
+  - declared: SQLAlchemy >=0.8.0, written when 1.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/sqlalchemy-2.1]]"
 ---
 
 Flask-SQLAlchemy 2.3, latest patch 2.3.2, released 2017-09-28.

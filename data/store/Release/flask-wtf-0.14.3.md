@@ -31,6 +31,31 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/flask-wtf/0.14.3/
     target: "[[Release/python-3.8]]"
+FAILS_WITH:
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-2.2]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-2.3]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.0]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.1]]"
 NEXT:
   - "[[Release/flask-wtf-0.15]]"
 RELEASE_OF:
@@ -55,18 +80,6 @@ UNDECLARED:
   - declared: Flask any, written when 1.x was the newest
     source: https://pypi.org/project/flask-wtf/0.14.3/
     target: "[[Release/flask-2.1]]"
-  - declared: Flask any, written when 1.x was the newest
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-2.2]]"
-  - declared: Flask any, written when 1.x was the newest
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-2.3]]"
-  - declared: Flask any, written when 1.x was the newest
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-3.0]]"
-  - declared: Flask any, written when 1.x was the newest
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-3.1]]"
   - declared: itsdangerous any, written when 1.x was the newest
     source: https://pypi.org/project/flask-wtf/0.14.3/
     target: "[[Release/itsdangerous-2.0]]"

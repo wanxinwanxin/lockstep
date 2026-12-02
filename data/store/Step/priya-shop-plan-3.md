@@ -13,7 +13,8 @@ n: 3
 name: priya-shop-plan-3
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: Django 3.2 → 4.0"
 track: server
@@ -61,4 +62,4 @@ Declared compatible:
 - Django REST framework 3.15.1 supports Django 4.0 (classifier).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

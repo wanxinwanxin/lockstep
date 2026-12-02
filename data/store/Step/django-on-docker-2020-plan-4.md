@@ -11,7 +11,8 @@ n: 4
 name: django-on-docker-2020-plan-4
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: Django 3.1 → 3.2"
 track: server
@@ -53,4 +54,4 @@ Declared compatible:
 - Django 3.2.25 supports Python 3.8 (classifier).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

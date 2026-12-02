@@ -13,7 +13,8 @@ n: 9
 name: django-on-docker-2020-plan-9
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: Django 4.2 → 5.0"
 track: server
@@ -56,4 +57,4 @@ Declared compatible:
 - Django 5.0.14 supports Python 3.12 (classifier).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

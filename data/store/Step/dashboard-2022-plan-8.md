@@ -15,7 +15,8 @@ n: 8
 name: dashboard-2022-plan-8
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: |-
   Upgrade the OS: Ubuntu 22.04 → 24.04, Node.js 12 → 18, PostgreSQL 14 → 16, Python 3.10 → 3.12 — in lockstep with Create React App (react-scripts) 4 → 5
@@ -24,9 +25,9 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Node.js 12 reaches end of life on 2027-06-01, before your goal date 2027-12-01. PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Lockstep: Create React App (react-scripts) 4.0.3 does not support Node.js 18 (declares Node.js 10–16; issue-tracker); Create React App (react-scripts) 5.0.1 does not support Node.js 12 (declares Node.js >=14.0.0 (engines); engines) — so both change in one deploy. Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. The packages declare it compatible, but your code may have to change; test this step. Breaking release: Create React App 5 moved to webpack 5, Jest 27 and ESLint 8, so custom configuration and Node.js polyfills change. The packages declare it compatible, but your code may have to change; test this step.
+  Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Node.js 12 is past end of life (2022-04-30). PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Lockstep: Create React App (react-scripts) 4.0.3 does not support Node.js 18 (declares Node.js 10–16; issue-tracker); Create React App (react-scripts) 5.0.1 does not support Node.js 12 (declares Node.js >=14.0.0 (engines); engines) — so both change in one deploy. Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. The packages declare it compatible, but your code may have to change; test this step. Breaking release: Create React App 5 moved to webpack 5, Jest 27 and ESLint 8, so custom configuration and Node.js polyfills change. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: end of life 2027-06-01
+  - reason: end of life 2022-04-30
     source: https://endoflife.date/nodejs
     target: "[[Release/nodejs-12]]"
   - reason: end of life 2027-06-01
@@ -78,7 +79,7 @@ Pin:
 
 Why now:
 - Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
-- Node.js 12 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
+- Node.js 12 is past end of life (2022-04-30).
 - PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
 - Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
 - Lockstep: Create React App (react-scripts) 4.0.3 does not support Node.js 18 (declares Node.js 10–16; issue-tracker); Create React App (react-scripts) 5.0.1 does not support Node.js 12 (declares Node.js >=14.0.0 (engines); engines) — so both change in one deploy.
@@ -97,4 +98,4 @@ Declared compatible:
 - psycopg2-binary 2.9.13 supports Python 3.12 (wheel).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

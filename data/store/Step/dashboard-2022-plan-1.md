@@ -14,7 +14,8 @@ n: 1
 name: dashboard-2022-plan-1
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: |-
   Upgrade: Gunicorn 20.1 → 27.0, psycopg2-binary 2.9.5 → 2.9.13, Django REST framework 3.13 → 3.15.1
@@ -74,4 +75,4 @@ Declared compatible:
 - Django REST framework 3.15.1 supports Python 3.10 (classifier).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

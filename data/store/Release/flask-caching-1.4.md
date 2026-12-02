@@ -9,31 +9,6 @@ registry_source: https://pypi.org/project/flask-caching/1.4.0/
 released:
   __type: date
   value: 2018-04-16
-COMPATIBLE_WITH:
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.4.0/
-    target: "[[Release/flask-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.4.0/
-    target: "[[Release/flask-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.4.0/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.4.0/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.4.0/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.4.0/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.4.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-caching/1.4.0/
-    target: "[[Release/flask-3.1]]"
 NEXT:
   - "[[Release/flask-caching-1.5]]"
 RELEASE_OF:
@@ -41,13 +16,37 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-caching/1.4.0/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask none (any)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-caching/1.4.0/
     spec: Python none
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-1.0]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-1.1]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask any, written when 0.x was the newest
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.3, 3.5
     source: https://pypi.org/project/flask-caching/1.4.0/
     target: "[[Release/python-3.10]]"

@@ -11,7 +11,8 @@ n: 15
 name: bakerydemo-2021-plan-15
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: django-storages 1.13 → 1.14"
 track: server
@@ -45,4 +46,4 @@ Declared compatible:
 - django-storages 1.14.6 supports Python 3.10 (classifier).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

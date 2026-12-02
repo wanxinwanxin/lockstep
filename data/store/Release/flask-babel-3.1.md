@@ -57,6 +57,19 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/3.1.0/
     target: "[[Release/pytz-2026]]"
+FAILS_WITH:
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'locked_cached_property' from 'flask.helpers'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.0]]"
+  - checked: 2026-12-02
+    error: "ImportError: cannot import name 'locked_cached_property' from 'flask.helpers'"
+    evidence: import check
+    python: "3.9"
+    source: data/curated/import-checks.yml
+    target: "[[Release/flask-3.1]]"
 NEXT:
   - "[[Release/flask-babel-4.0]]"
 RELEASE_OF:
@@ -79,12 +92,6 @@ REQUIRES:
     spec: pytz 2022–2026 (>=2022.7)
     target: "[[Product/pytz]]"
 UNDECLARED:
-  - declared: Flask >=2.0, written when 2.x was the newest
-    source: https://pypi.org/project/flask-babel/3.1.0/
-    target: "[[Release/flask-3.0]]"
-  - declared: Flask >=2.0, written when 2.x was the newest
-    source: https://pypi.org/project/flask-babel/3.1.0/
-    target: "[[Release/flask-3.1]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/flask-babel/3.1.0/
     target: "[[Release/python-3.12]]"

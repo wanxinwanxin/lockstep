@@ -16,19 +16,24 @@ released:
 RELEASE_OF:
   - "[[Product/ubuntu]]"
 SHIPS:
-  - package: mariadb 1:11.8.6-5
+  - component: main
+    package: mariadb 1:11.8.6-5
     source: https://launchpad.net/ubuntu/+source/mariadb
     target: "[[Release/mariadb-11.8]]"
-  - package: mysql-8.4 8.4.8-0ubuntu1
+  - component: main
+    package: mysql-8.4 8.4.8-0ubuntu1
     source: https://launchpad.net/ubuntu/+source/mysql-8.4
     target: "[[Release/mysql-8.4]]"
-  - package: nodejs 22.22.1+dfsg+~cs22.19.15-1ubuntu1
+  - component: universe
+    package: nodejs 22.22.1+dfsg+~cs22.19.15-1ubuntu1
     source: https://launchpad.net/ubuntu/+source/nodejs
     target: "[[Release/nodejs-22]]"
-  - package: postgresql-18 18.3-1
+  - component: main
+    package: postgresql-18 18.3-1
     source: https://launchpad.net/ubuntu/+source/postgresql-18
     target: "[[Release/postgresql-18]]"
-  - package: python3-defaults 3.14.3-0ubuntu2
+  - component: main
+    package: python3-defaults 3.14.3-0ubuntu2
     source: https://launchpad.net/ubuntu/+source/python3-defaults
     target: "[[Release/python-3.14]]"
 ---

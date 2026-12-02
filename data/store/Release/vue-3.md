@@ -1,6 +1,7 @@
 ---
 type: Release
 cycle: "3"
+eol_source: https://endoflife.date/vue
 latest: 3.5.46
 lts: false
 name: vue-3
@@ -73,4 +74,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-vue 3, latest patch 3.5.46.
+Vue 3, latest patch 3.5.46.

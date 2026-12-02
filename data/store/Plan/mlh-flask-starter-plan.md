@@ -1,0 +1,29 @@
+---
+type: Plan
+created:
+  __type: date
+  value: 2026-12-02
+goal: nothing past end of life on 2027-12-01, no deprecated packages
+name: mlh-flask-starter-plan
+steps: 7
+until:
+  __type: date
+  value: 2027-12-01
+FOR:
+  - "[[Stack/mlh-flask-starter]]"
+HAS_STEP:
+  - n: 1
+    target: "[[Step/mlh-flask-starter-plan-1]]"
+  - n: 2
+    target: "[[Step/mlh-flask-starter-plan-2]]"
+  - n: 3
+    target: "[[Step/mlh-flask-starter-plan-3]]"
+  - n: 4
+    target: "[[Step/mlh-flask-starter-plan-4]]"
+  - n: 5
+    target: "[[Step/mlh-flask-starter-plan-5]]"
+  - n: 6
+    target: "[[Step/mlh-flask-starter-plan-6]]"
+  - n: 7
+    target: "[[Step/mlh-flask-starter-plan-7]]"
+---

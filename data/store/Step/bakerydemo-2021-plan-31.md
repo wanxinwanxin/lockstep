@@ -13,7 +13,8 @@ outside_test:
   - |-
     django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.2 is newer than it says
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: Django 5.1 → 5.2"
 track: server
@@ -67,4 +68,4 @@ Not checked (pins outside the graph):
 - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

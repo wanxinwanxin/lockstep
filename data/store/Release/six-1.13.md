@@ -18,18 +18,6 @@ COMPATIBLE_WITH:
     target: "[[Release/python-3.11]]"
   - evidence: requires_python
     source: https://pypi.org/project/six/1.13.0/
-    target: "[[Release/python-3.12]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/six/1.13.0/
-    target: "[[Release/python-3.13]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/six/1.13.0/
-    target: "[[Release/python-3.14]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/six/1.13.0/
-    target: "[[Release/python-3.15]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/six/1.13.0/
     target: "[[Release/python-3.6]]"
   - evidence: requires_python
     source: https://pypi.org/project/six/1.13.0/
@@ -45,9 +33,9 @@ NEXT:
 RELEASE_OF:
   - "[[Product/six]]"
 REQUIRES:
-  - evidence: requires_python
-    source: https://pypi.org/project/six/1.13.0/
-    spec: Python 3.6–3.15
+  - evidence: changelog
+    source: https://github.com/benjaminp/six/blob/main/CHANGES
+    spec: Python 3.6–3.11 (Python 3.12 removed the find_module() fallback that six's six.moves importer relies on before 1.16.0; six 1.16.0 is the first release for Python 3.12)
     target: "[[Product/python]]"
 ---
 

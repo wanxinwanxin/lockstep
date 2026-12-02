@@ -11,7 +11,8 @@ n: 13
 name: bakerydemo-2021-plan-13
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: WhiteNoise 6.0 → 6.7"
 track: server
@@ -45,4 +46,4 @@ Declared compatible:
 - WhiteNoise 6.7.0 supports Python 3.10 (classifier).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

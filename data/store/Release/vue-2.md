@@ -2,6 +2,10 @@
 type: Release
 cycle: "2"
 deprecated: Vue 2 has reached EOL and is no longer actively maintained. See https://v2.vuejs.org/eol/ for more details.
+eol:
+  __type: date
+  value: 2023-12-31
+eol_source: https://endoflife.date/vue
 latest: 2.7.16
 lts: false
 name: vue-2
@@ -76,4 +80,4 @@ REQUIRES:
     target: "[[Product/nodejs]]"
 ---
 
-vue 2, latest patch 2.7.16.
+Vue 2, latest patch 2.7.16, end of life 2023-12-31.

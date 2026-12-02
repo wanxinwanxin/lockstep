@@ -13,7 +13,8 @@ n: 4
 name: bakerydemo-2021-plan-4
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: django-storages 1.8 → 1.12, WhiteNoise 5.0 → 6.0"
 track: server
@@ -59,4 +60,4 @@ Declared compatible:
 - WhiteNoise 6.0.0 supports Python 3.7 (classifier).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)

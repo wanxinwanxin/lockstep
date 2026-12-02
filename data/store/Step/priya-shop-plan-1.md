@@ -14,7 +14,8 @@ n: 1
 name: priya-shop-plan-1
 outside_test: []
 resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver_detail: |-
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: "Upgrade: Pillow 8.4 → 10.4"
 track: server
@@ -57,4 +58,4 @@ Declared compatible:
 - Pillow 10.4.0 supports Python 3.8 (wheel).
 
 Resolver:
-- uv resolves this step's whole pin set
+- uv finds a version for every pin (resolution only: nothing installed or imported)
