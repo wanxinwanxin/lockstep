@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # MLH/mlh-hackathon-flask-starter: install one planned stack (every pin the resolver checked) and run the app as it was:
 # the app factory against a fresh PostgreSQL (its models are created), then the home page through Flask's test client.
+PRE=$(echo "$PINS" | tr ' ' '\n' | grep -E '^cffi==' || true)  # misaka's setup.py needs cffi before it runs
 source "$(dirname "$0")/common.sh"
 cd "$APP"
 export DATABASE_URL="postgresql://hello:hello@$PGHOST:5432/hello" SECRET_KEY=ci-only FLASK_ENV=production

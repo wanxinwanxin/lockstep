@@ -11,7 +11,8 @@ fail() { result fail "$1"; echo "FAIL: $1"; if [ "$EXPECT" = fail ]; then exit 0
 passed() { result pass "$1"; echo "PASS: $1"; if [ "$EXPECT" = fail ]; then echo "(expected to fail)"; exit 1; fi; exit 0; }
 # The planned pins, in a fresh venv on this container's Python (python:<PY>, as the 2020-21 repos deployed on)
 py=/tmp/step-venv/bin/python
-new_venv() { rm -rf /tmp/step-venv && python3 -m venv /tmp/step-venv && $py -m pip install -q --disable-pip-version-check "$@"; }
+# PRE: pins a source build needs at setup time (misaka's setup_requires cffi, which old pip doesn't install first)
+new_venv() { rm -rf /tmp/step-venv && python3 -m venv /tmp/step-venv && { [ -z "${PRE:-}" ] || $py -m pip install -q --disable-pip-version-check $PRE; } && $py -m pip install -q --disable-pip-version-check "$@"; }
 log=$(new_venv $PINS 2>&1) || fail "install: $( (echo "$log" | grep -m2 -E 'No matching distribution|Could not find a version|ResolutionImpossible|conflict') || echo "$log" | grep -m2 -i error)"
 get_pages() {  # GET each path with Django's test client; all must answer 200
   PAGES="$*" $py manage.py shell -c "
