@@ -90,12 +90,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.0.3/
     target: "[[Release/werkzeug-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.0.3/
-    target: "[[Release/werkzeug-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.0.3/
-    target: "[[Release/werkzeug-3.1]]"
 NEXT:
   - "[[Release/flask-2.1]]"
 RELEASE_OF:
@@ -119,8 +113,15 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.0.3/
-    spec: Werkzeug 2.0–3.1 (>=2.0)
+    spec: Werkzeug 2.0–2.3 (>=2.0)
     target: "[[Product/werkzeug]]"
+UNDECLARED:
+  - declared: Werkzeug >=2.0, written when 2.x was the newest
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/werkzeug-3.0]]"
+  - declared: Werkzeug >=2.0, written when 2.x was the newest
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/werkzeug-3.1]]"
 ---
 
 Flask 2.0, latest patch 2.0.3, released 2021-05-11. Breaking release: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name) (https://flask.palletsprojects.com/en/stable/changes/#version-2-0-0).

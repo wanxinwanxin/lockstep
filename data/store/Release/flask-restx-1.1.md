@@ -32,12 +32,6 @@ COMPATIBLE_WITH:
     target: "[[Release/flask-2.3]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/1.1.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/1.1.0/
-    target: "[[Release/flask-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/1.1.0/
     target: "[[Release/jsonschema-2.3.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/1.1.0/
@@ -132,12 +126,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/1.1.0/
     target: "[[Release/werkzeug-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/1.1.0/
-    target: "[[Release/werkzeug-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/1.1.0/
-    target: "[[Release/werkzeug-3.1]]"
 NEXT:
   - "[[Release/flask-restx-1.2]]"
 RELEASE_OF:
@@ -145,7 +133,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/1.1.0/
-    spec: Flask 1.0–3.1 (!=2.0.0,>=0.8)
+    spec: Flask 1.0–2.3 (!=2.0.0,>=0.8)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/1.1.0/
@@ -161,9 +149,15 @@ REQUIRES:
     target: "[[Product/pytz]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/1.1.0/
-    spec: Werkzeug 0.14–3.1 (!=2.0.0)
+    spec: Werkzeug 0.14–2.3 (!=2.0.0)
     target: "[[Product/werkzeug]]"
 UNDECLARED:
+  - declared: Flask !=2.0.0,>=0.8, written when 2.x was the newest
+    source: https://pypi.org/project/flask-restx/1.1.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask !=2.0.0,>=0.8, written when 2.x was the newest
+    source: https://pypi.org/project/flask-restx/1.1.0/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/flask-restx/1.1.0/
     target: "[[Release/python-3.12]]"
@@ -176,6 +170,12 @@ UNDECLARED:
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/flask-restx/1.1.0/
     target: "[[Release/python-3.15]]"
+  - declared: Werkzeug !=2.0.0, written when 2.x was the newest
+    source: https://pypi.org/project/flask-restx/1.1.0/
+    target: "[[Release/werkzeug-3.0]]"
+  - declared: Werkzeug !=2.0.0, written when 2.x was the newest
+    source: https://pypi.org/project/flask-restx/1.1.0/
+    target: "[[Release/werkzeug-3.1]]"
 ---
 
 flask-restx 1.1, latest patch 1.1.0, released 2023-03-04.

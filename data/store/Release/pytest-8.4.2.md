@@ -54,15 +54,6 @@ COMPATIBLE_WITH:
     target: "[[Release/packaging-25]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest/8.4.2/
-    target: "[[Release/packaging-26.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest/8.4.2/
-    target: "[[Release/packaging-26.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest/8.4.2/
-    target: "[[Release/packaging-26.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest/8.4.2/
     target: "[[Release/pluggy-1.5]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest/8.4.2/
@@ -144,7 +135,7 @@ REQUIRES:
     target: "[[Product/iniconfig]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest/8.4.2/
-    spec: packaging 20–26.4 (>=20)
+    spec: packaging 20–25 (>=20)
     target: "[[Product/packaging]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest/8.4.2/
@@ -159,6 +150,15 @@ REQUIRES:
     spec: Python 3.9–3.14
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: packaging >=20, written when 25.x was the newest
+    source: https://pypi.org/project/pytest/8.4.2/
+    target: "[[Release/packaging-26.2]]"
+  - declared: packaging >=20, written when 25.x was the newest
+    source: https://pypi.org/project/pytest/8.4.2/
+    target: "[[Release/packaging-26.3]]"
+  - declared: packaging >=20, written when 25.x was the newest
+    source: https://pypi.org/project/pytest/8.4.2/
+    target: "[[Release/packaging-26.4]]"
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/pytest/8.4.2/
     target: "[[Release/python-3.15]]"

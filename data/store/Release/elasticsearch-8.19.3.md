@@ -44,12 +44,6 @@ COMPATIBLE_WITH:
     target: "[[Release/python-dateutil-2.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/8.19.3/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/8.19.3/
-    target: "[[Release/python-dateutil-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/8.19.3/
     target: "[[Release/typing-extensions-3.10]]"
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/8.19.3/
@@ -122,7 +116,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/8.19.3/
-    spec: python-dateutil 2.6–4.0 (any)
+    spec: python-dateutil 2.6–2.9 (any)
     target: "[[Product/python-dateutil]]"
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/8.19.3/
@@ -135,6 +129,12 @@ UNDECLARED:
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/elasticsearch/8.19.3/
     target: "[[Release/python-3.15]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/elasticsearch/8.19.3/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/elasticsearch/8.19.3/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 elasticsearch 8.19.3, latest patch 8.19.3, released 2024-08-13.

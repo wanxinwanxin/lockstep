@@ -116,9 +116,6 @@ COMPATIBLE_WITH:
     target: "[[Release/pillow-12.3]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.10.9/
-    target: "[[Release/pillow-13.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.10.9/
     target: "[[Release/pillow-8.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.10.9/
@@ -186,12 +183,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.10.9/
     target: "[[Release/python-dateutil-2.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.10.9/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.10.9/
-    target: "[[Release/python-dateutil-4.0]]"
 NEXT:
   - "[[Release/matplotlib-3.11]]"
 RELEASE_OF:
@@ -207,7 +198,7 @@ REQUIRES:
     target: "[[Product/packaging]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.10.9/
-    spec: Pillow 8.0–13.0 (>=8)
+    spec: Pillow 8.0–12.3 (>=8)
     target: "[[Product/pillow]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.10.9/
@@ -219,8 +210,18 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.10.9/
-    spec: python-dateutil 2.7–4.0 (>=2.7)
+    spec: python-dateutil 2.7–2.9 (>=2.7)
     target: "[[Product/python-dateutil]]"
+UNDECLARED:
+  - declared: Pillow >=8, written when 12.x was the newest
+    source: https://pypi.org/project/matplotlib/3.10.9/
+    target: "[[Release/pillow-13.0]]"
+  - declared: python-dateutil >=2.7, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.10.9/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.7, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.10.9/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 Matplotlib 3.10, latest patch 3.10.9, released 2024-12-14.

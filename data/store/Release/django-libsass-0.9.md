@@ -45,36 +45,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-libsass/0.9/
     target: "[[Release/django-compressor-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-4.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-4.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-4.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-4.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-libsass/0.9/
-    target: "[[Release/django-compressor-4.7]]"
   - evidence: classifier
     source: https://pypi.org/project/django-libsass/0.9/
     target: "[[Release/python-3.6]]"
@@ -100,7 +70,7 @@ REQUIRES:
     target: "[[Product/django-appconf]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-libsass/0.9/
-    spec: django-compressor 2.2–4.7 (>=1.3)
+    spec: django-compressor 2.2–2.4 (>=1.3)
     target: "[[Product/django-compressor]]"
   - evidence: classifier
     source: https://pypi.org/project/django-libsass/0.9/
@@ -131,6 +101,36 @@ UNDECLARED:
   - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0, 2.1, 2.2, 3.0, 3.1, 3.2
     source: https://pypi.org/project/django-libsass/0.9/
     target: "[[Release/django-6.1]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-3.0]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-3.1]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-4.0]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-4.1]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-4.2]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-4.3]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-4.4]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-4.5]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-4.6]]"
+  - declared: django-compressor >=1.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-libsass/0.9/
+    target: "[[Release/django-compressor-4.7]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8, 3.9
     source: https://pypi.org/project/django-libsass/0.9/
     target: "[[Release/python-3.10]]"

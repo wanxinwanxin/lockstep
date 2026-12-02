@@ -1,73 +1,41 @@
 ---
 type: Step
-action: os-upgrade
-breaking:
-  - |-
-    python-3.12: Python 3.12 removed distutils, imp, asynchat and asyncore (https://docs.python.org/3/whatsnew/3.12.html)
+action: upgrade
+breaking: []
 bumps: []
+edits: []
 lockstep: false
 major: []
 n: 14
 name: priya-shop-plan-14
 outside_test: []
-resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver: skipped
+resolver_detail: "not run: this step changes no Python package, so uv has nothing new to resolve"
 status: todo
-summary: |-
-  Upgrade the OS: Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12
-track: server
+summary: "Upgrade: Node.js 14 → 24"
+track: frontend build
 unchecked_pins: []
 untested: false
 unverified: false
-why: |-
-  Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01. PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. The packages declare it compatible, but your code may have to change; test this step.
+why: Node.js 14 is past end of life (2023-04-30).
 BECAUSE:
-  - reason: end of life 2027-06-01
-    source: https://endoflife.date/postgresql
-    target: "[[Release/postgresql-14]]"
-  - reason: end of life 2027-06-01
-    source: https://endoflife.date/python
-    target: "[[Release/python-3.10]]"
-  - reason: "breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore"
-    source: https://docs.python.org/3/whatsnew/3.12.html
-    target: "[[Release/python-3.12]]"
-  - reason: end of life 2027-06-01
-    source: https://endoflife.date/ubuntu
-    target: "[[Release/ubuntu-22.04]]"
+  - reason: end of life 2023-04-30
+    source: https://endoflife.date/nodejs
+    target: "[[Release/nodejs-14]]"
 FROM:
-  - "[[Release/postgresql-14]]"
-  - "[[Release/python-3.10]]"
-  - "[[Release/ubuntu-22.04]]"
+  - "[[Release/nodejs-14]]"
 MOVES:
-  - from: postgresql-14
+  - from: nodejs-14
     lockstep: false
-    target: "[[Release/postgresql-16]]"
-  - from: python-3.10
-    lockstep: false
-    target: "[[Release/python-3.12]]"
-  - from: ubuntu-22.04
-    lockstep: false
-    target: "[[Release/ubuntu-24.04]]"
-THEN:
-  - "[[Step/priya-shop-plan-15]]"
+    target: "[[Release/nodejs-24]]"
 ---
 
 Why now:
-- Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
-- PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
-- Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
-- Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. The packages declare it compatible, but your code may have to change; test this step.
+- Node.js 14 is past end of life (2023-04-30).
 
 Declared compatible:
-- Ubuntu 24.04 ships PostgreSQL 16 (postgresql-16 16.2-1ubuntu4).
-- Ubuntu 24.04 ships Python 3.12 (python3-defaults 3.12.3-0ubuntu1).
-- Django 5.2.19 supports PostgreSQL 16 (django-docs).
-- Celery 5.5.3 supports Python 3.12 (classifier).
-- Django 5.2.19 supports Python 3.12 (classifier).
-- Django REST framework 3.17.2 supports Python 3.12 (classifier).
-- Gunicorn 23.0.0 supports Python 3.12 (classifier).
-- Pillow 10.4.0 supports Python 3.12 (wheel).
-- psycopg2-binary 2.9.10 supports Python 3.12 (wheel).
+- Dart Sass (sass) 1.99.0 supports Node.js 24 (engines).
+- webpack 5.113.0 supports Node.js 24 (engines).
 
 Resolver:
-- uv resolves this step's whole pin set
+- not run: this step changes no Python package, so uv has nothing new to resolve

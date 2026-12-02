@@ -19,18 +19,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/packaging/20.9/
     target: "[[Release/pyparsing-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/packaging/20.9/
-    target: "[[Release/pyparsing-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/packaging/20.9/
-    target: "[[Release/pyparsing-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/packaging/20.9/
-    target: "[[Release/pyparsing-3.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/packaging/20.9/
-    target: "[[Release/pyparsing-3.3]]"
   - evidence: classifier
     source: https://pypi.org/project/packaging/20.9/
     target: "[[Release/python-3.6]]"
@@ -50,13 +38,25 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/packaging/20.9/
-    spec: pyparsing 2.2–3.3 (>=2.0.2)
+    spec: pyparsing 2.2–2.4 (>=2.0.2)
     target: "[[Product/pyparsing]]"
   - evidence: classifier
     source: https://pypi.org/project/packaging/20.9/
     spec: Python 3.6–3.9
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: pyparsing >=2.0.2, written when 2.x was the newest
+    source: https://pypi.org/project/packaging/20.9/
+    target: "[[Release/pyparsing-3.0]]"
+  - declared: pyparsing >=2.0.2, written when 2.x was the newest
+    source: https://pypi.org/project/packaging/20.9/
+    target: "[[Release/pyparsing-3.1]]"
+  - declared: pyparsing >=2.0.2, written when 2.x was the newest
+    source: https://pypi.org/project/packaging/20.9/
+    target: "[[Release/pyparsing-3.2]]"
+  - declared: pyparsing >=2.0.2, written when 2.x was the newest
+    source: https://pypi.org/project/packaging/20.9/
+    target: "[[Release/pyparsing-3.3]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8, 3.9
     source: https://pypi.org/project/packaging/20.9/
     target: "[[Release/python-3.10]]"

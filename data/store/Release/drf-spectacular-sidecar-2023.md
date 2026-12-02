@@ -31,21 +31,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
     target: "[[Release/django-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
-    target: "[[Release/django-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
-    target: "[[Release/django-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
-    target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
-    target: "[[Release/django-6.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
     target: "[[Release/python-3.10]]"
@@ -83,12 +68,28 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
-    spec: Django 2.2–6.1 (>=2.2)
+    spec: Django 2.2–4.2 (>=2.2)
     target: "[[Product/django]]"
   - evidence: requires_python
     source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django >=2.2, written when 4.x was the newest
+    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
+    target: "[[Release/django-5.0]]"
+  - declared: Django >=2.2, written when 4.x was the newest
+    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
+    target: "[[Release/django-5.1]]"
+  - declared: Django >=2.2, written when 4.x was the newest
+    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
+    target: "[[Release/django-5.2]]"
+  - declared: Django >=2.2, written when 4.x was the newest
+    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=2.2, written when 4.x was the newest
+    source: https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/
+    target: "[[Release/django-6.1]]"
 ---
 
 drf-spectacular-sidecar 2023, latest patch 2023.12.1, released 2023-03-01.

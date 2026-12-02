@@ -24,9 +24,6 @@ COMPATIBLE_WITH:
     target: "[[Release/importlib-metadata-1.7.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/click/8.1.8/
-    target: "[[Release/importlib-metadata-10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/click/8.1.8/
     target: "[[Release/importlib-metadata-2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/click/8.1.8/
@@ -58,12 +55,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/click/8.1.8/
     target: "[[Release/importlib-metadata-8.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/click/8.1.8/
-    target: "[[Release/importlib-metadata-9.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/click/8.1.8/
-    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: requires_python
     source: https://pypi.org/project/click/8.1.8/
     target: "[[Release/python-3.10]]"
@@ -98,12 +89,22 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/click/8.1.8/
-    spec: importlib-metadata 0–10 (any)
+    spec: importlib-metadata 0–8.9.0 (any)
     target: "[[Product/importlib-metadata]]"
   - evidence: requires_python
     source: https://pypi.org/project/click/8.1.8/
     spec: Python 3.7–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/click/8.1.8/
+    target: "[[Release/importlib-metadata-10]]"
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/click/8.1.8/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/click/8.1.8/
+    target: "[[Release/importlib-metadata-9.1.0]]"
 ---
 
 click 8.1, latest patch 8.1.8, released 2022-03-28.

@@ -24,21 +24,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/social-auth-app-django/5.2.0/
     target: "[[Release/django-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/social-auth-app-django/5.2.0/
-    target: "[[Release/django-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/social-auth-app-django/5.2.0/
-    target: "[[Release/django-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/social-auth-app-django/5.2.0/
-    target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/social-auth-app-django/5.2.0/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/social-auth-app-django/5.2.0/
-    target: "[[Release/django-6.1]]"
   - evidence: classifier
     source: https://pypi.org/project/social-auth-app-django/5.2.0/
     target: "[[Release/python-3.10]]"
@@ -61,13 +46,28 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/social-auth-app-django/5.2.0/
-    spec: Django 3.2–6.1 (>=3.2)
+    spec: Django 3.2–4.2 (>=3.2)
     target: "[[Product/django]]"
   - evidence: classifier
     source: https://pypi.org/project/social-auth-app-django/5.2.0/
     spec: Python 3.7–3.11
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Django >=3.2, written when 4.x was the newest
+    source: https://pypi.org/project/social-auth-app-django/5.2.0/
+    target: "[[Release/django-5.0]]"
+  - declared: Django >=3.2, written when 4.x was the newest
+    source: https://pypi.org/project/social-auth-app-django/5.2.0/
+    target: "[[Release/django-5.1]]"
+  - declared: Django >=3.2, written when 4.x was the newest
+    source: https://pypi.org/project/social-auth-app-django/5.2.0/
+    target: "[[Release/django-5.2]]"
+  - declared: Django >=3.2, written when 4.x was the newest
+    source: https://pypi.org/project/social-auth-app-django/5.2.0/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=3.2, written when 4.x was the newest
+    source: https://pypi.org/project/social-auth-app-django/5.2.0/
+    target: "[[Release/django-6.1]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/social-auth-app-django/5.2.0/
     target: "[[Release/python-3.12]]"

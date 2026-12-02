@@ -51,51 +51,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pydantic-settings/0.2.5/
     target: "[[Release/pydantic-1.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.11]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.12]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.13]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.14]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.8]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pydantic-settings/0.2.5/
-    target: "[[Release/pydantic-2.9]]"
   - evidence: classifier
     source: https://pypi.org/project/pydantic-settings/0.2.5/
     target: "[[Release/python-3.6]]"
@@ -137,7 +92,7 @@ REQUIRES:
     target: "[[Product/attrs]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pydantic-settings/0.2.5/
-    spec: pydantic 1.0–2.14 (any)
+    spec: pydantic 1.0–1.10.27 (any)
     target: "[[Product/pydantic]]"
   - evidence: classifier
     source: https://pypi.org/project/pydantic-settings/0.2.5/
@@ -156,6 +111,51 @@ REQUIRES:
     spec: typing-extensions 3.7.4.3–3.10 (<4.0.0,>=3.7.4)
     target: "[[Product/typing-extensions]]"
 UNDECLARED:
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.0]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.1]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.10]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.11]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.12]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.13]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.14]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.2]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.3]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.4]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.5]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.6]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.7]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.8]]"
+  - declared: pydantic any, written when 1.x was the newest
+    source: https://pypi.org/project/pydantic-settings/0.2.5/
+    target: "[[Release/pydantic-2.9]]"
   - declared: Python 3.6, 3.7, 3.8
     source: https://pypi.org/project/pydantic-settings/0.2.5/
     target: "[[Release/python-3.10]]"

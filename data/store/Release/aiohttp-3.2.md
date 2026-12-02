@@ -22,39 +22,6 @@ COMPATIBLE_WITH:
     target: "[[Release/attrs-18]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-19]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-20]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-21]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-22.1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-22.2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-23]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-24.2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-24.3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-25.3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-25.4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
-    target: "[[Release/attrs-26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.2.1/
     target: "[[Release/multidict-4.5.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.2.1/
@@ -159,7 +126,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.2.1/
-    spec: attrs 17–26 (>=17.3.0)
+    spec: attrs 17–18 (>=17.3.0)
     target: "[[Product/attrs]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.2.1/
@@ -173,6 +140,40 @@ REQUIRES:
     source: https://pypi.org/project/aiohttp/3.2.1/
     spec: yarl 1.0–1.25 (<2.0,>=1.0)
     target: "[[Product/yarl]]"
+UNDECLARED:
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-19]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-20]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-21]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-22.1.0]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-22.2.0]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-23]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-24.2.0]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-24.3.0]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-25.3.0]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-25.4.0]]"
+  - declared: attrs >=17.3.0, written when 18.x was the newest
+    source: https://pypi.org/project/aiohttp/3.2.1/
+    target: "[[Release/attrs-26]]"
 ---
 
 aiohttp 3.2, latest patch 3.2.1, released 2018-05-06.

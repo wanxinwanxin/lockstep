@@ -52,33 +52,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
     target: "[[Release/cryptography-42]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    target: "[[Release/cryptography-43]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    target: "[[Release/cryptography-44]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    target: "[[Release/cryptography-45]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    target: "[[Release/cryptography-46]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    target: "[[Release/cryptography-47]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    target: "[[Release/cryptography-48]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    target: "[[Release/cryptography-49]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    target: "[[Release/cryptography-50]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    target: "[[Release/cryptography-51]]"
   - evidence: classifier
     source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
     target: "[[Release/django-3.2]]"
@@ -155,7 +128,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
-    spec: cryptography 2.3.1–51 (any)
+    spec: cryptography 2.3.1–42 (any)
     target: "[[Product/cryptography]]"
   - evidence: classifier
     source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
@@ -170,6 +143,33 @@ REQUIRES:
     spec: Requests 2.20–2.34 (any)
     target: "[[Product/requests]]"
 UNDECLARED:
+  - declared: cryptography any, written when 42.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
+    target: "[[Release/cryptography-43]]"
+  - declared: cryptography any, written when 42.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
+    target: "[[Release/cryptography-44]]"
+  - declared: cryptography any, written when 42.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
+    target: "[[Release/cryptography-45]]"
+  - declared: cryptography any, written when 42.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
+    target: "[[Release/cryptography-46]]"
+  - declared: cryptography any, written when 42.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
+    target: "[[Release/cryptography-47]]"
+  - declared: cryptography any, written when 42.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
+    target: "[[Release/cryptography-48]]"
+  - declared: cryptography any, written when 42.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
+    target: "[[Release/cryptography-49]]"
+  - declared: cryptography any, written when 42.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
+    target: "[[Release/cryptography-50]]"
+  - declared: cryptography any, written when 42.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
+    target: "[[Release/cryptography-51]]"
   - declared: Django 3.2, 4.2
     source: https://pypi.org/project/mozilla-django-oidc/4.0.1/
     target: "[[Release/django-5.0]]"

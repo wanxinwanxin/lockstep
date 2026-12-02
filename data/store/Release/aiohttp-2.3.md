@@ -19,27 +19,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/2.3.10/
     target: "[[Release/multidict-4.7.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/2.3.10/
-    target: "[[Release/multidict-5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/2.3.10/
-    target: "[[Release/multidict-6.0.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/2.3.10/
-    target: "[[Release/multidict-6.1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/2.3.10/
-    target: "[[Release/multidict-6.7.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/2.3.10/
-    target: "[[Release/multidict-6.9.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/2.3.10/
-    target: "[[Release/multidict-7.1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/2.3.10/
-    target: "[[Release/multidict-7.2.1]]"
   - evidence: wheel
     source: https://pypi.org/project/aiohttp/2.3.10/
     target: "[[Release/python-3.6]]"
@@ -140,7 +119,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/2.3.10/
-    spec: multidict 4.5.2–7.2.1 (>=4.0.0)
+    spec: multidict 4.5.2–4.7.6 (>=4.0.0)
     target: "[[Product/multidict]]"
   - evidence: wheel
     source: https://pypi.org/project/aiohttp/2.3.10/
@@ -150,6 +129,28 @@ REQUIRES:
     source: https://pypi.org/project/aiohttp/2.3.10/
     spec: yarl 1.0–1.25 (>=1.0.0)
     target: "[[Product/yarl]]"
+UNDECLARED:
+  - declared: multidict >=4.0.0, written when 4.x was the newest
+    source: https://pypi.org/project/aiohttp/2.3.10/
+    target: "[[Release/multidict-5]]"
+  - declared: multidict >=4.0.0, written when 4.x was the newest
+    source: https://pypi.org/project/aiohttp/2.3.10/
+    target: "[[Release/multidict-6.0.5]]"
+  - declared: multidict >=4.0.0, written when 4.x was the newest
+    source: https://pypi.org/project/aiohttp/2.3.10/
+    target: "[[Release/multidict-6.1.0]]"
+  - declared: multidict >=4.0.0, written when 4.x was the newest
+    source: https://pypi.org/project/aiohttp/2.3.10/
+    target: "[[Release/multidict-6.7.1]]"
+  - declared: multidict >=4.0.0, written when 4.x was the newest
+    source: https://pypi.org/project/aiohttp/2.3.10/
+    target: "[[Release/multidict-6.9.1]]"
+  - declared: multidict >=4.0.0, written when 4.x was the newest
+    source: https://pypi.org/project/aiohttp/2.3.10/
+    target: "[[Release/multidict-7.1.0]]"
+  - declared: multidict >=4.0.0, written when 4.x was the newest
+    source: https://pypi.org/project/aiohttp/2.3.10/
+    target: "[[Release/multidict-7.2.1]]"
 ---
 
 aiohttp 2.3, latest patch 2.3.10, released 2017-10-18.

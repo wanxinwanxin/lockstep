@@ -33,33 +33,6 @@ COMPATIBLE_WITH:
     target: "[[Release/django-stubs-ext-0.8]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/django-stubs-ext-4.2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/django-stubs-ext-4.2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/django-stubs-ext-4.2.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/django-stubs-ext-5.0.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/django-stubs-ext-5.0.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/django-stubs-ext-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/django-stubs-ext-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/django-stubs-ext-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/django-stubs-ext-6.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
     target: "[[Release/mypy-0.991]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/1.16.0/
@@ -73,9 +46,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/1.16.0/
     target: "[[Release/mypy-1.4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.16.0/
-    target: "[[Release/mypy-2]]"
   - evidence: classifier
     source: https://pypi.org/project/django-stubs/1.16.0/
     target: "[[Release/python-3.10]]"
@@ -165,11 +135,11 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/1.16.0/
-    spec: django-stubs-ext 0.8–6.1 (>=0.8.0)
+    spec: django-stubs-ext 0.8 (>=0.8.0)
     target: "[[Product/django-stubs-ext]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/1.16.0/
-    spec: mypy 0.991–2 (>=0.980)
+    spec: mypy 0.991–1.20.2 (>=0.980)
     target: "[[Product/mypy]]"
   - evidence: classifier
     source: https://pypi.org/project/django-stubs/1.16.0/
@@ -198,6 +168,36 @@ UNDECLARED:
   - declared: Django 2.2, 3.0, 3.1, 3.2, 4.0, 4.1
     source: https://pypi.org/project/django-stubs/1.16.0/
     target: "[[Release/django-6.1]]"
+  - declared: django-stubs-ext >=0.8.0, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/django-stubs-ext-4.2.0]]"
+  - declared: django-stubs-ext >=0.8.0, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/django-stubs-ext-4.2.1]]"
+  - declared: django-stubs-ext >=0.8.0, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/django-stubs-ext-4.2.7]]"
+  - declared: django-stubs-ext >=0.8.0, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/django-stubs-ext-5.0.0]]"
+  - declared: django-stubs-ext >=0.8.0, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/django-stubs-ext-5.0.4]]"
+  - declared: django-stubs-ext >=0.8.0, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/django-stubs-ext-5.1]]"
+  - declared: django-stubs-ext >=0.8.0, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/django-stubs-ext-5.2]]"
+  - declared: django-stubs-ext >=0.8.0, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/django-stubs-ext-6.0]]"
+  - declared: django-stubs-ext >=0.8.0, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/django-stubs-ext-6.1]]"
+  - declared: mypy >=0.980, written when 1.x was the newest
+    source: https://pypi.org/project/django-stubs/1.16.0/
+    target: "[[Release/mypy-2]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/django-stubs/1.16.0/
     target: "[[Release/python-3.12]]"

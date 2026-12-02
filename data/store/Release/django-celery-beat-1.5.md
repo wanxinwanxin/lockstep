@@ -36,36 +36,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-celery-beat/1.5.0/
     target: "[[Release/django-timezone-field-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-6.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-7.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-7.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.5.0/
-    target: "[[Release/django-timezone-field-7.2]]"
   - evidence: classifier
     source: https://pypi.org/project/django-celery-beat/1.5.0/
     target: "[[Release/python-3.6]]"
@@ -83,7 +53,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-celery-beat/1.5.0/
-    spec: django-timezone-field 2.0–7.2 (>=2.0)
+    spec: django-timezone-field 2.0–3.1 (>=2.0)
     target: "[[Product/django-timezone-field]]"
   - evidence: classifier
     source: https://pypi.org/project/django-celery-beat/1.5.0/
@@ -123,6 +93,36 @@ UNDECLARED:
   - declared: Django 1.11, 2.0, 2.1, 2.2
     source: https://pypi.org/project/django-celery-beat/1.5.0/
     target: "[[Release/django-6.1]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-4.0]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-4.1]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-4.2]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-5.0]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-5.1]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-6.0]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-6.1]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-7.0]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-7.1]]"
+  - declared: django-timezone-field >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.5.0/
+    target: "[[Release/django-timezone-field-7.2]]"
   - declared: Python 3.5, 3.6, 3.7
     source: https://pypi.org/project/django-celery-beat/1.5.0/
     target: "[[Release/python-3.10]]"

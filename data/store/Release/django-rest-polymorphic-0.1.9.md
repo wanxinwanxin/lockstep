@@ -27,48 +27,6 @@ COMPATIBLE_WITH:
     target: "[[Release/django-polymorphic-2.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.11.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.11.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.8]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    target: "[[Release/django-polymorphic-4.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
     target: "[[Release/djangorestframework-3.10]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
@@ -144,7 +102,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
-    spec: django-polymorphic 1.3–4.11.7 (any)
+    spec: django-polymorphic 1.3–2.1 (any)
     target: "[[Product/django-polymorphic]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
@@ -189,6 +147,48 @@ UNDECLARED:
   - declared: Django 2.2, 3.0
     source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
     target: "[[Release/django-6.1]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-3.0]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-3.1]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.0]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.1]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.10]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.11.0]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.11.7]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.2]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.3]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.4]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.5]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.6]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.8]]"
+  - declared: django-polymorphic any, written when 2.x was the newest
+    source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
+    target: "[[Release/django-polymorphic-4.9]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/django-rest-polymorphic/0.1.9/
     target: "[[Release/python-3.10]]"

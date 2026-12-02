@@ -88,24 +88,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-jwt-extended/4.0.2/
     target: "[[Release/werkzeug-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
-    target: "[[Release/werkzeug-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
-    target: "[[Release/werkzeug-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
-    target: "[[Release/werkzeug-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
-    target: "[[Release/werkzeug-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
-    target: "[[Release/werkzeug-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
-    target: "[[Release/werkzeug-3.1]]"
 NEXT:
   - "[[Release/flask-jwt-extended-4.1]]"
 RELEASE_OF:
@@ -125,7 +107,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-jwt-extended/4.0.2/
-    spec: Werkzeug 0.14–3.1 (>=0.14)
+    spec: Werkzeug 0.14–1.0 (>=0.14)
     target: "[[Product/werkzeug]]"
 UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8, 3.9
@@ -146,6 +128,24 @@ UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8, 3.9
     source: https://pypi.org/project/flask-jwt-extended/4.0.2/
     target: "[[Release/python-3.15]]"
+  - declared: Werkzeug >=0.14, written when 1.x was the newest
+    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
+    target: "[[Release/werkzeug-2.0]]"
+  - declared: Werkzeug >=0.14, written when 1.x was the newest
+    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
+    target: "[[Release/werkzeug-2.1]]"
+  - declared: Werkzeug >=0.14, written when 1.x was the newest
+    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
+    target: "[[Release/werkzeug-2.2]]"
+  - declared: Werkzeug >=0.14, written when 1.x was the newest
+    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
+    target: "[[Release/werkzeug-2.3]]"
+  - declared: Werkzeug >=0.14, written when 1.x was the newest
+    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
+    target: "[[Release/werkzeug-3.0]]"
+  - declared: Werkzeug >=0.14, written when 1.x was the newest
+    source: https://pypi.org/project/flask-jwt-extended/4.0.2/
+    target: "[[Release/werkzeug-3.1]]"
 ---
 
 Flask-JWT-Extended 4.0, latest patch 4.0.2, released 2021-02-13.

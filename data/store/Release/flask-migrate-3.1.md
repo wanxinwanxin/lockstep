@@ -96,12 +96,6 @@ COMPATIBLE_WITH:
     target: "[[Release/flask-2.3]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-migrate/3.1.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-migrate/3.1.0/
-    target: "[[Release/flask-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-migrate/3.1.0/
     target: "[[Release/flask-sqlalchemy-2.3]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-migrate/3.1.0/
@@ -109,12 +103,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-migrate/3.1.0/
     target: "[[Release/flask-sqlalchemy-2.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-migrate/3.1.0/
-    target: "[[Release/flask-sqlalchemy-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-migrate/3.1.0/
-    target: "[[Release/flask-sqlalchemy-3.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-migrate/3.1.0/
     target: "[[Release/python-3.10]]"
@@ -156,16 +144,29 @@ REQUIRES:
     target: "[[Product/alembic]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-migrate/3.1.0/
-    spec: Flask 1.0–3.1 (>=0.9)
+    spec: Flask 1.0–2.3 (>=0.9)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-migrate/3.1.0/
-    spec: Flask-SQLAlchemy 2.3–3.1 (>=1.0)
+    spec: Flask-SQLAlchemy 2.3–2.5 (>=1.0)
     target: "[[Product/flask-sqlalchemy]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-migrate/3.1.0/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Flask >=0.9, written when 2.x was the newest
+    source: https://pypi.org/project/flask-migrate/3.1.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=0.9, written when 2.x was the newest
+    source: https://pypi.org/project/flask-migrate/3.1.0/
+    target: "[[Release/flask-3.1]]"
+  - declared: Flask-SQLAlchemy >=1.0, written when 2.x was the newest
+    source: https://pypi.org/project/flask-migrate/3.1.0/
+    target: "[[Release/flask-sqlalchemy-3.0]]"
+  - declared: Flask-SQLAlchemy >=1.0, written when 2.x was the newest
+    source: https://pypi.org/project/flask-migrate/3.1.0/
+    target: "[[Release/flask-sqlalchemy-3.1]]"
 ---
 
 Flask-Migrate 3.1, latest patch 3.1.0, released 2021-08-01.

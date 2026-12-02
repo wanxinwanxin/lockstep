@@ -24,24 +24,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/4.2.7/
     target: "[[Release/django-stubs-ext-4.2.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/4.2.7/
-    target: "[[Release/django-stubs-ext-5.0.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/4.2.7/
-    target: "[[Release/django-stubs-ext-5.0.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/4.2.7/
-    target: "[[Release/django-stubs-ext-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/4.2.7/
-    target: "[[Release/django-stubs-ext-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/4.2.7/
-    target: "[[Release/django-stubs-ext-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/4.2.7/
-    target: "[[Release/django-stubs-ext-6.1]]"
   - evidence: classifier
     source: https://pypi.org/project/django-stubs/4.2.7/
     target: "[[Release/python-3.10]]"
@@ -131,7 +113,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/4.2.7/
-    spec: django-stubs-ext 4.2.7–6.1 (>=4.2.7)
+    spec: django-stubs-ext 4.2.7 (>=4.2.7)
     target: "[[Product/django-stubs-ext]]"
   - evidence: classifier
     source: https://pypi.org/project/django-stubs/4.2.7/
@@ -157,6 +139,24 @@ UNDECLARED:
   - declared: Django 3.2, 4.1, 4.2
     source: https://pypi.org/project/django-stubs/4.2.7/
     target: "[[Release/django-6.1]]"
+  - declared: django-stubs-ext >=4.2.7, written when 4.x was the newest
+    source: https://pypi.org/project/django-stubs/4.2.7/
+    target: "[[Release/django-stubs-ext-5.0.0]]"
+  - declared: django-stubs-ext >=4.2.7, written when 4.x was the newest
+    source: https://pypi.org/project/django-stubs/4.2.7/
+    target: "[[Release/django-stubs-ext-5.0.4]]"
+  - declared: django-stubs-ext >=4.2.7, written when 4.x was the newest
+    source: https://pypi.org/project/django-stubs/4.2.7/
+    target: "[[Release/django-stubs-ext-5.1]]"
+  - declared: django-stubs-ext >=4.2.7, written when 4.x was the newest
+    source: https://pypi.org/project/django-stubs/4.2.7/
+    target: "[[Release/django-stubs-ext-5.2]]"
+  - declared: django-stubs-ext >=4.2.7, written when 4.x was the newest
+    source: https://pypi.org/project/django-stubs/4.2.7/
+    target: "[[Release/django-stubs-ext-6.0]]"
+  - declared: django-stubs-ext >=4.2.7, written when 4.x was the newest
+    source: https://pypi.org/project/django-stubs/4.2.7/
+    target: "[[Release/django-stubs-ext-6.1]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
     source: https://pypi.org/project/django-stubs/4.2.7/
     target: "[[Release/python-3.13]]"

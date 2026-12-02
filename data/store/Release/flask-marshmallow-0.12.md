@@ -18,24 +18,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-marshmallow/0.12.0/
     target: "[[Release/flask-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/0.12.0/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/0.12.0/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/0.12.0/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/0.12.0/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/0.12.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/0.12.0/
-    target: "[[Release/flask-3.1]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-marshmallow/0.12.0/
     target: "[[Release/python-3.6]]"
@@ -73,7 +55,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-marshmallow/0.12.0/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask 1.0–1.1 (any)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-marshmallow/0.12.0/
@@ -84,6 +66,24 @@ REQUIRES:
     spec: six 1.11–1.17 (>=1.9.0)
     target: "[[Product/six]]"
 UNDECLARED:
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/0.12.0/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/0.12.0/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/0.12.0/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/0.12.0/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/0.12.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/0.12.0/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/flask-marshmallow/0.12.0/
     target: "[[Release/python-3.10]]"

@@ -1,6 +1,7 @@
 ---
 type: Stack
 description: scanned from https://github.com/wagtail/bakerydemo/tree/7803f451d2
+dev: []
 name: bakerydemo-2021
 pins:
   - aws-requests-auth==0.4.0

@@ -21,24 +21,6 @@ COMPATIBLE_WITH:
     target: "[[Release/flask-1.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/flask-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
     target: "[[Release/jsonschema-2.3.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.1.1/
@@ -49,18 +31,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.1.1/
     target: "[[Release/jsonschema-3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/jsonschema-4.17.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/jsonschema-4.23.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/jsonschema-4.25.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.1.1/
-    target: "[[Release/jsonschema-4.26.0]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-restx/0.1.1/
     target: "[[Release/python-3.6]]"
@@ -140,11 +110,11 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.1.1/
-    spec: Flask 1.0–3.1 (>=0.8)
+    spec: Flask 1.0–1.1 (>=0.8)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.1.1/
-    spec: jsonschema 2.3.0–4.26.0 (any)
+    spec: jsonschema 2.3.0–3 (any)
     target: "[[Product/jsonschema]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-restx/0.1.1/
@@ -163,6 +133,36 @@ REQUIRES:
     spec: Werkzeug 0.14–0.16 (<=0.16.1)
     target: "[[Product/werkzeug]]"
 UNDECLARED:
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/flask-3.1]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/jsonschema-4.17.3]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/jsonschema-4.23.0]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/jsonschema-4.25.1]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restx/0.1.1/
+    target: "[[Release/jsonschema-4.26.0]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/flask-restx/0.1.1/
     target: "[[Release/python-3.10]]"

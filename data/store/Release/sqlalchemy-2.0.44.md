@@ -53,9 +53,6 @@ COMPATIBLE_WITH:
     target: "[[Release/importlib-metadata-1.7.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/sqlalchemy/2.0.44/
-    target: "[[Release/importlib-metadata-10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/sqlalchemy/2.0.44/
     target: "[[Release/importlib-metadata-2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/sqlalchemy/2.0.44/
@@ -87,12 +84,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/sqlalchemy/2.0.44/
     target: "[[Release/importlib-metadata-8.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/sqlalchemy/2.0.44/
-    target: "[[Release/importlib-metadata-9.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/sqlalchemy/2.0.44/
-    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: wheel
     source: https://pypi.org/project/sqlalchemy/2.0.44/
     target: "[[Release/python-3.10]]"
@@ -158,7 +149,7 @@ REQUIRES:
     target: "[[Product/greenlet]]"
   - evidence: requires_dist
     source: https://pypi.org/project/sqlalchemy/2.0.44/
-    spec: importlib-metadata 0–10 (any)
+    spec: importlib-metadata 0–8.9.0 (any)
     target: "[[Product/importlib-metadata]]"
   - evidence: wheel
     source: https://pypi.org/project/sqlalchemy/2.0.44/
@@ -168,6 +159,16 @@ REQUIRES:
     source: https://pypi.org/project/sqlalchemy/2.0.44/
     spec: typing-extensions 4.6–4.16 (>=4.6.0)
     target: "[[Product/typing-extensions]]"
+UNDECLARED:
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/sqlalchemy/2.0.44/
+    target: "[[Release/importlib-metadata-10]]"
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/sqlalchemy/2.0.44/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/sqlalchemy/2.0.44/
+    target: "[[Release/importlib-metadata-9.1.0]]"
 ---
 
 SQLAlchemy 2.0.44, latest patch 2.0.44, released 2023-01-26. Breaking release: SQLAlchemy 2.0 removed the 1.x usage styles (implicit execution, string queries without text()); 1.4 warns about them first (https://docs.sqlalchemy.org/en/20/changelog/migration_20.html).

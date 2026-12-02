@@ -79,18 +79,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/drf-yasg/1.21.10/
     target: "[[Release/packaging-24.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.21.10/
-    target: "[[Release/packaging-25]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.21.10/
-    target: "[[Release/packaging-26.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.21.10/
-    target: "[[Release/packaging-26.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.21.10/
-    target: "[[Release/packaging-26.4]]"
   - evidence: classifier
     source: https://pypi.org/project/drf-yasg/1.21.10/
     target: "[[Release/python-3.10]]"
@@ -166,7 +154,7 @@ REQUIRES:
     target: "[[Product/djangorestframework]]"
   - evidence: requires_dist
     source: https://pypi.org/project/drf-yasg/1.21.10/
-    spec: packaging 21–26.4 (>=21.0)
+    spec: packaging 21–24.2 (>=21.0)
     target: "[[Product/packaging]]"
   - evidence: classifier
     source: https://pypi.org/project/drf-yasg/1.21.10/
@@ -196,6 +184,18 @@ UNDECLARED:
   - declared: Django 2.2, 3.0, 3.1, 3.2, 4.0, 4.1, 4.2
     source: https://pypi.org/project/drf-yasg/1.21.10/
     target: "[[Release/django-6.1]]"
+  - declared: packaging >=21.0, written when 24.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.21.10/
+    target: "[[Release/packaging-25]]"
+  - declared: packaging >=21.0, written when 24.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.21.10/
+    target: "[[Release/packaging-26.2]]"
+  - declared: packaging >=21.0, written when 24.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.21.10/
+    target: "[[Release/packaging-26.3]]"
+  - declared: packaging >=21.0, written when 24.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.21.10/
+    target: "[[Release/packaging-26.4]]"
   - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12
     source: https://pypi.org/project/drf-yasg/1.21.10/
     target: "[[Release/python-3.13]]"

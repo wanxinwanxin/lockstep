@@ -30,9 +30,6 @@ COMPATIBLE_WITH:
     target: "[[Release/click-8.5]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/importlib-metadata-10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.2.5/
     target: "[[Release/importlib-metadata-3]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.2.5/
@@ -49,24 +46,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.2.5/
     target: "[[Release/importlib-metadata-6.7.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/importlib-metadata-7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/importlib-metadata-8.5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/importlib-metadata-8.7.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/importlib-metadata-8.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/importlib-metadata-9.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.2.5/
     target: "[[Release/itsdangerous-2.0]]"
@@ -115,12 +94,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.2.5/
     target: "[[Release/werkzeug-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/werkzeug-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/werkzeug-3.1]]"
 NEXT:
   - "[[Release/flask-2.3]]"
 RELEASE_OF:
@@ -132,7 +105,7 @@ REQUIRES:
     target: "[[Product/click]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.2.5/
-    spec: importlib-metadata 3–10 (>=3.6.0)
+    spec: importlib-metadata 3–6.11.0 (>=3.6.0)
     target: "[[Product/importlib-metadata]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.2.5/
@@ -148,8 +121,36 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask/2.2.5/
-    spec: Werkzeug 2.2–3.1 (>=2.2.2)
+    spec: Werkzeug 2.2–2.3 (>=2.2.2)
     target: "[[Product/werkzeug]]"
+UNDECLARED:
+  - declared: importlib-metadata >=3.6.0, written when 6.x was the newest
+    source: https://pypi.org/project/flask/2.2.5/
+    target: "[[Release/importlib-metadata-10]]"
+  - declared: importlib-metadata >=3.6.0, written when 6.x was the newest
+    source: https://pypi.org/project/flask/2.2.5/
+    target: "[[Release/importlib-metadata-7]]"
+  - declared: importlib-metadata >=3.6.0, written when 6.x was the newest
+    source: https://pypi.org/project/flask/2.2.5/
+    target: "[[Release/importlib-metadata-8.5.0]]"
+  - declared: importlib-metadata >=3.6.0, written when 6.x was the newest
+    source: https://pypi.org/project/flask/2.2.5/
+    target: "[[Release/importlib-metadata-8.7.1]]"
+  - declared: importlib-metadata >=3.6.0, written when 6.x was the newest
+    source: https://pypi.org/project/flask/2.2.5/
+    target: "[[Release/importlib-metadata-8.9.0]]"
+  - declared: importlib-metadata >=3.6.0, written when 6.x was the newest
+    source: https://pypi.org/project/flask/2.2.5/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - declared: importlib-metadata >=3.6.0, written when 6.x was the newest
+    source: https://pypi.org/project/flask/2.2.5/
+    target: "[[Release/importlib-metadata-9.1.0]]"
+  - declared: Werkzeug >=2.2.2, written when 2.x was the newest
+    source: https://pypi.org/project/flask/2.2.5/
+    target: "[[Release/werkzeug-3.0]]"
+  - declared: Werkzeug >=2.2.2, written when 2.x was the newest
+    source: https://pypi.org/project/flask/2.2.5/
+    target: "[[Release/werkzeug-3.1]]"
 ---
 
 Flask 2.2, latest patch 2.2.5, released 2022-08-02.

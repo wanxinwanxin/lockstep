@@ -28,15 +28,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-structlog/7.0.0/
     target: "[[Release/django-ipware-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-structlog/7.0.0/
-    target: "[[Release/django-ipware-7.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-structlog/7.0.0/
-    target: "[[Release/django-ipware-8.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-structlog/7.0.0/
-    target: "[[Release/django-ipware-9.0]]"
   - evidence: classifier
     source: https://pypi.org/project/django-structlog/7.0.0/
     target: "[[Release/python-3.10]]"
@@ -63,7 +54,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-structlog/7.0.0/
-    spec: django-ipware 6.0–9.0 (>=6.0.2)
+    spec: django-ipware 6.0 (>=6.0.2)
     target: "[[Product/django-ipware]]"
   - evidence: classifier
     source: https://pypi.org/project/django-structlog/7.0.0/
@@ -82,6 +73,15 @@ UNDECLARED:
   - declared: Django 3.2, 4.1, 4.2, 5.0
     source: https://pypi.org/project/django-structlog/7.0.0/
     target: "[[Release/django-6.1]]"
+  - declared: django-ipware >=6.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-structlog/7.0.0/
+    target: "[[Release/django-ipware-7.0]]"
+  - declared: django-ipware >=6.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-structlog/7.0.0/
+    target: "[[Release/django-ipware-8.0]]"
+  - declared: django-ipware >=6.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-structlog/7.0.0/
+    target: "[[Release/django-ipware-9.0]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
     source: https://pypi.org/project/django-structlog/7.0.0/
     target: "[[Release/python-3.13]]"

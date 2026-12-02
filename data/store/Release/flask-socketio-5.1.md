@@ -30,12 +30,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-socketio/5.1.2/
     target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-socketio/5.1.2/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-socketio/5.1.2/
-    target: "[[Release/flask-3.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-socketio/5.1.2/
     target: "[[Release/python-3.10]]"
@@ -73,12 +67,19 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-socketio/5.1.2/
-    spec: Flask 1.0–3.1 (>=0.9)
+    spec: Flask 1.0–2.3 (>=0.9)
     target: "[[Product/flask]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-socketio/5.1.2/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Flask >=0.9, written when 2.x was the newest
+    source: https://pypi.org/project/flask-socketio/5.1.2/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=0.9, written when 2.x was the newest
+    source: https://pypi.org/project/flask-socketio/5.1.2/
+    target: "[[Release/flask-3.1]]"
 ---
 
 Flask-SocketIO 5.1, latest patch 5.1.2, released 2021-05-28.

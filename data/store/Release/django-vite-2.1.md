@@ -40,21 +40,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-vite/2.1.3/
     target: "[[Release/django-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-vite/2.1.3/
-    target: "[[Release/django-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-vite/2.1.3/
-    target: "[[Release/django-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-vite/2.1.3/
-    target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-vite/2.1.3/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-vite/2.1.3/
-    target: "[[Release/django-6.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-vite/2.1.3/
     target: "[[Release/python-3.10]]"
@@ -92,12 +77,28 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/django-vite/2.1.3/
-    spec: Django 1.11–6.1 (>=1.11)
+    spec: Django 1.11–4.2 (>=1.11)
     target: "[[Product/django]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-vite/2.1.3/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django >=1.11, written when 4.x was the newest
+    source: https://pypi.org/project/django-vite/2.1.3/
+    target: "[[Release/django-5.0]]"
+  - declared: Django >=1.11, written when 4.x was the newest
+    source: https://pypi.org/project/django-vite/2.1.3/
+    target: "[[Release/django-5.1]]"
+  - declared: Django >=1.11, written when 4.x was the newest
+    source: https://pypi.org/project/django-vite/2.1.3/
+    target: "[[Release/django-5.2]]"
+  - declared: Django >=1.11, written when 4.x was the newest
+    source: https://pypi.org/project/django-vite/2.1.3/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=1.11, written when 4.x was the newest
+    source: https://pypi.org/project/django-vite/2.1.3/
+    target: "[[Release/django-6.1]]"
 ---
 
 django-vite 2.1, latest patch 2.1.3, released 2023-05-25.

@@ -60,15 +60,6 @@ COMPATIBLE_WITH:
     target: "[[Release/attrs-24.3.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.10.11/
-    target: "[[Release/attrs-25.3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.10.11/
-    target: "[[Release/attrs-25.4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.10.11/
-    target: "[[Release/attrs-26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.10.11/
     target: "[[Release/frozenlist-1.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.10.11/
@@ -186,7 +177,7 @@ REQUIRES:
     target: "[[Product/aiosignal]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.10.11/
-    spec: attrs 17–26 (>=17.3.0)
+    spec: attrs 17–24.3.0 (>=17.3.0)
     target: "[[Product/attrs]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.10.11/
@@ -204,6 +195,16 @@ REQUIRES:
     source: https://pypi.org/project/aiohttp/3.10.11/
     spec: yarl 1.12–1.25 (<2.0,>=1.12.0)
     target: "[[Product/yarl]]"
+UNDECLARED:
+  - declared: attrs >=17.3.0, written when 24.x was the newest
+    source: https://pypi.org/project/aiohttp/3.10.11/
+    target: "[[Release/attrs-25.3.0]]"
+  - declared: attrs >=17.3.0, written when 24.x was the newest
+    source: https://pypi.org/project/aiohttp/3.10.11/
+    target: "[[Release/attrs-25.4.0]]"
+  - declared: attrs >=17.3.0, written when 24.x was the newest
+    source: https://pypi.org/project/aiohttp/3.10.11/
+    target: "[[Release/attrs-26]]"
 ---
 
 aiohttp 3.10, latest patch 3.10.11, released 2024-07-30.

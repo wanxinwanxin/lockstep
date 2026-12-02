@@ -18,18 +18,6 @@ COMPATIBLE_WITH:
     target: "[[Release/markdown-it-py-3.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/rich/13.9.4/
-    target: "[[Release/markdown-it-py-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/rich/13.9.4/
-    target: "[[Release/markdown-it-py-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/rich/13.9.4/
-    target: "[[Release/markdown-it-py-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/rich/13.9.4/
-    target: "[[Release/markdown-it-py-4.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/rich/13.9.4/
     target: "[[Release/pygments-2.13]]"
   - evidence: requires_dist
     source: https://pypi.org/project/rich/13.9.4/
@@ -131,7 +119,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/rich/13.9.4/
-    spec: markdown-it-py 2.2–4.3 (>=2.2.0)
+    spec: markdown-it-py 2.2–3.0 (>=2.2.0)
     target: "[[Product/markdown-it-py]]"
   - evidence: requires_dist
     source: https://pypi.org/project/rich/13.9.4/
@@ -146,6 +134,18 @@ REQUIRES:
     spec: typing-extensions 4.0–4.16 (<5.0,>=4.0.0)
     target: "[[Product/typing-extensions]]"
 UNDECLARED:
+  - declared: markdown-it-py >=2.2.0, written when 3.x was the newest
+    source: https://pypi.org/project/rich/13.9.4/
+    target: "[[Release/markdown-it-py-4.0]]"
+  - declared: markdown-it-py >=2.2.0, written when 3.x was the newest
+    source: https://pypi.org/project/rich/13.9.4/
+    target: "[[Release/markdown-it-py-4.1]]"
+  - declared: markdown-it-py >=2.2.0, written when 3.x was the newest
+    source: https://pypi.org/project/rich/13.9.4/
+    target: "[[Release/markdown-it-py-4.2]]"
+  - declared: markdown-it-py >=2.2.0, written when 3.x was the newest
+    source: https://pypi.org/project/rich/13.9.4/
+    target: "[[Release/markdown-it-py-4.3]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/rich/13.9.4/
     target: "[[Release/python-3.14]]"

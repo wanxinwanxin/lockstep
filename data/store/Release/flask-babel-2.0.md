@@ -20,24 +20,6 @@ COMPATIBLE_WITH:
     target: "[[Release/flask-1.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/2.0.0/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-babel/2.0.0/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-babel/2.0.0/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-babel/2.0.0/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-babel/2.0.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-babel/2.0.0/
-    target: "[[Release/flask-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-babel/2.0.0/
     target: "[[Release/jinja2-2.10.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/2.0.0/
@@ -45,12 +27,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/2.0.0/
     target: "[[Release/jinja2-2.11]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-babel/2.0.0/
-    target: "[[Release/jinja2-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-babel/2.0.0/
-    target: "[[Release/jinja2-3.1]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-babel/2.0.0/
     target: "[[Release/python-3.6]]"
@@ -103,11 +79,11 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/2.0.0/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask 1.0–1.1 (any)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/2.0.0/
-    spec: Jinja2 2.10.1–3.1 (>=2.5)
+    spec: Jinja2 2.10.1–2.11 (>=2.5)
     target: "[[Product/jinja2]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-babel/2.0.0/
@@ -118,6 +94,30 @@ REQUIRES:
     spec: pytz 2017–2026 (any)
     target: "[[Product/pytz]]"
 UNDECLARED:
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-babel/2.0.0/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-babel/2.0.0/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-babel/2.0.0/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-babel/2.0.0/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-babel/2.0.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-babel/2.0.0/
+    target: "[[Release/flask-3.1]]"
+  - declared: Jinja2 >=2.5, written when 2.x was the newest
+    source: https://pypi.org/project/flask-babel/2.0.0/
+    target: "[[Release/jinja2-3.0]]"
+  - declared: Jinja2 >=2.5, written when 2.x was the newest
+    source: https://pypi.org/project/flask-babel/2.0.0/
+    target: "[[Release/jinja2-3.1]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8, 3.9
     source: https://pypi.org/project/flask-babel/2.0.0/
     target: "[[Release/python-3.10]]"

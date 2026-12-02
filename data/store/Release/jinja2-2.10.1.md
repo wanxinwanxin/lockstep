@@ -16,15 +16,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/jinja2/2.10.1/
     target: "[[Release/markupsafe-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jinja2/2.10.1/
-    target: "[[Release/markupsafe-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jinja2/2.10.1/
-    target: "[[Release/markupsafe-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jinja2/2.10.1/
-    target: "[[Release/markupsafe-3.0]]"
   - evidence: classifier
     source: https://pypi.org/project/jinja2/2.10.1/
     target: "[[Release/python-3.6]]"
@@ -33,33 +24,18 @@ NEXT:
 RELEASE_OF:
   - "[[Product/jinja2]]"
 REQUIRES:
-  - evidence: requires_dist
-    source: https://pypi.org/project/jinja2/2.10.1/
-    spec: MarkupSafe 1.0–3.0 (>=0.23)
+  - evidence: changelog
+    source: https://jinja.palletsprojects.com/en/stable/changes/#version-3-0-0
+    spec: MarkupSafe 1.0–1.1 (MarkupSafe 2.1 removed soft_unicode, which Jinja2 before 3.0 imports; Jinja2 3.0.0 is the first release for MarkupSafe 2.1)
     target: "[[Product/markupsafe]]"
-  - evidence: classifier
-    source: https://pypi.org/project/jinja2/2.10.1/
-    spec: Python 3.6
+  - evidence: changelog
+    source: https://jinja.palletsprojects.com/en/stable/changes/#version-2-10-2
+    spec: Python 3.6 (Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others), which it imports; Jinja2 2.10.2 is the first release for Python 3.10)
     target: "[[Product/python]]"
 UNDECLARED:
-  - declared: Python 3.3, 3.4, 3.5, 3.6
+  - declared: MarkupSafe >=0.23, written when 1.x was the newest
     source: https://pypi.org/project/jinja2/2.10.1/
-    target: "[[Release/python-3.10]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/jinja2/2.10.1/
-    target: "[[Release/python-3.11]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/jinja2/2.10.1/
-    target: "[[Release/python-3.12]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/jinja2/2.10.1/
-    target: "[[Release/python-3.13]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/jinja2/2.10.1/
-    target: "[[Release/python-3.14]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/jinja2/2.10.1/
-    target: "[[Release/python-3.15]]"
+    target: "[[Release/markupsafe-2.0]]"
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/jinja2/2.10.1/
     target: "[[Release/python-3.7]]"

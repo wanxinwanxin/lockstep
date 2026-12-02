@@ -1,47 +1,55 @@
 ---
 type: Step
 action: upgrade
-breaking: []
+breaking:
+  - |-
+    webpack-5: webpack 5 removed automatic Node.js polyfills and changed its configuration (https://webpack.js.org/migrate/5/)
 bumps: []
+edits:
+  - webpack@5.113.0
 lockstep: false
 major: []
 n: 12
 name: priya-shop-plan-12
 outside_test: []
-resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver: skipped
+resolver_detail: |-
+  not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked
 status: todo
-summary: "Upgrade: Django 5.0 → 5.1"
-track: server
+summary: "Upgrade: webpack 4 → 5"
+track: frontend build
 unchecked_pins: []
 untested: false
 unverified: false
-why: Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
+why: |-
+  Must happen before step 14: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8–16; evidence: issue-tracker). Breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: end of life 2025-04-02
-    source: https://endoflife.date/django
-    target: "[[Release/django-5.0]]"
-  - reason: stepping stone on the documented upgrade path
-    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
-    target: "[[Release/django-5.1]]"
+  - reason: webpack 4 does not support Node.js 24
+    source: https://github.com/webpack/webpack/issues/14532
+    target: "[[Release/nodejs-24]]"
+  - reason: |-
+      breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration
+    source: https://webpack.js.org/migrate/5/
+    target: "[[Release/webpack-5]]"
 FROM:
-  - "[[Release/django-5.0]]"
+  - "[[Release/webpack-4]]"
 MOVES:
-  - from: django-5.0
+  - from: webpack-4
     lockstep: false
-    target: "[[Release/django-5.1]]"
+    target: "[[Release/webpack-5]]"
 THEN:
   - "[[Step/priya-shop-plan-13]]"
 ---
 
+Pin:
+- webpack@5.113.0
+
 Why now:
-- Django 5.0 is past end of life (2025-04-02).
-- Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
+- Must happen before step 14: webpack 4.47.0 does not support Node.js 24 (declares Node.js 8–16; evidence: issue-tracker).
+- Breaking release: webpack 5 removed automatic Node.js polyfills and changed its configuration. The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Django 5.1.15 supports PostgreSQL 14 (django-docs).
-- Django 5.1.15 supports Python 3.10 (classifier).
-- Django REST framework 3.17.2 supports Django 5.1 (classifier).
+- webpack 5.113.0 supports Node.js 14 (engines).
 
 Resolver:
-- uv resolves this step's whole pin set
+- not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked

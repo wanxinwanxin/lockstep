@@ -1,8 +1,12 @@
 ---
 type: Step
 action: upgrade
-breaking: []
+breaking:
+  - |-
+    wagtail-3.0: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change (https://docs.wagtail.org/en/stable/releases/3.0.html)
 bumps: []
+edits:
+  - wagtail==3.0.3
 lockstep: false
 major: []
 n: 7
@@ -11,41 +15,49 @@ outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Wagtail 2.15 → 2.16"
+summary: "Upgrade: Wagtail 2.16 → 3.0"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Wagtail 2.15 is past end of life (2023-02-01). Must happen before step 13: Wagtail 2.15.6 does not support Django 4.0 (declares Django 3.0, 3.1, 3.2; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 2.16 is a stepping stone.
+  Wagtail 2.16 is past end of life (2022-08-01). Must happen before step 14: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone. Breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: Wagtail 2.15 does not support Django 4.0
-    source: https://pypi.org/project/wagtail/2.15.6/
-    target: "[[Release/django-4.0]]"
-  - reason: end of life 2023-02-01
+  - reason: Wagtail 2.16 does not support Django 4.1
+    source: https://pypi.org/project/wagtail/2.16.3/
+    target: "[[Release/django-4.1]]"
+  - reason: end of life 2022-08-01
     source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-2.15]]"
+    target: "[[Release/wagtail-2.16]]"
+  - reason: |-
+      breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change
+    source: https://docs.wagtail.org/en/stable/releases/3.0.html
+    target: "[[Release/wagtail-3.0]]"
   - reason: stepping stone on the documented upgrade path
     source: https://docs.wagtail.org/en/stable/releases/upgrading.html
-    target: "[[Release/wagtail-2.16]]"
+    target: "[[Release/wagtail-3.0]]"
 FROM:
-  - "[[Release/wagtail-2.15]]"
+  - "[[Release/wagtail-2.16]]"
 MOVES:
-  - from: wagtail-2.15
+  - from: wagtail-2.16
     lockstep: false
-    target: "[[Release/wagtail-2.16]]"
+    target: "[[Release/wagtail-3.0]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-8]]"
 ---
 
+Pin:
+- wagtail==3.0.3
+
 Why now:
-- Wagtail 2.15 is past end of life (2023-02-01).
-- Must happen before step 13: Wagtail 2.15.6 does not support Django 4.0 (declares Django 3.0, 3.1, 3.2; evidence: classifier).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 2.16 is a stepping stone.
+- Wagtail 2.16 is past end of life (2022-08-01).
+- Must happen before step 14: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone.
+- Breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change. The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Wagtail 2.16.3 supports Django 3.2 (classifier).
-- Wagtail 2.16.3 supports Python 3.7 (classifier).
+- Wagtail 3.0.3 supports Django 3.2 (classifier).
+- Wagtail 3.0.3 supports Python 3.7 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

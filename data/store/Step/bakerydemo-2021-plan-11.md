@@ -1,38 +1,90 @@
 ---
 type: Step
 action: upgrade
-breaking: []
+breaking:
+  - |-
+    python-3.10: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import (https://docs.python.org/3/whatsnew/3.10.html#removed)
 bumps: []
+edits: []
 lockstep: false
 major: []
 n: 11
 name: bakerydemo-2021-plan-11
-outside_test: []
+outside_test:
+  - |-
+    boto3 1.9.189 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
+  - |-
+    botocore 1.12.253 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
+  - |-
+    dj-database-url 0.4.1 declares Python 3.2, 3.3, 3.4, 3.5 (classifier): 3.10 is newer than it says
+  - |-
+    django-cache-url 2.0.0 declares Python 3.3, 3.4, 3.5 (classifier): 3.10 is newer than it says
+  - |-
+    django-dotenv 1.4.1 declares Python 3.2, 3.3, 3.4 (classifier): 3.10 is newer than it says
+  - |-
+    django-redis 4.11.0 declares Python 3.5, 3.6, 3.7, 3.8 (classifier): 3.10 is newer than it says
+  - |-
+    elasticsearch 5.5.3 declares Python 3.2, 3.3, 3.4, 3.5, 3.6 (classifier): 3.10 is newer than it says
+  - |-
+    google-cloud-storage 1.20.0 declares Python 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: django-storages 1.12 → 1.13"
+summary: "Upgrade: Python 3.7 → 3.10"
 track: server
-unchecked_pins: []
+unchecked_pins:
+  - aws-requests-auth 0.4.0 says nothing about which Python it supports
+  - uwsgi 2.0.31 says nothing about which Python it supports
 untested: false
 unverified: false
-why: Keeps the later steps compatible.
+why: |-
+  Python 3.7 is past end of life (2023-06-27). Must happen before step 12: Django 4.0.10 does not support Python 3.7 (declares Python 3.8–3.10; evidence: classifier). Breaking release: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import. The packages declare it compatible, but your code may have to change; test this step.
+BECAUSE:
+  - reason: Django 4.0 does not support Python 3.7
+    source: https://pypi.org/project/django/4.0.10/
+    target: "[[Release/django-4.0]]"
+  - reason: |-
+      breaking release: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import
+    source: https://docs.python.org/3/whatsnew/3.10.html#removed
+    target: "[[Release/python-3.10]]"
+  - reason: end of life 2023-06-27
+    source: https://endoflife.date/python
+    target: "[[Release/python-3.7]]"
 FROM:
-  - "[[Release/django-storages-1.12]]"
+  - "[[Release/python-3.7]]"
 MOVES:
-  - from: django-storages-1.12
+  - from: python-3.7
     lockstep: false
-    target: "[[Release/django-storages-1.13]]"
+    target: "[[Release/python-3.10]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-12]]"
 ---
 
 Why now:
-- Keeps the later steps compatible.
+- Python 3.7 is past end of life (2023-06-27).
+- Must happen before step 12: Django 4.0.10 does not support Python 3.7 (declares Python 3.8–3.10; evidence: classifier).
+- Breaking release: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import. The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- django-storages 1.13.2 supports Django 3.2 (classifier).
-- django-storages 1.13.2 supports Python 3.7 (classifier).
+- Django 3.2.25 supports Python 3.10 (classifier).
+- django-storages 1.13.2 supports Python 3.10 (classifier).
+- psycopg2 (source build) 2.9.9 supports Python 3.10 (classifier).
+- Wagtail 4.0.4 supports Python 3.10 (classifier).
+- WhiteNoise 6.0.0 supports Python 3.10 (classifier).
+
+Test (pins outside the graph):
+- boto3 1.9.189 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
+- botocore 1.12.253 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
+- dj-database-url 0.4.1 declares Python 3.2, 3.3, 3.4, 3.5 (classifier): 3.10 is newer than it says
+- django-cache-url 2.0.0 declares Python 3.3, 3.4, 3.5 (classifier): 3.10 is newer than it says
+- django-dotenv 1.4.1 declares Python 3.2, 3.3, 3.4 (classifier): 3.10 is newer than it says
+- django-redis 4.11.0 declares Python 3.5, 3.6, 3.7, 3.8 (classifier): 3.10 is newer than it says
+- elasticsearch 5.5.3 declares Python 3.2, 3.3, 3.4, 3.5, 3.6 (classifier): 3.10 is newer than it says
+- google-cloud-storage 1.20.0 declares Python 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
+
+Not checked (pins outside the graph):
+- aws-requests-auth 0.4.0 says nothing about which Python it supports
+- uwsgi 2.0.31 says nothing about which Python it supports
 
 Resolver:
 - uv resolves this step's whole pin set

@@ -28,18 +28,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-django/4.7.0/
     target: "[[Release/pytest-7.4.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/4.7.0/
-    target: "[[Release/pytest-8.2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/4.7.0/
-    target: "[[Release/pytest-8.3.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/4.7.0/
-    target: "[[Release/pytest-8.4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/4.7.0/
-    target: "[[Release/pytest-9]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-django/4.7.0/
     target: "[[Release/python-3.10]]"
@@ -66,7 +54,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-django/4.7.0/
-    spec: pytest 7.0.1–9 (>=7.0.0)
+    spec: pytest 7.0.1–7.4.4 (>=7.0.0)
     target: "[[Product/pytest]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-django/4.7.0/
@@ -85,6 +73,18 @@ UNDECLARED:
   - declared: Django 3.2, 4.1, 4.2, 5.0
     source: https://pypi.org/project/pytest-django/4.7.0/
     target: "[[Release/django-6.1]]"
+  - declared: pytest >=7.0.0, written when 7.x was the newest
+    source: https://pypi.org/project/pytest-django/4.7.0/
+    target: "[[Release/pytest-8.2.2]]"
+  - declared: pytest >=7.0.0, written when 7.x was the newest
+    source: https://pypi.org/project/pytest-django/4.7.0/
+    target: "[[Release/pytest-8.3.5]]"
+  - declared: pytest >=7.0.0, written when 7.x was the newest
+    source: https://pypi.org/project/pytest-django/4.7.0/
+    target: "[[Release/pytest-8.4.2]]"
+  - declared: pytest >=7.0.0, written when 7.x was the newest
+    source: https://pypi.org/project/pytest-django/4.7.0/
+    target: "[[Release/pytest-9]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
     source: https://pypi.org/project/pytest-django/4.7.0/
     target: "[[Release/python-3.13]]"

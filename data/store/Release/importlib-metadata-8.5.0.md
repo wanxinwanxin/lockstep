@@ -103,9 +103,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/importlib-metadata/8.5.0/
     target: "[[Release/zipp-3.23.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/8.5.0/
-    target: "[[Release/zipp-4]]"
 NEXT:
   - "[[Release/importlib-metadata-8.7.1]]"
 RELEASE_OF:
@@ -121,8 +118,12 @@ REQUIRES:
     target: "[[Product/typing-extensions]]"
   - evidence: requires_dist
     source: https://pypi.org/project/importlib-metadata/8.5.0/
-    spec: zipp 3.20.2–4 (>=3.20)
+    spec: zipp 3.20.2–3.23.1 (>=3.20)
     target: "[[Product/zipp]]"
+UNDECLARED:
+  - declared: zipp >=3.20, written when 3.x was the newest
+    source: https://pypi.org/project/importlib-metadata/8.5.0/
+    target: "[[Release/zipp-4]]"
 ---
 
 importlib-metadata 8.5.0, latest patch 8.5.0, released 2024-06-25.

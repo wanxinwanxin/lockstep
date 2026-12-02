@@ -26,9 +26,6 @@ COMPATIBLE_WITH:
     target: "[[Release/importlib-metadata-1.7.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/alembic/1.13.3/
-    target: "[[Release/importlib-metadata-10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/alembic/1.13.3/
     target: "[[Release/importlib-metadata-2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/alembic/1.13.3/
@@ -60,12 +57,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/alembic/1.13.3/
     target: "[[Release/importlib-metadata-8.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/alembic/1.13.3/
-    target: "[[Release/importlib-metadata-9.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/alembic/1.13.3/
-    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: classifier
     source: https://pypi.org/project/alembic/1.13.3/
     target: "[[Release/python-3.10]]"
@@ -157,7 +148,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/alembic/1.13.3/
-    spec: importlib-metadata 0–10 (any)
+    spec: importlib-metadata 0–8.9.0 (any)
     target: "[[Product/importlib-metadata]]"
   - evidence: classifier
     source: https://pypi.org/project/alembic/1.13.3/
@@ -172,6 +163,15 @@ REQUIRES:
     spec: typing-extensions 4.0–4.16 (>=4)
     target: "[[Product/typing-extensions]]"
 UNDECLARED:
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/alembic/1.13.3/
+    target: "[[Release/importlib-metadata-10]]"
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/alembic/1.13.3/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/alembic/1.13.3/
+    target: "[[Release/importlib-metadata-9.1.0]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
     source: https://pypi.org/project/alembic/1.13.3/
     target: "[[Release/python-3.13]]"

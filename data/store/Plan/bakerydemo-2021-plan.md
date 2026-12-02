@@ -2,10 +2,10 @@
 type: Plan
 created:
   __type: date
-  value: 2026-12-01
+  value: 2026-12-02
 goal: nothing past end of life on 2027-12-01, no deprecated packages
 name: bakerydemo-2021-plan
-steps: 37
+steps: 36
 until:
   __type: date
   value: 2027-12-01
@@ -72,8 +72,6 @@ HAS_STEP:
     target: "[[Step/bakerydemo-2021-plan-35]]"
   - n: 36
     target: "[[Step/bakerydemo-2021-plan-36]]"
-  - n: 37
-    target: "[[Step/bakerydemo-2021-plan-37]]"
   - n: 4
     target: "[[Step/bakerydemo-2021-plan-4]]"
   - n: 5

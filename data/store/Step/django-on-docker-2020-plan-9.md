@@ -5,6 +5,8 @@ breaking:
   - |-
     django-5.0: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True (https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0)
 bumps: []
+edits:
+  - django==5.0.14
 lockstep: false
 major: []
 n: 9
@@ -40,6 +42,9 @@ MOVES:
 THEN:
   - "[[Step/django-on-docker-2020-plan-10]]"
 ---
+
+Pin:
+- django==5.0.14
 
 Why now:
 - Django 4.2 is past end of life (2026-04-07).

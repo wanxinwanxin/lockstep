@@ -19,21 +19,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/googleapis-common-protos/1.52.0/
     target: "[[Release/protobuf-3.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
-    target: "[[Release/protobuf-4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
-    target: "[[Release/protobuf-5.26.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
-    target: "[[Release/protobuf-5.29.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
-    target: "[[Release/protobuf-6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
-    target: "[[Release/protobuf-7]]"
   - evidence: classifier
     source: https://pypi.org/project/googleapis-common-protos/1.52.0/
     target: "[[Release/python-3.6]]"
@@ -50,13 +35,28 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/googleapis-common-protos/1.52.0/
-    spec: protobuf 3.9.0–7 (>=3.6.0)
+    spec: protobuf 3.9.0–3.20.3 (>=3.6.0)
     target: "[[Product/protobuf]]"
   - evidence: classifier
     source: https://pypi.org/project/googleapis-common-protos/1.52.0/
     spec: Python 3.6–3.8
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: protobuf >=3.6.0, written when 3.x was the newest
+    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
+    target: "[[Release/protobuf-4]]"
+  - declared: protobuf >=3.6.0, written when 3.x was the newest
+    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
+    target: "[[Release/protobuf-5.26.1]]"
+  - declared: protobuf >=3.6.0, written when 3.x was the newest
+    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
+    target: "[[Release/protobuf-5.29.6]]"
+  - declared: protobuf >=3.6.0, written when 3.x was the newest
+    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
+    target: "[[Release/protobuf-6]]"
+  - declared: protobuf >=3.6.0, written when 3.x was the newest
+    source: https://pypi.org/project/googleapis-common-protos/1.52.0/
+    target: "[[Release/protobuf-7]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/googleapis-common-protos/1.52.0/
     target: "[[Release/python-3.10]]"

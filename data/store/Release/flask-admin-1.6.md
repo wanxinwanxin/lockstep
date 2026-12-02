@@ -28,12 +28,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-admin/1.6.1/
     target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-admin/1.6.1/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-admin/1.6.1/
-    target: "[[Release/flask-3.1]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-admin/1.6.1/
     target: "[[Release/python-3.10]]"
@@ -59,13 +53,19 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-admin/1.6.1/
-    spec: Flask 1.0–3.1 (>=0.7)
+    spec: Flask 1.0–2.3 (>=0.7)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-admin/1.6.1/
     spec: Python 3.6–3.11
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Flask >=0.7, written when 2.x was the newest
+    source: https://pypi.org/project/flask-admin/1.6.1/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=0.7, written when 2.x was the newest
+    source: https://pypi.org/project/flask-admin/1.6.1/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/flask-admin/1.6.1/
     target: "[[Release/python-3.12]]"

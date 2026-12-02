@@ -110,9 +110,6 @@ COMPATIBLE_WITH:
     target: "[[Release/pillow-12.3]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.11.2/
-    target: "[[Release/pillow-13.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.11.2/
     target: "[[Release/pillow-9.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.11.2/
@@ -165,12 +162,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.11.2/
     target: "[[Release/python-dateutil-2.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.11.2/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.11.2/
-    target: "[[Release/python-dateutil-4.0]]"
 RELEASE_OF:
   - "[[Product/matplotlib]]"
 REQUIRES:
@@ -184,7 +175,7 @@ REQUIRES:
     target: "[[Product/packaging]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.11.2/
-    spec: Pillow 9.0–13.0 (>=9)
+    spec: Pillow 9.0–12.3 (>=9)
     target: "[[Product/pillow]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.11.2/
@@ -196,8 +187,18 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.11.2/
-    spec: python-dateutil 2.7–4.0 (>=2.7)
+    spec: python-dateutil 2.7–2.9 (>=2.7)
     target: "[[Product/python-dateutil]]"
+UNDECLARED:
+  - declared: Pillow >=9, written when 12.x was the newest
+    source: https://pypi.org/project/matplotlib/3.11.2/
+    target: "[[Release/pillow-13.0]]"
+  - declared: python-dateutil >=2.7, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.11.2/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.7, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.11.2/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 Matplotlib 3.11, latest patch 3.11.2, released 2026-06-12.

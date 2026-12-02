@@ -25,21 +25,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/1.7.0/
     target: "[[Release/mypy-0.991]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/mypy-1.14.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/mypy-1.19.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/mypy-1.20.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/mypy-1.4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/mypy-2]]"
   - evidence: classifier
     source: https://pypi.org/project/django-stubs/1.7.0/
     target: "[[Release/python-3.6]]"
@@ -61,57 +46,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/1.7.0/
     target: "[[Release/typing-extensions-3.7.4.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.11]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.12]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.13]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.14]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.15]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.16]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.8]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/1.7.0/
-    target: "[[Release/typing-extensions-4.9]]"
 NEXT:
   - "[[Release/django-stubs-1.8]]"
 RELEASE_OF:
@@ -123,7 +57,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/1.7.0/
-    spec: mypy 0.910–2 (>=0.790)
+    spec: mypy 0.910–0.991 (>=0.790)
     target: "[[Product/mypy]]"
   - evidence: classifier
     source: https://pypi.org/project/django-stubs/1.7.0/
@@ -131,7 +65,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/1.7.0/
-    spec: typing-extensions 3.6–4.16 (any)
+    spec: typing-extensions 3.6–3.10 (any)
     target: "[[Product/typing-extensions]]"
 UNDECLARED:
   - declared: Django 2.2, 3.0
@@ -164,6 +98,21 @@ UNDECLARED:
   - declared: Django 2.2, 3.0
     source: https://pypi.org/project/django-stubs/1.7.0/
     target: "[[Release/django-6.1]]"
+  - declared: mypy >=0.790, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/mypy-1.14.1]]"
+  - declared: mypy >=0.790, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/mypy-1.19.1]]"
+  - declared: mypy >=0.790, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/mypy-1.20.2]]"
+  - declared: mypy >=0.790, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/mypy-1.4.1]]"
+  - declared: mypy >=0.790, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/mypy-2]]"
   - declared: Python 3.6, 3.7, 3.8
     source: https://pypi.org/project/django-stubs/1.7.0/
     target: "[[Release/python-3.10]]"
@@ -185,6 +134,57 @@ UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8
     source: https://pypi.org/project/django-stubs/1.7.0/
     target: "[[Release/python-3.9]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.0]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.1]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.10]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.11]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.12]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.13]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.14]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.15]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.16]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.2]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.3]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.4]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.5]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.6]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.7]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.8]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/django-stubs/1.7.0/
+    target: "[[Release/typing-extensions-4.9]]"
 ---
 
 django-stubs 1.7, latest patch 1.7.0, released 2020-10-28.

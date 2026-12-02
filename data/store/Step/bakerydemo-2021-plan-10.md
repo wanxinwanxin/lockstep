@@ -3,6 +3,8 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - django-storages==1.13.2
 lockstep: false
 major: []
 n: 10
@@ -11,36 +13,36 @@ outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: PostgreSQL 9.6 → 16"
+summary: "Upgrade: django-storages 1.12 → 1.13"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  PostgreSQL 9.6 is past end of life (2021-11-11). Must happen before step 13: Django 4.0.10 does not support PostgreSQL 9.6 (declares PostgreSQL 10 and higher; evidence: django-docs).
+  Must happen before step 12: django-storages 1.12.3 does not declare Django 4.0 (declares Django 2.2, 3.0, 3.1, 3.2; evidence: classifier). Its requirements allow that pair, but the plan avoids undeclared pairs where it can.
 BECAUSE:
-  - reason: Django 4.0 does not support PostgreSQL 9.6
-    source: https://docs.djangoproject.com/en/4.0/ref/databases/#postgresql-notes
+  - reason: django-storages 1.12 does not declare Django 4.0
+    source: https://pypi.org/project/django-storages/1.12.3/
     target: "[[Release/django-4.0]]"
-  - reason: end of life 2021-11-11
-    source: https://endoflife.date/postgresql
-    target: "[[Release/postgresql-9.6]]"
 FROM:
-  - "[[Release/postgresql-9.6]]"
+  - "[[Release/django-storages-1.12]]"
 MOVES:
-  - from: postgresql-9.6
+  - from: django-storages-1.12
     lockstep: false
-    target: "[[Release/postgresql-16]]"
+    target: "[[Release/django-storages-1.13]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-11]]"
 ---
 
+Pin:
+- django-storages==1.13.2
+
 Why now:
-- PostgreSQL 9.6 is past end of life (2021-11-11).
-- Must happen before step 13: Django 4.0.10 does not support PostgreSQL 9.6 (declares PostgreSQL 10 and higher; evidence: django-docs).
+- Must happen before step 12: django-storages 1.12.3 does not declare Django 4.0 (declares Django 2.2, 3.0, 3.1, 3.2; evidence: classifier). Its requirements allow that pair, but the plan avoids undeclared pairs where it can.
 
 Declared compatible:
-- Django 3.2.25 supports PostgreSQL 16 (django-docs).
+- django-storages 1.13.2 supports Django 3.2 (classifier).
+- django-storages 1.13.2 supports Python 3.7 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

@@ -64,36 +64,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
     target: "[[Release/django-stubs-1.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-4.2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-4.2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-4.2.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-5.0.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-5.0.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-5.1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-5.1.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/django-stubs-6.1]]"
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
     target: "[[Release/python-3.6]]"
@@ -112,57 +82,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
     target: "[[Release/typing-extensions-3.7.4.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.11]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.12]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.13]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.14]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.15]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.16]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.8]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    target: "[[Release/typing-extensions-4.9]]"
 NEXT:
   - "[[Release/djangorestframework-stubs-1.1]]"
 RELEASE_OF:
@@ -170,7 +89,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    spec: django-stubs 1.0–6.1 (>=1.0.0)
+    spec: django-stubs 1.0–1.16 (>=1.0.0)
     target: "[[Product/django-stubs]]"
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
@@ -182,9 +101,39 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
-    spec: typing-extensions 3.6–4.16 (any)
+    spec: typing-extensions 3.6–3.10 (any)
     target: "[[Product/typing-extensions]]"
 UNDECLARED:
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-4.2.0]]"
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-4.2.1]]"
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-4.2.7]]"
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-5.0.0]]"
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-5.0.4]]"
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-5.1.0]]"
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-5.1.3]]"
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-5.2]]"
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-6.0]]"
+  - declared: django-stubs >=1.0.0, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/django-stubs-6.1]]"
   - declared: Python 3.6, 3.7
     source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
     target: "[[Release/python-3.10]]"
@@ -209,6 +158,57 @@ UNDECLARED:
   - declared: Python 3.6, 3.7
     source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
     target: "[[Release/python-3.9]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.0]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.1]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.10]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.11]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.12]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.13]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.14]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.15]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.16]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.2]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.3]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.4]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.5]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.6]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.7]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.8]]"
+  - declared: typing-extensions any, written when 3.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/1.0.0/
+    target: "[[Release/typing-extensions-4.9]]"
 ---
 
 djangorestframework-stubs 1.0, latest patch 1.0.0, released 2019-07-26.

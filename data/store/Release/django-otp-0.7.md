@@ -31,30 +31,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-otp/0.7.5/
     target: "[[Release/django-3.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/0.7.5/
-    target: "[[Release/django-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/0.7.5/
-    target: "[[Release/django-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/0.7.5/
-    target: "[[Release/django-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/0.7.5/
-    target: "[[Release/django-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/0.7.5/
-    target: "[[Release/django-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/0.7.5/
-    target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/0.7.5/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/0.7.5/
-    target: "[[Release/django-6.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-otp/0.7.5/
     target: "[[Release/python-3.10]]"
@@ -113,7 +89,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/django-otp/0.7.5/
-    spec: Django 1.11–6.1 (>=1.11)
+    spec: Django 1.11–3.2 (>=1.11)
     target: "[[Product/django]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-otp/0.7.5/
@@ -123,6 +99,31 @@ REQUIRES:
     source: https://pypi.org/project/django-otp/0.7.5/
     spec: six 1.11–1.17 (>=1.10.0)
     target: "[[Product/six]]"
+UNDECLARED:
+  - declared: Django >=1.11, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/0.7.5/
+    target: "[[Release/django-4.0]]"
+  - declared: Django >=1.11, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/0.7.5/
+    target: "[[Release/django-4.1]]"
+  - declared: Django >=1.11, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/0.7.5/
+    target: "[[Release/django-4.2]]"
+  - declared: Django >=1.11, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/0.7.5/
+    target: "[[Release/django-5.0]]"
+  - declared: Django >=1.11, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/0.7.5/
+    target: "[[Release/django-5.1]]"
+  - declared: Django >=1.11, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/0.7.5/
+    target: "[[Release/django-5.2]]"
+  - declared: Django >=1.11, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/0.7.5/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=1.11, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/0.7.5/
+    target: "[[Release/django-6.1]]"
 ---
 
 django-otp 0.7, latest patch 0.7.5, released 2019-08-26.

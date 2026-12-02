@@ -22,12 +22,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-sock/0.4.0/
     target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sock/0.4.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sock/0.4.0/
-    target: "[[Release/flask-3.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-sock/0.4.0/
     target: "[[Release/python-3.10]]"
@@ -65,12 +59,19 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-sock/0.4.0/
-    spec: Flask 2.0–3.1 (>=2)
+    spec: Flask 2.0–2.3 (>=2)
     target: "[[Product/flask]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-sock/0.4.0/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Flask >=2, written when 2.x was the newest
+    source: https://pypi.org/project/flask-sock/0.4.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=2, written when 2.x was the newest
+    source: https://pypi.org/project/flask-sock/0.4.0/
+    target: "[[Release/flask-3.1]]"
 ---
 
 flask-sock 0.4, latest patch 0.4.0, released 2021-06-06.

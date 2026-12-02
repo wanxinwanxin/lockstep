@@ -3,6 +3,8 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - django==4.1.13
 lockstep: false
 major: []
 n: 2
@@ -11,32 +13,45 @@ outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: psycopg2-binary 2.9.5 → 2.9.13"
+summary: "Upgrade: Django 4.0 → 4.1"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 10: psycopg2-binary 2.9.5 does not support Python 3.12 (declares Python 3.6–3.11; evidence: wheel).
+  Django 4.0 is past end of life (2023-04-01). Must happen before step 4: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
 BECAUSE:
-  - reason: psycopg2-binary 2.9.5 does not support Python 3.12
-    source: https://pypi.org/project/psycopg2-binary/2.9.5/
-    target: "[[Release/python-3.12]]"
+  - reason: end of life 2023-04-01
+    source: https://endoflife.date/django
+    target: "[[Release/django-4.0]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-4.1]]"
+  - reason: Django REST framework 3.17 does not support Django 4.0
+    source: https://pypi.org/project/djangorestframework/3.17.2/
+    target: "[[Release/djangorestframework-3.17]]"
 FROM:
-  - "[[Release/psycopg2-binary-2.9.5]]"
+  - "[[Release/django-4.0]]"
 MOVES:
-  - from: psycopg2-binary-2.9.5
+  - from: django-4.0
     lockstep: false
-    target: "[[Release/psycopg2-binary-2.9.13]]"
+    target: "[[Release/django-4.1]]"
 THEN:
   - "[[Step/dashboard-2022-plan-3]]"
 ---
 
+Pin:
+- django==4.1.13
+
 Why now:
-- Must happen before step 10: psycopg2-binary 2.9.5 does not support Python 3.12 (declares Python 3.6–3.11; evidence: wheel).
+- Django 4.0 is past end of life (2023-04-01).
+- Must happen before step 4: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
 
 Declared compatible:
-- psycopg2-binary 2.9.13 supports Python 3.10 (wheel).
+- Django 4.1.13 supports PostgreSQL 14 (django-docs).
+- Django 4.1.13 supports Python 3.10 (classifier).
+- Django REST framework 3.15.1 supports Django 4.1 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

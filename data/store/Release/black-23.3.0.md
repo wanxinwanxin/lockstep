@@ -40,24 +40,6 @@ COMPATIBLE_WITH:
     target: "[[Release/packaging-23]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/packaging-24.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/packaging-24.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/packaging-25]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/packaging-26.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/packaging-26.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/packaging-26.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
     target: "[[Release/pathspec-0.10]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/23.3.0/
@@ -70,12 +52,6 @@ COMPATIBLE_WITH:
     target: "[[Release/pathspec-0.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/pathspec-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/pathspec-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
     target: "[[Release/platformdirs-2.0.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/23.3.0/
@@ -86,21 +62,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/black/23.3.0/
     target: "[[Release/platformdirs-3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/platformdirs-4.0.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/platformdirs-4.12.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/platformdirs-4.14.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/platformdirs-4.3.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/23.3.0/
-    target: "[[Release/platformdirs-4.4.0]]"
   - evidence: wheel
     source: https://pypi.org/project/black/23.3.0/
     target: "[[Release/python-3.10]]"
@@ -181,15 +142,15 @@ REQUIRES:
     target: "[[Product/click]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/23.3.0/
-    spec: packaging 22–26.4 (>=22.0)
+    spec: packaging 22–23 (>=22.0)
     target: "[[Product/packaging]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/23.3.0/
-    spec: pathspec 0.9–1.1 (>=0.9.0)
+    spec: pathspec 0.9–0.12 (>=0.9.0)
     target: "[[Product/pathspec]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/23.3.0/
-    spec: platformdirs 2.0.2–4.14.9 (>=2)
+    spec: platformdirs 2.0.2–3 (>=2)
     target: "[[Product/platformdirs]]"
   - evidence: wheel
     source: https://pypi.org/project/black/23.3.0/
@@ -199,6 +160,46 @@ REQUIRES:
     source: https://pypi.org/project/black/23.3.0/
     spec: typing-extensions 3.10–4.16 (>=3.10.0.0)
     target: "[[Product/typing-extensions]]"
+UNDECLARED:
+  - declared: packaging >=22.0, written when 23.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/packaging-24.0]]"
+  - declared: packaging >=22.0, written when 23.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/packaging-24.2]]"
+  - declared: packaging >=22.0, written when 23.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/packaging-25]]"
+  - declared: packaging >=22.0, written when 23.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/packaging-26.2]]"
+  - declared: packaging >=22.0, written when 23.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/packaging-26.3]]"
+  - declared: packaging >=22.0, written when 23.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/packaging-26.4]]"
+  - declared: pathspec >=0.9.0, written when 0.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/pathspec-1.0]]"
+  - declared: pathspec >=0.9.0, written when 0.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/pathspec-1.1]]"
+  - declared: platformdirs >=2, written when 3.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/platformdirs-4.0.0]]"
+  - declared: platformdirs >=2, written when 3.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/platformdirs-4.12.4]]"
+  - declared: platformdirs >=2, written when 3.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/platformdirs-4.14.9]]"
+  - declared: platformdirs >=2, written when 3.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/platformdirs-4.3.6]]"
+  - declared: platformdirs >=2, written when 3.x was the newest
+    source: https://pypi.org/project/black/23.3.0/
+    target: "[[Release/platformdirs-4.4.0]]"
 ---
 
 black 23.3.0, latest patch 23.3.0, released 2023-02-01.

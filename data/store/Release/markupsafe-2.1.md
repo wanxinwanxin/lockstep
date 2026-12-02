@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports
+breaking_source: https://markupsafe.palletsprojects.com/en/stable/changes/#version-2-1-0
 cycle: "2.1"
 latest: 2.1.5
 lts: false
@@ -39,4 +41,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-MarkupSafe 2.1, latest patch 2.1.5, released 2022-02-18.
+MarkupSafe 2.1, latest patch 2.1.5, released 2022-02-18. Breaking release: MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports (https://markupsafe.palletsprojects.com/en/stable/changes/#version-2-1-0).

@@ -1,8 +1,12 @@
 ---
 type: Step
 action: upgrade
-breaking: []
+breaking:
+  - |-
+    django-4.0: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext() (https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0)
 bumps: []
+edits:
+  - django==4.0.10
 lockstep: false
 major: []
 n: 3
@@ -11,36 +15,50 @@ outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Celery 5.0 → 5.5"
+summary: "Upgrade: Django 3.2 → 4.0"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 9: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier). Why not Celery 5.6.3: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier).
+  Django 3.2 is past end of life (2024-04-01). Must happen before step 7: Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone. Breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext(). The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: Celery 5.6 does not support Python 3.8
-    source: https://pypi.org/project/celery/5.6.3/
-    target: "[[Release/celery-5.6]]"
-  - reason: Celery 5.0 does not support Python 3.10
-    source: https://pypi.org/project/celery/5.0.5/
-    target: "[[Release/python-3.10]]"
+  - reason: end of life 2024-04-01
+    source: https://endoflife.date/django
+    target: "[[Release/django-3.2]]"
+  - reason: |-
+      breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext()
+    source: https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0
+    target: "[[Release/django-4.0]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-4.0]]"
+  - reason: Django REST framework 3.17 does not support Django 3.2
+    source: https://pypi.org/project/djangorestframework/3.17.2/
+    target: "[[Release/djangorestframework-3.17]]"
 FROM:
-  - "[[Release/celery-5.0]]"
+  - "[[Release/django-3.2]]"
 MOVES:
-  - from: celery-5.0
+  - from: django-3.2
     lockstep: false
-    target: "[[Release/celery-5.5]]"
+    target: "[[Release/django-4.0]]"
 THEN:
   - "[[Step/priya-shop-plan-4]]"
 ---
 
+Pin:
+- django==4.0.10
+
 Why now:
-- Must happen before step 9: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
-- Why not Celery 5.6.3: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier).
+- Django 3.2 is past end of life (2024-04-01).
+- Must happen before step 7: Django REST framework 3.17.2 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone.
+- Breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext(). The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Celery 5.5.3 supports Python 3.8 (classifier).
+- Django 4.0.10 supports PostgreSQL 12 (django-docs).
+- Django 4.0.10 supports Python 3.8 (classifier).
+- Django REST framework 3.15.1 supports Django 4.0 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

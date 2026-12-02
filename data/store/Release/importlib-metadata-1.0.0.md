@@ -47,27 +47,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/importlib-metadata/1.0.0/
     target: "[[Release/zipp-0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/1.0.0/
-    target: "[[Release/zipp-1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/1.0.0/
-    target: "[[Release/zipp-2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/1.0.0/
-    target: "[[Release/zipp-3.15.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/1.0.0/
-    target: "[[Release/zipp-3.20.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/1.0.0/
-    target: "[[Release/zipp-3.23.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/1.0.0/
-    target: "[[Release/zipp-3.6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/1.0.0/
-    target: "[[Release/zipp-4]]"
 NEXT:
   - "[[Release/importlib-metadata-1.1.3]]"
 RELEASE_OF:
@@ -79,8 +58,30 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/importlib-metadata/1.0.0/
-    spec: zipp 0–4 (>=0.5)
+    spec: zipp 0 (>=0.5)
     target: "[[Product/zipp]]"
+UNDECLARED:
+  - declared: zipp >=0.5, written when 0.x was the newest
+    source: https://pypi.org/project/importlib-metadata/1.0.0/
+    target: "[[Release/zipp-1]]"
+  - declared: zipp >=0.5, written when 0.x was the newest
+    source: https://pypi.org/project/importlib-metadata/1.0.0/
+    target: "[[Release/zipp-2]]"
+  - declared: zipp >=0.5, written when 0.x was the newest
+    source: https://pypi.org/project/importlib-metadata/1.0.0/
+    target: "[[Release/zipp-3.15.0]]"
+  - declared: zipp >=0.5, written when 0.x was the newest
+    source: https://pypi.org/project/importlib-metadata/1.0.0/
+    target: "[[Release/zipp-3.20.2]]"
+  - declared: zipp >=0.5, written when 0.x was the newest
+    source: https://pypi.org/project/importlib-metadata/1.0.0/
+    target: "[[Release/zipp-3.23.1]]"
+  - declared: zipp >=0.5, written when 0.x was the newest
+    source: https://pypi.org/project/importlib-metadata/1.0.0/
+    target: "[[Release/zipp-3.6.0]]"
+  - declared: zipp >=0.5, written when 0.x was the newest
+    source: https://pypi.org/project/importlib-metadata/1.0.0/
+    target: "[[Release/zipp-4]]"
 ---
 
 importlib-metadata 1.0.0, latest patch 1.0.0, released 2019-11-30.

@@ -43,24 +43,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pyarrow/1.0.1/
     target: "[[Release/numpy-1.26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/1.0.1/
-    target: "[[Release/numpy-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/1.0.1/
-    target: "[[Release/numpy-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/1.0.1/
-    target: "[[Release/numpy-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/1.0.1/
-    target: "[[Release/numpy-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/1.0.1/
-    target: "[[Release/numpy-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pyarrow/1.0.1/
-    target: "[[Release/numpy-2.5]]"
   - evidence: wheel
     source: https://pypi.org/project/pyarrow/1.0.1/
     target: "[[Release/python-3.6]]"
@@ -77,12 +59,31 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/pyarrow/1.0.1/
-    spec: NumPy 1.16–2.5 (>=1.14)
+    spec: NumPy 1.16–1.26 (>=1.14)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/pyarrow/1.0.1/
     spec: Python 3.6–3.8
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: NumPy >=1.14, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/1.0.1/
+    target: "[[Release/numpy-2.0]]"
+  - declared: NumPy >=1.14, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/1.0.1/
+    target: "[[Release/numpy-2.1]]"
+  - declared: NumPy >=1.14, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/1.0.1/
+    target: "[[Release/numpy-2.2]]"
+  - declared: NumPy >=1.14, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/1.0.1/
+    target: "[[Release/numpy-2.3]]"
+  - declared: NumPy >=1.14, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/1.0.1/
+    target: "[[Release/numpy-2.4]]"
+  - declared: NumPy >=1.14, written when 1.x was the newest
+    source: https://pypi.org/project/pyarrow/1.0.1/
+    target: "[[Release/numpy-2.5]]"
 ---
 
 pyarrow 1, latest patch 1.0.1, released 2020-07-24.

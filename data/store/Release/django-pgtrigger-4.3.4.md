@@ -24,40 +24,10 @@ COMPATIBLE_WITH:
     target: "[[Release/django-4.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
     target: "[[Release/importlib-metadata-4.13.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-pgtrigger/4.3.4/
     target: "[[Release/importlib-metadata-4.8.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-6.11.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-6.7.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-8.5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-8.7.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-8.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-9.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: classifier
     source: https://pypi.org/project/django-pgtrigger/4.3.4/
     target: "[[Release/python-3.10]]"
@@ -81,7 +51,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-pgtrigger/4.3.4/
-    spec: importlib-metadata 4.8.3–10 (>=4)
+    spec: importlib-metadata 4.8.3–4.13.0 (>=4)
     target: "[[Product/importlib-metadata]]"
   - evidence: classifier
     source: https://pypi.org/project/django-pgtrigger/4.3.4/
@@ -106,6 +76,36 @@ UNDECLARED:
   - declared: Django 2.2, 3.2, 4.0, 4.1
     source: https://pypi.org/project/django-pgtrigger/4.3.4/
     target: "[[Release/django-6.1]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-10]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-5]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-6.11.0]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-6.7.0]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-7]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-8.5.0]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-8.7.1]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-8.9.0]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - declared: importlib-metadata >=4, written when 4.x was the newest
+    source: https://pypi.org/project/django-pgtrigger/4.3.4/
+    target: "[[Release/importlib-metadata-9.1.0]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10
     source: https://pypi.org/project/django-pgtrigger/4.3.4/
     target: "[[Release/python-3.11]]"

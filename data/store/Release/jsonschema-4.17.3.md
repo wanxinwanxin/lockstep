@@ -37,24 +37,6 @@ COMPATIBLE_WITH:
     target: "[[Release/attrs-22.2.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/attrs-23]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/attrs-24.2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/attrs-24.3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/attrs-25.3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/attrs-25.4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/attrs-26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
     target: "[[Release/importlib-metadata-0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.17.3/
@@ -65,9 +47,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.17.3/
     target: "[[Release/importlib-metadata-1.7.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/importlib-metadata-10]]"
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.17.3/
     target: "[[Release/importlib-metadata-2]]"
@@ -83,30 +62,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.17.3/
     target: "[[Release/importlib-metadata-5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/importlib-metadata-6.11.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/importlib-metadata-6.7.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/importlib-metadata-7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/importlib-metadata-8.5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/importlib-metadata-8.7.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/importlib-metadata-8.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/importlib-metadata-9.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.17.3/
-    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: classifier
     source: https://pypi.org/project/jsonschema/4.17.3/
     target: "[[Release/python-3.10]]"
@@ -192,11 +147,11 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.17.3/
-    spec: attrs 17–26 (>=17.4.0)
+    spec: attrs 17–22.2.0 (>=17.4.0)
     target: "[[Product/attrs]]"
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.17.3/
-    spec: importlib-metadata 0–10 (any)
+    spec: importlib-metadata 0–5 (any)
     target: "[[Product/importlib-metadata]]"
   - evidence: classifier
     source: https://pypi.org/project/jsonschema/4.17.3/
@@ -207,6 +162,51 @@ REQUIRES:
     spec: typing-extensions 3.6–4.16 (any)
     target: "[[Product/typing-extensions]]"
 UNDECLARED:
+  - declared: attrs >=17.4.0, written when 22.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/attrs-23]]"
+  - declared: attrs >=17.4.0, written when 22.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/attrs-24.2.0]]"
+  - declared: attrs >=17.4.0, written when 22.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/attrs-24.3.0]]"
+  - declared: attrs >=17.4.0, written when 22.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/attrs-25.3.0]]"
+  - declared: attrs >=17.4.0, written when 22.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/attrs-25.4.0]]"
+  - declared: attrs >=17.4.0, written when 22.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/attrs-26]]"
+  - declared: importlib-metadata any, written when 5.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/importlib-metadata-10]]"
+  - declared: importlib-metadata any, written when 5.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/importlib-metadata-6.11.0]]"
+  - declared: importlib-metadata any, written when 5.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/importlib-metadata-6.7.0]]"
+  - declared: importlib-metadata any, written when 5.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/importlib-metadata-7]]"
+  - declared: importlib-metadata any, written when 5.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/importlib-metadata-8.5.0]]"
+  - declared: importlib-metadata any, written when 5.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/importlib-metadata-8.7.1]]"
+  - declared: importlib-metadata any, written when 5.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/importlib-metadata-8.9.0]]"
+  - declared: importlib-metadata any, written when 5.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - declared: importlib-metadata any, written when 5.x was the newest
+    source: https://pypi.org/project/jsonschema/4.17.3/
+    target: "[[Release/importlib-metadata-9.1.0]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/jsonschema/4.17.3/
     target: "[[Release/python-3.12]]"

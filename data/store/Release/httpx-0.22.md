@@ -78,30 +78,6 @@ COMPATIBLE_WITH:
     target: "[[Release/charset-normalizer-2.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/httpx/0.22.0/
-    target: "[[Release/charset-normalizer-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/httpx/0.22.0/
-    target: "[[Release/charset-normalizer-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/httpx/0.22.0/
-    target: "[[Release/charset-normalizer-3.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/httpx/0.22.0/
-    target: "[[Release/charset-normalizer-3.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/httpx/0.22.0/
-    target: "[[Release/charset-normalizer-3.4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/httpx/0.22.0/
-    target: "[[Release/charset-normalizer-3.4.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/httpx/0.22.0/
-    target: "[[Release/charset-normalizer-3.4.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/httpx/0.22.0/
-    target: "[[Release/charset-normalizer-3.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/httpx/0.22.0/
     target: "[[Release/httpcore-0.14]]"
   - evidence: classifier
     source: https://pypi.org/project/httpx/0.22.0/
@@ -144,7 +120,7 @@ REQUIRES:
     target: "[[Product/certifi]]"
   - evidence: requires_dist
     source: https://pypi.org/project/httpx/0.22.0/
-    spec: charset-normalizer 0.1–3.5 (any)
+    spec: charset-normalizer 0.1–2.1 (any)
     target: "[[Product/charset-normalizer]]"
   - evidence: requires_dist
     source: https://pypi.org/project/httpx/0.22.0/
@@ -159,6 +135,30 @@ REQUIRES:
     spec: sniffio 0.0–1.3 (any)
     target: "[[Product/sniffio]]"
 UNDECLARED:
+  - declared: charset-normalizer any, written when 2.x was the newest
+    source: https://pypi.org/project/httpx/0.22.0/
+    target: "[[Release/charset-normalizer-3.0]]"
+  - declared: charset-normalizer any, written when 2.x was the newest
+    source: https://pypi.org/project/httpx/0.22.0/
+    target: "[[Release/charset-normalizer-3.1]]"
+  - declared: charset-normalizer any, written when 2.x was the newest
+    source: https://pypi.org/project/httpx/0.22.0/
+    target: "[[Release/charset-normalizer-3.2]]"
+  - declared: charset-normalizer any, written when 2.x was the newest
+    source: https://pypi.org/project/httpx/0.22.0/
+    target: "[[Release/charset-normalizer-3.3]]"
+  - declared: charset-normalizer any, written when 2.x was the newest
+    source: https://pypi.org/project/httpx/0.22.0/
+    target: "[[Release/charset-normalizer-3.4.2]]"
+  - declared: charset-normalizer any, written when 2.x was the newest
+    source: https://pypi.org/project/httpx/0.22.0/
+    target: "[[Release/charset-normalizer-3.4.7]]"
+  - declared: charset-normalizer any, written when 2.x was the newest
+    source: https://pypi.org/project/httpx/0.22.0/
+    target: "[[Release/charset-normalizer-3.4.9]]"
+  - declared: charset-normalizer any, written when 2.x was the newest
+    source: https://pypi.org/project/httpx/0.22.0/
+    target: "[[Release/charset-normalizer-3.5]]"
   - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10
     source: https://pypi.org/project/httpx/0.22.0/
     target: "[[Release/python-3.11]]"

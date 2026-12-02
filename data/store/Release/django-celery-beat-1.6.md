@@ -27,30 +27,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-celery-beat/1.6.0/
     target: "[[Release/celery-4.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.6.0/
-    target: "[[Release/celery-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.6.0/
-    target: "[[Release/celery-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.6.0/
-    target: "[[Release/celery-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.6.0/
-    target: "[[Release/celery-5.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.6.0/
-    target: "[[Release/celery-5.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.6.0/
-    target: "[[Release/celery-5.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.6.0/
-    target: "[[Release/celery-5.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-celery-beat/1.6.0/
-    target: "[[Release/celery-5.7]]"
   - evidence: classifier
     source: https://pypi.org/project/django-celery-beat/1.6.0/
     target: "[[Release/django-1.11]]"
@@ -88,7 +64,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/django-celery-beat/1.6.0/
-    spec: Celery 4.0–5.7 (any)
+    spec: Celery 4.0–4.4 (any)
     target: "[[Product/celery]]"
   - evidence: classifier
     source: https://pypi.org/project/django-celery-beat/1.6.0/
@@ -103,6 +79,30 @@ REQUIRES:
     spec: Python 3.6–3.7
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Celery any, written when 4.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.6.0/
+    target: "[[Release/celery-5.0]]"
+  - declared: Celery any, written when 4.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.6.0/
+    target: "[[Release/celery-5.1]]"
+  - declared: Celery any, written when 4.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.6.0/
+    target: "[[Release/celery-5.2]]"
+  - declared: Celery any, written when 4.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.6.0/
+    target: "[[Release/celery-5.3]]"
+  - declared: Celery any, written when 4.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.6.0/
+    target: "[[Release/celery-5.4]]"
+  - declared: Celery any, written when 4.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.6.0/
+    target: "[[Release/celery-5.5]]"
+  - declared: Celery any, written when 4.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.6.0/
+    target: "[[Release/celery-5.6]]"
+  - declared: Celery any, written when 4.x was the newest
+    source: https://pypi.org/project/django-celery-beat/1.6.0/
+    target: "[[Release/celery-5.7]]"
   - declared: Django 1.11, 2.0, 2.1, 2.2
     source: https://pypi.org/project/django-celery-beat/1.6.0/
     target: "[[Release/django-3.0]]"

@@ -1,8 +1,12 @@
 ---
 type: Step
 action: upgrade
-breaking: []
+breaking:
+  - |-
+    wagtail-5.0: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...) (https://docs.wagtail.org/en/stable/releases/5.0.html#removal-of-deprecated-features)
 bumps: []
+edits:
+  - wagtail==5.0.5
 lockstep: false
 major: []
 n: 18
@@ -11,41 +15,49 @@ outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Wagtail 4.1 → 4.2"
+summary: "Upgrade: Wagtail 4.2 → 5.0"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Wagtail 4.1 is past end of life (2024-02-01). Must happen before step 20: Wagtail 4.1.9 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.2 is a stepping stone.
+  Wagtail 4.2 is past end of life (2023-08-01). Must happen before step 19: Wagtail 4.2.4 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.0 is a stepping stone. Breaking release: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...). The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: Wagtail 4.1 does not support Django 4.2
-    source: https://pypi.org/project/wagtail/4.1.9/
+  - reason: Wagtail 4.2 does not support Django 4.2
+    source: https://pypi.org/project/wagtail/4.2.4/
     target: "[[Release/django-4.2]]"
-  - reason: end of life 2024-02-01
+  - reason: end of life 2023-08-01
     source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-4.1]]"
+    target: "[[Release/wagtail-4.2]]"
+  - reason: |-
+      breaking release: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...)
+    source: https://docs.wagtail.org/en/stable/releases/5.0.html#removal-of-deprecated-features
+    target: "[[Release/wagtail-5.0]]"
   - reason: stepping stone on the documented upgrade path
     source: https://docs.wagtail.org/en/stable/releases/upgrading.html
-    target: "[[Release/wagtail-4.2]]"
+    target: "[[Release/wagtail-5.0]]"
 FROM:
-  - "[[Release/wagtail-4.1]]"
+  - "[[Release/wagtail-4.2]]"
 MOVES:
-  - from: wagtail-4.1
+  - from: wagtail-4.2
     lockstep: false
-    target: "[[Release/wagtail-4.2]]"
+    target: "[[Release/wagtail-5.0]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-19]]"
 ---
 
+Pin:
+- wagtail==5.0.5
+
 Why now:
-- Wagtail 4.1 is past end of life (2024-02-01).
-- Must happen before step 20: Wagtail 4.1.9 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.2 is a stepping stone.
+- Wagtail 4.2 is past end of life (2023-08-01).
+- Must happen before step 19: Wagtail 4.2.4 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.0 is a stepping stone.
+- Breaking release: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...). The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Wagtail 4.2.4 supports Django 4.1 (classifier).
-- Wagtail 4.2.4 supports Python 3.10 (classifier).
+- Wagtail 5.0.5 supports Django 4.1 (classifier).
+- Wagtail 5.0.5 supports Python 3.10 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

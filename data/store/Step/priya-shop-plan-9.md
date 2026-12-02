@@ -1,8 +1,10 @@
 ---
 type: Step
-action: os-upgrade
+action: upgrade
 breaking: []
 bumps: []
+edits:
+  - django==5.1.15
 lockstep: false
 major: []
 n: 9
@@ -11,69 +13,40 @@ outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: |-
-  Upgrade the OS: Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10
+summary: "Upgrade: Django 5.0 → 5.1"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
-why: |-
-  Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone. PostgreSQL 12 is past end of life (2025-05-31). Must happen before step 12: Django 5.1.15 does not support PostgreSQL 12 (declares PostgreSQL 13 and higher; evidence: django-docs). Python 3.8 is past end of life (2025-05-31). Must happen before step 10: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
+why: Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
 BECAUSE:
-  - reason: Django 5.1 does not support PostgreSQL 12
-    source: https://docs.djangoproject.com/en/5.1/ref/databases/#postgresql-notes
-    target: "[[Release/django-5.1]]"
-  - reason: Django REST framework 3.17 does not support Python 3.8
-    source: https://pypi.org/project/djangorestframework/3.17.2/
-    target: "[[Release/djangorestframework-3.17]]"
-  - reason: end of life 2025-05-31
-    source: https://endoflife.date/postgresql
-    target: "[[Release/postgresql-12]]"
-  - reason: end of life 2025-05-31
-    source: https://endoflife.date/python
-    target: "[[Release/python-3.8]]"
-  - reason: end of life 2025-05-31
-    source: https://endoflife.date/ubuntu
-    target: "[[Release/ubuntu-20.04]]"
+  - reason: end of life 2025-04-02
+    source: https://endoflife.date/django
+    target: "[[Release/django-5.0]]"
   - reason: stepping stone on the documented upgrade path
-    source: https://ubuntu.com/server/docs/how-to-upgrade-your-release
-    target: "[[Release/ubuntu-22.04]]"
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-5.1]]"
 FROM:
-  - "[[Release/postgresql-12]]"
-  - "[[Release/python-3.8]]"
-  - "[[Release/ubuntu-20.04]]"
+  - "[[Release/django-5.0]]"
 MOVES:
-  - from: postgresql-12
+  - from: django-5.0
     lockstep: false
-    target: "[[Release/postgresql-14]]"
-  - from: python-3.8
-    lockstep: false
-    target: "[[Release/python-3.10]]"
-  - from: ubuntu-20.04
-    lockstep: false
-    target: "[[Release/ubuntu-22.04]]"
+    target: "[[Release/django-5.1]]"
 THEN:
   - "[[Step/priya-shop-plan-10]]"
 ---
 
+Pin:
+- django==5.1.15
+
 Why now:
-- Ubuntu 20.04 is past end of life (2025-05-31).
-- Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone.
-- PostgreSQL 12 is past end of life (2025-05-31).
-- Must happen before step 12: Django 5.1.15 does not support PostgreSQL 12 (declares PostgreSQL 13 and higher; evidence: django-docs).
-- Python 3.8 is past end of life (2025-05-31).
-- Must happen before step 10: Django REST framework 3.17.2 does not support Python 3.8 (declares Python 3.10–3.14; evidence: classifier).
+- Django 5.0 is past end of life (2025-04-02).
+- Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
 
 Declared compatible:
-- Ubuntu 22.04 ships PostgreSQL 14 (postgresql-14 14.2-1ubuntu1).
-- Ubuntu 22.04 ships Python 3.10 (python3-defaults 3.10.4-0ubuntu2).
-- Django 4.2.30 supports PostgreSQL 14 (django-docs).
-- Celery 5.5.3 supports Python 3.10 (classifier).
-- Django 4.2.30 supports Python 3.10 (classifier).
-- Django REST framework 3.15.1 supports Python 3.10 (classifier).
-- Gunicorn 23.0.0 supports Python 3.10 (classifier).
-- Pillow 10.4.0 supports Python 3.10 (wheel).
-- psycopg2-binary 2.9.10 supports Python 3.10 (wheel).
+- Django 5.1.15 supports PostgreSQL 14 (django-docs).
+- Django 5.1.15 supports Python 3.10 (classifier).
+- Django REST framework 3.17.2 supports Django 5.1 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

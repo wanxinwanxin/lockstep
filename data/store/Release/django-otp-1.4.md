@@ -31,12 +31,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-otp/1.4.1/
     target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.4.1/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.4.1/
-    target: "[[Release/django-6.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-otp/1.4.1/
     target: "[[Release/python-3.10]]"
@@ -71,12 +65,19 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/django-otp/1.4.1/
-    spec: Django 3.2–6.1 (>=3.2)
+    spec: Django 3.2–5.2 (>=3.2)
     target: "[[Product/django]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-otp/1.4.1/
     spec: Python 3.7–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django >=3.2, written when 5.x was the newest
+    source: https://pypi.org/project/django-otp/1.4.1/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=3.2, written when 5.x was the newest
+    source: https://pypi.org/project/django-otp/1.4.1/
+    target: "[[Release/django-6.1]]"
 ---
 
 django-otp 1.4, latest patch 1.4.1, released 2024-04-09.

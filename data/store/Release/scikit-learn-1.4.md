@@ -37,23 +37,23 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.4.2/
     target: "[[Release/numpy-1.26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.4.2/
+  - evidence: issue-tracker
+    source: https://github.com/scikit-learn/scikit-learn/issues/27075
     target: "[[Release/numpy-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.4.2/
+  - evidence: issue-tracker
+    source: https://github.com/scikit-learn/scikit-learn/issues/27075
     target: "[[Release/numpy-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.4.2/
+  - evidence: issue-tracker
+    source: https://github.com/scikit-learn/scikit-learn/issues/27075
     target: "[[Release/numpy-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.4.2/
+  - evidence: issue-tracker
+    source: https://github.com/scikit-learn/scikit-learn/issues/27075
     target: "[[Release/numpy-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.4.2/
+  - evidence: issue-tracker
+    source: https://github.com/scikit-learn/scikit-learn/issues/27075
     target: "[[Release/numpy-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scikit-learn/1.4.2/
+  - evidence: issue-tracker
+    source: https://github.com/scikit-learn/scikit-learn/issues/27075
     target: "[[Release/numpy-2.5]]"
   - evidence: wheel
     source: https://pypi.org/project/scikit-learn/1.4.2/
@@ -113,7 +113,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/scikit-learn/1.4.2/
-    spec: NumPy 1.19–2.5 (>=1.19.5)
+    spec: NumPy 1.19–1.26 (>=1.19.5)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/scikit-learn/1.4.2/

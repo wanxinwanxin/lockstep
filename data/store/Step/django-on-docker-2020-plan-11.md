@@ -3,6 +3,8 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - django==5.1.15
 lockstep: false
 major: []
 n: 11
@@ -33,6 +35,9 @@ MOVES:
 THEN:
   - "[[Step/django-on-docker-2020-plan-12]]"
 ---
+
+Pin:
+- django==5.1.15
 
 Why now:
 - Django 5.0 is past end of life (2025-04-02).

@@ -51,9 +51,6 @@ COMPATIBLE_WITH:
     target: "[[Release/cryptography-50]]"
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.58.1/
-    target: "[[Release/cryptography-51]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/google-auth/2.58.1/
     target: "[[Release/pyasn1-modules-0.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.58.1/
@@ -83,7 +80,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.58.1/
-    spec: cryptography 38–51 (>=38.0.3 or >=41.0.5)
+    spec: cryptography 38–50 (>=38.0.3 or >=41.0.5)
     target: "[[Product/cryptography]]"
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.58.1/
@@ -94,6 +91,9 @@ REQUIRES:
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: cryptography >=38.0.3 or >=41.0.5, written when 50.x was the newest
+    source: https://pypi.org/project/google-auth/2.58.1/
+    target: "[[Release/cryptography-51]]"
   - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/google-auth/2.58.1/
     target: "[[Release/python-3.15]]"

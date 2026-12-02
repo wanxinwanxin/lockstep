@@ -13,9 +13,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/werkzeug/2.3.8/
     target: "[[Release/markupsafe-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/werkzeug/2.3.8/
-    target: "[[Release/markupsafe-3.0]]"
   - evidence: requires_python
     source: https://pypi.org/project/werkzeug/2.3.8/
     target: "[[Release/python-3.10]]"
@@ -47,12 +44,16 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/werkzeug/2.3.8/
-    spec: MarkupSafe 2.1–3.0 (>=2.1.1)
+    spec: MarkupSafe 2.1 (>=2.1.1)
     target: "[[Product/markupsafe]]"
   - evidence: requires_python
     source: https://pypi.org/project/werkzeug/2.3.8/
     spec: Python 3.8–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: MarkupSafe >=2.1.1, written when 2.x was the newest
+    source: https://pypi.org/project/werkzeug/2.3.8/
+    target: "[[Release/markupsafe-3.0]]"
 ---
 
 Werkzeug 2.3, latest patch 2.3.8, released 2023-04-25.

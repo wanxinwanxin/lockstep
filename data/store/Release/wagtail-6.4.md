@@ -60,12 +60,6 @@ COMPATIBLE_WITH:
     target: "[[Release/django-filter-25.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/6.4.2/
-    target: "[[Release/django-filter-26.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/wagtail/6.4.2/
-    target: "[[Release/django-filter-26.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/wagtail/6.4.2/
     target: "[[Release/django-taggit-5.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/6.4.2/
@@ -216,7 +210,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/6.4.2/
-    spec: django-filter 23.3–26.2 (>=23.3)
+    spec: django-filter 23.3–25.2 (>=23.3)
     target: "[[Product/django-filter]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/6.4.2/
@@ -246,6 +240,12 @@ UNDECLARED:
   - declared: Django 4.2, 5.0, 5.1
     source: https://pypi.org/project/wagtail/6.4.2/
     target: "[[Release/django-5.2]]"
+  - declared: django-filter >=23.3, written when 25.x was the newest
+    source: https://pypi.org/project/wagtail/6.4.2/
+    target: "[[Release/django-filter-26.1]]"
+  - declared: django-filter >=23.3, written when 25.x was the newest
+    source: https://pypi.org/project/wagtail/6.4.2/
+    target: "[[Release/django-filter-26.2]]"
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/wagtail/6.4.2/
     target: "[[Release/python-3.14]]"

@@ -1,58 +1,70 @@
 ---
 type: Step
 action: upgrade
-breaking:
-  - |-
-    wagtail-5.0: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...) (https://docs.wagtail.org/en/stable/releases/5.0.html#removal-of-deprecated-features)
+breaking: []
 bumps: []
+edits:
+  - django==4.2.30
 lockstep: false
 major: []
 n: 19
 name: bakerydemo-2021-plan-19
-outside_test: []
+outside_test:
+  - |-
+    django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 4.2 is newer than it says
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Wagtail 4.2 → 5.0"
+summary: "Upgrade: Django 4.1 → 4.2"
 track: server
-unchecked_pins: []
+unchecked_pins:
+  - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+  - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 untested: false
 unverified: false
 why: |-
-  Wagtail 4.2 is past end of life (2023-08-01). Must happen before step 20: Wagtail 4.2.4 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.0 is a stepping stone. Breaking release: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...). The packages declare it compatible, but your code may have to change; test this step.
+  Django 4.1 is past end of life (2023-12-01). Must happen before step 20: WhiteNoise 6.12.0 does not support Django 4.1 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone.
 BECAUSE:
-  - reason: Wagtail 4.2 does not support Django 4.2
-    source: https://pypi.org/project/wagtail/4.2.4/
-    target: "[[Release/django-4.2]]"
-  - reason: end of life 2023-08-01
-    source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-4.2]]"
-  - reason: |-
-      breaking release: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...)
-    source: https://docs.wagtail.org/en/stable/releases/5.0.html#removal-of-deprecated-features
-    target: "[[Release/wagtail-5.0]]"
+  - reason: end of life 2023-12-01
+    source: https://endoflife.date/django
+    target: "[[Release/django-4.1]]"
   - reason: stepping stone on the documented upgrade path
-    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
-    target: "[[Release/wagtail-5.0]]"
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-4.2]]"
+  - reason: WhiteNoise 6.12 does not support Django 4.1
+    source: https://pypi.org/project/whitenoise/6.12.0/
+    target: "[[Release/whitenoise-6.12]]"
 FROM:
-  - "[[Release/wagtail-4.2]]"
+  - "[[Release/django-4.1]]"
 MOVES:
-  - from: wagtail-4.2
+  - from: django-4.1
     lockstep: false
-    target: "[[Release/wagtail-5.0]]"
+    target: "[[Release/django-4.2]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-20]]"
 ---
 
+Pin:
+- django==4.2.30
+
 Why now:
-- Wagtail 4.2 is past end of life (2023-08-01).
-- Must happen before step 20: Wagtail 4.2.4 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.0 is a stepping stone.
-- Breaking release: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...). The packages declare it compatible, but your code may have to change; test this step.
+- Django 4.1 is past end of life (2023-12-01).
+- Must happen before step 20: WhiteNoise 6.12.0 does not support Django 4.1 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone.
 
 Declared compatible:
-- Wagtail 5.0.5 supports Django 4.1 (classifier).
-- Wagtail 5.0.5 supports Python 3.10 (classifier).
+- Django 4.2.30 supports PostgreSQL 16 (django-docs).
+- Django 4.2.30 supports Python 3.10 (classifier).
+- django-storages 1.14.6 supports Django 4.2 (classifier).
+- Wagtail 5.0.5 supports Django 4.2 (classifier).
+- WhiteNoise 6.7.0 supports Django 4.2 (classifier).
+
+Test (pins outside the graph):
+- django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 4.2 is newer than it says
+
+Not checked (pins outside the graph):
+- django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+- django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 
 Resolver:
 - uv resolves this step's whole pin set

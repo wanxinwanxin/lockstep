@@ -18,37 +18,10 @@ COMPATIBLE_WITH:
     target: "[[Release/flask-1.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/flask-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.3/
     target: "[[Release/itsdangerous-0.24]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-wtf/0.14.3/
     target: "[[Release/itsdangerous-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/itsdangerous-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/itsdangerous-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.3/
-    target: "[[Release/itsdangerous-2.2]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-wtf/0.14.3/
     target: "[[Release/python-3.6]]"
@@ -65,17 +38,44 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-wtf/0.14.3/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask 1.0–1.1 (any)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-wtf/0.14.3/
-    spec: itsdangerous 0.24–2.2 (any)
+    spec: itsdangerous 0.24–1.1 (any)
     target: "[[Product/itsdangerous]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-wtf/0.14.3/
     spec: Python 3.6–3.8
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.3/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.3/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.3/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.3/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.3/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.3/
+    target: "[[Release/flask-3.1]]"
+  - declared: itsdangerous any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.3/
+    target: "[[Release/itsdangerous-2.0]]"
+  - declared: itsdangerous any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.3/
+    target: "[[Release/itsdangerous-2.1]]"
+  - declared: itsdangerous any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-wtf/0.14.3/
+    target: "[[Release/itsdangerous-2.2]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/flask-wtf/0.14.3/
     target: "[[Release/python-3.10]]"

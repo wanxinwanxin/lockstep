@@ -47,12 +47,6 @@ COMPATIBLE_WITH:
     target: "[[Release/pathspec-0.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/22.8.0/
-    target: "[[Release/pathspec-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/22.8.0/
-    target: "[[Release/pathspec-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/22.8.0/
     target: "[[Release/platformdirs-2.0.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/22.8.0/
@@ -60,24 +54,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/black/22.8.0/
     target: "[[Release/platformdirs-2.6.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/22.8.0/
-    target: "[[Release/platformdirs-3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/22.8.0/
-    target: "[[Release/platformdirs-4.0.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/22.8.0/
-    target: "[[Release/platformdirs-4.12.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/22.8.0/
-    target: "[[Release/platformdirs-4.14.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/22.8.0/
-    target: "[[Release/platformdirs-4.3.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/22.8.0/
-    target: "[[Release/platformdirs-4.4.0]]"
   - evidence: wheel
     source: https://pypi.org/project/black/22.8.0/
     target: "[[Release/python-3.10]]"
@@ -158,11 +134,11 @@ REQUIRES:
     target: "[[Product/click]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/22.8.0/
-    spec: pathspec 0.9–1.1 (>=0.9.0)
+    spec: pathspec 0.9–0.12 (>=0.9.0)
     target: "[[Product/pathspec]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/22.8.0/
-    spec: platformdirs 2.0.2–4.14.9 (>=2)
+    spec: platformdirs 2.0.2–2.6.2 (>=2)
     target: "[[Product/platformdirs]]"
   - evidence: wheel
     source: https://pypi.org/project/black/22.8.0/
@@ -172,6 +148,31 @@ REQUIRES:
     source: https://pypi.org/project/black/22.8.0/
     spec: typing-extensions 3.10–4.16 (>=3.10.0.0)
     target: "[[Product/typing-extensions]]"
+UNDECLARED:
+  - declared: pathspec >=0.9.0, written when 0.x was the newest
+    source: https://pypi.org/project/black/22.8.0/
+    target: "[[Release/pathspec-1.0]]"
+  - declared: pathspec >=0.9.0, written when 0.x was the newest
+    source: https://pypi.org/project/black/22.8.0/
+    target: "[[Release/pathspec-1.1]]"
+  - declared: platformdirs >=2, written when 2.x was the newest
+    source: https://pypi.org/project/black/22.8.0/
+    target: "[[Release/platformdirs-3]]"
+  - declared: platformdirs >=2, written when 2.x was the newest
+    source: https://pypi.org/project/black/22.8.0/
+    target: "[[Release/platformdirs-4.0.0]]"
+  - declared: platformdirs >=2, written when 2.x was the newest
+    source: https://pypi.org/project/black/22.8.0/
+    target: "[[Release/platformdirs-4.12.4]]"
+  - declared: platformdirs >=2, written when 2.x was the newest
+    source: https://pypi.org/project/black/22.8.0/
+    target: "[[Release/platformdirs-4.14.9]]"
+  - declared: platformdirs >=2, written when 2.x was the newest
+    source: https://pypi.org/project/black/22.8.0/
+    target: "[[Release/platformdirs-4.3.6]]"
+  - declared: platformdirs >=2, written when 2.x was the newest
+    source: https://pypi.org/project/black/22.8.0/
+    target: "[[Release/platformdirs-4.4.0]]"
 ---
 
 black 22.8.0, latest patch 22.8.0, released 2022-01-29.

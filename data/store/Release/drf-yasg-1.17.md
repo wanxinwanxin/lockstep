@@ -79,33 +79,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/drf-yasg/1.17.1/
     target: "[[Release/packaging-20]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.17.1/
-    target: "[[Release/packaging-21]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.17.1/
-    target: "[[Release/packaging-22]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.17.1/
-    target: "[[Release/packaging-23]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.17.1/
-    target: "[[Release/packaging-24.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.17.1/
-    target: "[[Release/packaging-24.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.17.1/
-    target: "[[Release/packaging-25]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.17.1/
-    target: "[[Release/packaging-26.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.17.1/
-    target: "[[Release/packaging-26.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-yasg/1.17.1/
-    target: "[[Release/packaging-26.4]]"
   - evidence: classifier
     source: https://pypi.org/project/drf-yasg/1.17.1/
     target: "[[Release/python-3.6]]"
@@ -151,7 +124,7 @@ REQUIRES:
     target: "[[Product/djangorestframework]]"
   - evidence: requires_dist
     source: https://pypi.org/project/drf-yasg/1.17.1/
-    spec: packaging 16–26.4 (any)
+    spec: packaging 16–20 (any)
     target: "[[Product/packaging]]"
   - evidence: classifier
     source: https://pypi.org/project/drf-yasg/1.17.1/
@@ -195,6 +168,33 @@ UNDECLARED:
   - declared: Django 1.11, 2.0, 2.1, 2.2
     source: https://pypi.org/project/drf-yasg/1.17.1/
     target: "[[Release/django-6.1]]"
+  - declared: packaging any, written when 20.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.17.1/
+    target: "[[Release/packaging-21]]"
+  - declared: packaging any, written when 20.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.17.1/
+    target: "[[Release/packaging-22]]"
+  - declared: packaging any, written when 20.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.17.1/
+    target: "[[Release/packaging-23]]"
+  - declared: packaging any, written when 20.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.17.1/
+    target: "[[Release/packaging-24.0]]"
+  - declared: packaging any, written when 20.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.17.1/
+    target: "[[Release/packaging-24.2]]"
+  - declared: packaging any, written when 20.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.17.1/
+    target: "[[Release/packaging-25]]"
+  - declared: packaging any, written when 20.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.17.1/
+    target: "[[Release/packaging-26.2]]"
+  - declared: packaging any, written when 20.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.17.1/
+    target: "[[Release/packaging-26.3]]"
+  - declared: packaging any, written when 20.x was the newest
+    source: https://pypi.org/project/drf-yasg/1.17.1/
+    target: "[[Release/packaging-26.4]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/drf-yasg/1.17.1/
     target: "[[Release/python-3.10]]"

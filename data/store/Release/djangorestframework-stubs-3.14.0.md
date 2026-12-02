@@ -36,27 +36,6 @@ COMPATIBLE_WITH:
     target: "[[Release/django-stubs-4.2.7]]"
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    target: "[[Release/django-stubs-5.0.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    target: "[[Release/django-stubs-5.0.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    target: "[[Release/django-stubs-5.1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    target: "[[Release/django-stubs-5.1.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    target: "[[Release/django-stubs-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    target: "[[Release/django-stubs-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    target: "[[Release/django-stubs-6.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
     target: "[[Release/mypy-0.991]]"
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
@@ -70,9 +49,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
     target: "[[Release/mypy-1.4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    target: "[[Release/mypy-2]]"
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
     target: "[[Release/python-3.10]]"
@@ -197,11 +173,11 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    spec: django-stubs 1.13–6.1 (>=1.13.0)
+    spec: django-stubs 1.13–4.2.7 (>=1.13.0)
     target: "[[Product/django-stubs]]"
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
-    spec: mypy 0.991–2 (>=0.991)
+    spec: mypy 0.991–1.20.2 (>=0.991)
     target: "[[Product/mypy]]"
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
@@ -216,6 +192,30 @@ REQUIRES:
     spec: typing-extensions 3.10–4.16 (>=3.10.0)
     target: "[[Product/typing-extensions]]"
 UNDECLARED:
+  - declared: django-stubs >=1.13.0, written when 4.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
+    target: "[[Release/django-stubs-5.0.0]]"
+  - declared: django-stubs >=1.13.0, written when 4.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
+    target: "[[Release/django-stubs-5.0.4]]"
+  - declared: django-stubs >=1.13.0, written when 4.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
+    target: "[[Release/django-stubs-5.1.0]]"
+  - declared: django-stubs >=1.13.0, written when 4.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
+    target: "[[Release/django-stubs-5.1.3]]"
+  - declared: django-stubs >=1.13.0, written when 4.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
+    target: "[[Release/django-stubs-5.2]]"
+  - declared: django-stubs >=1.13.0, written when 4.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
+    target: "[[Release/django-stubs-6.0]]"
+  - declared: django-stubs >=1.13.0, written when 4.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
+    target: "[[Release/django-stubs-6.1]]"
+  - declared: mypy >=0.991, written when 1.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
+    target: "[[Release/mypy-2]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/djangorestframework-stubs/3.14.0/
     target: "[[Release/python-3.12]]"

@@ -51,9 +51,6 @@ COMPATIBLE_WITH:
     target: "[[Release/cryptography-50]]"
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.61.0/
-    target: "[[Release/cryptography-51]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/google-auth/2.61.0/
     target: "[[Release/pyasn1-modules-0.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.61.0/
@@ -86,7 +83,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.61.0/
-    spec: cryptography 38–51 (>=38.0.3 or >=41.0.5)
+    spec: cryptography 38–50 (>=38.0.3 or >=41.0.5)
     target: "[[Product/cryptography]]"
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.61.0/
@@ -96,6 +93,10 @@ REQUIRES:
     source: https://pypi.org/project/google-auth/2.61.0/
     spec: Python 3.10–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: cryptography >=38.0.3 or >=41.0.5, written when 50.x was the newest
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-51]]"
 ---
 
 google-auth 2.61, latest patch 2.61.0, released 2026-10-07.

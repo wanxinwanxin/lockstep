@@ -1,51 +1,77 @@
 ---
 type: Step
 action: upgrade
-breaking: []
+breaking:
+  - |-
+    django-5.0: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True (https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0)
 bumps: []
+edits:
+  - django==5.0.14
 lockstep: false
 major: []
 n: 23
 name: bakerydemo-2021-plan-23
-outside_test: []
+outside_test:
+  - |-
+    django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.0 is newer than it says
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Wagtail 5.1 → 5.2"
+summary: "Upgrade: Django 4.2 → 5.0"
 track: server
-unchecked_pins: []
+unchecked_pins:
+  - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+  - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 untested: false
 unverified: false
 why: |-
-  Wagtail 5.1 is past end of life (2024-02-01). Must happen before step 24: Wagtail 5.1.3 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.2 is a stepping stone.
+  Django 4.2 is past end of life (2026-04-07). Must happen before step 35: Wagtail 7.4.4 does not support Django 4.2 (declares Django 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone. Breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: Wagtail 5.1 does not support Django 5.0
-    source: https://pypi.org/project/wagtail/5.1.3/
+  - reason: end of life 2026-04-07
+    source: https://endoflife.date/django
+    target: "[[Release/django-4.2]]"
+  - reason: |-
+      breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True
+    source: https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0
     target: "[[Release/django-5.0]]"
-  - reason: end of life 2024-02-01
-    source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-5.1]]"
   - reason: stepping stone on the documented upgrade path
-    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
-    target: "[[Release/wagtail-5.2]]"
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-5.0]]"
+  - reason: Wagtail 7.4 does not support Django 4.2
+    source: https://pypi.org/project/wagtail/7.4.4/
+    target: "[[Release/wagtail-7.4]]"
 FROM:
-  - "[[Release/wagtail-5.1]]"
+  - "[[Release/django-4.2]]"
 MOVES:
-  - from: wagtail-5.1
+  - from: django-4.2
     lockstep: false
-    target: "[[Release/wagtail-5.2]]"
+    target: "[[Release/django-5.0]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-24]]"
 ---
 
+Pin:
+- django==5.0.14
+
 Why now:
-- Wagtail 5.1 is past end of life (2024-02-01).
-- Must happen before step 24: Wagtail 5.1.3 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.2 is a stepping stone.
+- Django 4.2 is past end of life (2026-04-07).
+- Must happen before step 35: Wagtail 7.4.4 does not support Django 4.2 (declares Django 5.2, 6.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone.
+- Breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True. The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Wagtail 5.2.8 supports Django 4.2 (classifier).
-- Wagtail 5.2.8 supports Python 3.10 (classifier).
+- Django 5.0.14 supports PostgreSQL 16 (django-docs).
+- Django 5.0.14 supports Python 3.10 (classifier).
+- django-storages 1.14.6 supports Django 5.0 (classifier).
+- Wagtail 5.2.8 supports Django 5.0 (classifier).
+- WhiteNoise 6.12.0 supports Django 5.0 (classifier).
+
+Test (pins outside the graph):
+- django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.0 is newer than it says
+
+Not checked (pins outside the graph):
+- django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+- django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 
 Resolver:
 - uv resolves this step's whole pin set

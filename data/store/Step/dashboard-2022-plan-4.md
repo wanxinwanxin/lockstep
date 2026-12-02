@@ -3,6 +3,8 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - djangorestframework==3.17.2
 lockstep: false
 major: []
 n: 4
@@ -11,42 +13,40 @@ outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Django 4.0 → 4.1"
+summary: "Upgrade: Django REST framework 3.15.1 → 3.17"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Django 4.0 is past end of life (2023-04-01). Must happen before step 6: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
+  Must happen before step 6: Django REST framework 3.15.1 does not support Django 5.1 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1, 4.2, 5.0; evidence: classifier). Why not Django REST framework 3.18.3: it does not support Django 4.2, which the stack runs at this step (it declares Django 5.2, 6.0, 6.1; evidence: classifier).
 BECAUSE:
-  - reason: end of life 2023-04-01
-    source: https://endoflife.date/django
-    target: "[[Release/django-4.0]]"
-  - reason: stepping stone on the documented upgrade path
-    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
-    target: "[[Release/django-4.1]]"
-  - reason: Django REST framework 3.17 does not support Django 4.0
-    source: https://pypi.org/project/djangorestframework/3.17.2/
-    target: "[[Release/djangorestframework-3.17]]"
+  - reason: Django REST framework 3.15.1 does not support Django 5.1
+    source: https://pypi.org/project/djangorestframework/3.15.1/
+    target: "[[Release/django-5.1]]"
+  - reason: Django REST framework 3.18 does not support Django 4.2
+    source: https://pypi.org/project/djangorestframework/3.18.3/
+    target: "[[Release/djangorestframework-3.18]]"
 FROM:
-  - "[[Release/django-4.0]]"
+  - "[[Release/djangorestframework-3.15.1]]"
 MOVES:
-  - from: django-4.0
+  - from: djangorestframework-3.15.1
     lockstep: false
-    target: "[[Release/django-4.1]]"
+    target: "[[Release/djangorestframework-3.17]]"
 THEN:
   - "[[Step/dashboard-2022-plan-5]]"
 ---
 
+Pin:
+- djangorestframework==3.17.2
+
 Why now:
-- Django 4.0 is past end of life (2023-04-01).
-- Must happen before step 6: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
-- Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
+- Must happen before step 6: Django REST framework 3.15.1 does not support Django 5.1 (declares Django 3.0, 3.1, 3.2, 4.0, 4.1, 4.2, 5.0; evidence: classifier).
+- Why not Django REST framework 3.18.3: it does not support Django 4.2, which the stack runs at this step (it declares Django 5.2, 6.0, 6.1; evidence: classifier).
 
 Declared compatible:
-- Django 4.1.13 supports PostgreSQL 14 (django-docs).
-- Django 4.1.13 supports Python 3.10 (classifier).
-- Django REST framework 3.15.1 supports Django 4.1 (classifier).
+- Django REST framework 3.17.2 supports Django 4.2 (classifier).
+- Django REST framework 3.17.2 supports Python 3.10 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

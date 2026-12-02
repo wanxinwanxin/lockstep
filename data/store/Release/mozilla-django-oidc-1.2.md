@@ -28,57 +28,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
     target: "[[Release/cryptography-3.4.8]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-35]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-36]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-37]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-38]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-39]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-40]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-41]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-42]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-43]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-44]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-45]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-46]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-47]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-48]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-49]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-50]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    target: "[[Release/cryptography-51]]"
   - evidence: classifier
     source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
     target: "[[Release/django-1.11]]"
@@ -179,7 +128,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
-    spec: cryptography 2.3.1–51 (any)
+    spec: cryptography 2.3.1–3.4.8 (any)
     target: "[[Product/cryptography]]"
   - evidence: classifier
     source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
@@ -198,6 +147,57 @@ REQUIRES:
     spec: six 1.11–1.17 (any)
     target: "[[Product/six]]"
 UNDECLARED:
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-35]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-36]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-37]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-38]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-39]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-40]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-41]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-42]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-43]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-44]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-45]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-46]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-47]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-48]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-49]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-50]]"
+  - declared: cryptography any, written when 3.x was the newest
+    source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
+    target: "[[Release/cryptography-51]]"
   - declared: Django 1.11, 2.0, 2.1, 2.2, 3.0
     source: https://pypi.org/project/mozilla-django-oidc/1.2.4/
     target: "[[Release/django-3.1]]"

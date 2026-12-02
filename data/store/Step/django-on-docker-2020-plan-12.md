@@ -3,6 +3,8 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - django==5.2.19
 lockstep: false
 major: []
 n: 12
@@ -28,6 +30,9 @@ MOVES:
     lockstep: false
     target: "[[Release/django-5.2]]"
 ---
+
+Pin:
+- django==5.2.19
 
 Why now:
 - Django 5.1 is past end of life (2025-12-03).

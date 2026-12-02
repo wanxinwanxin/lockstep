@@ -3,6 +3,8 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - gunicorn==23.0.0
 lockstep: false
 major:
   - gunicorn-23.0
@@ -35,6 +37,9 @@ MOVES:
 THEN:
   - "[[Step/django-on-docker-2020-plan-2]]"
 ---
+
+Pin:
+- gunicorn==23.0.0
 
 Why now:
 - Must happen before step 8: Gunicorn 20.0.4 does not support Python 3.12 (declares Python 3.6–3.8; evidence: classifier).

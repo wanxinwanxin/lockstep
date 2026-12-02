@@ -3,49 +3,68 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - django==5.1.15
 lockstep: false
 major: []
 n: 28
 name: bakerydemo-2021-plan-28
-outside_test: []
+outside_test:
+  - |-
+    django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.1 is newer than it says
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Wagtail 6.2 → 6.3"
+summary: "Upgrade: Django 5.0 → 5.1"
 track: server
-unchecked_pins: []
+unchecked_pins:
+  - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+  - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 untested: false
 unverified: false
 why: |-
-  Wagtail 6.2 is past end of life (2025-02-03). Must happen before step 32: Wagtail 6.2.4 does not support Django 5.2 (declares Django 4.2, 5.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.3 is a stepping stone.
+  Django 5.0 is past end of life (2025-04-02). Must happen before step 34: Wagtail 7.3.4 does not support Django 5.0 (declares Django 4.2, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
 BECAUSE:
-  - reason: Wagtail 6.2 does not support Django 5.2
-    source: https://pypi.org/project/wagtail/6.2.4/
-    target: "[[Release/django-5.2]]"
-  - reason: end of life 2025-02-03
-    source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-6.2]]"
+  - reason: end of life 2025-04-02
+    source: https://endoflife.date/django
+    target: "[[Release/django-5.0]]"
   - reason: stepping stone on the documented upgrade path
-    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
-    target: "[[Release/wagtail-6.3]]"
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-5.1]]"
+  - reason: Wagtail 7.3 does not support Django 5.0
+    source: https://pypi.org/project/wagtail/7.3.4/
+    target: "[[Release/wagtail-7.3]]"
 FROM:
-  - "[[Release/wagtail-6.2]]"
+  - "[[Release/django-5.0]]"
 MOVES:
-  - from: wagtail-6.2
+  - from: django-5.0
     lockstep: false
-    target: "[[Release/wagtail-6.3]]"
+    target: "[[Release/django-5.1]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-29]]"
 ---
 
+Pin:
+- django==5.1.15
+
 Why now:
-- Wagtail 6.2 is past end of life (2025-02-03).
-- Must happen before step 32: Wagtail 6.2.4 does not support Django 5.2 (declares Django 4.2, 5.0; evidence: classifier).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.3 is a stepping stone.
+- Django 5.0 is past end of life (2025-04-02).
+- Must happen before step 34: Wagtail 7.3.4 does not support Django 5.0 (declares Django 4.2, 5.2, 6.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
 
 Declared compatible:
-- Wagtail 6.3.8 supports Django 5.0 (classifier).
-- Wagtail 6.3.8 supports Python 3.10 (classifier).
+- Django 5.1.15 supports PostgreSQL 16 (django-docs).
+- Django 5.1.15 supports Python 3.10 (classifier).
+- django-storages 1.14.6 supports Django 5.1 (classifier).
+- Wagtail 6.3.8 supports Django 5.1 (classifier).
+- WhiteNoise 6.12.0 supports Django 5.1 (classifier).
+
+Test (pins outside the graph):
+- django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.1 is newer than it says
+
+Not checked (pins outside the graph):
+- django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+- django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 
 Resolver:
 - uv resolves this step's whole pin set

@@ -28,33 +28,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-mptt/0.9.1/
     target: "[[Release/django-js-asset-1.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.9.1/
-    target: "[[Release/django-js-asset-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.9.1/
-    target: "[[Release/django-js-asset-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.9.1/
-    target: "[[Release/django-js-asset-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.9.1/
-    target: "[[Release/django-js-asset-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.9.1/
-    target: "[[Release/django-js-asset-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.9.1/
-    target: "[[Release/django-js-asset-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.9.1/
-    target: "[[Release/django-js-asset-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.9.1/
-    target: "[[Release/django-js-asset-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.9.1/
-    target: "[[Release/django-js-asset-5.0]]"
   - evidence: classifier
     source: https://pypi.org/project/django-mptt/0.9.1/
     target: "[[Release/python-3.6]]"
@@ -69,7 +42,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-mptt/0.9.1/
-    spec: django-js-asset 0.1–5.0 (any)
+    spec: django-js-asset 0.1–1.2 (any)
     target: "[[Product/django-js-asset]]"
   - evidence: classifier
     source: https://pypi.org/project/django-mptt/0.9.1/
@@ -115,6 +88,33 @@ UNDECLARED:
   - declared: Django 1.11, 2.0
     source: https://pypi.org/project/django-mptt/0.9.1/
     target: "[[Release/django-6.1]]"
+  - declared: django-js-asset any, written when 1.x was the newest
+    source: https://pypi.org/project/django-mptt/0.9.1/
+    target: "[[Release/django-js-asset-2.0]]"
+  - declared: django-js-asset any, written when 1.x was the newest
+    source: https://pypi.org/project/django-mptt/0.9.1/
+    target: "[[Release/django-js-asset-2.1]]"
+  - declared: django-js-asset any, written when 1.x was the newest
+    source: https://pypi.org/project/django-mptt/0.9.1/
+    target: "[[Release/django-js-asset-2.2]]"
+  - declared: django-js-asset any, written when 1.x was the newest
+    source: https://pypi.org/project/django-mptt/0.9.1/
+    target: "[[Release/django-js-asset-3.0]]"
+  - declared: django-js-asset any, written when 1.x was the newest
+    source: https://pypi.org/project/django-mptt/0.9.1/
+    target: "[[Release/django-js-asset-3.1]]"
+  - declared: django-js-asset any, written when 1.x was the newest
+    source: https://pypi.org/project/django-mptt/0.9.1/
+    target: "[[Release/django-js-asset-4.0]]"
+  - declared: django-js-asset any, written when 1.x was the newest
+    source: https://pypi.org/project/django-mptt/0.9.1/
+    target: "[[Release/django-js-asset-4.1]]"
+  - declared: django-js-asset any, written when 1.x was the newest
+    source: https://pypi.org/project/django-mptt/0.9.1/
+    target: "[[Release/django-js-asset-4.2]]"
+  - declared: django-js-asset any, written when 1.x was the newest
+    source: https://pypi.org/project/django-mptt/0.9.1/
+    target: "[[Release/django-js-asset-5.0]]"
   - declared: Python 3.4, 3.5, 3.6
     source: https://pypi.org/project/django-mptt/0.9.1/
     target: "[[Release/python-3.10]]"

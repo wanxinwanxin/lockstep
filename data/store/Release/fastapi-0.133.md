@@ -93,39 +93,6 @@ COMPATIBLE_WITH:
     target: "[[Release/starlette-0.52]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.8]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
-    target: "[[Release/starlette-1.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/fastapi/0.133.1/
     target: "[[Release/typing-extensions-4.10]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.133.1/
@@ -166,7 +133,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.133.1/
-    spec: starlette 0.40–1.10 (>=0.40.0)
+    spec: starlette 0.40–0.52 (>=0.40.0)
     target: "[[Product/starlette]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.133.1/
@@ -176,6 +143,39 @@ UNDECLARED:
   - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/fastapi/0.133.1/
     target: "[[Release/python-3.15]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.0]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.1]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.10]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.2]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.3]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.4]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.5]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.6]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.7]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.8]]"
+  - declared: starlette >=0.40.0, written when 0.x was the newest
+    source: https://pypi.org/project/fastapi/0.133.1/
+    target: "[[Release/starlette-1.9]]"
 ---
 
 FastAPI 0.133, latest patch 0.133.1, released 2026-02-24.

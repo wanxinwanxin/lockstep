@@ -49,18 +49,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/1.3.0/
     target: "[[Release/pytest-7.4.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.3.0/
-    target: "[[Release/pytest-8.2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.3.0/
-    target: "[[Release/pytest-8.3.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.3.0/
-    target: "[[Release/pytest-8.4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.3.0/
-    target: "[[Release/pytest-9]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-flask/1.3.0/
     target: "[[Release/python-3.7]]"
@@ -109,7 +97,7 @@ REQUIRES:
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/1.3.0/
-    spec: pytest 5–9 (>=5.2)
+    spec: pytest 5–7.4.4 (>=5.2)
     target: "[[Product/pytest]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-flask/1.3.0/
@@ -120,6 +108,18 @@ REQUIRES:
     spec: Werkzeug 0.14–3.1 (any)
     target: "[[Product/werkzeug]]"
 UNDECLARED:
+  - declared: pytest >=5.2, written when 7.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.3.0/
+    target: "[[Release/pytest-8.2.2]]"
+  - declared: pytest >=5.2, written when 7.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.3.0/
+    target: "[[Release/pytest-8.3.5]]"
+  - declared: pytest >=5.2, written when 7.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.3.0/
+    target: "[[Release/pytest-8.4.2]]"
+  - declared: pytest >=5.2, written when 7.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.3.0/
+    target: "[[Release/pytest-9]]"
   - declared: Python 3.7, 3.8, 3.9
     source: https://pypi.org/project/pytest-flask/1.3.0/
     target: "[[Release/python-3.10]]"

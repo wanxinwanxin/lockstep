@@ -60,9 +60,6 @@ COMPATIBLE_WITH:
     target: "[[Release/importlib-metadata-1.7.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/sqlalchemy/1.4.54/
-    target: "[[Release/importlib-metadata-10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/sqlalchemy/1.4.54/
     target: "[[Release/importlib-metadata-2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/sqlalchemy/1.4.54/
@@ -94,12 +91,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/sqlalchemy/1.4.54/
     target: "[[Release/importlib-metadata-8.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/sqlalchemy/1.4.54/
-    target: "[[Release/importlib-metadata-9.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/sqlalchemy/1.4.54/
-    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: wheel
     source: https://pypi.org/project/sqlalchemy/1.4.54/
     target: "[[Release/python-3.10]]"
@@ -132,12 +123,22 @@ REQUIRES:
     target: "[[Product/greenlet]]"
   - evidence: requires_dist
     source: https://pypi.org/project/sqlalchemy/1.4.54/
-    spec: importlib-metadata 0–10 (any)
+    spec: importlib-metadata 0–8.9.0 (any)
     target: "[[Product/importlib-metadata]]"
   - evidence: wheel
     source: https://pypi.org/project/sqlalchemy/1.4.54/
     spec: Python 3.6–3.12
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-10]]"
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - declared: importlib-metadata any, written when 8.x was the newest
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-9.1.0]]"
 ---
 
 SQLAlchemy 1.4, latest patch 1.4.54, released 2021-03-15.

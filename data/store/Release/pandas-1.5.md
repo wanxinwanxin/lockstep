@@ -51,12 +51,6 @@ COMPATIBLE_WITH:
     target: "[[Release/python-dateutil-2.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/1.5.3/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/1.5.3/
-    target: "[[Release/python-dateutil-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/1.5.3/
     target: "[[Release/pytz-2020.4]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/1.5.3/
@@ -94,12 +88,19 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/1.5.3/
-    spec: python-dateutil 2.8–4.0 (>=2.8.1)
+    spec: python-dateutil 2.8–2.9 (>=2.8.1)
     target: "[[Product/python-dateutil]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/1.5.3/
     spec: pytz 2020.4–2026 (>=2020.1)
     target: "[[Product/pytz]]"
+UNDECLARED:
+  - declared: python-dateutil >=2.8.1, written when 2.x was the newest
+    source: https://pypi.org/project/pandas/1.5.3/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.8.1, written when 2.x was the newest
+    source: https://pypi.org/project/pandas/1.5.3/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 pandas 1.5, latest patch 1.5.3, released 2022-09-19.

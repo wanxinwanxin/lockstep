@@ -24,67 +24,7 @@ COMPATIBLE_WITH:
     target: "[[Release/multidict-4.7.6]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/multidict-5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/multidict-6.0.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/multidict-6.1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/multidict-6.7.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/multidict-6.9.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/multidict-7.1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/multidict-7.2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
     target: "[[Release/packaging-16]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-17]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-18]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-19]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-20]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-21]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-22]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-23]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-24.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-24.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-25]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-26.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-26.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/packaging-26.4]]"
   - evidence: classifier
     source: https://pypi.org/project/aiobotocore/0.5.3/
     target: "[[Release/python-3.6]]"
@@ -115,24 +55,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/aiobotocore/0.5.3/
     target: "[[Release/wrapt-1.17]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/wrapt-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/wrapt-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/wrapt-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/wrapt-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/wrapt-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/0.5.3/
-    target: "[[Release/wrapt-2.5]]"
 NEXT:
   - "[[Release/aiobotocore-0.11.1]]"
 RELEASE_OF:
@@ -148,11 +70,11 @@ REQUIRES:
     target: "[[Product/botocore]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiobotocore/0.5.3/
-    spec: multidict 3–7.2.1 (>=2.1.4)
+    spec: multidict 3–4.7.6 (>=2.1.4)
     target: "[[Product/multidict]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiobotocore/0.5.3/
-    spec: packaging 16–26.4 (>=16.8)
+    spec: packaging 16 (>=16.8)
     target: "[[Product/packaging]]"
   - evidence: classifier
     source: https://pypi.org/project/aiobotocore/0.5.3/
@@ -160,9 +82,69 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiobotocore/0.5.3/
-    spec: wrapt 1.10–2.5 (>=1.10.10)
+    spec: wrapt 1.10–1.17 (>=1.10.10)
     target: "[[Product/wrapt]]"
 UNDECLARED:
+  - declared: multidict >=2.1.4, written when 4.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/multidict-5]]"
+  - declared: multidict >=2.1.4, written when 4.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/multidict-6.0.5]]"
+  - declared: multidict >=2.1.4, written when 4.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/multidict-6.1.0]]"
+  - declared: multidict >=2.1.4, written when 4.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/multidict-6.7.1]]"
+  - declared: multidict >=2.1.4, written when 4.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/multidict-6.9.1]]"
+  - declared: multidict >=2.1.4, written when 4.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/multidict-7.1.0]]"
+  - declared: multidict >=2.1.4, written when 4.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/multidict-7.2.1]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-17]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-18]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-19]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-20]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-21]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-22]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-23]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-24.0]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-24.2]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-25]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-26.2]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-26.3]]"
+  - declared: packaging >=16.8, written when 16.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/packaging-26.4]]"
   - declared: Python 3.4, 3.5, 3.6
     source: https://pypi.org/project/aiobotocore/0.5.3/
     target: "[[Release/python-3.10]]"
@@ -190,6 +172,24 @@ UNDECLARED:
   - declared: Python 3.4, 3.5, 3.6
     source: https://pypi.org/project/aiobotocore/0.5.3/
     target: "[[Release/python-3.9]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/wrapt-2.0]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/wrapt-2.1]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/wrapt-2.2]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/wrapt-2.3]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/wrapt-2.4]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/0.5.3/
+    target: "[[Release/wrapt-2.5]]"
 ---
 
 aiobotocore 0.5.3, latest patch 0.5.3, released 2016-07-01.

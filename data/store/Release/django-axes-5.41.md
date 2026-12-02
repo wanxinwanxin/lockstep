@@ -37,18 +37,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-axes/5.41.1/
     target: "[[Release/django-ipware-5.0.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-axes/5.41.1/
-    target: "[[Release/django-ipware-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-axes/5.41.1/
-    target: "[[Release/django-ipware-7.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-axes/5.41.1/
-    target: "[[Release/django-ipware-8.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-axes/5.41.1/
-    target: "[[Release/django-ipware-9.0]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.41.1/
     target: "[[Release/python-3.10]]"
@@ -75,7 +63,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-axes/5.41.1/
-    spec: django-ipware 3.0.0–9.0 (>=3)
+    spec: django-ipware 3.0.0–5.0.2 (>=3)
     target: "[[Product/django-ipware]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.41.1/
@@ -100,6 +88,18 @@ UNDECLARED:
   - declared: Django 3.2, 4.0, 4.1
     source: https://pypi.org/project/django-axes/5.41.1/
     target: "[[Release/django-6.1]]"
+  - declared: django-ipware >=3, written when 5.x was the newest
+    source: https://pypi.org/project/django-axes/5.41.1/
+    target: "[[Release/django-ipware-6.0]]"
+  - declared: django-ipware >=3, written when 5.x was the newest
+    source: https://pypi.org/project/django-axes/5.41.1/
+    target: "[[Release/django-ipware-7.0]]"
+  - declared: django-ipware >=3, written when 5.x was the newest
+    source: https://pypi.org/project/django-axes/5.41.1/
+    target: "[[Release/django-ipware-8.0]]"
+  - declared: django-ipware >=3, written when 5.x was the newest
+    source: https://pypi.org/project/django-axes/5.41.1/
+    target: "[[Release/django-ipware-9.0]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/django-axes/5.41.1/
     target: "[[Release/python-3.12]]"

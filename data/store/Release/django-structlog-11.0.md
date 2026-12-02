@@ -31,9 +31,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-structlog/11.0.0/
     target: "[[Release/django-ipware-8.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-structlog/11.0.0/
-    target: "[[Release/django-ipware-9.0]]"
   - evidence: classifier
     source: https://pypi.org/project/django-structlog/11.0.0/
     target: "[[Release/python-3.11]]"
@@ -58,12 +55,16 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-structlog/11.0.0/
-    spec: django-ipware 6.0–9.0 (>=6.0.2)
+    spec: django-ipware 6.0–8.0 (>=6.0.2)
     target: "[[Product/django-ipware]]"
   - evidence: classifier
     source: https://pypi.org/project/django-structlog/11.0.0/
     spec: Python 3.11–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: django-ipware >=6.0.2, written when 8.x was the newest
+    source: https://pypi.org/project/django-structlog/11.0.0/
+    target: "[[Release/django-ipware-9.0]]"
 ---
 
 django-structlog 11.0, latest patch 11.0.0, released 2026-10-24.

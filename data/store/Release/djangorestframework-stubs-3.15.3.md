@@ -19,12 +19,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/3.15.3/
     target: "[[Release/django-stubs-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.15.3/
-    target: "[[Release/django-stubs-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-stubs/3.15.3/
-    target: "[[Release/django-stubs-6.1]]"
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework-stubs/3.15.3/
     target: "[[Release/python-3.10]]"
@@ -149,7 +143,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-stubs/3.15.3/
-    spec: django-stubs 5.1.3–6.1 (>=5.1.3)
+    spec: django-stubs 5.1.3–5.2 (>=5.1.3)
     target: "[[Product/django-stubs]]"
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework-stubs/3.15.3/
@@ -164,6 +158,12 @@ REQUIRES:
     spec: typing-extensions 3.10–4.16 (>=3.10.0)
     target: "[[Product/typing-extensions]]"
 UNDECLARED:
+  - declared: django-stubs >=5.1.3, written when 5.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.15.3/
+    target: "[[Release/django-stubs-6.0]]"
+  - declared: django-stubs >=5.1.3, written when 5.x was the newest
+    source: https://pypi.org/project/djangorestframework-stubs/3.15.3/
+    target: "[[Release/django-stubs-6.1]]"
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/djangorestframework-stubs/3.15.3/
     target: "[[Release/python-3.14]]"

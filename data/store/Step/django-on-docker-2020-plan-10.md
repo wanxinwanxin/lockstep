@@ -3,13 +3,14 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits: []
 lockstep: false
 major: []
 n: 10
 name: django-on-docker-2020-plan-10
 outside_test: []
-resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver: skipped
+resolver_detail: "not run: this step changes no Python package, so uv has nothing new to resolve"
 status: todo
 summary: "Upgrade: PostgreSQL 12 → 16"
 track: server
@@ -43,4 +44,4 @@ Declared compatible:
 - Django 5.0.14 supports PostgreSQL 16 (django-docs).
 
 Resolver:
-- uv resolves this step's whole pin set
+- not run: this step changes no Python package, so uv has nothing new to resolve

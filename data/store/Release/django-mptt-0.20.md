@@ -37,9 +37,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-mptt/0.20.0/
     target: "[[Release/django-js-asset-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.20.0/
-    target: "[[Release/django-js-asset-5.0]]"
   - evidence: classifier
     source: https://pypi.org/project/django-mptt/0.20.0/
     target: "[[Release/python-3.10]]"
@@ -69,13 +66,16 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-mptt/0.20.0/
-    spec: django-js-asset 4.0–5.0 (>=4.0)
+    spec: django-js-asset 4.0–4.2 (>=4.0)
     target: "[[Product/django-js-asset]]"
   - evidence: classifier
     source: https://pypi.org/project/django-mptt/0.20.0/
     spec: Python 3.9–3.14
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: django-js-asset >=4.0, written when 4.x was the newest
+    source: https://pypi.org/project/django-mptt/0.20.0/
+    target: "[[Release/django-js-asset-5.0]]"
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/django-mptt/0.20.0/
     target: "[[Release/python-3.15]]"

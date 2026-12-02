@@ -24,12 +24,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-limiter/2.7.0/
     target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-limiter/2.7.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-limiter/2.7.0/
-    target: "[[Release/flask-3.1]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-limiter/2.7.0/
     target: "[[Release/python-3.10]]"
@@ -106,7 +100,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-limiter/2.7.0/
-    spec: Flask 2.0–3.1 (>=2)
+    spec: Flask 2.0–2.3 (>=2)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-limiter/2.7.0/
@@ -121,6 +115,12 @@ REQUIRES:
     spec: typing-extensions 4.0–4.16 (>=4)
     target: "[[Product/typing-extensions]]"
 UNDECLARED:
+  - declared: Flask >=2, written when 2.x was the newest
+    source: https://pypi.org/project/flask-limiter/2.7.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=2, written when 2.x was the newest
+    source: https://pypi.org/project/flask-limiter/2.7.0/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/flask-limiter/2.7.0/
     target: "[[Release/python-3.12]]"

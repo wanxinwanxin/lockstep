@@ -62,12 +62,6 @@ COMPATIBLE_WITH:
     target: "[[Release/python-dateutil-2.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.4.1/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-silk/4.4.1/
-    target: "[[Release/python-dateutil-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-silk/4.4.1/
     target: "[[Release/pytz-2017]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.4.1/
@@ -166,7 +160,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.4.1/
-    spec: python-dateutil 2.6–4.0 (any)
+    spec: python-dateutil 2.6–2.9 (any)
     target: "[[Product/python-dateutil]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.4.1/
@@ -213,6 +207,12 @@ UNDECLARED:
   - declared: Python 3.7, 3.8, 3.9, 3.10
     source: https://pypi.org/project/django-silk/4.4.1/
     target: "[[Release/python-3.15]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/4.4.1/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/4.4.1/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 django-silk 4.4, latest patch 4.4.1, released 2022-06-20.

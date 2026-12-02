@@ -62,12 +62,6 @@ COMPATIBLE_WITH:
     target: "[[Release/python-dateutil-2.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/9.5.1/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/9.5.1/
-    target: "[[Release/python-dateutil-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/9.5.1/
     target: "[[Release/sniffio-0.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/9.5.1/
@@ -157,7 +151,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/9.5.1/
-    spec: python-dateutil 2.6–4.0 (any)
+    spec: python-dateutil 2.6–2.9 (any)
     target: "[[Product/python-dateutil]]"
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/9.5.1/
@@ -171,6 +165,12 @@ UNDECLARED:
   - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/elasticsearch/9.5.1/
     target: "[[Release/python-3.15]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/elasticsearch/9.5.1/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/elasticsearch/9.5.1/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 elasticsearch 9.5.1, latest patch 9.5.1, released 2025-10-28.

@@ -3,6 +3,8 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - django==3.2.25
 lockstep: false
 major: []
 n: 4
@@ -37,6 +39,9 @@ MOVES:
 THEN:
   - "[[Step/django-on-docker-2020-plan-5]]"
 ---
+
+Pin:
+- django==3.2.25
 
 Why now:
 - Django 3.1 is past end of life (2021-12-07).

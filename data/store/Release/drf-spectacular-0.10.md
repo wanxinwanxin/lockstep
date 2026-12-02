@@ -55,18 +55,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/drf-spectacular/0.10.0/
     target: "[[Release/jsonschema-3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular/0.10.0/
-    target: "[[Release/jsonschema-4.17.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular/0.10.0/
-    target: "[[Release/jsonschema-4.23.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular/0.10.0/
-    target: "[[Release/jsonschema-4.25.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular/0.10.0/
-    target: "[[Release/jsonschema-4.26.0]]"
   - evidence: classifier
     source: https://pypi.org/project/drf-spectacular/0.10.0/
     target: "[[Release/python-3.6]]"
@@ -88,15 +76,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/drf-spectacular/0.10.0/
     target: "[[Release/pyyaml-5.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular/0.10.0/
-    target: "[[Release/pyyaml-6.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular/0.10.0/
-    target: "[[Release/pyyaml-6.0.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/drf-spectacular/0.10.0/
-    target: "[[Release/pyyaml-6.0.4]]"
 NEXT:
   - "[[Release/drf-spectacular-0.11]]"
 RELEASE_OF:
@@ -112,7 +91,7 @@ REQUIRES:
     target: "[[Product/djangorestframework]]"
   - evidence: requires_dist
     source: https://pypi.org/project/drf-spectacular/0.10.0/
-    spec: jsonschema 2.6.0–4.26.0 (>=2.6.0)
+    spec: jsonschema 2.6.0–3 (>=2.6.0)
     target: "[[Product/jsonschema]]"
   - evidence: classifier
     source: https://pypi.org/project/drf-spectacular/0.10.0/
@@ -120,7 +99,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/drf-spectacular/0.10.0/
-    spec: PyYAML 5.1–6.0.4 (>=5.1)
+    spec: PyYAML 5.1–5.4 (>=5.1)
     target: "[[Product/pyyaml]]"
 UNDECLARED:
   - declared: Django 2.2, 3.0
@@ -153,6 +132,18 @@ UNDECLARED:
   - declared: Django 2.2, 3.0
     source: https://pypi.org/project/drf-spectacular/0.10.0/
     target: "[[Release/django-6.1]]"
+  - declared: jsonschema >=2.6.0, written when 3.x was the newest
+    source: https://pypi.org/project/drf-spectacular/0.10.0/
+    target: "[[Release/jsonschema-4.17.3]]"
+  - declared: jsonschema >=2.6.0, written when 3.x was the newest
+    source: https://pypi.org/project/drf-spectacular/0.10.0/
+    target: "[[Release/jsonschema-4.23.0]]"
+  - declared: jsonschema >=2.6.0, written when 3.x was the newest
+    source: https://pypi.org/project/drf-spectacular/0.10.0/
+    target: "[[Release/jsonschema-4.25.1]]"
+  - declared: jsonschema >=2.6.0, written when 3.x was the newest
+    source: https://pypi.org/project/drf-spectacular/0.10.0/
+    target: "[[Release/jsonschema-4.26.0]]"
   - declared: Python 3.6, 3.7, 3.8
     source: https://pypi.org/project/drf-spectacular/0.10.0/
     target: "[[Release/python-3.10]]"
@@ -174,6 +165,15 @@ UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8
     source: https://pypi.org/project/drf-spectacular/0.10.0/
     target: "[[Release/python-3.9]]"
+  - declared: PyYAML >=5.1, written when 5.x was the newest
+    source: https://pypi.org/project/drf-spectacular/0.10.0/
+    target: "[[Release/pyyaml-6.0.1]]"
+  - declared: PyYAML >=5.1, written when 5.x was the newest
+    source: https://pypi.org/project/drf-spectacular/0.10.0/
+    target: "[[Release/pyyaml-6.0.3]]"
+  - declared: PyYAML >=5.1, written when 5.x was the newest
+    source: https://pypi.org/project/drf-spectacular/0.10.0/
+    target: "[[Release/pyyaml-6.0.4]]"
 ---
 
 drf-spectacular 0.10, latest patch 0.10.0, released 2020-10-20.

@@ -86,54 +86,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-appbuilder/2.3.4/
     target: "[[Release/pyjwt-1.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.11]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.12]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.13]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.14]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.15]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.8]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    target: "[[Release/pyjwt-2.9]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-appbuilder/2.3.4/
     target: "[[Release/python-3.6]]"
@@ -191,7 +143,7 @@ REQUIRES:
     target: "[[Product/jsonschema]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-appbuilder/2.3.4/
-    spec: PyJWT 1.7–2.15 (>=1.7.1)
+    spec: PyJWT 1.7 (>=1.7.1)
     target: "[[Product/pyjwt]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-appbuilder/2.3.4/
@@ -202,6 +154,54 @@ REQUIRES:
     spec: python-dateutil 2.6–2.9 (<3,>=2.3)
     target: "[[Product/python-dateutil]]"
 UNDECLARED:
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.0]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.1]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.10]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.11]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.12]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.13]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.14]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.15]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.2]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.3]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.4]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.5]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.6]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.7]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.8]]"
+  - declared: PyJWT >=1.7.1, written when 1.x was the newest
+    source: https://pypi.org/project/flask-appbuilder/2.3.4/
+    target: "[[Release/pyjwt-2.9]]"
   - declared: Python 3.6, 3.7
     source: https://pypi.org/project/flask-appbuilder/2.3.4/
     target: "[[Release/python-3.10]]"

@@ -142,9 +142,6 @@ COMPATIBLE_WITH:
     target: "[[Release/pillow-12.3]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/7.3.4/
-    target: "[[Release/pillow-13.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/wagtail/7.3.4/
     target: "[[Release/pillow-9.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/7.3.4/
@@ -248,7 +245,7 @@ REQUIRES:
     target: "[[Product/djangorestframework]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/7.3.4/
-    spec: Pillow 9.1–13.0 (>=9.1.0)
+    spec: Pillow 9.1–12.3 (>=9.1.0)
     target: "[[Product/pillow]]"
   - evidence: classifier
     source: https://pypi.org/project/wagtail/7.3.4/
@@ -262,6 +259,9 @@ UNDECLARED:
   - declared: Django 4.2, 5.2, 6.0
     source: https://pypi.org/project/wagtail/7.3.4/
     target: "[[Release/django-6.1]]"
+  - declared: Pillow >=9.1.0, written when 12.x was the newest
+    source: https://pypi.org/project/wagtail/7.3.4/
+    target: "[[Release/pillow-13.0]]"
   - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/wagtail/7.3.4/
     target: "[[Release/python-3.15]]"

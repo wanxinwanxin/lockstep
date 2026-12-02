@@ -55,21 +55,6 @@ COMPATIBLE_WITH:
     target: "[[Release/attrs-23]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.8.6/
-    target: "[[Release/attrs-24.2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.8.6/
-    target: "[[Release/attrs-24.3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.8.6/
-    target: "[[Release/attrs-25.3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.8.6/
-    target: "[[Release/attrs-25.4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.8.6/
-    target: "[[Release/attrs-26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiohttp/3.8.6/
     target: "[[Release/charset-normalizer-2.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.8.6/
@@ -319,7 +304,7 @@ REQUIRES:
     target: "[[Product/aiosignal]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.8.6/
-    spec: attrs 17–26 (>=17.3.0)
+    spec: attrs 17–23 (>=17.3.0)
     target: "[[Product/attrs]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiohttp/3.8.6/
@@ -345,6 +330,22 @@ REQUIRES:
     source: https://pypi.org/project/aiohttp/3.8.6/
     spec: yarl 1.0–1.25 (<2.0,>=1.0)
     target: "[[Product/yarl]]"
+UNDECLARED:
+  - declared: attrs >=17.3.0, written when 23.x was the newest
+    source: https://pypi.org/project/aiohttp/3.8.6/
+    target: "[[Release/attrs-24.2.0]]"
+  - declared: attrs >=17.3.0, written when 23.x was the newest
+    source: https://pypi.org/project/aiohttp/3.8.6/
+    target: "[[Release/attrs-24.3.0]]"
+  - declared: attrs >=17.3.0, written when 23.x was the newest
+    source: https://pypi.org/project/aiohttp/3.8.6/
+    target: "[[Release/attrs-25.3.0]]"
+  - declared: attrs >=17.3.0, written when 23.x was the newest
+    source: https://pypi.org/project/aiohttp/3.8.6/
+    target: "[[Release/attrs-25.4.0]]"
+  - declared: attrs >=17.3.0, written when 23.x was the newest
+    source: https://pypi.org/project/aiohttp/3.8.6/
+    target: "[[Release/attrs-26]]"
 ---
 
 aiohttp 3.8, latest patch 3.8.6, released 2021-10-31.

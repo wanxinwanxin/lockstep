@@ -1,6 +1,7 @@
 ---
 type: Stack
 description: scanned from https://github.com/testdrivenio/django-on-docker/tree/19554beaf1
+dev: []
 name: django-on-docker-2020
 pins:
   - django==3.0.7

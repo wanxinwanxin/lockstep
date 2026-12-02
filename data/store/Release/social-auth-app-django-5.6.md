@@ -18,12 +18,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/social-auth-app-django/5.6.0/
     target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/social-auth-app-django/5.6.0/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/social-auth-app-django/5.6.0/
-    target: "[[Release/django-6.1]]"
   - evidence: classifier
     source: https://pypi.org/project/social-auth-app-django/5.6.0/
     target: "[[Release/python-3.10]]"
@@ -46,13 +40,19 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/social-auth-app-django/5.6.0/
-    spec: Django 5.1–6.1 (>=5.1)
+    spec: Django 5.1–5.2 (>=5.1)
     target: "[[Product/django]]"
   - evidence: classifier
     source: https://pypi.org/project/social-auth-app-django/5.6.0/
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Django >=5.1, written when 5.x was the newest
+    source: https://pypi.org/project/social-auth-app-django/5.6.0/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=5.1, written when 5.x was the newest
+    source: https://pypi.org/project/social-auth-app-django/5.6.0/
+    target: "[[Release/django-6.1]]"
   - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/social-auth-app-django/5.6.0/
     target: "[[Release/python-3.15]]"

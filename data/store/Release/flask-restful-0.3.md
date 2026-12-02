@@ -30,12 +30,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restful/0.3.10/
     target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restful/0.3.10/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restful/0.3.10/
-    target: "[[Release/flask-3.1]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-restful/0.3.10/
     target: "[[Release/python-3.6]]"
@@ -104,7 +98,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restful/0.3.10/
-    spec: Flask 1.0–3.1 (>=0.8)
+    spec: Flask 1.0–2.3 (>=0.8)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-restful/0.3.10/
@@ -119,6 +113,12 @@ REQUIRES:
     spec: six 1.11–1.17 (>=1.3.0)
     target: "[[Product/six]]"
 UNDECLARED:
+  - declared: Flask >=0.8, written when 2.x was the newest
+    source: https://pypi.org/project/flask-restful/0.3.10/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=0.8, written when 2.x was the newest
+    source: https://pypi.org/project/flask-restful/0.3.10/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/flask-restful/0.3.10/
     target: "[[Release/python-3.10]]"

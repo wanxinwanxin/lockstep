@@ -42,18 +42,6 @@ COMPATIBLE_WITH:
     target: "[[Release/cryptography-47]]"
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.50.0/
-    target: "[[Release/cryptography-48]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/google-auth/2.50.0/
-    target: "[[Release/cryptography-49]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/google-auth/2.50.0/
-    target: "[[Release/cryptography-50]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/google-auth/2.50.0/
-    target: "[[Release/cryptography-51]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/google-auth/2.50.0/
     target: "[[Release/pyasn1-modules-0.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.50.0/
@@ -89,7 +77,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.50.0/
-    spec: cryptography 38–51 (>=38.0.3)
+    spec: cryptography 38–47 (>=38.0.3)
     target: "[[Product/cryptography]]"
   - evidence: requires_dist
     source: https://pypi.org/project/google-auth/2.50.0/
@@ -100,6 +88,18 @@ REQUIRES:
     spec: Python 3.8–3.14
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: cryptography >=38.0.3, written when 47.x was the newest
+    source: https://pypi.org/project/google-auth/2.50.0/
+    target: "[[Release/cryptography-48]]"
+  - declared: cryptography >=38.0.3, written when 47.x was the newest
+    source: https://pypi.org/project/google-auth/2.50.0/
+    target: "[[Release/cryptography-49]]"
+  - declared: cryptography >=38.0.3, written when 47.x was the newest
+    source: https://pypi.org/project/google-auth/2.50.0/
+    target: "[[Release/cryptography-50]]"
+  - declared: cryptography >=38.0.3, written when 47.x was the newest
+    source: https://pypi.org/project/google-auth/2.50.0/
+    target: "[[Release/cryptography-51]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/google-auth/2.50.0/
     target: "[[Release/python-3.15]]"

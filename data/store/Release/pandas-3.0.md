@@ -54,12 +54,6 @@ COMPATIBLE_WITH:
     target: "[[Release/python-dateutil-2.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/3.0.6/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/3.0.6/
-    target: "[[Release/python-dateutil-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/3.0.6/
     target: "[[Release/tzdata-2020]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/3.0.6/
@@ -94,12 +88,19 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/3.0.6/
-    spec: python-dateutil 2.8–4.0 (>=2.8.2)
+    spec: python-dateutil 2.8–2.9 (>=2.8.2)
     target: "[[Product/python-dateutil]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/3.0.6/
     spec: tzdata 2020–2026 (any or any)
     target: "[[Product/tzdata]]"
+UNDECLARED:
+  - declared: python-dateutil >=2.8.2, written when 2.x was the newest
+    source: https://pypi.org/project/pandas/3.0.6/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.8.2, written when 2.x was the newest
+    source: https://pypi.org/project/pandas/3.0.6/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 pandas 3.0, latest patch 3.0.6, released 2026-01-21.

@@ -33,12 +33,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/5.0.0/
     target: "[[Release/django-stubs-ext-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/5.0.0/
-    target: "[[Release/django-stubs-ext-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/5.0.0/
-    target: "[[Release/django-stubs-ext-6.1]]"
   - evidence: classifier
     source: https://pypi.org/project/django-stubs/5.0.0/
     target: "[[Release/python-3.10]]"
@@ -128,7 +122,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/5.0.0/
-    spec: django-stubs-ext 5.0.0–6.1 (>=5.0.0)
+    spec: django-stubs-ext 5.0.0–5.2 (>=5.0.0)
     target: "[[Product/django-stubs-ext]]"
   - evidence: classifier
     source: https://pypi.org/project/django-stubs/5.0.0/
@@ -151,6 +145,12 @@ UNDECLARED:
   - declared: Django 4.1, 4.2, 5.0
     source: https://pypi.org/project/django-stubs/5.0.0/
     target: "[[Release/django-6.1]]"
+  - declared: django-stubs-ext >=5.0.0, written when 5.x was the newest
+    source: https://pypi.org/project/django-stubs/5.0.0/
+    target: "[[Release/django-stubs-ext-6.0]]"
+  - declared: django-stubs-ext >=5.0.0, written when 5.x was the newest
+    source: https://pypi.org/project/django-stubs/5.0.0/
+    target: "[[Release/django-stubs-ext-6.1]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
     source: https://pypi.org/project/django-stubs/5.0.0/
     target: "[[Release/python-3.13]]"

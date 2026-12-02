@@ -24,9 +24,6 @@ COMPATIBLE_WITH:
     target: "[[Release/importlib-metadata-1.7.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/tqdm/4.68.2/
-    target: "[[Release/importlib-metadata-10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/tqdm/4.68.2/
     target: "[[Release/importlib-metadata-2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/tqdm/4.68.2/
@@ -92,13 +89,16 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/tqdm/4.68.2/
-    spec: importlib-metadata 0–10 (any)
+    spec: importlib-metadata 0–9.1.0 (any)
     target: "[[Product/importlib-metadata]]"
   - evidence: classifier
     source: https://pypi.org/project/tqdm/4.68.2/
     spec: Python 3.7–3.13
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: importlib-metadata any, written when 9.x was the newest
+    source: https://pypi.org/project/tqdm/4.68.2/
+    target: "[[Release/importlib-metadata-10]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/tqdm/4.68.2/
     target: "[[Release/python-3.14]]"

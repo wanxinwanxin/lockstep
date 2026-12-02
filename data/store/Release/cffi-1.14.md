@@ -28,18 +28,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/cffi/1.14.6/
     target: "[[Release/pycparser-2.23]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/cffi/1.14.6/
-    target: "[[Release/pycparser-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/cffi/1.14.6/
-    target: "[[Release/pycparser-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/cffi/1.14.6/
-    target: "[[Release/pycparser-3.11]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/cffi/1.14.6/
-    target: "[[Release/pycparser-3.12]]"
   - evidence: wheel
     source: https://pypi.org/project/cffi/1.14.6/
     target: "[[Release/python-3.6]]"
@@ -59,12 +47,25 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/cffi/1.14.6/
-    spec: pycparser 2.18–3.12 (any)
+    spec: pycparser 2.18–2.23 (any)
     target: "[[Product/pycparser]]"
   - evidence: wheel
     source: https://pypi.org/project/cffi/1.14.6/
     spec: Python 3.6–3.9
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: pycparser any, written when 2.x was the newest
+    source: https://pypi.org/project/cffi/1.14.6/
+    target: "[[Release/pycparser-3.0]]"
+  - declared: pycparser any, written when 2.x was the newest
+    source: https://pypi.org/project/cffi/1.14.6/
+    target: "[[Release/pycparser-3.1]]"
+  - declared: pycparser any, written when 2.x was the newest
+    source: https://pypi.org/project/cffi/1.14.6/
+    target: "[[Release/pycparser-3.11]]"
+  - declared: pycparser any, written when 2.x was the newest
+    source: https://pypi.org/project/cffi/1.14.6/
+    target: "[[Release/pycparser-3.12]]"
 ---
 
 cffi 1.14, latest patch 1.14.6, released 2020-02-07.

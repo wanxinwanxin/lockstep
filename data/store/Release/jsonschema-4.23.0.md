@@ -22,21 +22,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.23.0/
     target: "[[Release/attrs-23]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.23.0/
-    target: "[[Release/attrs-24.2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.23.0/
-    target: "[[Release/attrs-24.3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.23.0/
-    target: "[[Release/attrs-25.3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.23.0/
-    target: "[[Release/attrs-25.4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.23.0/
-    target: "[[Release/attrs-26]]"
   - evidence: classifier
     source: https://pypi.org/project/jsonschema/4.23.0/
     target: "[[Release/python-3.10]]"
@@ -62,13 +47,28 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.23.0/
-    spec: attrs 22.2.0–26 (>=22.2.0)
+    spec: attrs 22.2.0–23 (>=22.2.0)
     target: "[[Product/attrs]]"
   - evidence: classifier
     source: https://pypi.org/project/jsonschema/4.23.0/
     spec: Python 3.8–3.13
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: attrs >=22.2.0, written when 23.x was the newest
+    source: https://pypi.org/project/jsonschema/4.23.0/
+    target: "[[Release/attrs-24.2.0]]"
+  - declared: attrs >=22.2.0, written when 23.x was the newest
+    source: https://pypi.org/project/jsonschema/4.23.0/
+    target: "[[Release/attrs-24.3.0]]"
+  - declared: attrs >=22.2.0, written when 23.x was the newest
+    source: https://pypi.org/project/jsonschema/4.23.0/
+    target: "[[Release/attrs-25.3.0]]"
+  - declared: attrs >=22.2.0, written when 23.x was the newest
+    source: https://pypi.org/project/jsonschema/4.23.0/
+    target: "[[Release/attrs-25.4.0]]"
+  - declared: attrs >=22.2.0, written when 23.x was the newest
+    source: https://pypi.org/project/jsonschema/4.23.0/
+    target: "[[Release/attrs-26]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/jsonschema/4.23.0/
     target: "[[Release/python-3.14]]"

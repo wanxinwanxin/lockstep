@@ -16,24 +16,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-cors/3.0.10/
     target: "[[Release/flask-1.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-cors/3.0.10/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-cors/3.0.10/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-cors/3.0.10/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-cors/3.0.10/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-cors/3.0.10/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-cors/3.0.10/
-    target: "[[Release/flask-3.1]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-cors/3.0.10/
     target: "[[Release/python-3.6]]"
@@ -68,7 +50,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-cors/3.0.10/
-    spec: Flask 1.0–3.1 (>=0.9)
+    spec: Flask 1.0–1.1 (>=0.9)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-cors/3.0.10/
@@ -79,6 +61,24 @@ REQUIRES:
     spec: six 1.11–1.17 (any)
     target: "[[Product/six]]"
 UNDECLARED:
+  - declared: Flask >=0.9, written when 1.x was the newest
+    source: https://pypi.org/project/flask-cors/3.0.10/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask >=0.9, written when 1.x was the newest
+    source: https://pypi.org/project/flask-cors/3.0.10/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask >=0.9, written when 1.x was the newest
+    source: https://pypi.org/project/flask-cors/3.0.10/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask >=0.9, written when 1.x was the newest
+    source: https://pypi.org/project/flask-cors/3.0.10/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask >=0.9, written when 1.x was the newest
+    source: https://pypi.org/project/flask-cors/3.0.10/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=0.9, written when 1.x was the newest
+    source: https://pypi.org/project/flask-cors/3.0.10/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7
     source: https://pypi.org/project/flask-cors/3.0.10/
     target: "[[Release/python-3.10]]"

@@ -5,6 +5,8 @@ breaking:
   - |-
     django-4.0: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext() (https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0)
 bumps: []
+edits:
+  - django==4.0.10
 lockstep: false
 major: []
 n: 5
@@ -43,6 +45,9 @@ MOVES:
 THEN:
   - "[[Step/django-on-docker-2020-plan-6]]"
 ---
+
+Pin:
+- django==4.0.10
 
 Why now:
 - Django 3.2 is past end of life (2024-04-01).

@@ -85,30 +85,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-redis/6.0.0/
     target: "[[Release/redis-6.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-redis/6.0.0/
-    target: "[[Release/redis-7.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-redis/6.0.0/
-    target: "[[Release/redis-7.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-redis/6.0.0/
-    target: "[[Release/redis-7.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-redis/6.0.0/
-    target: "[[Release/redis-7.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-redis/6.0.0/
-    target: "[[Release/redis-7.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-redis/6.0.0/
-    target: "[[Release/redis-8.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-redis/6.0.0/
-    target: "[[Release/redis-8.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-redis/6.0.0/
-    target: "[[Release/redis-8.2]]"
 NEXT:
   - "[[Release/django-redis-7.0]]"
 RELEASE_OF:
@@ -124,7 +100,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-redis/6.0.0/
-    spec: redis-py 4.0–8.2 (>=4.0.2)
+    spec: redis-py 4.0–6.4 (>=4.0.2)
     target: "[[Product/redis]]"
 UNDECLARED:
   - declared: Django 4.2, 5.0, 5.1, 5.2
@@ -139,6 +115,30 @@ UNDECLARED:
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/django-redis/6.0.0/
     target: "[[Release/python-3.15]]"
+  - declared: redis-py >=4.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-redis/6.0.0/
+    target: "[[Release/redis-7.0]]"
+  - declared: redis-py >=4.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-redis/6.0.0/
+    target: "[[Release/redis-7.1]]"
+  - declared: redis-py >=4.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-redis/6.0.0/
+    target: "[[Release/redis-7.2]]"
+  - declared: redis-py >=4.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-redis/6.0.0/
+    target: "[[Release/redis-7.3]]"
+  - declared: redis-py >=4.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-redis/6.0.0/
+    target: "[[Release/redis-7.4]]"
+  - declared: redis-py >=4.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-redis/6.0.0/
+    target: "[[Release/redis-8.0]]"
+  - declared: redis-py >=4.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-redis/6.0.0/
+    target: "[[Release/redis-8.1]]"
+  - declared: redis-py >=4.0.2, written when 6.x was the newest
+    source: https://pypi.org/project/django-redis/6.0.0/
+    target: "[[Release/redis-8.2]]"
 ---
 
 django-redis 6.0, latest patch 6.0.0, released 2025-06-17.

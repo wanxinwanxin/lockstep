@@ -3,6 +3,8 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - wagtail==7.4.4
 lockstep: false
 major: []
 n: 35
@@ -11,36 +13,35 @@ outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Wagtail 7.2 → 7.3"
+summary: "Upgrade: Wagtail 7.3 → 7.4"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
-why: Wagtail 7.2 is past end of life (2026-05-04). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 7.3 is a stepping stone.
+why: Wagtail 7.3 is past end of life (2026-08-25).
 BECAUSE:
-  - reason: end of life 2026-05-04
+  - reason: end of life 2026-08-25
     source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-7.2]]"
-  - reason: stepping stone on the documented upgrade path
-    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
     target: "[[Release/wagtail-7.3]]"
 FROM:
-  - "[[Release/wagtail-7.2]]"
+  - "[[Release/wagtail-7.3]]"
 MOVES:
-  - from: wagtail-7.2
+  - from: wagtail-7.3
     lockstep: false
-    target: "[[Release/wagtail-7.3]]"
+    target: "[[Release/wagtail-7.4]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-36]]"
 ---
 
+Pin:
+- wagtail==7.4.4
+
 Why now:
-- Wagtail 7.2 is past end of life (2026-05-04).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 7.3 is a stepping stone.
+- Wagtail 7.3 is past end of life (2026-08-25).
 
 Declared compatible:
-- Wagtail 7.3.4 supports Django 5.2 (classifier).
-- Wagtail 7.3.4 supports Python 3.10 (classifier).
+- Wagtail 7.4.4 supports Django 5.2 (classifier).
+- Wagtail 7.4.4 supports Python 3.10 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

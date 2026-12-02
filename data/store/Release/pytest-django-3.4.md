@@ -30,33 +30,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-django/3.4.8/
     target: "[[Release/pytest-4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/3.4.8/
-    target: "[[Release/pytest-5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/3.4.8/
-    target: "[[Release/pytest-6.1.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/3.4.8/
-    target: "[[Release/pytest-6.2.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/3.4.8/
-    target: "[[Release/pytest-7.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/3.4.8/
-    target: "[[Release/pytest-7.4.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/3.4.8/
-    target: "[[Release/pytest-8.2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/3.4.8/
-    target: "[[Release/pytest-8.3.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/3.4.8/
-    target: "[[Release/pytest-8.4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-django/3.4.8/
-    target: "[[Release/pytest-9]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-django/3.4.8/
     target: "[[Release/python-3.6]]"
@@ -74,7 +47,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-django/3.4.8/
-    spec: pytest 3.10.1–9 (>=3.6)
+    spec: pytest 3.10.1–4 (>=3.6)
     target: "[[Product/pytest]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-django/3.4.8/
@@ -114,6 +87,33 @@ UNDECLARED:
   - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0, 2.1, 2.2
     source: https://pypi.org/project/pytest-django/3.4.8/
     target: "[[Release/django-6.1]]"
+  - declared: pytest >=3.6, written when 4.x was the newest
+    source: https://pypi.org/project/pytest-django/3.4.8/
+    target: "[[Release/pytest-5]]"
+  - declared: pytest >=3.6, written when 4.x was the newest
+    source: https://pypi.org/project/pytest-django/3.4.8/
+    target: "[[Release/pytest-6.1.2]]"
+  - declared: pytest >=3.6, written when 4.x was the newest
+    source: https://pypi.org/project/pytest-django/3.4.8/
+    target: "[[Release/pytest-6.2.5]]"
+  - declared: pytest >=3.6, written when 4.x was the newest
+    source: https://pypi.org/project/pytest-django/3.4.8/
+    target: "[[Release/pytest-7.0.1]]"
+  - declared: pytest >=3.6, written when 4.x was the newest
+    source: https://pypi.org/project/pytest-django/3.4.8/
+    target: "[[Release/pytest-7.4.4]]"
+  - declared: pytest >=3.6, written when 4.x was the newest
+    source: https://pypi.org/project/pytest-django/3.4.8/
+    target: "[[Release/pytest-8.2.2]]"
+  - declared: pytest >=3.6, written when 4.x was the newest
+    source: https://pypi.org/project/pytest-django/3.4.8/
+    target: "[[Release/pytest-8.3.5]]"
+  - declared: pytest >=3.6, written when 4.x was the newest
+    source: https://pypi.org/project/pytest-django/3.4.8/
+    target: "[[Release/pytest-8.4.2]]"
+  - declared: pytest >=3.6, written when 4.x was the newest
+    source: https://pypi.org/project/pytest-django/3.4.8/
+    target: "[[Release/pytest-9]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7
     source: https://pypi.org/project/pytest-django/3.4.8/
     target: "[[Release/python-3.10]]"

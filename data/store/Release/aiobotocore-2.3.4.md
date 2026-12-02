@@ -91,24 +91,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/aiobotocore/2.3.4/
     target: "[[Release/wrapt-1.17]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/2.3.4/
-    target: "[[Release/wrapt-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/2.3.4/
-    target: "[[Release/wrapt-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/2.3.4/
-    target: "[[Release/wrapt-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/2.3.4/
-    target: "[[Release/wrapt-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/2.3.4/
-    target: "[[Release/wrapt-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/aiobotocore/2.3.4/
-    target: "[[Release/wrapt-2.5]]"
 NEXT:
   - "[[Release/aiobotocore-2.5.4]]"
 RELEASE_OF:
@@ -128,7 +110,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/aiobotocore/2.3.4/
-    spec: wrapt 1.10–2.5 (>=1.10.10)
+    spec: wrapt 1.10–1.17 (>=1.10.10)
     target: "[[Product/wrapt]]"
 UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10
@@ -146,6 +128,24 @@ UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10
     source: https://pypi.org/project/aiobotocore/2.3.4/
     target: "[[Release/python-3.15]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/2.3.4/
+    target: "[[Release/wrapt-2.0]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/2.3.4/
+    target: "[[Release/wrapt-2.1]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/2.3.4/
+    target: "[[Release/wrapt-2.2]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/2.3.4/
+    target: "[[Release/wrapt-2.3]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/2.3.4/
+    target: "[[Release/wrapt-2.4]]"
+  - declared: wrapt >=1.10.10, written when 1.x was the newest
+    source: https://pypi.org/project/aiobotocore/2.3.4/
+    target: "[[Release/wrapt-2.5]]"
 ---
 
 aiobotocore 2.3.4, latest patch 2.3.4, released 2021-11-02.

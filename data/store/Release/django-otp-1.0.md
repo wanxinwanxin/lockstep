@@ -22,30 +22,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-otp/1.0.6/
     target: "[[Release/django-3.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.0.6/
-    target: "[[Release/django-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.0.6/
-    target: "[[Release/django-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.0.6/
-    target: "[[Release/django-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.0.6/
-    target: "[[Release/django-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.0.6/
-    target: "[[Release/django-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.0.6/
-    target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.0.6/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-otp/1.0.6/
-    target: "[[Release/django-6.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-otp/1.0.6/
     target: "[[Release/python-3.10]]"
@@ -83,12 +59,37 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/django-otp/1.0.6/
-    spec: Django 2.2–6.1 (>=2.2)
+    spec: Django 2.2–3.2 (>=2.2)
     target: "[[Product/django]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-otp/1.0.6/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django >=2.2, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/1.0.6/
+    target: "[[Release/django-4.0]]"
+  - declared: Django >=2.2, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/1.0.6/
+    target: "[[Release/django-4.1]]"
+  - declared: Django >=2.2, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/1.0.6/
+    target: "[[Release/django-4.2]]"
+  - declared: Django >=2.2, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/1.0.6/
+    target: "[[Release/django-5.0]]"
+  - declared: Django >=2.2, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/1.0.6/
+    target: "[[Release/django-5.1]]"
+  - declared: Django >=2.2, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/1.0.6/
+    target: "[[Release/django-5.2]]"
+  - declared: Django >=2.2, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/1.0.6/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=2.2, written when 3.x was the newest
+    source: https://pypi.org/project/django-otp/1.0.6/
+    target: "[[Release/django-6.1]]"
 ---
 
 django-otp 1.0, latest patch 1.0.6, released 2020-08-13.

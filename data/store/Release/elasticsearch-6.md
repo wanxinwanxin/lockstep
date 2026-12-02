@@ -34,33 +34,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/6.8.2/
     target: "[[Release/urllib3-1.26.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/6.8.2/
-    target: "[[Release/urllib3-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/6.8.2/
-    target: "[[Release/urllib3-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/6.8.2/
-    target: "[[Release/urllib3-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/6.8.2/
-    target: "[[Release/urllib3-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/6.8.2/
-    target: "[[Release/urllib3-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/6.8.2/
-    target: "[[Release/urllib3-2.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/6.8.2/
-    target: "[[Release/urllib3-2.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/6.8.2/
-    target: "[[Release/urllib3-2.7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/elasticsearch/6.8.2/
-    target: "[[Release/urllib3-2.8]]"
 NEXT:
   - "[[Release/elasticsearch-7.0.5]]"
 RELEASE_OF:
@@ -72,7 +45,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/elasticsearch/6.8.2/
-    spec: urllib3 1.22–2.8 (>=1.21.1)
+    spec: urllib3 1.22–1.26.20 (>=1.21.1)
     target: "[[Product/urllib3]]"
 UNDECLARED:
   - declared: Python 3.2, 3.3, 3.4, 3.5, 3.6
@@ -102,6 +75,33 @@ UNDECLARED:
   - declared: Python 3.2, 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/elasticsearch/6.8.2/
     target: "[[Release/python-3.9]]"
+  - declared: urllib3 >=1.21.1, written when 1.x was the newest
+    source: https://pypi.org/project/elasticsearch/6.8.2/
+    target: "[[Release/urllib3-2.0]]"
+  - declared: urllib3 >=1.21.1, written when 1.x was the newest
+    source: https://pypi.org/project/elasticsearch/6.8.2/
+    target: "[[Release/urllib3-2.1]]"
+  - declared: urllib3 >=1.21.1, written when 1.x was the newest
+    source: https://pypi.org/project/elasticsearch/6.8.2/
+    target: "[[Release/urllib3-2.2]]"
+  - declared: urllib3 >=1.21.1, written when 1.x was the newest
+    source: https://pypi.org/project/elasticsearch/6.8.2/
+    target: "[[Release/urllib3-2.3]]"
+  - declared: urllib3 >=1.21.1, written when 1.x was the newest
+    source: https://pypi.org/project/elasticsearch/6.8.2/
+    target: "[[Release/urllib3-2.4]]"
+  - declared: urllib3 >=1.21.1, written when 1.x was the newest
+    source: https://pypi.org/project/elasticsearch/6.8.2/
+    target: "[[Release/urllib3-2.5]]"
+  - declared: urllib3 >=1.21.1, written when 1.x was the newest
+    source: https://pypi.org/project/elasticsearch/6.8.2/
+    target: "[[Release/urllib3-2.6]]"
+  - declared: urllib3 >=1.21.1, written when 1.x was the newest
+    source: https://pypi.org/project/elasticsearch/6.8.2/
+    target: "[[Release/urllib3-2.7]]"
+  - declared: urllib3 >=1.21.1, written when 1.x was the newest
+    source: https://pypi.org/project/elasticsearch/6.8.2/
+    target: "[[Release/urllib3-2.8]]"
 ---
 
 elasticsearch 6, latest patch 6.8.2, released 2017-11-14.

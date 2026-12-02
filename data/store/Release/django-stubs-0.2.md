@@ -24,39 +24,6 @@ COMPATIBLE_WITH:
     target: "[[Release/django-2.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-3.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/django-6.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
     target: "[[Release/mypy-0.910]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/0.2.0/
@@ -64,21 +31,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/0.2.0/
     target: "[[Release/mypy-0.991]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/mypy-1.14.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/mypy-1.19.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/mypy-1.20.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/mypy-1.4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-stubs/0.2.0/
-    target: "[[Release/mypy-2]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-stubs/0.2.0/
     target: "[[Release/python-3.10]]"
@@ -116,16 +68,65 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/0.2.0/
-    spec: Django 1.11–6.1 (any)
+    spec: Django 1.11–2.2 (any)
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-stubs/0.2.0/
-    spec: mypy 0.910–2 (any)
+    spec: mypy 0.910–0.991 (any)
     target: "[[Product/mypy]]"
   - evidence: requires_python
     source: https://pypi.org/project/django-stubs/0.2.0/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-3.0]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-3.1]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-3.2]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-4.0]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-4.1]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-4.2]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-5.0]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-5.1]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-5.2]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-6.0]]"
+  - declared: Django any, written when 2.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/django-6.1]]"
+  - declared: mypy any, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/mypy-1.14.1]]"
+  - declared: mypy any, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/mypy-1.19.1]]"
+  - declared: mypy any, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/mypy-1.20.2]]"
+  - declared: mypy any, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/mypy-1.4.1]]"
+  - declared: mypy any, written when 0.x was the newest
+    source: https://pypi.org/project/django-stubs/0.2.0/
+    target: "[[Release/mypy-2]]"
 ---
 
 django-stubs 0.2, latest patch 0.2.0, released 2019-01-24.

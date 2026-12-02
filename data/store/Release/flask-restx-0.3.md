@@ -22,24 +22,6 @@ COMPATIBLE_WITH:
     target: "[[Release/flask-1.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/flask-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
     target: "[[Release/jsonschema-2.3.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.3.0/
@@ -50,18 +32,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.3.0/
     target: "[[Release/jsonschema-3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/jsonschema-4.17.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/jsonschema-4.23.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/jsonschema-4.25.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/jsonschema-4.26.0]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-restx/0.3.0/
     target: "[[Release/python-3.6]]"
@@ -137,24 +107,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.3.0/
     target: "[[Release/werkzeug-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/werkzeug-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/werkzeug-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/werkzeug-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/werkzeug-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/werkzeug-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-restx/0.3.0/
-    target: "[[Release/werkzeug-3.1]]"
 NEXT:
   - "[[Release/flask-restx-0.4]]"
 RELEASE_OF:
@@ -162,11 +114,11 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.3.0/
-    spec: Flask 1.0–3.1 (>=0.8)
+    spec: Flask 1.0–1.1 (>=0.8)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.3.0/
-    spec: jsonschema 2.3.0–4.26.0 (any)
+    spec: jsonschema 2.3.0–3 (any)
     target: "[[Product/jsonschema]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-restx/0.3.0/
@@ -182,9 +134,39 @@ REQUIRES:
     target: "[[Product/six]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restx/0.3.0/
-    spec: Werkzeug 0.14–3.1 (any)
+    spec: Werkzeug 0.14–1.0 (any)
     target: "[[Product/werkzeug]]"
 UNDECLARED:
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/flask-3.1]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/jsonschema-4.17.3]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/jsonschema-4.23.0]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/jsonschema-4.25.1]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/jsonschema-4.26.0]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/flask-restx/0.3.0/
     target: "[[Release/python-3.10]]"
@@ -206,6 +188,24 @@ UNDECLARED:
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/flask-restx/0.3.0/
     target: "[[Release/python-3.9]]"
+  - declared: Werkzeug any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/werkzeug-2.0]]"
+  - declared: Werkzeug any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/werkzeug-2.1]]"
+  - declared: Werkzeug any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/werkzeug-2.2]]"
+  - declared: Werkzeug any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/werkzeug-2.3]]"
+  - declared: Werkzeug any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/werkzeug-3.0]]"
+  - declared: Werkzeug any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restx/0.3.0/
+    target: "[[Release/werkzeug-3.1]]"
 ---
 
 flask-restx 0.3, latest patch 0.3.0, released 2021-04-01.

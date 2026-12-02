@@ -141,9 +141,6 @@ COMPATIBLE_WITH:
     target: "[[Release/importlib-metadata-1.7.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-ses/4.0.0/
-    target: "[[Release/importlib-metadata-10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-ses/4.0.0/
     target: "[[Release/importlib-metadata-2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-ses/4.0.0/
@@ -166,21 +163,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-ses/4.0.0/
     target: "[[Release/importlib-metadata-7]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-ses/4.0.0/
-    target: "[[Release/importlib-metadata-8.5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-ses/4.0.0/
-    target: "[[Release/importlib-metadata-8.7.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-ses/4.0.0/
-    target: "[[Release/importlib-metadata-8.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-ses/4.0.0/
-    target: "[[Release/importlib-metadata-9.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-ses/4.0.0/
-    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: classifier
     source: https://pypi.org/project/django-ses/4.0.0/
     target: "[[Release/python-3.10]]"
@@ -244,7 +226,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-ses/4.0.0/
-    spec: importlib-metadata 1.0.0–10 (>=1)
+    spec: importlib-metadata 1.0.0–7 (>=1)
     target: "[[Product/importlib-metadata]]"
   - evidence: classifier
     source: https://pypi.org/project/django-ses/4.0.0/
@@ -267,6 +249,24 @@ UNDECLARED:
   - declared: Django 3.2, 4.2, 5.0
     source: https://pypi.org/project/django-ses/4.0.0/
     target: "[[Release/django-6.1]]"
+  - declared: importlib-metadata >=1, written when 7.x was the newest
+    source: https://pypi.org/project/django-ses/4.0.0/
+    target: "[[Release/importlib-metadata-10]]"
+  - declared: importlib-metadata >=1, written when 7.x was the newest
+    source: https://pypi.org/project/django-ses/4.0.0/
+    target: "[[Release/importlib-metadata-8.5.0]]"
+  - declared: importlib-metadata >=1, written when 7.x was the newest
+    source: https://pypi.org/project/django-ses/4.0.0/
+    target: "[[Release/importlib-metadata-8.7.1]]"
+  - declared: importlib-metadata >=1, written when 7.x was the newest
+    source: https://pypi.org/project/django-ses/4.0.0/
+    target: "[[Release/importlib-metadata-8.9.0]]"
+  - declared: importlib-metadata >=1, written when 7.x was the newest
+    source: https://pypi.org/project/django-ses/4.0.0/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - declared: importlib-metadata >=1, written when 7.x was the newest
+    source: https://pypi.org/project/django-ses/4.0.0/
+    target: "[[Release/importlib-metadata-9.1.0]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
     source: https://pypi.org/project/django-ses/4.0.0/
     target: "[[Release/python-3.13]]"

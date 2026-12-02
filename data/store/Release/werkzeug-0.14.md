@@ -18,29 +18,11 @@ NEXT:
 RELEASE_OF:
   - "[[Product/werkzeug]]"
 REQUIRES:
-  - evidence: classifier
-    source: https://pypi.org/project/werkzeug/0.14.1/
-    spec: Python 3.6
+  - evidence: changelog
+    source: https://pypi.org/project/Werkzeug/0.15.0/
+    spec: Python 3.6 (Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others), which it imports; Werkzeug 0.15.0 is the first release for Python 3.10)
     target: "[[Product/python]]"
 UNDECLARED:
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/werkzeug/0.14.1/
-    target: "[[Release/python-3.10]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/werkzeug/0.14.1/
-    target: "[[Release/python-3.11]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/werkzeug/0.14.1/
-    target: "[[Release/python-3.12]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/werkzeug/0.14.1/
-    target: "[[Release/python-3.13]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/werkzeug/0.14.1/
-    target: "[[Release/python-3.14]]"
-  - declared: Python 3.3, 3.4, 3.5, 3.6
-    source: https://pypi.org/project/werkzeug/0.14.1/
-    target: "[[Release/python-3.15]]"
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/werkzeug/0.14.1/
     target: "[[Release/python-3.7]]"

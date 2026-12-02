@@ -1,8 +1,12 @@
 ---
 type: Step
 action: upgrade
-breaking: []
+breaking:
+  - |-
+    django-5.0: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True (https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0)
 bumps: []
+edits:
+  - django==5.0.14
 lockstep: false
 major: []
 n: 5
@@ -11,42 +15,46 @@ outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Django 4.1 → 4.2"
+summary: "Upgrade: Django 4.2 → 5.0"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Django 4.1 is past end of life (2023-12-01). Must happen before step 6: Django REST framework 3.17.2 does not support Django 4.1 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone.
+  Django 4.2 is past end of life (2026-04-07). Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone. Breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: end of life 2023-12-01
+  - reason: end of life 2026-04-07
     source: https://endoflife.date/django
-    target: "[[Release/django-4.1]]"
+    target: "[[Release/django-4.2]]"
+  - reason: |-
+      breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True
+    source: https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0
+    target: "[[Release/django-5.0]]"
   - reason: stepping stone on the documented upgrade path
     source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
-    target: "[[Release/django-4.2]]"
-  - reason: Django REST framework 3.17 does not support Django 4.1
-    source: https://pypi.org/project/djangorestframework/3.17.2/
-    target: "[[Release/djangorestframework-3.17]]"
+    target: "[[Release/django-5.0]]"
 FROM:
-  - "[[Release/django-4.1]]"
+  - "[[Release/django-4.2]]"
 MOVES:
-  - from: django-4.1
+  - from: django-4.2
     lockstep: false
-    target: "[[Release/django-4.2]]"
+    target: "[[Release/django-5.0]]"
 THEN:
   - "[[Step/dashboard-2022-plan-6]]"
 ---
 
+Pin:
+- django==5.0.14
+
 Why now:
-- Django 4.1 is past end of life (2023-12-01).
-- Must happen before step 6: Django REST framework 3.17.2 does not support Django 4.1 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
-- Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone.
+- Django 4.2 is past end of life (2026-04-07).
+- Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone.
+- Breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True. The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Django 4.2.30 supports PostgreSQL 14 (django-docs).
-- Django 4.2.30 supports Python 3.10 (classifier).
-- Django REST framework 3.15.1 supports Django 4.2 (classifier).
+- Django 5.0.14 supports PostgreSQL 14 (django-docs).
+- Django 5.0.14 supports Python 3.10 (classifier).
+- Django REST framework 3.17.2 supports Django 5.0 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

@@ -26,12 +26,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/mypy/1.19.1/
     target: "[[Release/pathspec-0.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mypy/1.19.1/
-    target: "[[Release/pathspec-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/mypy/1.19.1/
-    target: "[[Release/pathspec-1.1]]"
   - evidence: wheel
     source: https://pypi.org/project/mypy/1.19.1/
     target: "[[Release/python-3.10]]"
@@ -90,7 +84,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/mypy/1.19.1/
-    spec: pathspec 0.9–1.1 (>=0.9.0)
+    spec: pathspec 0.9–0.12 (>=0.9.0)
     target: "[[Product/pathspec]]"
   - evidence: wheel
     source: https://pypi.org/project/mypy/1.19.1/
@@ -100,6 +94,13 @@ REQUIRES:
     source: https://pypi.org/project/mypy/1.19.1/
     spec: typing-extensions 4.6–4.16 (>=4.6.0)
     target: "[[Product/typing-extensions]]"
+UNDECLARED:
+  - declared: pathspec >=0.9.0, written when 0.x was the newest
+    source: https://pypi.org/project/mypy/1.19.1/
+    target: "[[Release/pathspec-1.0]]"
+  - declared: pathspec >=0.9.0, written when 0.x was the newest
+    source: https://pypi.org/project/mypy/1.19.1/
+    target: "[[Release/pathspec-1.1]]"
 ---
 
 mypy 1.19.1, latest patch 1.19.1, released 2025-02-05.

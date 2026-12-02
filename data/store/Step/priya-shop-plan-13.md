@@ -1,43 +1,47 @@
 ---
 type: Step
-action: upgrade
+action: replace
 breaking: []
 bumps: []
+edits:
+  - sass@1.99.0
 lockstep: false
 major: []
 n: 13
 name: priya-shop-plan-13
 outside_test: []
-resolver: ok
-resolver_detail: uv resolves this step's whole pin set
+resolver: skipped
+resolver_detail: |-
+  not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked
 status: todo
-summary: "Upgrade: Django 5.1 → 5.2"
-track: server
+summary: "Replace: node-sass 4 → Dart Sass (sass) 1.99"
+track: frontend build
 unchecked_pins: []
 untested: false
 unverified: false
-why: Django 5.1 is past end of life (2025-12-03).
+why: Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
 BECAUSE:
-  - reason: end of life 2025-12-03
-    source: https://endoflife.date/django
-    target: "[[Release/django-5.1]]"
+  - reason: deprecated, replaced
+    source: https://www.npmjs.com/package/node-sass
+    target: "[[Release/node-sass-4]]"
 FROM:
-  - "[[Release/django-5.1]]"
+  - "[[Release/node-sass-4]]"
 MOVES:
-  - from: django-5.1
+  - from: node-sass-4
     lockstep: false
-    target: "[[Release/django-5.2]]"
+    target: "[[Release/sass-1.99]]"
 THEN:
   - "[[Step/priya-shop-plan-14]]"
 ---
 
+Pin:
+- sass@1.99.0
+
 Why now:
-- Django 5.1 is past end of life (2025-12-03).
+- Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
 
 Declared compatible:
-- Django 5.2.19 supports PostgreSQL 14 (django-docs).
-- Django 5.2.19 supports Python 3.10 (classifier).
-- Django REST framework 3.17.2 supports Django 5.2 (classifier).
+- Dart Sass (sass) 1.99.0 supports Node.js 14 (engines).
 
 Resolver:
-- uv resolves this step's whole pin set
+- not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked

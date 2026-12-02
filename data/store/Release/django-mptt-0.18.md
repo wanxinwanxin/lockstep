@@ -49,18 +49,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-mptt/0.18.0/
     target: "[[Release/django-js-asset-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.18.0/
-    target: "[[Release/django-js-asset-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.18.0/
-    target: "[[Release/django-js-asset-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.18.0/
-    target: "[[Release/django-js-asset-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-mptt/0.18.0/
-    target: "[[Release/django-js-asset-5.0]]"
   - evidence: classifier
     source: https://pypi.org/project/django-mptt/0.18.0/
     target: "[[Release/python-3.10]]"
@@ -87,7 +75,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-mptt/0.18.0/
-    spec: django-js-asset 0.1–5.0 (any)
+    spec: django-js-asset 0.1–3.1 (any)
     target: "[[Product/django-js-asset]]"
   - evidence: classifier
     source: https://pypi.org/project/django-mptt/0.18.0/
@@ -100,6 +88,18 @@ UNDECLARED:
   - declared: Django 4.2, 5.0, 5.1, 5.2
     source: https://pypi.org/project/django-mptt/0.18.0/
     target: "[[Release/django-6.1]]"
+  - declared: django-js-asset any, written when 3.x was the newest
+    source: https://pypi.org/project/django-mptt/0.18.0/
+    target: "[[Release/django-js-asset-4.0]]"
+  - declared: django-js-asset any, written when 3.x was the newest
+    source: https://pypi.org/project/django-mptt/0.18.0/
+    target: "[[Release/django-js-asset-4.1]]"
+  - declared: django-js-asset any, written when 3.x was the newest
+    source: https://pypi.org/project/django-mptt/0.18.0/
+    target: "[[Release/django-js-asset-4.2]]"
+  - declared: django-js-asset any, written when 3.x was the newest
+    source: https://pypi.org/project/django-mptt/0.18.0/
+    target: "[[Release/django-js-asset-5.0]]"
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/django-mptt/0.18.0/
     target: "[[Release/python-3.14]]"

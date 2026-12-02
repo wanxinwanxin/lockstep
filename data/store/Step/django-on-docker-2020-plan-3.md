@@ -3,6 +3,8 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
+edits:
+  - psycopg2-binary==2.9.10
 lockstep: false
 major: []
 n: 3
@@ -34,6 +36,9 @@ MOVES:
 THEN:
   - "[[Step/django-on-docker-2020-plan-4]]"
 ---
+
+Pin:
+- psycopg2-binary==2.9.10
 
 Why now:
 - Must happen before step 8: psycopg2-binary 2.8.6 does not support Python 3.12 (declares Python 3.6–3.9; evidence: wheel).

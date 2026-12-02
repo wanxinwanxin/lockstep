@@ -16,12 +16,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
     target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
-    target: "[[Release/flask-3.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
     target: "[[Release/python-3.10]]"
@@ -60,7 +54,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
-    spec: Flask 2.2–3.1 (>=2.2.5)
+    spec: Flask 2.2–2.3 (>=2.2.5)
     target: "[[Product/flask]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
@@ -70,6 +64,13 @@ REQUIRES:
     source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
     spec: SQLAlchemy 2.0.44–2.1 (>=2.0.16)
     target: "[[Product/sqlalchemy]]"
+UNDECLARED:
+  - declared: Flask >=2.2.5, written when 2.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=2.2.5, written when 2.x was the newest
+    source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
+    target: "[[Release/flask-3.1]]"
 ---
 
 Flask-SQLAlchemy 3.1, latest patch 3.1.1, released 2023-09-11.

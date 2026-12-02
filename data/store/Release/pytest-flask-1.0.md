@@ -18,49 +18,7 @@ COMPATIBLE_WITH:
     target: "[[Release/flask-1.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/flask-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/flask-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/flask-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/flask-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
     target: "[[Release/pytest-5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/pytest-6.1.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/pytest-6.2.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/pytest-7.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/pytest-7.4.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/pytest-8.2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/pytest-8.3.5]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/pytest-8.4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/pytest-9]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-flask/1.0.0/
     target: "[[Release/python-3.6]]"
@@ -82,24 +40,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/1.0.0/
     target: "[[Release/werkzeug-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/werkzeug-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/werkzeug-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/werkzeug-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/werkzeug-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/werkzeug-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-flask/1.0.0/
-    target: "[[Release/werkzeug-3.1]]"
 NEXT:
   - "[[Release/pytest-flask-1.1]]"
 RELEASE_OF:
@@ -107,11 +47,11 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/1.0.0/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask 1.0–1.1 (any)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/1.0.0/
-    spec: pytest 5–9 (>=5.2)
+    spec: pytest 5 (>=5.2)
     target: "[[Product/pytest]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-flask/1.0.0/
@@ -119,9 +59,51 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/1.0.0/
-    spec: Werkzeug 0.14–3.1 (>=0.7)
+    spec: Werkzeug 0.14–1.0 (>=0.7)
     target: "[[Product/werkzeug]]"
 UNDECLARED:
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/flask-3.1]]"
+  - declared: pytest >=5.2, written when 5.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/pytest-6.1.2]]"
+  - declared: pytest >=5.2, written when 5.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/pytest-6.2.5]]"
+  - declared: pytest >=5.2, written when 5.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/pytest-7.0.1]]"
+  - declared: pytest >=5.2, written when 5.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/pytest-7.4.4]]"
+  - declared: pytest >=5.2, written when 5.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/pytest-8.2.2]]"
+  - declared: pytest >=5.2, written when 5.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/pytest-8.3.5]]"
+  - declared: pytest >=5.2, written when 5.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/pytest-8.4.2]]"
+  - declared: pytest >=5.2, written when 5.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/pytest-9]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/pytest-flask/1.0.0/
     target: "[[Release/python-3.10]]"
@@ -143,6 +125,24 @@ UNDECLARED:
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/pytest-flask/1.0.0/
     target: "[[Release/python-3.9]]"
+  - declared: Werkzeug >=0.7, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/werkzeug-2.0]]"
+  - declared: Werkzeug >=0.7, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/werkzeug-2.1]]"
+  - declared: Werkzeug >=0.7, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/werkzeug-2.2]]"
+  - declared: Werkzeug >=0.7, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/werkzeug-2.3]]"
+  - declared: Werkzeug >=0.7, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/werkzeug-3.0]]"
+  - declared: Werkzeug >=0.7, written when 1.x was the newest
+    source: https://pypi.org/project/pytest-flask/1.0.0/
+    target: "[[Release/werkzeug-3.1]]"
 ---
 
 pytest-flask 1.0, latest patch 1.0.0, released 2020-03-03.

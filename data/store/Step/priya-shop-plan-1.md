@@ -5,6 +5,8 @@ breaking:
   - |-
     pillow-10.0: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS (https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html)
 bumps: []
+edits:
+  - pillow==10.4.0
 lockstep: false
 major:
   - pillow-10.4
@@ -20,7 +22,7 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 14: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel). Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: wheel). Breaking release: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS. The packages declare it compatible, but your code may have to change; test this step. Major version: Pillow 8.4 → Pillow 10.4 crosses major version 9, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 11: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel). Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: wheel). Breaking release: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS. The packages declare it compatible, but your code may have to change; test this step. Major version: Pillow 8.4 → Pillow 10.4 crosses major version 9, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
   - reason: |-
       breaking release: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS
@@ -42,8 +44,11 @@ THEN:
   - "[[Step/priya-shop-plan-2]]"
 ---
 
+Pin:
+- pillow==10.4.0
+
 Why now:
-- Must happen before step 14: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel).
+- Must happen before step 11: Pillow 8.4.0 does not support Python 3.12 (declares Python 3.6–3.10; evidence: wheel).
 - Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: wheel).
 - Breaking release: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS. The packages declare it compatible, but your code may have to change; test this step.
 - Major version: Pillow 8.4 → Pillow 10.4 crosses major version 9, and the graph has no migration notes for it: read the changelog and test this step.

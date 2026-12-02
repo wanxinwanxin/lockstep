@@ -65,9 +65,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/importlib-metadata/1.7.0/
     target: "[[Release/zipp-3.6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/1.7.0/
-    target: "[[Release/zipp-4]]"
 NEXT:
   - "[[Release/importlib-metadata-2]]"
 RELEASE_OF:
@@ -79,8 +76,12 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/importlib-metadata/1.7.0/
-    spec: zipp 0–4 (>=0.5)
+    spec: zipp 0–3.23.1 (>=0.5)
     target: "[[Product/zipp]]"
+UNDECLARED:
+  - declared: zipp >=0.5, written when 3.x was the newest
+    source: https://pypi.org/project/importlib-metadata/1.7.0/
+    target: "[[Release/zipp-4]]"
 ---
 
 importlib-metadata 1.7.0, latest patch 1.7.0, released 2019-12-05.

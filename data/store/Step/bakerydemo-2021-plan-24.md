@@ -3,70 +3,61 @@ type: Step
 action: upgrade
 breaking:
   - |-
-    django-5.0: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True (https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0)
+    wagtail-6.0: Wagtail 6.0 removed the ModelAdmin app (now the separate wagtail-modeladmin package) (https://docs.wagtail.org/en/stable/releases/6.0.html#removal-of-modeladmin-app)
 bumps: []
+edits:
+  - wagtail==6.0.6
 lockstep: false
 major: []
 n: 24
 name: bakerydemo-2021-plan-24
-outside_test:
-  - |-
-    django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.0 is newer than it says
+outside_test: []
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Django 4.2 → 5.0"
+summary: "Upgrade: Wagtail 5.2 → 6.0"
 track: server
-unchecked_pins:
-  - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
-  - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Django 4.2 is past end of life (2026-04-07). Must happen before step 36: Wagtail 7.4.4 does not support Django 4.2 (declares Django 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone. Breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True. The packages declare it compatible, but your code may have to change; test this step.
+  Wagtail 5.2 is past end of life (2025-05-06). Must happen before step 28: Wagtail 5.2.8 does not support Django 5.1 (declares Django 3.2, 4.1, 4.2, 5.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.0 is a stepping stone. Breaking release: Wagtail 6.0 removed the ModelAdmin app (now the separate wagtail-modeladmin package). The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: end of life 2026-04-07
-    source: https://endoflife.date/django
-    target: "[[Release/django-4.2]]"
+  - reason: Wagtail 5.2 does not support Django 5.1
+    source: https://pypi.org/project/wagtail/5.2.8/
+    target: "[[Release/django-5.1]]"
+  - reason: end of life 2025-05-06
+    source: https://endoflife.date/wagtail
+    target: "[[Release/wagtail-5.2]]"
   - reason: |-
-      breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True
-    source: https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0
-    target: "[[Release/django-5.0]]"
+      breaking release: Wagtail 6.0 removed the ModelAdmin app (now the separate wagtail-modeladmin package)
+    source: https://docs.wagtail.org/en/stable/releases/6.0.html#removal-of-modeladmin-app
+    target: "[[Release/wagtail-6.0]]"
   - reason: stepping stone on the documented upgrade path
-    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
-    target: "[[Release/django-5.0]]"
-  - reason: Wagtail 7.4 does not support Django 4.2
-    source: https://pypi.org/project/wagtail/7.4.4/
-    target: "[[Release/wagtail-7.4]]"
+    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
+    target: "[[Release/wagtail-6.0]]"
 FROM:
-  - "[[Release/django-4.2]]"
+  - "[[Release/wagtail-5.2]]"
 MOVES:
-  - from: django-4.2
+  - from: wagtail-5.2
     lockstep: false
-    target: "[[Release/django-5.0]]"
+    target: "[[Release/wagtail-6.0]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-25]]"
 ---
 
+Pin:
+- wagtail==6.0.6
+
 Why now:
-- Django 4.2 is past end of life (2026-04-07).
-- Must happen before step 36: Wagtail 7.4.4 does not support Django 4.2 (declares Django 5.2, 6.0; evidence: classifier).
-- Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone.
-- Breaking release: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True. The packages declare it compatible, but your code may have to change; test this step.
+- Wagtail 5.2 is past end of life (2025-05-06).
+- Must happen before step 28: Wagtail 5.2.8 does not support Django 5.1 (declares Django 3.2, 4.1, 4.2, 5.0; evidence: classifier).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.0 is a stepping stone.
+- Breaking release: Wagtail 6.0 removed the ModelAdmin app (now the separate wagtail-modeladmin package). The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Django 5.0.14 supports PostgreSQL 16 (django-docs).
-- Django 5.0.14 supports Python 3.10 (classifier).
-- django-storages 1.14.6 supports Django 5.0 (classifier).
-- Wagtail 5.2.8 supports Django 5.0 (classifier).
-- WhiteNoise 6.12.0 supports Django 5.0 (classifier).
-
-Test (pins outside the graph):
-- django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.0 is newer than it says
-
-Not checked (pins outside the graph):
-- django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
-- django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
+- Wagtail 6.0.6 supports Django 5.0 (classifier).
+- Wagtail 6.0.6 supports Python 3.10 (classifier).
 
 Resolver:
 - uv resolves this step's whole pin set

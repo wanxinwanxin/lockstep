@@ -48,12 +48,6 @@ COMPATIBLE_WITH:
     target: "[[Release/django-5.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-dataclasses/1.4.0/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-dataclasses/1.4.0/
-    target: "[[Release/django-6.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/djangorestframework-dataclasses/1.4.0/
     target: "[[Release/djangorestframework-3.10]]"
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-dataclasses/1.4.0/
@@ -174,7 +168,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-dataclasses/1.4.0/
-    spec: Django 2.0–6.1 (>=2.0)
+    spec: Django 2.0–5.2 (>=2.0)
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/djangorestframework-dataclasses/1.4.0/
@@ -188,6 +182,13 @@ REQUIRES:
     source: https://pypi.org/project/djangorestframework-dataclasses/1.4.0/
     spec: typing-extensions 3.7.4.3–4.16 (>=3.7.4)
     target: "[[Product/typing-extensions]]"
+UNDECLARED:
+  - declared: Django >=2.0, written when 5.x was the newest
+    source: https://pypi.org/project/djangorestframework-dataclasses/1.4.0/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=2.0, written when 5.x was the newest
+    source: https://pypi.org/project/djangorestframework-dataclasses/1.4.0/
+    target: "[[Release/django-6.1]]"
 ---
 
 djangorestframework-dataclasses 1.4, latest patch 1.4.0, released 2025-05-14.

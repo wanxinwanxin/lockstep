@@ -29,12 +29,6 @@ COMPATIBLE_WITH:
     target: "[[Release/jinja2-2.11]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.1.0/
-    target: "[[Release/jinja2-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-silk/4.1.0/
-    target: "[[Release/jinja2-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-silk/4.1.0/
     target: "[[Release/pygments-2.10]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.1.0/
@@ -114,12 +108,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.1.0/
     target: "[[Release/python-dateutil-2.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-silk/4.1.0/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-silk/4.1.0/
-    target: "[[Release/python-dateutil-4.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.1.0/
     target: "[[Release/pytz-2017]]"
@@ -212,7 +200,7 @@ REQUIRES:
     target: "[[Product/django]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.1.0/
-    spec: Jinja2 2.10.1–3.1 (any)
+    spec: Jinja2 2.10.1–2.11 (any)
     target: "[[Product/jinja2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.1.0/
@@ -224,7 +212,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.1.0/
-    spec: python-dateutil 2.6–4.0 (any)
+    spec: python-dateutil 2.6–2.9 (any)
     target: "[[Product/python-dateutil]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-silk/4.1.0/
@@ -265,6 +253,12 @@ UNDECLARED:
   - declared: Django 2.2, 3.0
     source: https://pypi.org/project/django-silk/4.1.0/
     target: "[[Release/django-6.1]]"
+  - declared: Jinja2 any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/4.1.0/
+    target: "[[Release/jinja2-3.0]]"
+  - declared: Jinja2 any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/4.1.0/
+    target: "[[Release/jinja2-3.1]]"
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/django-silk/4.1.0/
     target: "[[Release/python-3.10]]"
@@ -286,6 +280,12 @@ UNDECLARED:
   - declared: Python 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/django-silk/4.1.0/
     target: "[[Release/python-3.9]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/4.1.0/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/4.1.0/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 django-silk 4.1, latest patch 4.1.0, released 2020-08-07.

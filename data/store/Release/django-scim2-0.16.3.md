@@ -30,30 +30,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-scim2/0.16.3/
     target: "[[Release/django-3.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/django-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/django-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/django-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/django-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/django-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/django-6.1]]"
   - evidence: classifier
     source: https://pypi.org/project/django-scim2/0.16.3/
     target: "[[Release/python-3.6]]"
@@ -72,12 +48,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-scim2/0.16.3/
     target: "[[Release/python-dateutil-2.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-scim2/0.16.3/
-    target: "[[Release/python-dateutil-4.0]]"
 NEXT:
   - "[[Release/django-scim2-0.16.6]]"
 RELEASE_OF:
@@ -85,7 +55,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/django-scim2/0.16.3/
-    spec: Django 2.0–6.1 (>=2.0)
+    spec: Django 2.0–3.2 (>=2.0)
     target: "[[Product/django]]"
   - evidence: classifier
     source: https://pypi.org/project/django-scim2/0.16.3/
@@ -93,9 +63,33 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/django-scim2/0.16.3/
-    spec: python-dateutil 2.7–4.0 (>=2.7.3)
+    spec: python-dateutil 2.7–2.9 (>=2.7.3)
     target: "[[Product/python-dateutil]]"
 UNDECLARED:
+  - declared: Django >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/django-4.0]]"
+  - declared: Django >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/django-4.1]]"
+  - declared: Django >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/django-4.2]]"
+  - declared: Django >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/django-5.0]]"
+  - declared: Django >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/django-5.1]]"
+  - declared: Django >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/django-5.2]]"
+  - declared: Django >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=2.0, written when 3.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/django-6.1]]"
   - declared: Python 3.6, 3.7, 3.8
     source: https://pypi.org/project/django-scim2/0.16.3/
     target: "[[Release/python-3.10]]"
@@ -117,6 +111,12 @@ UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8
     source: https://pypi.org/project/django-scim2/0.16.3/
     target: "[[Release/python-3.9]]"
+  - declared: python-dateutil >=2.7.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.7.3, written when 2.x was the newest
+    source: https://pypi.org/project/django-scim2/0.16.3/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 django-scim2 0.16.3, latest patch 0.16.3, released 2020-07-07.

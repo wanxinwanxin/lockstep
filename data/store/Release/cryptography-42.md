@@ -28,12 +28,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/cryptography/42.0.8/
     target: "[[Release/cffi-1.17]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/cryptography/42.0.8/
-    target: "[[Release/cffi-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/cryptography/42.0.8/
-    target: "[[Release/cffi-2.1]]"
   - evidence: wheel
     source: https://pypi.org/project/cryptography/42.0.8/
     target: "[[Release/python-3.10]]"
@@ -68,12 +62,19 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/cryptography/42.0.8/
-    spec: cffi 1.12–2.1 (>=1.12)
+    spec: cffi 1.12–1.17 (>=1.12)
     target: "[[Product/cffi]]"
   - evidence: wheel
     source: https://pypi.org/project/cryptography/42.0.8/
     spec: Python 3.7–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: cffi >=1.12, written when 1.x was the newest
+    source: https://pypi.org/project/cryptography/42.0.8/
+    target: "[[Release/cffi-2.0]]"
+  - declared: cffi >=1.12, written when 1.x was the newest
+    source: https://pypi.org/project/cryptography/42.0.8/
+    target: "[[Release/cffi-2.1]]"
 ---
 
 cryptography 42, latest patch 42.0.8, released 2024-01-23.

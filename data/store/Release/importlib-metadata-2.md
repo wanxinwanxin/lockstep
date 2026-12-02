@@ -65,9 +65,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/importlib-metadata/2.1.3/
     target: "[[Release/zipp-3.6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/importlib-metadata/2.1.3/
-    target: "[[Release/zipp-4]]"
 NEXT:
   - "[[Release/importlib-metadata-3]]"
 RELEASE_OF:
@@ -79,8 +76,12 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/importlib-metadata/2.1.3/
-    spec: zipp 0–4 (>=0.5)
+    spec: zipp 0–3.23.1 (>=0.5)
     target: "[[Product/zipp]]"
+UNDECLARED:
+  - declared: zipp >=0.5, written when 3.x was the newest
+    source: https://pypi.org/project/importlib-metadata/2.1.3/
+    target: "[[Release/zipp-4]]"
 ---
 
 importlib-metadata 2, latest patch 2.1.3, released 2020-09-22.

@@ -1,82 +1,77 @@
 ---
 type: Step
 action: upgrade
-breaking: []
+breaking:
+  - |-
+    django-4.0: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext() (https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0)
 bumps: []
+edits:
+  - django==4.0.10
 lockstep: false
 major: []
 n: 12
 name: bakerydemo-2021-plan-12
 outside_test:
   - |-
-    boto3 1.9.189 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
-  - |-
-    botocore 1.12.253 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
-  - |-
-    dj-database-url 0.4.1 declares Python 3.2, 3.3, 3.4, 3.5 (classifier): 3.10 is newer than it says
-  - |-
-    django-cache-url 2.0.0 declares Python 3.3, 3.4, 3.5 (classifier): 3.10 is newer than it says
-  - |-
-    django-dotenv 1.4.1 declares Python 3.2, 3.3, 3.4 (classifier): 3.10 is newer than it says
-  - |-
-    django-redis 4.11.0 declares Python 3.5, 3.6, 3.7, 3.8 (classifier): 3.10 is newer than it says
-  - |-
-    elasticsearch 5.5.3 declares Python 3.2, 3.3, 3.4, 3.5, 3.6 (classifier): 3.10 is newer than it says
-  - |-
-    google-cloud-storage 1.20.0 declares Python 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
+    django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 4.0 is newer than it says
 resolver: ok
 resolver_detail: uv resolves this step's whole pin set
 status: todo
-summary: "Upgrade: Python 3.7 → 3.10"
+summary: "Upgrade: Django 3.2 → 4.0"
 track: server
 unchecked_pins:
-  - aws-requests-auth 0.4.0 says nothing about which Python it supports
-  - uwsgi 2.0.31 says nothing about which Python it supports
+  - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+  - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 untested: false
 unverified: false
 why: |-
-  Python 3.7 is past end of life (2023-06-27). Must happen before step 13: Django 4.0.10 does not support Python 3.7 (declares Python 3.8–3.10; evidence: classifier).
+  Django 3.2 is past end of life (2024-04-01). Must happen before step 20: WhiteNoise 6.12.0 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone. Breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext(). The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: Django 4.0 does not support Python 3.7
-    source: https://pypi.org/project/django/4.0.10/
+  - reason: end of life 2024-04-01
+    source: https://endoflife.date/django
+    target: "[[Release/django-3.2]]"
+  - reason: |-
+      breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext()
+    source: https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0
     target: "[[Release/django-4.0]]"
-  - reason: end of life 2023-06-27
-    source: https://endoflife.date/python
-    target: "[[Release/python-3.7]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+    target: "[[Release/django-4.0]]"
+  - reason: WhiteNoise 6.12 does not support Django 3.2
+    source: https://pypi.org/project/whitenoise/6.12.0/
+    target: "[[Release/whitenoise-6.12]]"
 FROM:
-  - "[[Release/python-3.7]]"
+  - "[[Release/django-3.2]]"
 MOVES:
-  - from: python-3.7
+  - from: django-3.2
     lockstep: false
-    target: "[[Release/python-3.10]]"
+    target: "[[Release/django-4.0]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-13]]"
 ---
 
+Pin:
+- django==4.0.10
+
 Why now:
-- Python 3.7 is past end of life (2023-06-27).
-- Must happen before step 13: Django 4.0.10 does not support Python 3.7 (declares Python 3.8–3.10; evidence: classifier).
+- Django 3.2 is past end of life (2024-04-01).
+- Must happen before step 20: WhiteNoise 6.12.0 does not support Django 3.2 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
+- Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone.
+- Breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext(). The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Django 3.2.25 supports Python 3.10 (classifier).
-- django-storages 1.13.2 supports Python 3.10 (classifier).
-- psycopg2 (source build) 2.9.9 supports Python 3.10 (classifier).
-- Wagtail 4.0.4 supports Python 3.10 (classifier).
-- WhiteNoise 6.0.0 supports Python 3.10 (classifier).
+- Django 4.0.10 supports PostgreSQL 16 (django-docs).
+- Django 4.0.10 supports Python 3.10 (classifier).
+- django-storages 1.13.2 supports Django 4.0 (classifier).
+- Wagtail 4.0.4 supports Django 4.0 (classifier).
+- WhiteNoise 6.0.0 supports Django 4.0 (classifier).
 
 Test (pins outside the graph):
-- boto3 1.9.189 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
-- botocore 1.12.253 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
-- dj-database-url 0.4.1 declares Python 3.2, 3.3, 3.4, 3.5 (classifier): 3.10 is newer than it says
-- django-cache-url 2.0.0 declares Python 3.3, 3.4, 3.5 (classifier): 3.10 is newer than it says
-- django-dotenv 1.4.1 declares Python 3.2, 3.3, 3.4 (classifier): 3.10 is newer than it says
-- django-redis 4.11.0 declares Python 3.5, 3.6, 3.7, 3.8 (classifier): 3.10 is newer than it says
-- elasticsearch 5.5.3 declares Python 3.2, 3.3, 3.4, 3.5, 3.6 (classifier): 3.10 is newer than it says
-- google-cloud-storage 1.20.0 declares Python 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
+- django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 4.0 is newer than it says
 
 Not checked (pins outside the graph):
-- aws-requests-auth 0.4.0 says nothing about which Python it supports
-- uwsgi 2.0.31 says nothing about which Python it supports
+- django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+- django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 
 Resolver:
 - uv resolves this step's whole pin set

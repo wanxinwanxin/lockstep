@@ -205,18 +205,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/grpcio-status/1.53.2/
     target: "[[Release/protobuf-4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/grpcio-status/1.53.2/
-    target: "[[Release/protobuf-5.26.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/grpcio-status/1.53.2/
-    target: "[[Release/protobuf-5.29.6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/grpcio-status/1.53.2/
-    target: "[[Release/protobuf-6]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/grpcio-status/1.53.2/
-    target: "[[Release/protobuf-7]]"
   - evidence: classifier
     source: https://pypi.org/project/grpcio-status/1.53.2/
     target: "[[Release/python-3.10]]"
@@ -250,13 +238,25 @@ REQUIRES:
     target: "[[Product/grpcio]]"
   - evidence: requires_dist
     source: https://pypi.org/project/grpcio-status/1.53.2/
-    spec: protobuf 4–7 (>=4.21.6)
+    spec: protobuf 4 (>=4.21.6)
     target: "[[Product/protobuf]]"
   - evidence: classifier
     source: https://pypi.org/project/grpcio-status/1.53.2/
     spec: Python 3.6–3.11
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: protobuf >=4.21.6, written when 4.x was the newest
+    source: https://pypi.org/project/grpcio-status/1.53.2/
+    target: "[[Release/protobuf-5.26.1]]"
+  - declared: protobuf >=4.21.6, written when 4.x was the newest
+    source: https://pypi.org/project/grpcio-status/1.53.2/
+    target: "[[Release/protobuf-5.29.6]]"
+  - declared: protobuf >=4.21.6, written when 4.x was the newest
+    source: https://pypi.org/project/grpcio-status/1.53.2/
+    target: "[[Release/protobuf-6]]"
+  - declared: protobuf >=4.21.6, written when 4.x was the newest
+    source: https://pypi.org/project/grpcio-status/1.53.2/
+    target: "[[Release/protobuf-7]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/grpcio-status/1.53.2/
     target: "[[Release/python-3.12]]"

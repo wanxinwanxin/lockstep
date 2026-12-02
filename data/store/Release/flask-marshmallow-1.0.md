@@ -57,24 +57,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-marshmallow/1.0.0/
     target: "[[Release/packaging-23]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/1.0.0/
-    target: "[[Release/packaging-24.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/1.0.0/
-    target: "[[Release/packaging-24.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/1.0.0/
-    target: "[[Release/packaging-25]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/1.0.0/
-    target: "[[Release/packaging-26.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/1.0.0/
-    target: "[[Release/packaging-26.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-marshmallow/1.0.0/
-    target: "[[Release/packaging-26.4]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-marshmallow/1.0.0/
     target: "[[Release/python-3.10]]"
@@ -101,13 +83,31 @@ REQUIRES:
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-marshmallow/1.0.0/
-    spec: packaging 17–26.4 (>=17.0)
+    spec: packaging 17–23 (>=17.0)
     target: "[[Product/packaging]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-marshmallow/1.0.0/
     spec: Python 3.8–3.12
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: packaging >=17.0, written when 23.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/1.0.0/
+    target: "[[Release/packaging-24.0]]"
+  - declared: packaging >=17.0, written when 23.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/1.0.0/
+    target: "[[Release/packaging-24.2]]"
+  - declared: packaging >=17.0, written when 23.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/1.0.0/
+    target: "[[Release/packaging-25]]"
+  - declared: packaging >=17.0, written when 23.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/1.0.0/
+    target: "[[Release/packaging-26.2]]"
+  - declared: packaging >=17.0, written when 23.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/1.0.0/
+    target: "[[Release/packaging-26.3]]"
+  - declared: packaging >=17.0, written when 23.x was the newest
+    source: https://pypi.org/project/flask-marshmallow/1.0.0/
+    target: "[[Release/packaging-26.4]]"
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
     source: https://pypi.org/project/flask-marshmallow/1.0.0/
     target: "[[Release/python-3.13]]"

@@ -66,12 +66,6 @@ COMPATIBLE_WITH:
     target: "[[Release/python-dateutil-2.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/2.2.3/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/2.2.3/
-    target: "[[Release/python-dateutil-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pandas/2.2.3/
     target: "[[Release/pytz-2020.4]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/2.2.3/
@@ -124,7 +118,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/2.2.3/
-    spec: python-dateutil 2.8–4.0 (>=2.8.2)
+    spec: python-dateutil 2.8–2.9 (>=2.8.2)
     target: "[[Product/python-dateutil]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pandas/2.2.3/
@@ -134,6 +128,13 @@ REQUIRES:
     source: https://pypi.org/project/pandas/2.2.3/
     spec: tzdata 2022–2026 (>=2022.7)
     target: "[[Product/tzdata]]"
+UNDECLARED:
+  - declared: python-dateutil >=2.8.2, written when 2.x was the newest
+    source: https://pypi.org/project/pandas/2.2.3/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.8.2, written when 2.x was the newest
+    source: https://pypi.org/project/pandas/2.2.3/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 pandas 2.2, latest patch 2.2.3, released 2024-01-20.

@@ -31,30 +31,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/django-safedelete/0.5.7/
     target: "[[Release/django-3.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-safedelete/0.5.7/
-    target: "[[Release/django-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-safedelete/0.5.7/
-    target: "[[Release/django-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-safedelete/0.5.7/
-    target: "[[Release/django-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-safedelete/0.5.7/
-    target: "[[Release/django-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-safedelete/0.5.7/
-    target: "[[Release/django-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-safedelete/0.5.7/
-    target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-safedelete/0.5.7/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/django-safedelete/0.5.7/
-    target: "[[Release/django-6.1]]"
   - evidence: classifier
     source: https://pypi.org/project/django-safedelete/0.5.7/
     target: "[[Release/python-3.6]]"
@@ -71,13 +47,37 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/django-safedelete/0.5.7/
-    spec: Django 1.11–6.1 (any)
+    spec: Django 1.11–3.2 (any)
     target: "[[Product/django]]"
   - evidence: classifier
     source: https://pypi.org/project/django-safedelete/0.5.7/
     spec: Python 3.6–3.8
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Django any, written when 3.x was the newest
+    source: https://pypi.org/project/django-safedelete/0.5.7/
+    target: "[[Release/django-4.0]]"
+  - declared: Django any, written when 3.x was the newest
+    source: https://pypi.org/project/django-safedelete/0.5.7/
+    target: "[[Release/django-4.1]]"
+  - declared: Django any, written when 3.x was the newest
+    source: https://pypi.org/project/django-safedelete/0.5.7/
+    target: "[[Release/django-4.2]]"
+  - declared: Django any, written when 3.x was the newest
+    source: https://pypi.org/project/django-safedelete/0.5.7/
+    target: "[[Release/django-5.0]]"
+  - declared: Django any, written when 3.x was the newest
+    source: https://pypi.org/project/django-safedelete/0.5.7/
+    target: "[[Release/django-5.1]]"
+  - declared: Django any, written when 3.x was the newest
+    source: https://pypi.org/project/django-safedelete/0.5.7/
+    target: "[[Release/django-5.2]]"
+  - declared: Django any, written when 3.x was the newest
+    source: https://pypi.org/project/django-safedelete/0.5.7/
+    target: "[[Release/django-6.0]]"
+  - declared: Django any, written when 3.x was the newest
+    source: https://pypi.org/project/django-safedelete/0.5.7/
+    target: "[[Release/django-6.1]]"
   - declared: Python 3.3, 3.4, 3.5, 3.6, 3.7, 3.8
     source: https://pypi.org/project/django-safedelete/0.5.7/
     target: "[[Release/python-3.10]]"

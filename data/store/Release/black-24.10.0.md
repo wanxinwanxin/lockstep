@@ -45,18 +45,6 @@ COMPATIBLE_WITH:
     target: "[[Release/packaging-24.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/24.10.0/
-    target: "[[Release/packaging-25]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/24.10.0/
-    target: "[[Release/packaging-26.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/24.10.0/
-    target: "[[Release/packaging-26.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/24.10.0/
-    target: "[[Release/packaging-26.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/24.10.0/
     target: "[[Release/pathspec-0.10]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/24.10.0/
@@ -67,12 +55,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/black/24.10.0/
     target: "[[Release/pathspec-0.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/24.10.0/
-    target: "[[Release/pathspec-1.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/black/24.10.0/
-    target: "[[Release/pathspec-1.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/24.10.0/
     target: "[[Release/platformdirs-2.0.2]]"
@@ -177,11 +159,11 @@ REQUIRES:
     target: "[[Product/click]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/24.10.0/
-    spec: packaging 22–26.4 (>=22.0)
+    spec: packaging 22–24.2 (>=22.0)
     target: "[[Product/packaging]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/24.10.0/
-    spec: pathspec 0.9–1.1 (>=0.9.0)
+    spec: pathspec 0.9–0.12 (>=0.9.0)
     target: "[[Product/pathspec]]"
   - evidence: requires_dist
     source: https://pypi.org/project/black/24.10.0/
@@ -195,6 +177,25 @@ REQUIRES:
     source: https://pypi.org/project/black/24.10.0/
     spec: typing-extensions 4.0–4.16 (>=4.0.1)
     target: "[[Product/typing-extensions]]"
+UNDECLARED:
+  - declared: packaging >=22.0, written when 24.x was the newest
+    source: https://pypi.org/project/black/24.10.0/
+    target: "[[Release/packaging-25]]"
+  - declared: packaging >=22.0, written when 24.x was the newest
+    source: https://pypi.org/project/black/24.10.0/
+    target: "[[Release/packaging-26.2]]"
+  - declared: packaging >=22.0, written when 24.x was the newest
+    source: https://pypi.org/project/black/24.10.0/
+    target: "[[Release/packaging-26.3]]"
+  - declared: packaging >=22.0, written when 24.x was the newest
+    source: https://pypi.org/project/black/24.10.0/
+    target: "[[Release/packaging-26.4]]"
+  - declared: pathspec >=0.9.0, written when 0.x was the newest
+    source: https://pypi.org/project/black/24.10.0/
+    target: "[[Release/pathspec-1.0]]"
+  - declared: pathspec >=0.9.0, written when 0.x was the newest
+    source: https://pypi.org/project/black/24.10.0/
+    target: "[[Release/pathspec-1.1]]"
 ---
 
 black 24.10.0, latest patch 24.10.0, released 2024-10-07.

@@ -28,12 +28,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-httpauth/4.4.0/
     target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-httpauth/4.4.0/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-httpauth/4.4.0/
-    target: "[[Release/flask-3.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-httpauth/4.4.0/
     target: "[[Release/python-3.10]]"
@@ -71,12 +65,19 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-httpauth/4.4.0/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask 1.0–2.3 (any)
     target: "[[Product/flask]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-httpauth/4.4.0/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Flask any, written when 2.x was the newest
+    source: https://pypi.org/project/flask-httpauth/4.4.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask any, written when 2.x was the newest
+    source: https://pypi.org/project/flask-httpauth/4.4.0/
+    target: "[[Release/flask-3.1]]"
 ---
 
 Flask-HTTPAuth 4.4, latest patch 4.4.0, released 2021-05-13.

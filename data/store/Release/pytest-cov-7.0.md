@@ -45,9 +45,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-cov/7.0.0/
     target: "[[Release/pytest-8.4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/pytest-cov/7.0.0/
-    target: "[[Release/pytest-9]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-cov/7.0.0/
     target: "[[Release/python-3.10]]"
@@ -74,13 +71,16 @@ REQUIRES:
     target: "[[Product/pluggy]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-cov/7.0.0/
-    spec: pytest 7.0.1–9 (>=7)
+    spec: pytest 7.0.1–8.4.2 (>=7)
     target: "[[Product/pytest]]"
   - evidence: classifier
     source: https://pypi.org/project/pytest-cov/7.0.0/
     spec: Python 3.9–3.13
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: pytest >=7, written when 8.x was the newest
+    source: https://pypi.org/project/pytest-cov/7.0.0/
+    target: "[[Release/pytest-9]]"
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/pytest-cov/7.0.0/
     target: "[[Release/python-3.14]]"

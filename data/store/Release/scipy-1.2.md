@@ -43,24 +43,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/scipy/1.2.3/
     target: "[[Release/numpy-1.26]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scipy/1.2.3/
-    target: "[[Release/numpy-2.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scipy/1.2.3/
-    target: "[[Release/numpy-2.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scipy/1.2.3/
-    target: "[[Release/numpy-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scipy/1.2.3/
-    target: "[[Release/numpy-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scipy/1.2.3/
-    target: "[[Release/numpy-2.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/scipy/1.2.3/
-    target: "[[Release/numpy-2.5]]"
   - evidence: wheel
     source: https://pypi.org/project/scipy/1.2.3/
     target: "[[Release/python-3.6]]"
@@ -74,12 +56,31 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/scipy/1.2.3/
-    spec: NumPy 1.16–2.5 (>=1.8.2)
+    spec: NumPy 1.16–1.26 (>=1.8.2)
     target: "[[Product/numpy]]"
   - evidence: wheel
     source: https://pypi.org/project/scipy/1.2.3/
     spec: Python 3.6–3.7
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: NumPy >=1.8.2, written when 1.x was the newest
+    source: https://pypi.org/project/scipy/1.2.3/
+    target: "[[Release/numpy-2.0]]"
+  - declared: NumPy >=1.8.2, written when 1.x was the newest
+    source: https://pypi.org/project/scipy/1.2.3/
+    target: "[[Release/numpy-2.1]]"
+  - declared: NumPy >=1.8.2, written when 1.x was the newest
+    source: https://pypi.org/project/scipy/1.2.3/
+    target: "[[Release/numpy-2.2]]"
+  - declared: NumPy >=1.8.2, written when 1.x was the newest
+    source: https://pypi.org/project/scipy/1.2.3/
+    target: "[[Release/numpy-2.3]]"
+  - declared: NumPy >=1.8.2, written when 1.x was the newest
+    source: https://pypi.org/project/scipy/1.2.3/
+    target: "[[Release/numpy-2.4]]"
+  - declared: NumPy >=1.8.2, written when 1.x was the newest
+    source: https://pypi.org/project/scipy/1.2.3/
+    target: "[[Release/numpy-2.5]]"
 ---
 
 SciPy 1.2, latest patch 1.2.3, released 2018-12-18.

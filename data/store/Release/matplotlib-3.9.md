@@ -66,18 +66,6 @@ COMPATIBLE_WITH:
     target: "[[Release/packaging-24.2]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/packaging-25]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/packaging-26.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/packaging-26.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/packaging-26.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
     target: "[[Release/pillow-10.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.9.4/
@@ -103,21 +91,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.9.4/
     target: "[[Release/pillow-11.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/pillow-12.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/pillow-12.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/pillow-12.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/pillow-12.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/pillow-13.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.9.4/
     target: "[[Release/pillow-8.0]]"
@@ -193,12 +166,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.9.4/
     target: "[[Release/python-dateutil-2.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/matplotlib/3.9.4/
-    target: "[[Release/python-dateutil-4.0]]"
 NEXT:
   - "[[Release/matplotlib-3.10]]"
 RELEASE_OF:
@@ -210,11 +177,11 @@ REQUIRES:
     target: "[[Product/numpy]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.9.4/
-    spec: packaging 20–26.4 (>=20.0)
+    spec: packaging 20–24.2 (>=20.0)
     target: "[[Product/packaging]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.9.4/
-    spec: Pillow 8.0–13.0 (>=8)
+    spec: Pillow 8.0–11.3 (>=8)
     target: "[[Product/pillow]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.9.4/
@@ -226,8 +193,42 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/matplotlib/3.9.4/
-    spec: python-dateutil 2.7–4.0 (>=2.7)
+    spec: python-dateutil 2.7–2.9 (>=2.7)
     target: "[[Product/python-dateutil]]"
+UNDECLARED:
+  - declared: packaging >=20.0, written when 24.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/packaging-25]]"
+  - declared: packaging >=20.0, written when 24.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/packaging-26.2]]"
+  - declared: packaging >=20.0, written when 24.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/packaging-26.3]]"
+  - declared: packaging >=20.0, written when 24.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/packaging-26.4]]"
+  - declared: Pillow >=8, written when 11.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/pillow-12.0]]"
+  - declared: Pillow >=8, written when 11.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/pillow-12.1]]"
+  - declared: Pillow >=8, written when 11.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/pillow-12.2]]"
+  - declared: Pillow >=8, written when 11.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/pillow-12.3]]"
+  - declared: Pillow >=8, written when 11.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/pillow-13.0]]"
+  - declared: python-dateutil >=2.7, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.7, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.9.4/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 Matplotlib 3.9, latest patch 3.9.4, released 2024-05-15.

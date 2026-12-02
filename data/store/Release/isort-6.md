@@ -12,9 +12,6 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/isort/6.1.0/
-    target: "[[Release/importlib-metadata-10]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/isort/6.1.0/
     target: "[[Release/importlib-metadata-4.13.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/isort/6.1.0/
@@ -40,12 +37,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/isort/6.1.0/
     target: "[[Release/importlib-metadata-8.9.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/isort/6.1.0/
-    target: "[[Release/importlib-metadata-9.0.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/isort/6.1.0/
-    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: classifier
     source: https://pypi.org/project/isort/6.1.0/
     target: "[[Release/python-3.10]]"
@@ -71,13 +62,22 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/isort/6.1.0/
-    spec: importlib-metadata 4.8.3–10 (>=4.6.0)
+    spec: importlib-metadata 4.8.3–8.9.0 (>=4.6.0)
     target: "[[Product/importlib-metadata]]"
   - evidence: classifier
     source: https://pypi.org/project/isort/6.1.0/
     spec: Python 3.9–3.14
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: importlib-metadata >=4.6.0, written when 8.x was the newest
+    source: https://pypi.org/project/isort/6.1.0/
+    target: "[[Release/importlib-metadata-10]]"
+  - declared: importlib-metadata >=4.6.0, written when 8.x was the newest
+    source: https://pypi.org/project/isort/6.1.0/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - declared: importlib-metadata >=4.6.0, written when 8.x was the newest
+    source: https://pypi.org/project/isort/6.1.0/
+    target: "[[Release/importlib-metadata-9.1.0]]"
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/isort/6.1.0/
     target: "[[Release/python-3.15]]"

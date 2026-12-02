@@ -22,39 +22,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/algoliasearch-django/1.5.6/
     target: "[[Release/django-2.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-3.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-3.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-4.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-4.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-5.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-5.1]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-5.2]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-6.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    target: "[[Release/django-6.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/algoliasearch-django/1.5.6/
     target: "[[Release/python-3.10]]"
@@ -92,12 +59,46 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/algoliasearch-django/1.5.6/
-    spec: Django 1.11–6.1 (>=1.7)
+    spec: Django 1.11–2.2 (>=1.7)
     target: "[[Product/django]]"
   - evidence: requires_python
     source: https://pypi.org/project/algoliasearch-django/1.5.6/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-3.0]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-3.1]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-3.2]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-4.0]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-4.1]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-4.2]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-5.0]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-5.1]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-5.2]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-6.0]]"
+  - declared: Django >=1.7, written when 2.x was the newest
+    source: https://pypi.org/project/algoliasearch-django/1.5.6/
+    target: "[[Release/django-6.1]]"
 ---
 
 algoliasearch-django 1.5, latest patch 1.5.6, released 2017-08-09.

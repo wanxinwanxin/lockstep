@@ -57,12 +57,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/celery/5.5.3/
     target: "[[Release/python-dateutil-2.9]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/celery/5.5.3/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/celery/5.5.3/
-    target: "[[Release/python-dateutil-4.0]]"
 NEXT:
   - "[[Release/celery-5.6]]"
 RELEASE_OF:
@@ -78,7 +72,7 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/celery/5.5.3/
-    spec: python-dateutil 2.8–4.0 (>=2.8.2)
+    spec: python-dateutil 2.8–2.9 (>=2.8.2)
     target: "[[Product/python-dateutil]]"
 UNDECLARED:
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
@@ -87,6 +81,12 @@ UNDECLARED:
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/celery/5.5.3/
     target: "[[Release/python-3.15]]"
+  - declared: python-dateutil >=2.8.2, written when 2.x was the newest
+    source: https://pypi.org/project/celery/5.5.3/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.8.2, written when 2.x was the newest
+    source: https://pypi.org/project/celery/5.5.3/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 Celery 5.5, latest patch 5.5.3, released 2025-03-31.

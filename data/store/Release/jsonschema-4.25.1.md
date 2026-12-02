@@ -32,9 +32,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.25.1/
     target: "[[Release/attrs-25.4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/jsonschema/4.25.1/
-    target: "[[Release/attrs-26]]"
   - evidence: classifier
     source: https://pypi.org/project/jsonschema/4.25.1/
     target: "[[Release/python-3.10]]"
@@ -57,13 +54,16 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/jsonschema/4.25.1/
-    spec: attrs 22.2.0–26 (>=22.2.0)
+    spec: attrs 22.2.0–25.4.0 (>=22.2.0)
     target: "[[Product/attrs]]"
   - evidence: classifier
     source: https://pypi.org/project/jsonschema/4.25.1/
     spec: Python 3.9–3.13
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: attrs >=22.2.0, written when 25.x was the newest
+    source: https://pypi.org/project/jsonschema/4.25.1/
+    target: "[[Release/attrs-26]]"
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/jsonschema/4.25.1/
     target: "[[Release/python-3.14]]"

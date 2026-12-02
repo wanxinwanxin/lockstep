@@ -28,12 +28,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/prometheus-flask-exporter/0.20.3/
     target: "[[Release/flask-2.3]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/prometheus-flask-exporter/0.20.3/
-    target: "[[Release/flask-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/prometheus-flask-exporter/0.20.3/
-    target: "[[Release/flask-3.1]]"
   - evidence: classifier
     source: https://pypi.org/project/prometheus-flask-exporter/0.20.3/
     target: "[[Release/python-3.10]]"
@@ -56,13 +50,19 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/prometheus-flask-exporter/0.20.3/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask 1.0–2.3 (any)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/prometheus-flask-exporter/0.20.3/
     spec: Python 3.6–3.10
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Flask any, written when 2.x was the newest
+    source: https://pypi.org/project/prometheus-flask-exporter/0.20.3/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask any, written when 2.x was the newest
+    source: https://pypi.org/project/prometheus-flask-exporter/0.20.3/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.6, 3.7, 3.8, 3.9, 3.10
     source: https://pypi.org/project/prometheus-flask-exporter/0.20.3/
     target: "[[Release/python-3.11]]"

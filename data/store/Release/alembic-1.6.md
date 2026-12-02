@@ -38,12 +38,6 @@ COMPATIBLE_WITH:
     target: "[[Release/python-dateutil-2.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/alembic/1.6.5/
-    target: "[[Release/python-dateutil-3.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/alembic/1.6.5/
-    target: "[[Release/python-dateutil-4.0]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/alembic/1.6.5/
     target: "[[Release/sqlalchemy-1.3.15]]"
   - evidence: requires_dist
     source: https://pypi.org/project/alembic/1.6.5/
@@ -51,15 +45,6 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/alembic/1.6.5/
     target: "[[Release/sqlalchemy-1.4]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/alembic/1.6.5/
-    target: "[[Release/sqlalchemy-2.0.44]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/alembic/1.6.5/
-    target: "[[Release/sqlalchemy-2.0.58]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/alembic/1.6.5/
-    target: "[[Release/sqlalchemy-2.1]]"
 NEXT:
   - "[[Release/alembic-1.7]]"
 RELEASE_OF:
@@ -71,11 +56,11 @@ REQUIRES:
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/alembic/1.6.5/
-    spec: python-dateutil 2.6–4.0 (any)
+    spec: python-dateutil 2.6–2.9 (any)
     target: "[[Product/python-dateutil]]"
   - evidence: requires_dist
     source: https://pypi.org/project/alembic/1.6.5/
-    spec: SQLAlchemy 1.3.15–2.1 (>=1.3.0)
+    spec: SQLAlchemy 1.3.15–1.4 (>=1.3.0)
     target: "[[Product/sqlalchemy]]"
 UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8, 3.9
@@ -96,6 +81,21 @@ UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8, 3.9
     source: https://pypi.org/project/alembic/1.6.5/
     target: "[[Release/python-3.15]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/alembic/1.6.5/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/alembic/1.6.5/
+    target: "[[Release/python-dateutil-4.0]]"
+  - declared: SQLAlchemy >=1.3.0, written when 1.x was the newest
+    source: https://pypi.org/project/alembic/1.6.5/
+    target: "[[Release/sqlalchemy-2.0.44]]"
+  - declared: SQLAlchemy >=1.3.0, written when 1.x was the newest
+    source: https://pypi.org/project/alembic/1.6.5/
+    target: "[[Release/sqlalchemy-2.0.58]]"
+  - declared: SQLAlchemy >=1.3.0, written when 1.x was the newest
+    source: https://pypi.org/project/alembic/1.6.5/
+    target: "[[Release/sqlalchemy-2.1]]"
 ---
 
 alembic 1.6, latest patch 1.6.5, released 2021-05-03.

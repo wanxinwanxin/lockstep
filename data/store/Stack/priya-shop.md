@@ -1,6 +1,7 @@
 ---
 type: Stack
 description: Django 3.2 shop on Ubuntu 20.04, set up in 2020 and never upgraded
+dev: []
 name: priya-shop
 pins: []
 source: examples/priya-shop.yml
