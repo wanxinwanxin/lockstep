@@ -32,6 +32,8 @@ class Stack:
     # Every PyPI requirement the project declares, as written (name -> "sqlparse==0.2.4"): the pinned file a plan's
     # resolver check installs, step by step. Empty for a stack written by hand: its components are the whole file.
     pins: dict[str, str] = field(default_factory=dict)
+    # Requirements only in development sources (requirements/local.txt, Poetry's dev group): set aside by the planner
+    dev: list[str] = field(default_factory=list)
 
     @property
     def os_product(self) -> str | None:
@@ -47,6 +49,8 @@ class Stack:
         doc = {"name": self.name, "description": self.description, "source": self.source, "components": comps}
         if self.pins:
             doc["pins"] = sorted(self.pins.values())
+        if self.dev:
+            doc["dev"] = list(self.dev)
         return yaml.safe_dump(doc, sort_keys=False)
 
 
@@ -134,6 +138,7 @@ def load_stack(path: Path | str) -> Stack:
         source=doc.get("source", ""),
         unknown=unknown,
         pins=pins_dict(doc.get("pins") or []),
+        dev=list(doc.get("dev") or []),
     )
 
 

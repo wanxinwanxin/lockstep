@@ -55,7 +55,8 @@ def _unknown(values) -> dict[str, Component]:
 def load_stack(conn, name: str) -> Stack:
     rows = G.rows(conn, """
         MATCH (s:Stack {name: $name})-[u:USES]->(r:Release)
-        RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, r.product AS product,
+        RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, s.dev AS dev,
+               r.product AS product,
                r.cycle AS cycle, u.provided_by AS provided_by""", {"name": name})
     if not rows:
         names = [r["name"] for r in G.rows(conn, "MATCH (s:Stack) RETURN s.name AS name ORDER BY name")]
@@ -66,7 +67,7 @@ def load_stack(conn, name: str) -> Stack:
     comps = {r["product"]: Component(r["cycle"], r["provided_by"] or "self") for r in rows}
     from .stack import pins_dict
     return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "",
-                 unknown=_unknown(rows[0]["unknown"]), pins=pins_dict(rows[0]["pins"]))
+                 unknown=_unknown(rows[0]["unknown"]), pins=pins_dict(rows[0]["pins"]), dev=list(rows[0].get("dev") or []))
 
 
 # --------------------------------------------------------------------------
@@ -179,6 +180,12 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
     from .planner import PLAN_SECONDS, make_plan
     budget = float(budget or PLAN_SECONDS)
     t0 = time.monotonic()
+    full, dev = stack, [p for p in (stack.dev or []) if p in stack.components or p in stack.unknown]
+    if dev:  # development-only requirements don't run in production: plan the rest, then say what fits its end state
+        stack = Stack(name=stack.name, components={p: c for p, c in stack.components.items() if p not in dev},
+                      description=stack.description, source=stack.source,
+                      unknown={p: c for p, c in stack.unknown.items() if p not in dev}, pins=dict(stack.pins),
+                      dev=list(stack.dev))
     p = make_plan(conn, stack, until, targets, step_releases=not jump, seconds=budget)
     cut = ["the search for an order of deploys"] if p.out_of_time else []
     if p.struggled:  # out of budget, or the last resort: try setting a few plugins aside (lockstep/aside.py)
@@ -193,6 +200,11 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
         what = cut[0] + " was" if len(cut) == 1 else ", ".join(cut[:-1]) + " and " + cut[-1] + " were"
         p.notes.append(f"Planning stopped at its {budget:.0f} s budget: {what} cut short, so this is the best plan found "
                        f"in that time. For a longer search: lockstep plan {stack.name} --budget {max(180, int(budget * 4))}")
+    if full.dev:
+        from .aside import dev_note
+        p.dev = list(full.dev)  # their pins stay out of the per-step checks too
+        p.notes.append(dev_note(conn, full, p, dev) if dev else
+                       f"Left out of the per-step checks as development-only: {', '.join(full.dev)}.")
     return p
 
 
@@ -262,7 +274,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
     return {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
         "problems": p.problems, "notes": p.notes + (check_notes(p, checks) if p.steps else []), "saved_as": saved,
-        "set_aside": getattr(p, "set_aside", []),
+        "set_aside": getattr(p, "set_aside", []), "dev": getattr(p, "dev", []),
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
                    "breaking": s.breaking, "unverified": s.unverified + s.unchecked, "major": s.major,

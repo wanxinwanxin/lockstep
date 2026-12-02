@@ -187,12 +187,21 @@ class Findings:
         # every PyPI requirement as written (name -> requirement text), for the resolver check of each plan step
         self.pins: dict[str, str] = {}
         self._noted: set = set()
+        # where each requirement came from: True for development-only sources (requirements/local.txt, Poetry's dev
+        # group, Pipfile [dev-packages]); a name only ever seen there is dev-only, set aside by the planner
+        self.dev: bool | None = False
+        self.devness: dict[str, list[bool]] = {}
+
+    def _source(self, name: str) -> None:
+        if self.dev is not None:
+            self.devness.setdefault(name, []).append(self.dev)
 
     def declare(self, eco: str, name: str, versioned: bool) -> None:
         self.declared[(eco, name)] = self.declared.get((eco, name), False) or versioned
 
     def pin(self, name: str, spec: SpecifierSet, marker=None, extras=()) -> None:
         """Keep the strictest requirement seen for a PyPI package: an exact pin over a range over nothing."""
+        self._source(name)
         rank = lambda sp: 2 if any(s.operator in ("==", "===") and "*" not in s.version for s in sp) else 1 if str(sp) else 0
         old = self.pins.get(name)
         if old is not None and rank(Requirement(old).specifier) >= rank(spec):
@@ -227,6 +236,7 @@ class Findings:
         if product not in self.index:
             self.unknown.add(product)
             return
+        self._source(product)
         cycle = self.cycle_of(product, version)
         if not cycle:
             return
@@ -299,13 +309,34 @@ def _logical_lines(text: str) -> list[str]:
     return re.sub(r"\\\s*\n", " ", text).splitlines()
 
 
+DEV_NAMES = {"dev", "devel", "develop", "development", "local", "test", "tests", "testing", "ci", "lint", "linting",
+             "docs", "doc", "qa", "style", "typing", "debug"}
+
+
+def dev_file(path: str) -> bool:
+    """requirements/local.txt, requirements-dev.txt, dev-requirements.txt, requirements/test.txt: development only."""
+    parts = path.lower().rsplit("/", 2)
+    base = parts[-1].removesuffix(".txt")
+    if len(parts) > 1 and parts[-2] == "requirements":
+        name = base
+    elif base.startswith("requirements"):
+        name = base[len("requirements"):]
+    elif base.endswith("requirements"):
+        name = base[:-len("requirements")]
+    else:
+        return False
+    return any(tok in DEV_NAMES for tok in re.split(r"[-_.]", name) if tok)
+
+
 def parse_requirements(f: Findings, path: str, text: str) -> None:
+    f.dev = dev_file(path)
     for line in _logical_lines(text):
         line = re.split(r"\s#|^#", line, maxsplit=1)[0].strip()
         line = re.split(r"\s+--?[a-z]", line, maxsplit=1)[0].strip()  # --hash=..., --install-option
         if not line or line.startswith(("-", "git+", "http", ".", "/")):
             continue
         _python_req(f, line, path)
+    f.dev = False
 
 
 def _poetry_spec(spec: str) -> SpecifierSet | None:
@@ -345,9 +376,11 @@ def parse_pyproject(f: Findings, path: str, text: str) -> None:
         _python_req(f, dep, path)
     rp = proj.get("requires-python")
     poetry = doc.get("tool", {}).get("poetry", {})
-    groups = [poetry.get("dependencies", {}), poetry.get("dev-dependencies", {})]
-    groups += [g.get("dependencies", {}) for g in (poetry.get("group") or {}).values() if isinstance(g, dict)]
-    for deps in groups:
+    groups = [(poetry.get("dependencies", {}), False), (poetry.get("dev-dependencies", {}), True)]
+    groups += [(g.get("dependencies", {}), gname.lower() in DEV_NAMES)
+               for gname, g in (poetry.get("group") or {}).items() if isinstance(g, dict)]
+    for deps, dev in groups:
+        f.dev = dev
         for name, spec in deps.items():
             if name.lower() == "python":
                 rp = rp or (spec if isinstance(spec, str) else None)
@@ -363,6 +396,7 @@ def parse_pyproject(f: Findings, path: str, text: str) -> None:
                 f.unparsed.append(path)
                 continue
             _from_specifier(f, _norm(name), ss, path)
+    f.dev = False
     if rp:
         m = re.search(r"3\.\d+", rp)
         if m:
@@ -389,6 +423,7 @@ def parse_pipfile(f: Findings, path: str, text: str) -> None:
         f.notes.append(f"{path}: not valid TOML ({exc}); skipped")
         return
     for section in ("packages", "dev-packages"):
+        f.dev = section == "dev-packages"
         for name, spec in (doc.get(section) or {}).items():
             if isinstance(spec, dict):
                 if "version" not in spec:
@@ -402,6 +437,7 @@ def parse_pipfile(f: Findings, path: str, text: str) -> None:
                 f.unparsed.append(path)
                 continue
             _from_specifier(f, _norm(name), ss, path)
+    f.dev = False
     pv = (doc.get("requires") or {}).get("python_version")
     if pv:
         f.add("python", str(pv), path)
@@ -629,6 +665,7 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
             parse_version_file(f, path, text)
         elif base.startswith("lockstep.y"):
             override = yaml.safe_load(text) or {}
+    f.dev = None  # lock files settle versions; they say nothing about where a requirement belongs
     for path in locks:
         parse_lock(f, path, files[path])
     # a lock file settles what a manifest left open (a range or no version)
@@ -713,8 +750,15 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
     for product in list(unknown):
         if product in comps:  # a lockstep.yml override set a covered version
             del unknown[product]
+    dev = sorted(n for n, flags in f.devness.items() if flags and all(flags)
+                 and (n in comps or n in unknown or n in f.pins))
+    if dev and len([p for p in dev if p in comps or p in unknown]) < len(comps) + len(unknown):
+        notes.append(f"{len(dev)} development-only requirements (only in dev requirement files: "
+                     f"{', '.join(dev[:6])}{', ...' if len(dev) > 6 else ''}): plans set them aside")
+    else:
+        dev = []
     st = Stack(name=name or override and override.get("name") or default_name, components=comps,
                description=f"scanned from {source}", source=source, notes=notes, unknown=unknown,
-               pins={n: t for n, t in sorted(f.pins.items()) if n not in (override or {}).get("exclude", [])})
+               pins={n: t for n, t in sorted(f.pins.items()) if n not in (override or {}).get("exclude", [])}, dev=dev)
     st.declared = f.declared  # not saved; used by scripts/coverage.py
     return st

@@ -41,7 +41,7 @@ def to_date(value) -> dt.date | None:
 
 SAVE_STACK = """
 MERGE (s:Stack {name: $name})
-SET s.description = $description, s.source = $source, s.unknown = $unknown, s.pins = $pins
+SET s.description = $description, s.source = $source, s.unknown = $unknown, s.pins = $pins, s.dev = $dev
 WITH s
 OPTIONAL MATCH (s)-[old:USES]->()
 DELETE old
@@ -65,6 +65,7 @@ def save_stack(conn, stack) -> None:
         "unknown": [f"{p}={c.cycle}={c.provided_by}" for p, c in sorted(getattr(stack, "unknown", {}).items())],
         # the project's PyPI requirements as written, for the resolver check (empty for a hand-written stack)
         "pins": sorted(getattr(stack, "pins", {}).values()),
+        "dev": list(getattr(stack, "dev", []) or []),
     })
 
 

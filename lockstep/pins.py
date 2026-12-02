@@ -232,7 +232,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
 
     pypi_products = {p for p, v in index.items() if v.get("ecosystem") == "pypi"}
     in_stack = set(stack.components) | set(stack.unknown)
-    pins = dict(stack.pins)
+    # development-only requirements are set aside: production deploys don't install them (lockstep/aside.py)
+    pins = {n: t for n, t in stack.pins.items() if n not in set(getattr(plan, "dev", []) or [])}
     outside = {n: t for n, t in pins.items() if n not in in_stack}
     out = {"steps": {}, "notes": [], "outside": sorted(outside.values(), key=str.lower)}
 

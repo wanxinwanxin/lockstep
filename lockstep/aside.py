@@ -95,3 +95,58 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
                     f"({len(aside)} of {len(plugins)} {', '.join(sorted(product_index()[q]['title'] for q in stepwise))} "
                     f"plugins; chosen in {time.monotonic() - t0:.0f} s). Each has its own note below."] + better.notes + notes
     return better
+
+
+def dev_note(conn, stack: Stack, plan: Plan, dev: list[str]) -> str:
+    """Development-only requirements (black, pytest, django-debug-toolbar from requirements/local.txt) don't run in
+    production, so the plan leaves them out of its deploys. One note says which release of each fits its end state."""
+    sub = Subgraph.load(conn, list(stack.components) + list(stack.unknown))
+    pl = Planner(sub, stack, plan.until, {}, step_releases=True)
+    end = dict(plan.end or {}) or {p: f"{p}-{c.cycle}" for p, c in stack.components.items() if p not in dev}
+    index = product_index()
+    pins, keep, test, stuck, older = [], [], [], [], []
+
+    def fits(p: str, r: str, ok) -> bool:
+        return all(ok(r, end[q]) for q in sub.requires.get(r, {}) if q in end) and \
+            all(ok(c, r) for c in end.values() if p in sub.requires.get(c, {}))
+    for p in dev:
+        if p not in sub.by_product or p not in index:
+            continue  # a dev requirement outside the catalog: nothing to plan it with
+        cur = f"{p}-{stack.components[p].cycle}" if p in stack.components else None
+        if p in stack.unknown:
+            older.append(f"{index[p]['title']} {stack.unknown[p].cycle}")
+        title = f"{index[p]['title']} {(stack.components.get(p) or stack.unknown[p]).cycle}"
+        declared = [r for r in sub.by_product[p] if fits(p, r, pl.declared_ok)]
+        if cur and cur in declared:
+            keep.append(title)
+            continue
+        if declared:
+            r = declared[-1]
+        else:
+            allowed = [r for r in sub.by_product[p] if fits(p, r, lambda a, b: pl.declared_ok(a, b) or (a, b) in sub.undeclared)]
+            if not allowed:
+                stuck.append(title)
+                continue
+            r = allowed[-1]
+            test.append(pl.title(r))
+        latest = sub.releases[r].get("latest") or sub.releases[r]["cycle"]
+        pins.append(f"{p}@{latest}" if index[p].get("ecosystem") == "npm" else f"{p}=={latest}")
+    names = [f"{index[p]['title']} {(stack.components.get(p) or stack.unknown[p]).cycle}" for p in dev
+             if p in index and (p in stack.components or p in stack.unknown)]
+    text = (f"Set aside as development-only: {', '.join(names)} appear only in development requirements, which don't "
+            "run in production, so the deploys and their per-step checks leave them out.")
+    if plan.problems:
+        return text + " The plan doesn't reach its end state yet, so which of their releases fit it isn't known."
+    if pins:
+        text += f" With the plan's end state, pin: {', '.join(pins)} (each the newest release that declares it"
+        text += f"; {', '.join(test)}: undeclared, test it)." if test else ")."
+    if keep:
+        text += f" {', '.join(keep)} already fit{'s' if len(keep) == 1 else ''} it."
+    if older:
+        text += f" {', '.join(older)} {'is' if len(older) == 1 else 'are'} older than the graph covers: test the move."
+    if stuck:
+        text += f" No release of {', '.join(stuck)} is allowed with it: replace {'it' if len(stuck) == 1 else 'them'}."
+    rest = [n for n in stack.dev if n not in dev]
+    if rest:
+        text += f" The per-step checks also leave out the other development-only pins: {', '.join(rest)}."
+    return text
