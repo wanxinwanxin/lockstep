@@ -58,6 +58,7 @@ BATCH_COST = 0.5  # per library beyond the first in a batch deploy
 EXACT_FLOOR = 8000
 EXACT_SECONDS = 4.0
 EXACT_MAX_SECONDS = 12.0  # and after this whatever the floor (CTFd: 380 states/s); bakerydemo's needs 2.7 s
+EXACT_SLOW = EXACT_FLOOR // 4  # fewer states than this by EXACT_SECONDS: too slow to finish (knboard: 350 states/s)
 FAST_SECONDS = 5.0
 LAST_RESORT_SECONDS = 6.0  # kept back from the budget, so the last-resort search always gets to run  # each faster (weighted) attempt hands over after this; the plans it finds take well under a second
 PLAN_SECONDS = 30   # the whole plan, set-aside included (lockstep plan --budget); past it, the best plan found so far  # wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
@@ -175,6 +176,8 @@ class Planner:
         self.prune = False
         self.deadline = float("inf")
         self.out_of_time = False  # the whole plan's budget ran out during a search
+        self.fast_slices = 1  # FAST_SECONDS slices for a weighted search (2 after a too-slow exact search)
+        self.too_slow = False
         self._undeclared_memo: dict = {}
         self.fast_states = FAST_STATES
         self.last_resort = True
@@ -523,7 +526,9 @@ class Planner:
                 todo.extend(adj[x] - group)
             seen |= group
             groups.append(group)
-        return groups
+        # the server first (OS, Python, databases, frameworks), so it gets the budget before the frontend build
+        server = lambda g: any(p in OS_PRODUCTS or p == "python" or self.kind(p) in ("database", "framework") for p in g)
+        return sorted(groups, key=lambda g: not server(g))
 
     # ------------------------------------------------------------------ moves
 
@@ -898,7 +903,8 @@ class Planner:
             self.prune = False
 
     def _a_star(self, start: dict[str, str], track: set[str], max_states: int, weight: float, max_work: int):
-        exact_deadline = time.monotonic() + (EXACT_SECONDS if weight == 1.0 else FAST_SECONDS)
+        exact_deadline = time.monotonic() + (EXACT_SECONDS if weight == 1.0 else FAST_SECONDS * self.fast_slices)
+        self.too_slow = False
         exact_ceiling = time.monotonic() + EXACT_MAX_SECONDS
         key = lambda s: tuple(sorted(s.items()))
         counter = itertools.count()
@@ -923,12 +929,13 @@ class Planner:
                 chain.reverse()
                 return chain, explored
             if explored > max_states or work > max_work or (explored % 256 == 0 and (
-                    time.monotonic() > self.deadline or (weight == 1.0 and explored > EXACT_FLOOR and
-                                                         time.monotonic() > exact_deadline)
+                    time.monotonic() > self.deadline or (weight == 1.0 and (explored > EXACT_FLOOR or explored < EXACT_SLOW)
+                                                         and time.monotonic() > exact_deadline)
                     or (weight == 1.0 and time.monotonic() > exact_ceiling)
                     or (weight != 1.0 and time.monotonic() > exact_deadline))):
                 if time.monotonic() > self.deadline:
                     self.out_of_time = True
+                self.too_slow = weight == 1.0 and explored < EXACT_SLOW
                 break
             for action, moved, new, cost, n_primary in self.moves(state, track):
                 work += 1
@@ -1042,13 +1049,19 @@ class Planner:
                     attempts = [(aim, max_states, 1.0, MAX_SUCCESSORS)] if i == 0 and not strict_spent else []
                     attempts += [(aim, self.fast_states, w, FAST_SUCCESSORS) for w in FAST_WEIGHTS]
                     attempts += [({}, self.fast_states, FAST_WEIGHTS[-1], FAST_SUCCESSORS)]
+                    self.fast_slices = 1
                     for target, n_states, weight, work in attempts:
+                        if self.fast_slices > 1 and weight == FAST_WEIGHTS[0] and target:
+                            continue  # the exact search was too slow to finish: so would this one be; give its time on
                         self.target = target
                         chain, n = self._search_track(state, track, n_states, weight, work)
                         explored += n
                         if chain is not None:
                             approximate = approximate or weight != 1.0
                             break
+                        if weight == 1.0 and self.too_slow:
+                            self.fast_slices = 2  # knboard: 350 states/s; the greedier search needs about 6,000
+                    self.fast_slices = 1
                     if chain is not None:
                         open_relaxed = open_relaxed or (allowed is None and len(allowed_options) > 1)
                         break

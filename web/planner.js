@@ -9,6 +9,7 @@ const BATCH_MIN_TRACK = 25; // the faster search may batch library upgrades on t
 const BATCH_COST = 0.5; // per library beyond the first in a batch deploy
 // The exact search gives up after EXACT_MS, but only past EXACT_FLOOR states (see lockstep/planner.py)
 const EXACT_FLOOR = 8000;
+const EXACT_SLOW = EXACT_FLOOR / 4; // fewer states than this by EXACT_MS: too slow to finish
 const EXACT_MS = 4000;
 const EXACT_MAX_MS = 12000; // and after this whatever the floor
 const FAST_MS = 5000;
@@ -413,7 +414,9 @@ export class Planner {
       group.forEach((g) => seen.add(g));
       groups.push(group);
     }
-    return groups;
+    // the server first (OS, Python, databases, frameworks), so it gets the budget before the frontend build
+    const server = (g) => [...g].some((p) => OS_PRODUCTS.includes(p) || p === "python" || ["database", "framework"].includes(this.kindOf(p)));
+    return groups.map((g, i) => [g, i]).sort((x, y) => (server(x[0]) ? 0 : 1) - (server(y[0]) ? 0 : 1) || x[1] - y[1]).map((x) => x[0]);
   }
 
   later(p, a) {
@@ -725,7 +728,8 @@ export class Planner {
   }
 
   aStar(start, track, maxStates, weight, maxWork) {
-    const exactDeadline = Date.now() + (weight === 1.0 ? EXACT_MS : FAST_MS);
+    const exactDeadline = Date.now() + (weight === 1.0 ? EXACT_MS : FAST_MS * (this.fastSlices || 1));
+    this.tooSlow = false;
     const exactCeiling = Date.now() + EXACT_MAX_MS;
     let counter = 0;
     const k0 = keyOf(start);
@@ -750,9 +754,12 @@ export class Planner {
         return [chain.reverse(), explored];
       }
       if (explored > maxStates || work > maxWork || (explored % 256 === 0 && (Date.now() > this.deadline ||
-          (weight === 1.0 && explored > EXACT_FLOOR && Date.now() > exactDeadline) ||
+          (weight === 1.0 && (explored > EXACT_FLOOR || explored < EXACT_SLOW) && Date.now() > exactDeadline) ||
           (weight === 1.0 && Date.now() > exactCeiling) ||
-          (weight !== 1.0 && Date.now() > exactDeadline)))) break;
+          (weight !== 1.0 && Date.now() > exactDeadline)))) {
+        this.tooSlow = weight === 1.0 && explored < EXACT_SLOW;
+        break;
+      }
       for (const [action, moved, next, cost, nPrimary] of this.moves(state, track)) {
         work++;
         const nk = keyOf(next), ng = gc + cost;
@@ -845,13 +852,18 @@ export class Planner {
           const attempts = i === 0 && !strictSpent ? [[aim, maxStates, 1.0, MAX_SUCCESSORS]] : [];
           for (const w of FAST_WEIGHTS) attempts.push([aim, FAST_STATES, w, FAST_SUCCESSORS]);
           attempts.push([{}, FAST_STATES, FAST_WEIGHTS[FAST_WEIGHTS.length - 1], FAST_SUCCESSORS]);
+          this.fastSlices = 1;
           for (const [target, nStates, weight, work] of attempts) {
+            // the exact search was too slow to finish: so would the closer weighted one; give its time on
+            if (this.fastSlices > 1 && weight === FAST_WEIGHTS[0] && Object.keys(target).length) continue;
             this.target = target;
             let n;
             [chain, n] = this.searchTrack(state, track, nStates, weight, work);
             explored += n;
             if (chain) { approximate = approximate || weight !== 1.0; break; }
+            if (weight === 1.0 && this.tooSlow) this.fastSlices = 2;
           }
+          this.fastSlices = 1;
           if (chain) { openRelaxed = openRelaxed || (allowedOptions[i] === null && allowedOptions.length > 1); break; }
         }
         this.allowUndeclared(null);
