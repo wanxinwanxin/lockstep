@@ -5,6 +5,9 @@
 const OS_PRODUCTS = ["ubuntu", "debian"];
 const LOCKSTEP_COST = 10.0; // high: a lockstep move only when no safe order of single moves exists
 const UNDECLARED_COST = 5.0; // per pair relying on an UNDECLARED edge, in relaxed mode
+const BATCH_MIN_TRACK = 25; // the faster search may batch library upgrades on tracks this big (a pip-compiled app)
+const BATCH_COST = 0.5; // per library beyond the first in a batch deploy
+const PLAN_MS = 120000; // wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
 const BREAKING_COST = 2.0; // crossing a breaking release (data/curated/breaking.yml): only when the goal needs it
 // A* budgets: an exact search for the fewest deploys, then a weighted one (f = g + w*h) when it runs out
 // Budgets count expanded states and generated successors (the real work); bakerydemo needs 16k and 165k.
@@ -125,6 +128,7 @@ export class Planner {
     this.relaxed = false;
     this.allowedUndeclared = null;
     this.riskScale = 1;
+    this.prune = false;
     this.needUndeclared = false;
     this.target = {};
     // Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
@@ -235,6 +239,14 @@ export class Planner {
 
   heuristic(state, products) {
     // Admissible: components that must still move at least once (the OS and what it provides count once)
+    const [must, osGroup] = this.mustSet(state, products);
+    let h = must.size + (osGroup.size ? 1 : 0) + this.trapBonus(state, products, must) + this.breakingBound(state, products);
+    return this.heuristicRest(state, products, h);
+  }
+
+  mustSet(state, products) {
+    // Components that must still move: unmet ones, those short of their target, libraries that can't run with a
+    // target release; OS-provided ones separately (they move together, with the OS)
     const unmet = this.unmet(state, products);
     const osGroup = new Set(unmet.filter((p) => OS_PRODUCTS.includes(p) || this.provided[p] === "os"));
     const must = new Set(unmet.filter((p) => !osGroup.has(p)));
@@ -253,7 +265,10 @@ export class Planner {
         }
       }
     }
-    let h = must.size + (osGroup.size ? 1 : 0) + this.trapBonus(state, products, must) + this.breakingBound(state, products);
+    return [must, osGroup];
+  }
+
+  heuristicRest(state, products, h) {
     // Release lines that must be passed one at a time each take a move of their own
     for (const [p, t] of Object.entries(this.target)) {
       if (products.has(p) && p in state && state[p] !== t && (OS_PRODUCTS.includes(p) || this.stepwise(p))) {
@@ -443,8 +458,14 @@ export class Planner {
     if (this.stepwise(p)) return later; // just the next release line
     const picks = [];
     const fitting = later.filter((b) => this.fits(state, p, b));
+    if (this.prune && fitting.length) {
+      // the faster search looks one step ahead: prefer a release that also runs with the next stepping stone of a
+      // stepwise target it depends on, so the library doesn't overshoot and block that step
+      const ahead = fitting.filter((b) => this.runsWithNext(state, p, b));
+      if (ahead.length) picks.push(ahead[ahead.length - 1]);
+    }
     if (fitting.length) {
-      picks.push(fitting[fitting.length - 1]);
+      if (!picks.includes(fitting[fitting.length - 1])) picks.push(fitting[fitting.length - 1]);
       if (!picks.includes(fitting[0])) picks.push(fitting[0]);
       // the newest that fits without crossing a breaking release
       const calm = fitting.filter((b) => !this.breaks(a, b).length);
@@ -468,18 +489,86 @@ export class Planner {
       const culprits = [];
       for (const [a, b] of broken) {
         for (const p of [this.product(a), this.product(b)]) {
-          if (!fixed.has(p) && track.has(p) && !OS_PRODUCTS.includes(p) && this.provided[p] !== "os") culprits.push(p);
+          // runtimes and databases move in steps of their own, never as a library's lockstep rider
+          if (!fixed.has(p) && track.has(p) && !OS_PRODUCTS.includes(p) && this.provided[p] !== "os" &&
+              !["runtime", "database"].includes(this.kindOf(p))) culprits.push(p);
         }
       }
       if (!culprits.length) return null;
       const p = culprits[0], cur = state[p];
-      const options = this.later(p, cur).filter((b) => this.fits(state, p, b));
-      if (!options.length) return null;
-      state[p] = options[options.length - 1];
-      extra.push([cur, state[p]]);
+      const later = this.later(p, cur);
+      const options = later.filter((b) => this.fits(state, p, b));
+      let pick;
+      if (options.length) pick = options[options.length - 1];
+      else {
+        // No release fits every partner: one that fits the components already moving in this deploy (fewest new
+        // conflicts, newest on ties), and repair what it breaks in turn
+        const cand = later.filter((b) => this.conflicts(state, p, b, fixed) === 0);
+        if (!cand.length) return null;
+        pick = cand[cand.length - 1];
+        let best = this.conflicts(state, p, pick);
+        for (let i = cand.length - 2; i >= 0; i--) {
+          const n = this.conflicts(state, p, cand[i]);
+          if (n < best) { best = n; pick = cand[i]; }
+        }
+      }
+      state[p] = pick;
+      extra.push([cur, pick]);
       fixed.add(p);
     }
     return null;
+  }
+
+  kindOf(p) { const rs = this.sub.byProduct[p]; return rs && rs.length ? this.rel(rs[0]).kind : null; }
+
+  conflicts(state, p, b, among = null) {
+    // Partners (only those in `among`, if given) whose current release can't run next to release b of p
+    let n = 0;
+    const reqs = this.sub.requires[b] || {};
+    for (const q of this.partners[p] || []) {
+      const c = state[q];
+      if (q === p || c === undefined || (among && !among.has(q))) continue;
+      if ((q in reqs && !this.pairOk(b, c)) || (p in (this.sub.requires[c] || {}) && !this.pairOk(c, b))) n++;
+    }
+    return n;
+  }
+
+  runsWithNext(state, p, b) {
+    // Does release b of p run with the next release on the path of each stepwise or OS target it shares an edge with?
+    for (const [q, t] of Object.entries(this.target)) {
+      if (q === p || !(q in state) || state[q] === t || !(this.stepwise(q) || OS_PRODUCTS.includes(q))) continue;
+      const rs = this.sub.byProduct[q] || [];
+      if (!rs.includes(state[q]) || !(this.partners[p] || new Set()).has(q)) continue;
+      const nxt = rs[rs.indexOf(state[q]) + 1];
+      if ((q in (this.sub.requires[b] || {}) && !this.pairOk(b, nxt)) || (p in (this.sub.requires[nxt] || {}) && !this.pairOk(nxt, b))) return false;
+    }
+    return true;
+  }
+
+  *batch(state, track, must) {
+    // One deploy that upgrades every must-move library with a release that fits the stack as it is (the newest such
+    // release, short of a breaking one when possible); bumps that clash with each other are dropped
+    const bumps = {};
+    for (const p of [...must].sort()) {
+      if (this.anchored(p) || OS_PRODUCTS.includes(p) || this.provided[p] === "os" || p in this.sub.replaced) continue;
+      let fitting = this.later(p, state[p]).filter((b) => this.fits(state, p, b));
+      const ahead = fitting.filter((b) => this.runsWithNext(state, p, b));
+      if (ahead.length) fitting = ahead;
+      const calm = fitting.filter((b) => !this.breaks(state[p], b).length);
+      if (fitting.length) bumps[p] = (calm.length ? calm : fitting)[(calm.length ? calm : fitting).length - 1];
+    }
+    while (Object.keys(bumps).length >= 2) {
+      const next = { ...state, ...bumps };
+      const clash = [...new Set(this.brokenEdges(next, new Set(Object.keys(bumps))).flat().map((x) => this.product(x)))]
+        .filter((p) => p in bumps).sort();
+      if (!clash.length) {
+        const moved = Object.keys(bumps).sort().map((p) => [state[p], bumps[p]]);
+        yield ["upgrade", moved, next, 1.0 + BATCH_COST * (moved.length - 1) + this.riskScale * (
+          this.undeclaredCost(state, next) + this.breakingCost(moved)), moved.length];
+        return;
+      }
+      delete bumps[clash[clash.length - 1]];
+    }
   }
 
   *finish(action, moved, next, fixed, track, prev) {
@@ -492,8 +581,12 @@ export class Planner {
     if (!repaired) return;
     const [state, extra] = repaired;
     if (this.brokenEdges(state).length) return;
-    const cost = 1.0 + this.riskScale * (LOCKSTEP_COST * extra.length + this.undeclaredCost(prev, state) +
-                                         this.breakingCost([...moved, ...extra]));
+    // Risk costs scale with a weighted search's weight; the lockstep cost doesn't (an unavoidable lockstep would
+    // otherwise look worse than exploring every other order)
+    // ... except when a runtime or database leads: it should move alone, a release at a time, while bridges exist
+    const lead = ["runtime", "database"].includes(this.kindOf(this.product(moved[0][1])));
+    const cost = 1.0 + LOCKSTEP_COST * extra.length * (lead ? this.riskScale : 1) +
+                 this.riskScale * (this.undeclaredCost(prev, state) + this.breakingCost([...moved, ...extra]));
     yield [action === "upgrade" ? "lockstep" : action, [...moved, ...extra], state, cost, moved.length];
   }
 
@@ -506,9 +599,16 @@ export class Planner {
   }
 
   *moves(state, track) {
+    // A weighted search moves only components that must move; lockstep repairs can still carry any library along
+    let movable = null;
+    if (this.prune && Object.keys(this.target).length) {
+      const [must] = this.mustSet(state, track);
+      movable = new Set([...must, ...[...track].filter((p) => this.anchored(p)), ...Object.keys(this.sub.replaced)]);
+      if (track.size >= BATCH_MIN_TRACK) yield* this.batch(state, track, must);
+    }
     for (const p of [...track].sort()) {
       const a = state[p];
-      if (a === undefined) continue;
+      if (a === undefined || (movable && !movable.has(p) && !OS_PRODUCTS.includes(p))) continue;
       if (OS_PRODUCTS.includes(p)) {
         const nxt = this.sub.nextOf[a];
         if (!nxt || (p in this.target && a === this.target[p])) continue;
@@ -595,10 +695,11 @@ export class Planner {
   }
 
   searchTrack(start, track, maxStates, weight = 1, maxWork = MAX_SUCCESSORS) {
-    // A weighted search scales the heuristic; scale the risk costs (lockstep, undeclared pairs) the same way,
-    // so it still prefers a few more deploys over a riskier one
+    // A weighted search scales the heuristic; scale the risk costs (undeclared pairs, breaking releases) the same
+    // way, so it still prefers a few more deploys over a riskier one
     this.riskScale = weight;
-    try { return this.aStar(start, track, maxStates, weight, maxWork); } finally { this.riskScale = 1; }
+    this.prune = weight > 1;
+    try { return this.aStar(start, track, maxStates, weight, maxWork); } finally { this.riskScale = 1; this.prune = false; }
   }
 
   aStar(start, track, maxStates, weight, maxWork) {
@@ -624,7 +725,7 @@ export class Planner {
         }
         return [chain.reverse(), explored];
       }
-      if (explored > maxStates || work > maxWork) break;
+      if (explored > maxStates || work > maxWork || (explored % 256 === 0 && Date.now() > this.deadline)) break;
       for (const [action, moved, next, cost, nPrimary] of this.moves(state, track)) {
         work++;
         const nk = keyOf(next), ng = gc + cost;
@@ -638,6 +739,38 @@ export class Planner {
     return [null, explored];
   }
 
+  bridgeGaps(state, track, target) {
+    // (library, product) pairs with no declared bridge on the documented path to the target: a step of a stepwise
+    // product, or the runtime jump an OS upgrade makes. Undeclared support between those is needed on the way.
+    const gaps = new Set();
+    const byCycle = (ns) => [...ns].sort((m, n) => cmpVersion(this.rel(m).cycle, this.rel(n).cycle));
+    for (const [p, t] of Object.entries(target).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+      const rs = this.sub.byProduct[p] || [];
+      if (!track.has(p) || !rs.includes(state[p]) || !rs.includes(t) ||
+          !(OS_PRODUCTS.includes(p) || this.stepwise(p) || this.kindOf(p) === "runtime")) continue;
+      const path = rs.slice(rs.indexOf(state[p]), rs.indexOf(t) + 1);
+      const hops = [];
+      for (let i = 0; i + 1 < path.length; i++) {
+        const [x, y] = [path[i], path[i + 1]];
+        if (OS_PRODUCTS.includes(p)) {
+          for (const q of [...track].sort()) {
+            if (this.provided[q] === "os" && !OS_PRODUCTS.includes(q)) {
+              const a = (this.sub.ships[x] || {})[q], b = (this.sub.ships[y] || {})[q];
+              if (a && a.length && b && b.length) hops.push([q, byCycle(a)[0], byCycle(b)[0]]);
+            }
+          }
+        } else hops.push([p, x, y]);
+      }
+      for (const [q, a, b] of hops) {
+        for (const lib of [...track].sort()) {
+          const lrs = (this.sub.byProduct[lib] || []).filter((r) => q in (this.sub.requires[r] || {}));
+          if (lib !== q && lrs.length && !lrs.some((r) => this.declaredOk(r, a) && this.declaredOk(r, b))) gaps.add(lib + "|" + q);
+        }
+      }
+    }
+    return gaps;
+  }
+
   allowUndeclared(allowed) {
     const same = allowed === this.allowedUndeclared ||
       (allowed && this.allowedUndeclared && allowed.size === this.allowedUndeclared.size && [...allowed].every((x) => this.allowedUndeclared.has(x)));
@@ -645,6 +778,7 @@ export class Planner {
   }
 
   search(maxStates = EXACT_STATES) {
+    this.deadline = Date.now() + PLAN_MS;
     let state = { ...this.start };
     const states = [{ ...state }];
     const steps = [], problems = [];
@@ -653,11 +787,12 @@ export class Planner {
     let approximate = false;
     for (const track of this.tracks()) {
       if (!this.unmet(state, track).length) continue;
-      let chain = null, strictGoal = null;
+      let chain = null, strictGoal = null, lastGoal = null;
       for (const relaxed of [false, true]) {
         if (relaxed && !this.sub.undeclared.size) break;
         this.relaxed = relaxed;
         const goal = this.goalTarget(state, track);
+        if (goal) lastGoal = goal;
         if (!relaxed) strictGoal = goal;
         if (!goal) continue;
         this.needUndeclared = relaxed && !strictGoal;
@@ -666,6 +801,7 @@ export class Planner {
         let allowedOptions = [null];
         if (this.needUndeclared) {
           const need = new Set([...this.undeclaredPairs(goal).values()].map(([a, b]) => this.product(a) + "|" + this.product(b)));
+          for (const g of this.bridgeGaps(state, track, Object.fromEntries(Object.entries(goal).filter(([p]) => this.anchored(p))))) need.add(g);
           allowedOptions = need.size ? [need, null] : [null];
         }
         const aim = Object.fromEntries(Object.entries(goal).filter(([p]) => this.anchored(p)));
@@ -690,7 +826,14 @@ export class Planner {
         this.needUndeclared = false;
         if (chain) { usedRelaxed = usedRelaxed || relaxed; break; }
       }
-      if (!chain) { problems.push(...this.diagnose(state, track)); continue; }
+      if (!chain) {
+        if (strictGoal || lastGoal) {
+          problems.push(`A compatible end state exists for these ${track.size} components, but the search ran out of budget ` +
+                        `before finding an order of deploys: ${[...track].sort().join(", ")}. Plan fewer at a time: a lockstep.yml ` +
+                        "can `exclude:` pins you don't need planned, such as transitive ones from pip-compile.");
+        } else problems.push(...this.diagnose(state, track));
+        continue;
+      }
       const label = this.osProduct && track.has(this.osProduct) || track.has("python") ? "server" : track.has("nodejs") ? "frontend build" : [...track].sort().join(", ");
       for (const [action, moved, nPrimary, next] of chain) {
         steps.push({ n: steps.length + 1, action, moves: moved, track: label, nPrimary, why: [], safe: [], because: [], untested: [], breaking: [] });

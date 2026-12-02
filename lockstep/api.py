@@ -129,7 +129,7 @@ def _save_plan(conn, plan) -> str:
         steps.append({"n": s.n, "action": s.action, "summary": s.summary, "why": " ".join(s.why), "body": body,
                       "track": s.track, "lockstep": s.n_primary < len(s.moves), "untested": bool(s.untested),
                       "breaking": [f"{b['release']}: {b['note']} ({b['source']})" for b in s.breaking],
-                      "unverified": bool(s.unverified),
+                      "unverified": bool(s.unverified or s.unchecked),
                       "moves": [{"from": a, "to": b, "lockstep": i >= s.n_primary} for i, (a, b) in enumerate(s.moves)]})
     conn.execute(G.SAVE_PLAN, {"stack": plan.stack, "name": name, "created": dt.date.today().isoformat(),
                                "goal": goal_text(plan), "until": plan.until.isoformat(), "steps": steps})
@@ -166,7 +166,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         "problems": p.problems, "notes": p.notes, "saved_as": saved,
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
-                   "breaking": s.breaking, "unverified": s.unverified,
+                   "breaking": s.breaking, "unverified": s.unverified + s.unchecked,
                    "moves": [{"from": a, "to": b} for a, b in s.moves], "why": s.why, "safe": s.safe,
                    "because": s.because} for s in p.steps],
     }

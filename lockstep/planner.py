@@ -27,6 +27,7 @@ from __future__ import annotations
 import datetime as dt
 import heapq
 import itertools
+import time
 from dataclasses import dataclass, field
 
 from packaging.version import InvalidVersion, Version
@@ -48,6 +49,9 @@ FAST_STATES = 20_000
 FAST_SUCCESSORS = 150_000
 FAST_WEIGHTS = (3.0, 8.0)  # tried in turn: closer to the shortest plan first, then greedier
 LOCKSTEP_COST = 10.0  # high: a lockstep move only when no safe order of single moves exists
+BATCH_MIN_TRACK = 25  # the faster search may batch library upgrades on tracks this big (a pip-compiled app)
+BATCH_COST = 0.5  # per library beyond the first in a batch deploy
+PLAN_SECONDS = 120  # wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
 
 
 def _v(s: str) -> Version:
@@ -115,6 +119,7 @@ class Step:
     because: list[dict] = field(default_factory=list)  # {release, reason, source}
     breaking: list[dict] = field(default_factory=list)  # {release, note, source}: breaking releases this step crosses
     unverified: list[str] = field(default_factory=list)  # products this step moves from a version outside the graph
+    unchecked: list[str] = field(default_factory=list)  # products left outside the graph whose partners this step moves
 
 
 @dataclass
@@ -153,6 +158,8 @@ class Planner:
         self.relaxed = False
         self.allowed_undeclared: set[tuple[str, str]] | None = None
         self.risk_scale = 1.0
+        self.prune = False
+        self.deadline = float("inf")
         self.need_undeclared = False
         self.target: dict[str, str] = {}
         # Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
@@ -170,6 +177,10 @@ class Planner:
         # so every later step is checked. Never dropped silently.
         self.entries: list[tuple[str, str, str]] = []  # (product, version outside the graph, entry release)
         self.entry_problems: list[str] = []
+        # Outside the graph, and no release in it fits the rest of the stack: left where it is, and every step that
+        # moves one of its partners is flagged UNVERIFIED
+        self.excluded: dict[str, str] = {}
+        self.notes: list[str] = []
         for p, comp in sorted(getattr(stack, "unknown", {}).items()):
             pseudo = f"{p}-{comp.cycle}"
             rs = sub.by_product.get(p, [])
@@ -194,9 +205,12 @@ class Planner:
                     entry = r
                     break
             if entry is None:
-                self.entry_problems.append(f"{first['title']} {comp.cycle} is older than the graph covers ({covers}), and no "
-                                           f"{first['title']} release in the graph fits the rest of the stack. Upgrade it by hand "
-                                           "first, or set a covered version in lockstep.yml.")
+                self.excluded[p] = comp.cycle
+                n_partners = len(self.partners.get(p, set()) & set(self.start))
+                self.notes.append(f"{first['title']} {comp.cycle} is older than the graph covers ({covers}), and no "
+                                  f"{first['title']} release in the graph fits the rest of the stack, so the plan leaves it as "
+                                  f"it is: steps that move its {n_partners} partner{'s' if n_partners != 1 else ''} in the "
+                                  f"stack are flagged UNVERIFIED. Upgrade {first['title']} by hand.")
                 continue
             sub.releases[pseudo] = {**self.rel(rs[0]), "name": pseudo, "cycle": comp.cycle, "latest": None, "eol": None,
                                     "released": None, "breaking": None, "breaking_source": None, "unknown": True}
@@ -206,7 +220,6 @@ class Planner:
         self._fits_memo.clear()
         # When no release of a product is supported until the goal date, aim for its longest-supported one
         self.best_eol: dict[str, dt.date] = {}
-        self.notes: list[str] = []
         kinds = {self.sub.releases[r]["kind"] for r in self.start.values()}
         if kinds & {"library", "framework"} and "python" not in self.start:
             self.notes.append("This stack has no Python version, so Python compatibility is not checked.")
@@ -227,6 +240,10 @@ class Planner:
 
     def rel(self, name: str) -> dict:
         return self.sub.releases[name]
+
+    def kind(self, p: str) -> str | None:
+        rs = self.sub.by_product.get(p)
+        return self.rel(rs[0])["kind"] if rs else None
 
     def product(self, name: str) -> str:
         return self.sub.releases[name]["product"]
@@ -308,6 +325,13 @@ class Planner:
 
     def heuristic(self, state: dict[str, str], products: set[str]) -> int:
         """Admissible: components that must still move at least once (the OS and what it provides count once)."""
+        must, os_group = self._must(state, products)
+        h = len(must) + (1 if os_group else 0) + self._trap_bonus(state, products, must) + self._breaking_bound(state, products)
+        return self._heuristic_rest(state, products, h)
+
+    def _must(self, state: dict[str, str], products: set[str]) -> tuple[set[str], set[str]]:
+        """Components that must still move: unmet ones, those short of their target, libraries that can't run with a
+        target release; OS-provided ones separately (they move together, with the OS)."""
         unmet = self.unmet(state, products)
         os_group = {p for p in unmet if p in OS_PRODUCTS or self.provided.get(p) == "os"}
         must = {p for p in unmet if p not in os_group}
@@ -327,7 +351,9 @@ class Planner:
                                        (p in self.sub.requires.get(t, {}) and not self.pair_ok(t, a))):
                         must.add(p)
                         break
-        h = len(must) + (1 if os_group else 0) + self._trap_bonus(state, products, must) + self._breaking_bound(state, products)
+        return must, os_group
+
+    def _heuristic_rest(self, state: dict[str, str], products: set[str], h: float) -> float:
         # Release lines that must be passed one at a time each take a move of their own
         for p, t in (self.target or {}).items():
             if p in products and p in state and state[p] != t and (p in OS_PRODUCTS or self.stepwise(p)):
@@ -538,8 +564,15 @@ class Planner:
             return later  # just the next release line
         picks = []
         fitting = [b for b in later if self._fits(state, p, b)]
+        if self.prune and fitting:
+            # the faster search looks one step ahead: prefer a release that also runs with the next stepping stone of
+            # a stepwise target it depends on (Django 4.0), so the library doesn't overshoot and block that step
+            ahead = [b for b in fitting if self._runs_with_next(state, p, b)]
+            if ahead:
+                picks.append(ahead[-1])
         if fitting:
-            picks.append(fitting[-1])
+            if fitting[-1] not in picks:
+                picks.append(fitting[-1])
             if fitting[0] not in picks:
                 picks.append(fitting[0])
             # the newest that fits without crossing a breaking release
@@ -560,7 +593,9 @@ class Planner:
     def _repair(self, state: dict[str, str], fixed: set[str], track: set[str]):
         """Bump components that break edges with the fixed ones to the newest release that fits.
 
-        Returns (new state, extra moves) or None when no single bump can repair an edge.
+        When no release fits every partner, take one that fits the components already moving in this deploy (fewest
+        new conflicts, newest on ties) and repair what it breaks in turn: Flask 2.0 needs Werkzeug 2 and itsdangerous 2
+        in the same deploy, and an old flask-restx then has to move too. Returns (new state, extra moves) or None.
         """
         state = dict(state)
         extra = []
@@ -573,24 +608,52 @@ class Planner:
             for a, b in broken:
                 pa, pb = self.product(a), self.product(b)
                 for p in (pa, pb):
-                    if p not in fixed and p in track and p not in OS_PRODUCTS and self.provided.get(p) != "os":
+                    # runtimes and databases move in steps of their own, never as a library's lockstep rider
+                    if (p not in fixed and p in track and p not in OS_PRODUCTS and self.provided.get(p) != "os"
+                            and self.kind(p) not in ("runtime", "database")):
                         culprits.append(p)
             if not culprits:
                 return None
             p = culprits[0]
             cur = state[p]
-            options = [b for b in self._later(p, cur) if self._fits(state, p, b)]
-            if not options:
-                return None
-            state[p] = options[-1]
-            extra.append((cur, options[-1]))
+            later = self._later(p, cur)
+            options = [b for b in later if self._fits(state, p, b)]
+            if options:
+                pick = options[-1]
+            else:
+                cand = [b for b in later if self._conflicts(state, p, b, fixed) == 0]
+                if not cand:
+                    return None
+                pick = min(reversed(cand), key=lambda b: self._conflicts(state, p, b))
+            state[p] = pick
+            extra.append((cur, pick))
             fixed = fixed | {p}
         return None
 
+    def _conflicts(self, state: dict[str, str], p: str, b: str, among: set[str] | None = None) -> int:
+        """Partners (only those in `among`, if given) whose current release can't run next to release b of p."""
+        n = 0
+        reqs = self.sub.requires.get(b, {})
+        for q in self.partners.get(p, ()):
+            c = state.get(q)
+            if q == p or c is None or (among is not None and q not in among):
+                continue
+            if (q in reqs and not self.pair_ok(b, c)) or (p in self.sub.requires.get(c, {}) and not self.pair_ok(c, b)):
+                n += 1
+        return n
+
     def moves(self, state: dict[str, str], track: set[str]):
+        # A weighted search moves only components that must move (a library that runs with every target release
+        # only multiplies the orders to try); lockstep repairs can still carry any library along
+        movable = None
+        if self.prune and self.target:
+            must, _ = self._must(state, track)
+            movable = must | {p for p in track if self.anchored(p)} | set(self.sub.replaced)
+            if len(track) >= BATCH_MIN_TRACK:
+                yield from self._batch(state, track, must)
         for p in sorted(track):
             a = state.get(p)
-            if a is None:
+            if a is None or (movable is not None and p not in movable and p not in OS_PRODUCTS):
                 continue
             if p in OS_PRODUCTS:
                 nxt = self.sub.next_of.get(a)
@@ -637,6 +700,42 @@ class Planner:
                     new[q] = b
                     yield from self._finish("replace", [(a, b)], new, {q}, track | {q}, state)
 
+    def _runs_with_next(self, state: dict[str, str], p: str, b: str) -> bool:
+        """Does release b of p run with the next release on the path of each stepwise or OS target it shares an edge with?"""
+        for q, t in self.target.items():
+            if q == p or q not in state or state[q] == t or not (self.stepwise(q) or q in OS_PRODUCTS):
+                continue
+            rs = self.sub.by_product.get(q, [])
+            if state[q] not in rs or q not in self.partners.get(p, ()):
+                continue
+            nxt = rs[rs.index(state[q]) + 1]
+            if (q in self.sub.requires.get(b, {}) and not self.pair_ok(b, nxt)) or \
+                    (p in self.sub.requires.get(nxt, {}) and not self.pair_ok(nxt, b)):
+                return False
+        return True
+
+    def _batch(self, state: dict[str, str], track: set[str], must: set[str]):
+        """One deploy that upgrades every must-move library with a release that fits the stack as it is (the newest
+        such release, short of a breaking one when possible); bumps that clash with each other are dropped."""
+        bumps = {}
+        for p in sorted(must):
+            if self.anchored(p) or p in OS_PRODUCTS or self.provided.get(p) == "os" or p in self.sub.replaced:
+                continue
+            fitting = [b for b in self._later(p, state[p]) if self._fits(state, p, b)]
+            fitting = [b for b in fitting if self._runs_with_next(state, p, b)] or fitting
+            calm = [b for b in fitting if not self.breaks(state[p], b)]
+            if fitting:
+                bumps[p] = (calm or fitting)[-1]
+        while len(bumps) >= 2:
+            new = {**state, **bumps}
+            clash = sorted({self.product(x) for e in self.broken_edges(new, set(bumps)) for x in e} & set(bumps))
+            if not clash:
+                moved = [(state[p], bumps[p]) for p in sorted(bumps)]
+                yield ("upgrade", moved, new, 1.0 + BATCH_COST * (len(moved) - 1) + self.risk_scale * (
+                    self._undeclared_cost(state, new) + self._breaking_cost(moved)), len(moved))
+                return
+            del bumps[clash[-1]]
+
     def _finish(self, action, moved, new, fixed, track, prev):
         if not self.ships_ok(new, track):
             return
@@ -650,8 +749,12 @@ class Planner:
         state, extra = repaired
         if self.broken_edges(state):
             return
-        cost = 1.0 + self.risk_scale * (LOCKSTEP_COST * len(extra) + self._undeclared_cost(prev, state) +
-                                         self._breaking_cost(moved + extra))
+        # Risk costs scale with a weighted search's weight; the lockstep cost doesn't, or an unavoidable lockstep
+        # (Flask 2.0 with Werkzeug 2 and itsdangerous 2) would look worse than exploring every other order. Except
+        # when a runtime or database leads: it should move alone, a release at a time, while bridges exist
+        lead = self.kind(self.product(moved[0][1])) in ("runtime", "database")
+        cost = (1.0 + LOCKSTEP_COST * len(extra) * (self.risk_scale if lead else 1.0) +
+                self.risk_scale * (self._undeclared_cost(prev, state) + self._breaking_cost(moved + extra)))
         yield ("lockstep" if action == "upgrade" else action), moved + extra, state, cost, len(moved)
 
     def _breaking_cost(self, moved: list[tuple[str, str]]) -> float:
@@ -723,13 +826,15 @@ class Planner:
     def _search_track(self, start: dict[str, str], track: set[str], max_states: int, weight: float = 1.0,
                       max_work: int | None = None):
         max_work = MAX_SUCCESSORS if max_work is None else max_work
-        # A weighted search scales the heuristic; scale the risk costs (lockstep, undeclared pairs) the same way,
-        # so it still prefers a few more deploys over a riskier one
+        # A weighted search scales the heuristic; scale the risk costs (undeclared pairs, breaking releases) the same
+        # way, so it still prefers a few more deploys over a riskier one
         self.risk_scale = weight
+        self.prune = weight > 1.0
         try:
             return self._a_star(start, track, max_states, weight, max_work)
         finally:
             self.risk_scale = 1.0
+            self.prune = False
 
     def _a_star(self, start: dict[str, str], track: set[str], max_states: int, weight: float, max_work: int):
         key = lambda s: tuple(sorted(s.items()))
@@ -754,7 +859,7 @@ class Planner:
                     k = prev
                 chain.reverse()
                 return chain, explored
-            if explored > max_states or work > max_work:
+            if explored > max_states or work > max_work or (explored % 256 == 0 and time.monotonic() > self.deadline):
                 break
             for action, moved, new, cost, n_primary in self.moves(state, track):
                 work += 1
@@ -766,12 +871,47 @@ class Planner:
                     heapq.heappush(open_heap, (ng + weight * self.heuristic(new, track), self.staleness(new), next(counter), ng, nk))
         return None, explored
 
+    def _bridge_gaps(self, state: dict[str, str], track: set[str], target: dict[str, str]) -> set[tuple[str, str]]:
+        """(library, product) pairs with no declared bridge on the documented path to the target: a step of a
+        stepwise product (Django 4.2 -> 5.0: no django-extensions release declares 5.0), or the runtime jump an OS
+        upgrade makes. Undeclared support between those is needed on the way even when the end state doesn't."""
+        gaps: set[tuple[str, str]] = set()
+        for p, t in sorted(target.items()):
+            rs = self.sub.by_product.get(p, [])
+            # stepwise products, OS upgrades, and runtimes the app installs (a defusedxml that declares no Python after
+            # 3.9 needs undeclared support whichever way Python moves)
+            if p not in track or state.get(p) not in rs or t not in rs or not (
+                    p in OS_PRODUCTS or self.stepwise(p) or self.kind(p) == "runtime"):
+                continue
+            path = rs[rs.index(state[p]): rs.index(t) + 1]
+            hops = []
+            for x, y in zip(path, path[1:]):
+                if p in OS_PRODUCTS:
+                    for q in sorted(track):
+                        if self.provided.get(q) == "os" and q not in OS_PRODUCTS:
+                            a, b = self.sub.ships.get(x, {}).get(q), self.sub.ships.get(y, {}).get(q)
+                            if a and b:
+                                hops.append((q, sorted(a, key=lambda n: _v(self.rel(n)["cycle"]))[0],
+                                             sorted(b, key=lambda n: _v(self.rel(n)["cycle"]))[0]))
+                else:
+                    hops.append((p, x, y))
+            for q, a, b in hops:
+                for lib in sorted(track):
+                    lrs = [r for r in self.sub.by_product.get(lib, []) if q in self.sub.requires.get(r, {})]
+                    if lib != q and lrs and not any(self.declared_ok(r, a) and self.declared_ok(r, b) for r in lrs):
+                        gaps.add((lib, q))
+        return gaps
+
     def _allow_undeclared(self, allowed: set[tuple[str, str]] | None) -> None:
         if allowed != self.allowed_undeclared:
             self.allowed_undeclared = allowed
             self._fits_memo.clear()
 
     def search(self, max_states: int = EXACT_STATES) -> Plan:
+        self.deadline = time.monotonic() + PLAN_SECONDS
+        return self._search(max_states)
+
+    def _search(self, max_states: int) -> Plan:
         # Entry steps first: versions outside the graph move to their entry release (self.start holds the result)
         true_start = {**self.start, **{p: pseudo for p, pseudo, _ in self.entries}}
         states = [dict(true_start)]
@@ -811,6 +951,7 @@ class Planner:
                 allowed_options: list = [None]
                 if self.need_undeclared:
                     need = {(self.product(a), self.product(b)) for a, b in self.undeclared_pairs(goal)}
+                    need |= self._bridge_gaps(state, track, {p: r for p, r in goal.items() if self.anchored(p)})
                     allowed_options = [need, None] if need else [None]
                 aim = {p: r for p, r in goal.items() if self.anchored(p)}
                 for i, allowed in enumerate(allowed_options):
@@ -836,7 +977,13 @@ class Planner:
                     used_relaxed = used_relaxed or relaxed
                     break
             if chain is None:
-                problems.extend(self._diagnose(state, track))
+                if strict_goal is not None or goal is not None:
+                    problems.append(f"A compatible end state exists for these {len(track)} components, but the search ran "
+                                    f"out of budget before finding an order of deploys: {', '.join(sorted(track))}. Plan "
+                                    "fewer at a time: a lockstep.yml can `exclude:` pins you don't need planned, such as "
+                                    "transitive ones from pip-compile.")
+                else:
+                    problems.extend(self._diagnose(state, track))
                 continue
             label = self._track_label(track)
             for action, moved, n_primary, new in chain:
@@ -991,6 +1138,16 @@ class Planner:
                                     "may have to change; test this step.")
                     step.because.append({"release": r, "reason": f"breaking release: {rr['breaking']}",
                                          "source": rr["breaking_source"]})
+            # Partners of a component left outside the graph: how they run with it isn't checked
+            moved_products = {self.product(b) for _, b in step.moves}
+            for p, cycle in sorted(self.excluded.items()):
+                touched = sorted(moved_products & self.partners.get(p, set()))
+                if touched:
+                    title = self.rel(self.sub.by_product[p][0])["title"]
+                    step.unchecked.append(p)
+                    step.why.append(f"UNVERIFIED: {title} {cycle} is outside the graph, so how it runs with the new "
+                                    f"{', '.join(self.rel(self.sub.by_product[q][0])['title'] for q in touched)} isn't "
+                                    "checked; test this step.")
             # Declared compatible now: every constraint touching a moved release holds in the new state
             for _, b in step.moves:
                 pb = self.product(b)
