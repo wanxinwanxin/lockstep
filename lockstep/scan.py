@@ -180,6 +180,7 @@ class Findings:
         self.loose: dict[str, tuple[str, str]] = {}       # product -> (spec, where): a range, lowest version assumed
         self.unpinned: dict[str, str] = {}                # product -> where: no version at all
         self.locked: dict[str, tuple[str, str]] = {}      # name -> (version, lock file)
+        self.locked_dev: set[str] = set()                 # names a lock file lists only for development
         self.other_images: set[str] = set()
         self.unparsed: list[str] = []
         # every direct dependency a manifest declares, for coverage: (ecosystem, name) -> has a version or range
@@ -447,17 +448,24 @@ def parse_lock(f: Findings, path: str, text: str) -> None:
     """Exact versions from a lock file. Used only for packages a manifest names without an exact pin."""
     base = path.rsplit("/", 1)[-1]
     found: dict[str, str] = {}
+    dev: set[str] = set()
     try:
         if base == "poetry.lock":
             for pkg in tomllib.loads(text).get("package", []):
                 found[_norm(pkg["name"])] = pkg["version"]
+                if pkg.get("category") == "dev":  # Poetry before 1.2 marks development-only packages
+                    dev.add(_norm(pkg["name"]))
         elif base == "Pipfile.lock":
             doc = json.loads(text)
             for section in ("default", "develop"):
                 for name, rec in (doc.get(section) or {}).items():
                     v = str(rec.get("version", "")).lstrip("=")
                     if v:
-                        found[_norm(name)] = v
+                        if section == "develop" and _norm(name) not in found:
+                            dev.add(_norm(name))
+                        elif section == "default":
+                            dev.discard(_norm(name))
+                        found.setdefault(_norm(name), v)
         elif base == "package-lock.json":
             doc = json.loads(text)
             for key, rec in (doc.get("packages") or {}).items():
@@ -474,6 +482,7 @@ def parse_lock(f: Findings, path: str, text: str) -> None:
         return
     for name, version in found.items():
         f.locked.setdefault(name, (version, path))
+    f.locked_dev |= dev
 
 
 def _image(f: Findings, image: str, where: str) -> None:
@@ -677,6 +686,29 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
         req = Requirement(text)
         if pkg in f.locked and not any(s.operator in ("==", "===") for s in req.specifier):
             f.pins[pkg] = f"{pkg}=={f.locked[pkg][0]}" + (f"; {req.marker}" if req.marker is not None else "")
+    # A Python lock file's indirect pins are installed too (Werkzeug and Jinja2 under Flask): they join the pin set the
+    # resolver checks, and the stack when the graph covers them, so a step can't silently pick a newer Werkzeug than
+    # the app ever ran with. (npm installs each package's dependencies under it: package-lock.json's aren't planned.)
+    indirect, planned = [], []
+    for locked_name, (version, lock) in sorted(f.locked.items()):  # not `name`: that is this function's argument
+        if not lock.endswith(("poetry.lock", "Pipfile.lock")) or locked_name in f.pins:
+            continue
+        try:
+            spec = SpecifierSet(f"=={version}")
+        except InvalidSpecifier:
+            continue
+        f.dev = locked_name in f.locked_dev
+        f.pin(locked_name, spec)
+        indirect.append(locked_name)
+        product = ALIASES.get(locked_name, locked_name)
+        if product in f.index and f.index[product]["ecosystem"] == "pypi" and product not in f.found:
+            f.add(product, version, f"{lock} (indirect, locks {version})")
+            planned.append(product)
+    f.dev = None
+    if indirect:
+        f.notes.append(f"{len(indirect)} indirect pins from the lock file join the pin set the resolver checks"
+                       + (f"; {len(planned)} of them are in the graph and planned: {', '.join(planned[:8])}"
+                          + (", ..." if len(planned) > 8 else "") if planned else ""))
 
     # runtimes installed with apt come from the OS release: python3 on Ubuntu 20.04 is Python 3.8
     os_found = next(((p, f.found[p][0]) for p in ("ubuntu", "debian") if p in f.found and f.found[p][0] != "?"), None)
