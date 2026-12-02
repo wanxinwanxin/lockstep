@@ -797,6 +797,7 @@ export class Planner {
     let explored = 0;
     let usedRelaxed = false;
     let approximate = false;
+    let openRelaxed = false; // the plan came from the last resort: undeclared support anywhere
     for (const track of this.tracks()) {
       if (!this.unmet(state, track).length) continue;
       let chain = null, strictGoal = null, lastGoal = null;
@@ -831,7 +832,7 @@ export class Planner {
             explored += n;
             if (chain) { approximate = approximate || weight !== 1.0; break; }
           }
-          if (chain) break;
+          if (chain) { openRelaxed = openRelaxed || (allowedOptions[i] === null && allowedOptions.length > 1); break; }
         }
         this.allowUndeclared(null);
         this.target = {};
@@ -860,6 +861,9 @@ export class Planner {
     if (approximate) {
       plan.notes.push("The shortest-plan search ran out of budget on this stack, so this plan comes from a faster " +
                       "search: every deploy is still checked, but a plan with fewer deploys may exist.");
+    }
+    if (openRelaxed) {
+      plan.notes.push("No order that keeps the libraries on releases declaring what they run with fit in the search budget, so this plan comes from the last-resort search, which allows undeclared support anywhere: it leaves libraries where they are and flags each step TEST. A better plan probably upgrades them; plan fewer components at a time (\`exclude:\` in a lockstep.yml) so the full search can finish.");
     }
     const breaking = plan.steps.filter((s) => s.breaking.length);
     if (breaking.length) {

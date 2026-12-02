@@ -945,6 +945,7 @@ class Planner:
         problems = []
         used_relaxed = False
         approximate = False
+        open_relaxed = False  # the plan came from the last resort: undeclared support anywhere
         for track in self.tracks():
             if not self.unmet(state, track):
                 continue
@@ -983,6 +984,7 @@ class Planner:
                             approximate = approximate or weight != 1.0
                             break
                     if chain is not None:
+                        open_relaxed = open_relaxed or (allowed is None and len(allowed_options) > 1)
                         break
                 self._allow_undeclared(None)
                 self.target = {}
@@ -1011,6 +1013,8 @@ class Planner:
         if approximate:
             plan.notes.append("The shortest-plan search ran out of budget on this stack, so this plan comes from a faster "
                               "search: every deploy is still checked, but a plan with fewer deploys may exist.")
+        if open_relaxed:
+            plan.notes.append("No order that keeps the libraries on releases declaring what they run with fit in the search budget, so this plan comes from the last-resort search, which allows undeclared support anywhere: it leaves libraries where they are and flags each step TEST. A better plan probably upgrades them; plan fewer components at a time (`exclude:` in a lockstep.yml) so the full search can finish.")
         for s in plan.steps:
             if s.unverified:
                 a, b = s.moves[0]
