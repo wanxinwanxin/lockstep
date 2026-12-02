@@ -8,6 +8,10 @@ Run: https://github.com/wanxinwanxin/lockstep/actions/runs/46795214150 (workflow
 | [testdrivenio/django-on-docker@19554beaf1](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020) | **13 of 13** | doesn't install (Django 5.2 needs Python 3.10+) |
 | [wagtail/bakerydemo@7803f451d2](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021) | **38 of 38** | doesn't install (Django 5.2 needs Python 3.10+; the start runs 3.7) |
 
+Latest run (Dec 2, after adjacent library bumps were merged into one deploy):
+https://github.com/wanxinwanxin/lockstep/actions/runs/46934517458: django-on-docker **13 of 13**, bakerydemo **37 of 37**
+(its plan now has 36 deploys; the merged ones end in stacks the 38-stack run above also proved).
+
 Each stack runs in its own CI job, in the official `python:<version>` image the repo deployed on, with a
 `postgres:<version>` service, and installs exactly the planned pins (each release line's newest patch).
 
