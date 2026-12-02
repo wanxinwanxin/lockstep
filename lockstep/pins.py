@@ -372,6 +372,11 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                         and p in ("python", "django", "flask", "wagtail"):
                     silent.append(f"{_title(rq, rels)} says nothing about which {index[p]['title']} versions it supports")
         status, detail, conflict = r["status"], r.get("detail", ""), []
+        if status == "ok" and not bumps.get(i) and not any(p in pypi_products or p == "python" for p in moved[i - 1]):
+            # an npm, database or OS step: the Python pins are the ones the step before resolved
+            npm = any(index.get(p, {}).get("ecosystem") == "npm" for p in moved[i - 1])
+            status, detail = "skipped", ("this step changes no Python package, so uv has nothing new to resolve"
+                                         + ("; the npm packages' peer ranges aren't checked" if npm else ""))
         if status == "blocked":
             mine = set(moved[i - 1]) | {b["package"] for b in bumps.get(i, [])}
             conflict = [m for m in r.get("mentioned", []) if m not in mine] or r.get("mentioned", [])
@@ -381,7 +386,10 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         now = {_req_name(x): x for x in step_lines[i][0]}
         out["steps"][s.n] = {
             # the requirement lines this step changes, to paste into the project's pin file
-            "edits": [x for n, x in now.items() if prev.get(n) != x] + [f"remove {n}" for n in prev if n not in now],
+            "edits": [x for n, x in now.items() if prev.get(n) != x] + [f"remove {n}" for n in prev if n not in now]
+                     # npm packages a step moves, as package.json takes them
+                     + [f"{p}@{rels[st[p]]['latest']}" for p in moved[i - 1]
+                        if index.get(p, {}).get("ecosystem") == "npm" and rels.get(st[p], {}).get("latest")],
             "bumps": bumps.get(i, []),
             "conflicts": conflicts.get(i, []),
             "outside_test": test,

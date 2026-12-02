@@ -127,6 +127,8 @@ def _resolver_text(r: dict) -> str:
         return f"BLOCKED: uv can't resolve this step ({', '.join(r['conflict'])}): {r['detail']}"
     if r["status"] == "ok":
         return "uv resolves this step's whole pin set" + (f" (left out: {', '.join(r['left_out'])})" if r["left_out"] else "")
+    if r["status"] == "skipped":
+        return f"not run: {r['detail']}"
     return f"not checked by the resolver: {r['detail']}"
 
 
@@ -198,20 +200,27 @@ def check_notes(p, checks: dict) -> list[str]:
     """One summary of the per-step checks, in place of a blanket "checked"."""
     notes = list(checks["notes"])
     steps = checks["steps"]
-    statuses = [steps[s.n]["resolver"]["status"] for s in p.steps if s.n in steps]
+    skipped = [s.n for s in p.steps if s.n in steps and steps[s.n]["resolver"]["status"] == "skipped"]
+    statuses = [steps[s.n]["resolver"]["status"] for s in p.steps if s.n in steps and s.n not in skipped]
     blocked = [s.n for s in p.steps if s.n in steps and steps[s.n]["resolver"]["status"] == "blocked"]
     if blocked:
         notes.append(f"BLOCKED: uv can't resolve step{'s' if len(blocked) > 1 else ''} {', '.join(map(str, blocked))} "
                      "with your other pins; each says which pin is in the way.")
     elif statuses and all(x == "ok" for x in statuses):
-        notes.append(f"Resolver check (uv pip compile, independent of the graph): every step's whole pin set resolves "
-                     f"for Linux and its Python.")
+        notes.append(f"Resolver check (uv pip compile, independent of the graph): every "
+                     + ("step's" if not skipped else "Python step's") + " whole pin set resolves for Linux and its Python.")
     elif statuses and all(steps[s.n]["resolver"]["detail"] == "no Python packages" for s in p.steps if s.n in steps):
         pass  # a Node.js app: the resolver check is for Python pins
     elif statuses:
         reasons = sorted({steps[s.n]["resolver"]["detail"] for s in p.steps
                           if s.n in steps and steps[s.n]["resolver"]["status"] == "unchecked"})
         notes.append("The resolver check didn't run on every step: " + "; ".join(reasons) + ".")
+    if skipped and statuses:
+        npm = any("npm" in steps[n]["resolver"]["detail"] for n in skipped)
+        notes.append(f"Step{'s' if len(skipped) > 1 else ''} {', '.join(map(str, skipped))} "
+                     f"change{'' if len(skipped) > 1 else 's'} no Python package, so uv has nothing new to resolve there"
+                     + ("; the npm packages' peer ranges aren't checked (ESLint against Create React App's, say)" if npm else "")
+                     + ".")
     if checks["outside"]:
         test = sorted({s.n for s in p.steps if steps.get(s.n, {}).get("outside_test")})
         silent = sorted({s.n for s in p.steps if steps.get(s.n, {}).get("unchecked")})

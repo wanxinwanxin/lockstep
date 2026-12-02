@@ -226,7 +226,7 @@ def cmd_plan(args) -> None:
             if r.get("status") == "ok":
                 print(f"      {dim('resolver:')} uv resolves this step's whole pin set"
                       + (f" (left out: {', '.join(r['left_out'])})" if r.get("left_out") else ""))
-            elif r.get("status") == "unchecked" and r.get("detail"):
+            elif r.get("status") in ("unchecked", "skipped") and r.get("detail"):
                 print(f"      {dim('resolver:')} not run: {r['detail']}")
     for n in res.get("notes", []):
         print(yellow(f"  note: {n}"))
