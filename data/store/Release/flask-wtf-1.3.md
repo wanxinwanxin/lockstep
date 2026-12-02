@@ -1,0 +1,87 @@
+---
+type: Release
+cycle: "1.3"
+latest: 1.3.0
+lts: false
+name: flask-wtf-1.3
+product: flask-wtf
+registry_source: https://pypi.org/project/flask-wtf/1.3.0/
+released:
+  __type: date
+  value: 2026-04-23
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/flask-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/flask-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/flask-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/flask-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/flask-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/flask-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/flask-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/flask-3.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/itsdangerous-0.24]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/itsdangerous-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/itsdangerous-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/itsdangerous-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/itsdangerous-2.2]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/python-3.12]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/python-3.13]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/python-3.14]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    target: "[[Release/python-3.15]]"
+RELEASE_OF:
+  - "[[Product/flask-wtf]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    spec: Flask 1.0–3.1 (any)
+    target: "[[Product/flask]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    spec: itsdangerous 0.24–2.2 (any)
+    target: "[[Product/itsdangerous]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/flask-wtf/1.3.0/
+    spec: Python 3.10–3.15
+    target: "[[Product/python]]"
+---
+
+Flask-WTF 1.3, latest patch 1.3.0, released 2026-04-23.

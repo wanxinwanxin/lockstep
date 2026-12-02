@@ -1,0 +1,83 @@
+---
+type: Release
+cycle: "0.5"
+latest: 0.5.0
+lts: false
+name: flask-login-0.5
+product: flask-login
+registry_source: https://pypi.org/project/flask-login/0.5.0/
+released:
+  __type: date
+  value: 2020-02-09
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/flask-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/flask-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/flask-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/flask-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/flask-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/flask-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/flask-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/flask-3.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.6]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.7]]"
+NEXT:
+  - "[[Release/flask-login-0.6]]"
+RELEASE_OF:
+  - "[[Product/flask-login]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-login/0.5.0/
+    spec: Flask 1.0–3.1 (any)
+    target: "[[Product/flask]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-login/0.5.0/
+    spec: Python 3.6–3.7
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.5, 3.6, 3.7
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.5, 3.6, 3.7
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.5, 3.6, 3.7
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.5, 3.6, 3.7
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.5, 3.6, 3.7
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.5, 3.6, 3.7
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.15]]"
+  - declared: Python 3.5, 3.6, 3.7
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.8]]"
+  - declared: Python 3.5, 3.6, 3.7
+    source: https://pypi.org/project/flask-login/0.5.0/
+    target: "[[Release/python-3.9]]"
+---
+
+Flask-Login 0.5, latest patch 0.5.0, released 2020-02-09.

@@ -684,6 +684,509 @@ pypi:
     explorer: false
     cycle: "major"
     requires: [python, pytz]
+  # Added by scripts/widen_catalog.py --plugins (rule 5: Django and Flask plugins; see its docstring).
+  # explorer: false keeps them out of the browser explorer's graph; the CLI, MCP and scanner use them.
+  flask-cors:
+    title: "flask-cors"
+    since: "3.0"
+    explorer: false
+    requires: [python, flask, typing-extensions, werkzeug]
+  pytest-django:
+    title: "pytest-django"
+    since: "3.1"
+    explorer: false
+    requires: [python, pytest, django]
+  flask-login:
+    title: "Flask-Login"
+    since: "0.4"
+    explorer: false
+    requires: [python, flask, werkzeug]
+  django-stubs-ext:
+    title: "django-stubs-ext"
+    since: "0.1"
+    explorer: false
+    requires: [python, django, typing-extensions]
+  drf-spectacular:
+    title: "drf-spectacular"
+    since: "0.8"
+    explorer: false
+    requires: [python, django, djangorestframework, jsonschema, pyyaml, typing-extensions]
+  django-stubs:
+    title: "django-stubs"
+    since: "0.1"
+    explorer: false
+    requires: [python, django, django-stubs-ext, typing-extensions]
+  django-timezone-field:
+    title: "django-timezone-field"
+    since: "2.0"
+    explorer: false
+    requires: [python, django]
+  flask-wtf:
+    title: "Flask-WTF"
+    since: "0.14"
+    explorer: false
+    requires: [python, flask, itsdangerous]
+  django-environ:
+    title: "django-environ"
+    since: "0.4"
+    explorer: false
+    requires: [python, typing-extensions, django]
+  djangorestframework-simplejwt:
+    title: "djangorestframework-simplejwt"
+    since: "3.2"
+    explorer: false
+    requires: [python, django, djangorestframework, pyjwt]
+  djangorestframework-stubs:
+    title: "djangorestframework-stubs"
+    since: "0.1"
+    explorer: false
+    requires: [python, django-stubs, typing-extensions, django]
+  django-celery-beat:
+    title: "django-celery-beat"
+    since: "1.1"
+    explorer: false
+    requires: [python, celery, django, django-timezone-field, importlib-metadata, tzdata]
+  flask-limiter:
+    title: "Flask-Limiter"
+    since: "1.0"
+    explorer: false
+    requires: [python, flask, typing-extensions]
+  django-ipware:
+    title: "django-ipware"
+    since: "1.1"
+    explorer: false
+    requires: [python, django]
+  django-allauth:
+    title: "django-allauth"
+    since: "0.34"
+    explorer: false
+    requires: [python, django]
+  django-phonenumber-field:
+    title: "django-phonenumber-field"
+    since: "1.3"
+    explorer: false
+    requires: [python, django]
+  django-oauth-toolkit:
+    title: "django-oauth-toolkit"
+    since: "1.0"
+    explorer: false
+    requires: [python, django, requests, urllib3]
+  flask-babel:
+    title: "flask-babel"
+    since: "0.11"
+    explorer: false
+    requires: [python, flask, jinja2, pytz]
+  django-otp:
+    title: "django-otp"
+    since: "0.4"
+    explorer: false
+    requires: [python, django]
+  django-celery-results:
+    title: "django-celery-results"
+    since: "1.0"
+    explorer: false
+    requires: [python, celery, django]
+  django-simple-history:
+    title: "django-simple-history"
+    since: "1.9"
+    explorer: false
+    requires: [python, django]
+  django-ninja:
+    title: "django-ninja"
+    since: "0.1"
+    explorer: false
+    requires: [python, django, pydantic]
+  social-auth-app-django:
+    title: "social-auth-app-django"
+    since: "2.1"
+    explorer: false
+    requires: [python, django]
+  flask-caching:
+    title: "Flask-Caching"
+    since: "1.3"
+    explorer: false
+    requires: [python, flask]
+  flask-jwt-extended:
+    title: "Flask-JWT-Extended"
+    since: "3.4"
+    explorer: false
+    requires: [python, flask, pyjwt, werkzeug]
+  django-axes:
+    title: "django-axes"
+    since: "4.0"
+    explorer: false
+    requires: [python, django]
+  flask-session:
+    title: "Flask-Session"
+    since: "0.3"
+    explorer: false
+    requires: [python, flask]
+  django-prometheus:
+    title: "django-prometheus"
+    since: "1.0"
+    explorer: false
+    requires: [python, django]
+  django-csp:
+    title: "django-csp"
+    since: "3.3"
+    explorer: false
+    requires: [python, django, packaging]
+  django-model-utils:
+    title: "django-model-utils"
+    since: "3.0"
+    explorer: false
+    requires: [python, django]
+  django-appconf:
+    title: "django-appconf"
+    since: "1.0"
+    explorer: false
+    requires: [python, django]
+  flask-appbuilder:
+    title: "flask-appbuilder"
+    since: "1.9"
+    explorer: false
+    requires: [python, click, flask, flask-babel, flask-jwt-extended, flask-limiter, flask-login, flask-sqlalchemy, flask-wtf, jsonschema, pyjwt, python-dateutil, sqlalchemy, werkzeug]
+  django-structlog:
+    title: "django-structlog"
+    since: "1.0"
+    explorer: false
+    requires: [python, django, django-ipware]
+  django-migration-linter:
+    title: "django-migration-linter"
+    since: "0.0"
+    explorer: false
+    requires: [python, django]
+  django-formtools:
+    title: "django-formtools"
+    since: "2.1"
+    explorer: false
+    requires: [python, django]
+  django-linear-migrations:
+    title: "django-linear-migrations"
+    since: "1.0"
+    explorer: false
+    requires: [python, django]
+  django-anymail:
+    title: "django-anymail"
+    since: "1.2"
+    explorer: false
+    requires: [python, django, idna, requests, typing-extensions, urllib3]
+  drf-spectacular-sidecar:
+    title: "drf-spectacular-sidecar"
+    since: "2021"
+    explorer: false
+    cycle: "major"
+    requires: [python, django]
+  django-health-check:
+    title: "django-health-check"
+    since: "3.0"
+    explorer: false
+    requires: [python, django, httpx]
+  djangorestframework-csv:
+    title: "djangorestframework-csv"
+    since: "2.0"
+    explorer: false
+    requires: [python, djangorestframework, django]
+  flask-compress:
+    title: "Flask-Compress"
+    since: "1.4"
+    explorer: false
+    requires: [python, flask]
+  django-two-factor-auth:
+    title: "django-two-factor-auth"
+    since: "1.7"
+    explorer: false
+    requires: [python, django, django-formtools, django-otp, django-phonenumber-field]
+  django-import-export:
+    title: "django-import-export"
+    since: "0.6"
+    explorer: false
+    requires: [python, django]
+  djangorestframework-dataclasses:
+    title: "djangorestframework-dataclasses"
+    since: "0.1"
+    explorer: false
+    requires: [python, django, djangorestframework, typing-extensions]
+  drf-nested-routers:
+    title: "drf-nested-routers"
+    since: "0.90"
+    explorer: false
+    requires: [python, django, djangorestframework]
+  django-crispy-forms:
+    title: "django-crispy-forms"
+    since: "1.7"
+    explorer: false
+    requires: [python, django]
+  django-hijack:
+    title: "django-hijack"
+    since: "2.1"
+    explorer: false
+    requires: [python, django]
+  flask-socketio:
+    title: "Flask-SocketIO"
+    since: "2.9"
+    explorer: false
+    requires: [python, click, flask, jinja2, werkzeug]
+  django-silk:
+    title: "django-silk"
+    since: "1.0"
+    explorer: false
+    requires: [python, django]
+  drf-yasg:
+    title: "drf-yasg"
+    since: "1.1"
+    explorer: false
+    requires: [python, django, djangorestframework, packaging, pytz, pyyaml]
+  django-ratelimit:
+    title: "django-ratelimit"
+    since: "1.1"
+    explorer: false
+    requires: [python, django]
+  django-js-asset:
+    title: "django-js-asset"
+    since: "0.1"
+    explorer: false
+    requires: [python, django]
+  djangorestframework-api-key:
+    title: "djangorestframework-api-key"
+    since: "0.1"
+    explorer: false
+    requires: [python, packaging, django]
+  django-polymorphic:
+    title: "django-polymorphic"
+    since: "1.3"
+    explorer: false
+    requires: [python, django, typing-extensions]
+  flask-restful:
+    title: "Flask-RESTful"
+    since: "0.3"
+    explorer: false
+    requires: [python, flask, pytz, six]
+  django-scim2:
+    title: "django-scim2"
+    since: "0.2"
+    explorer: false
+    requires: [python, django, pygments]
+  django-admin-inline-paginator:
+    title: "django-admin-inline-paginator"
+    since: "0.1"
+    explorer: false
+    requires: [python, django]
+  django-countries:
+    title: "django-countries"
+    since: "5.0"
+    explorer: false
+    requires: [python, typing-extensions, django]
+  django-loginas:
+    title: "django-loginas"
+    since: "0.3"
+    explorer: false
+    requires: [python, django]
+  django-ses:
+    title: "django-ses"
+    since: "0.8"
+    explorer: false
+    requires: [python, boto3, django]
+  prometheus-flask-exporter:
+    title: "prometheus-flask-exporter"
+    since: "0.1"
+    explorer: false
+    requires: [python, flask]
+  django-compressor:
+    title: "django-compressor"
+    since: "2.2"
+    explorer: false
+    requires: [python, django, django-appconf]
+  django-admin-sortable2:
+    title: "django-admin-sortable2"
+    since: "0.6"
+    explorer: false
+    requires: [python, django]
+  django-reversion:
+    title: "django-reversion"
+    since: "2.0"
+    explorer: false
+    requires: [python, django]
+  django-htmx:
+    title: "django-htmx"
+    since: "0.1"
+    explorer: false
+    requires: [python, django]
+  django-taggit:
+    title: "django-taggit"
+    since: "0.22"
+    explorer: false
+    requires: [python, django]
+  mozilla-django-oidc:
+    title: "mozilla-django-oidc"
+    since: "0.4"
+    explorer: false
+    requires: [python, cryptography, django, pyjwt, requests]
+  django-waffle:
+    title: "django-waffle"
+    since: "0.12"
+    explorer: false
+    requires: [python, django]
+  django-auditlog:
+    title: "django-auditlog"
+    since: "0.4"
+    explorer: false
+    requires: [python, django, python-dateutil]
+  flask-sock:
+    title: "flask-sock"
+    since: "0.0"
+    explorer: false
+    requires: [python, flask]
+  django-object-actions:
+    title: "django-object-actions"
+    since: "0.10"
+    explorer: false
+    requires: [python, django]
+  django-pgtrigger:
+    title: "django-pgtrigger"
+    since: "1.0"
+    explorer: false
+    requires: [python, django]
+  django-cacheops:
+    title: "django-cacheops"
+    since: "4.0"
+    explorer: false
+    requires: [python, django, redis]
+  django-admin-list-filter-dropdown:
+    title: "django-admin-list-filter-dropdown"
+    since: "1.0"
+    explorer: false
+    requires: [python, django]
+  strawberry-graphql-django:
+    title: "strawberry-graphql-django"
+    since: "0.0"
+    explorer: false
+    requires: [python, django]
+  django-json-widget:
+    title: "django-json-widget"
+    since: "0.1"
+    explorer: false
+    requires: [python, django]
+  django-widget-tweaks:
+    title: "django-widget-tweaks"
+    since: "1.4"
+    explorer: false
+    requires: [python, django]
+  django-nested-admin:
+    title: "django-nested-admin"
+    since: "3.0"
+    explorer: false
+    requires: [python, django]
+  django-admin-rangefilter:
+    title: "django-admin-rangefilter"
+    since: "0.3"
+    explorer: false
+    requires: [python, django]
+  flask-shell-ipython:
+    title: "flask-shell-ipython"
+    since: "0.2"
+    explorer: false
+    requires: [python, click, flask]
+  django-safedelete:
+    title: "django-safedelete"
+    since: "0.4"
+    explorer: false
+    requires: [python, django, packaging]
+  django-vite:
+    title: "django-vite"
+    since: "1.0"
+    explorer: false
+    requires: [python, django]
+  django-postgres-copy:
+    title: "django-postgres-copy"
+    since: "2.1"
+    explorer: false
+    requires: [python, django]
+  pytest-flask:
+    title: "pytest-flask"
+    since: "0.10"
+    explorer: false
+    requires: [python, flask, pytest, werkzeug]
+  flask-marshmallow:
+    title: "flask-marshmallow"
+    since: "0.8"
+    explorer: false
+    requires: [python, flask]
+  django-treebeard:
+    title: "django-treebeard"
+    since: "4.2"
+    explorer: false
+    requires: [python, django]
+  django-rest-polymorphic:
+    title: "django-rest-polymorphic"
+    since: "0.1"
+    explorer: false
+    requires: [python, django, django-polymorphic, djangorestframework, six]
+  flask-httpauth:
+    title: "Flask-HTTPAuth"
+    since: "3.2"
+    explorer: false
+    requires: [python, flask]
+  flask-mail:
+    title: "Flask-Mail"
+    since: "0.9"
+    explorer: false
+    requires: [python, flask]
+  django-deprecate-fields:
+    title: "django-deprecate-fields"
+    since: "0.0"
+    explorer: false
+    requires: [python, django]
+  django-constance:
+    title: "django-constance"
+    since: "2.0"
+    explorer: false
+    requires: [python, django]
+  django-htmlmin:
+    title: "django-htmlmin"
+    since: "0.10"
+    explorer: false
+    requires: [python, django]
+  django-tables2:
+    title: "django-tables2"
+    since: "1.17"
+    explorer: false
+    requires: [python, django]
+  django-tenants:
+    title: "django-tenants"
+    since: "2.0"
+    explorer: false
+    requires: [python, django]
+  django-libsass:
+    title: "django-libsass"
+    since: "0.7"
+    explorer: false
+    requires: [python, django-appconf, django-compressor, django]
+  django-mptt:
+    title: "django-mptt"
+    since: "0.9"
+    explorer: false
+    requires: [python, django-js-asset, django]
+  flask-admin:
+    title: "Flask-Admin"
+    since: "1.5"
+    explorer: false
+    requires: [python, flask, jinja2, markupsafe, typing-extensions, werkzeug]
+  django-picklefield:
+    title: "django-picklefield"
+    since: "1.0"
+    explorer: false
+    requires: [python, django]
+  flask-bcrypt:
+    title: "Flask-Bcrypt"
+    since: "0.7"
+    explorer: false
+    requires: [python, flask]
+  algoliasearch-django:
+    title: "algoliasearch-django"
+    since: "1.5"
+    explorer: false
+    requires: [python, django]
 
 npm:
   webpack:

@@ -1,0 +1,104 @@
+---
+type: Release
+cycle: "0.4"
+latest: 0.4.5
+lts: false
+name: django-environ-0.4
+product: django-environ
+registry_source: https://pypi.org/project/django-environ/0.4.5/
+released:
+  __type: date
+  value: 2015-09-23
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-1.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-2.0]]"
+NEXT:
+  - "[[Release/django-environ-0.5]]"
+RELEASE_OF:
+  - "[[Product/django-environ]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/django-environ/0.4.5/
+    spec: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-environ/0.4.5/
+    spec: Python none
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-2.1]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-2.2]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-3.0]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-3.1]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-3.2]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-4.0]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-4.1]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-4.2]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-5.0]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 1.8, 1.9, 1.10, 1.11, 2.0
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.15]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.6]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.7]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.8]]"
+  - declared: Python 3.4, 3.5
+    source: https://pypi.org/project/django-environ/0.4.5/
+    target: "[[Release/python-3.9]]"
+---
+
+django-environ 0.4, latest patch 0.4.5, released 2015-09-23.

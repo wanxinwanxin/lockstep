@@ -1,0 +1,351 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "4.2",
+   "django_classifiers": [
+    "1.8",
+    "1.9",
+    "1.10",
+    "1.11",
+    "2.0"
+   ],
+   "first": "4.2.0",
+   "latest": "4.2.1",
+   "line": "4.2",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-12-08",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-treebeard/4.2.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "4.3",
+   "django_classifiers": [
+    "1.8",
+    "1.9",
+    "1.10",
+    "1.11",
+    "2.0"
+   ],
+   "first": "4.3",
+   "latest": "4.3.1",
+   "line": "4.3",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-04-16",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-treebeard/4.3.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "4.4",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "4.4",
+   "latest": "4.4",
+   "line": "4.4",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2021-01-13",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-treebeard/4.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.5",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "4.5.1",
+   "latest": "4.5.1",
+   "line": "4.5",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2021-02-23",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-treebeard/4.5.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.6",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "4.6.0",
+   "latest": "4.6.1",
+   "line": "4.6",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-01-02",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-treebeard/4.6.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.7",
+   "django_classifiers": [
+    "3.2",
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "first": "4.7",
+   "latest": "4.7.1",
+   "line": "4.7",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-04-17",
+   "requires_dist": [
+    "Django >=3.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-treebeard/4.7.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.8",
+   "django_classifiers": [
+    "4.2",
+    "5.1",
+    "5.2"
+   ],
+   "first": "4.8.0",
+   "latest": "4.8.0",
+   "line": "4.8",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-12-03",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-treebeard/4.8.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.0",
+   "django_classifiers": [
+    "5.2",
+    "6.0"
+   ],
+   "first": "5.0.0",
+   "latest": "5.0.5",
+   "line": "5.0",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-11",
+   "requires_dist": [
+    "django>=5.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-treebeard/5.0.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.1",
+   "django_classifiers": [
+    "5.2",
+    "6.0"
+   ],
+   "first": "5.1.0",
+   "latest": "5.1.0",
+   "line": "5.1",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-05-12",
+   "requires_dist": [
+    "django>=5.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-treebeard/5.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.2",
+   "django_classifiers": [
+    "5.2",
+    "6.0"
+   ],
+   "first": "5.2.0",
+   "latest": "5.2.2",
+   "line": "5.2",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-02",
+   "requires_dist": [
+    "django>=5.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-treebeard/5.2.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.3",
+   "django_classifiers": [
+    "5.2",
+    "6.0"
+   ],
+   "first": "5.3.0",
+   "latest": "5.3.1",
+   "line": "5.3",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-24",
+   "requires_dist": [
+    "django>=5.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-treebeard/5.3.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.0",
+   "django_classifiers": [
+    "5.2",
+    "6.0"
+   ],
+   "first": "6.0.0",
+   "latest": "6.0.2",
+   "line": "6.0",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-20",
+   "requires_dist": [
+    "django>=5.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-treebeard/6.0.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7.0",
+   "django_classifiers": [
+    "5.2",
+    "6.0",
+    "6.1"
+   ],
+   "first": "7.0.0",
+   "latest": "7.0.3",
+   "line": "7.0",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-08-04",
+   "requires_dist": [
+    "django>=5.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-treebeard/7.0.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-treebeard/",
+ "retrieved": "2026-12-02T03:41:43+00:00",
+ "source": "https://pypi.org/pypi/django-treebeard/json"
+}

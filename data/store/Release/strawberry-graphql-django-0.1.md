@@ -1,0 +1,91 @@
+---
+type: Release
+cycle: "0.1"
+latest: 0.1.5
+lts: false
+name: strawberry-graphql-django-0.1
+needs:
+  - strawberry-graphql>=0.53
+product: strawberry-graphql-django
+registry_source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+released:
+  __type: date
+  value: 2021-03-24
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-3.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-3.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-4.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-4.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-5.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-5.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-5.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-6.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/django-6.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/strawberry-graphql-django-0.2]]"
+RELEASE_OF:
+  - "[[Product/strawberry-graphql-django]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    spec: Django 3.0–6.1 (>=3.0)
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    spec: Python 3.7–3.9
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.7, 3.8, 3.9
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.7, 3.8, 3.9
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.7, 3.8, 3.9
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.7, 3.8, 3.9
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9
+    source: https://pypi.org/project/strawberry-graphql-django/0.1.5/
+    target: "[[Release/python-3.15]]"
+---
+
+strawberry-graphql-django 0.1, latest patch 0.1.5, released 2021-03-24.

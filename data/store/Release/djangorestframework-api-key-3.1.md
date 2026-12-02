@@ -1,0 +1,115 @@
+---
+type: Release
+cycle: "3.1"
+latest: 3.1.0
+lts: false
+name: djangorestframework-api-key-3.1
+product: djangorestframework-api-key
+registry_source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+released:
+  __type: date
+  value: 2025-04-04
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/django-2.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/django-3.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/django-4.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/django-5.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-18]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-19]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-20]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-21]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-22]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-23]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-24.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-24.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-25]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-26.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-26.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/packaging-26.4]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/python-3.9]]"
+RELEASE_OF:
+  - "[[Product/djangorestframework-api-key]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    spec: Django 2.2, 3.2, 4.2, 5.2
+    target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    spec: packaging 16–26.4 (any)
+    target: "[[Product/packaging]]"
+  - evidence: classifier
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    spec: Python 3.8–3.13
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 2.2, 3.2, 4.2, 5.2
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 2.2, 3.2, 4.2, 5.2
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/djangorestframework-api-key/3.1.0/
+    target: "[[Release/python-3.15]]"
+---
+
+djangorestframework-api-key 3.1, latest patch 3.1.0, released 2025-04-04.

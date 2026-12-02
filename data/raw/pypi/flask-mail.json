@@ -1,0 +1,40 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.9",
+   "django_classifiers": [],
+   "first": "0.9.0",
+   "latest": "0.9.1",
+   "line": "0.9",
+   "python_classifiers": [],
+   "released": "2013-06-14",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-mail/0.9.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.10",
+   "django_classifiers": [],
+   "first": "0.10.0",
+   "latest": "0.10.0",
+   "line": "0.10",
+   "python_classifiers": [],
+   "released": "2024-05-23",
+   "requires_dist": [
+    "flask",
+    "blinker"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/flask-mail/0.10.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/flask-mail/",
+ "retrieved": "2026-12-02T03:41:49+00:00",
+ "source": "https://pypi.org/pypi/flask-mail/json"
+}

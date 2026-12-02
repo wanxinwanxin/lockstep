@@ -1,6 +1,7 @@
 """Widen the catalog with the packages real apps pin (writes entries into data/catalog.yml; run once, review, commit).
 
-  .venv/bin/python scripts/widen_catalog.py <top-pypi-packages.json>
+  .venv/bin/python scripts/widen_catalog.py <top-pypi-packages.json>              # rules 1-4 (Dec 1)
+  .venv/bin/python scripts/widen_catalog.py <top-pypi-packages.json> --plugins 100 # rule 5 (Dec 2)
 
 Selection, no hand-made edges (every constraint still comes from the registries at fetch time):
   1. PyPI and npm packages pinned in at least 2 of the 12 real repos in scripts/coverage.py (docs/coverage.json)
@@ -8,6 +9,11 @@ Selection, no hand-made edges (every constraint still comes from the registries 
      existed before 2022, so a 2019-22 app could pin them
   3. common dependencies of Express and React apps (NPM_COMMON below)
   4. Neo4j's own drivers
+  5. Django and Flask plugins (mock judge 2: the plugins most likely to break went unchecked): the N most-downloaded
+     packages of the top 15,000 whose name mentions django, flask, drf or dj-, and whose own metadata names Django or
+     Flask (requires_dist, or a "Framework :: Django" / "Framework :: Flask" classifier: many plugins, such as
+     django-countries, never list Django as a requirement), that already existed before 2022. Their release lines
+     stay minor (calendar versions excepted): a plugin's framework support changes minor by minor
 For each: `since` is the release line that was current on 2018-01-01 (or the first one after it); calendar-versioned packages (certifi 2020.4.5)
 group by year, and packages with more than 20 minor lines since then and at least three majors group by major
 (openai, setuptools, pytest: a line per minor release would multiply into tens of thousands of edges); `requires` is Python plus the catalog products the package's own requires_dist names. New entries get
@@ -58,7 +64,7 @@ def since_line(first_upload: dict) -> list:
 ERA_END = "2022-01-01"
 
 
-def pypi_entry(name: str, era_only: bool = False) -> dict | None:
+def pypi_entry(name: str, era_only: bool = False, by_major: bool = True) -> dict | None:
     try:
         d = get(f"https://pypi.org/pypi/{name}/json")
     except Exception:
@@ -89,7 +95,7 @@ def pypi_entry(name: str, era_only: bool = False) -> dict | None:
             deps.add(norm(m.group(1)))
     entry = {"title": d["info"]["name"], "since": ".".join(map(str, recent[0])), "explorer": False}
     majors = sorted({k[0] for k in recent})
-    if calver or (len(recent) > 20 and len(majors) >= 3):
+    if calver or (by_major and len(recent) > 20 and len(majors) >= 3):
         entry["cycle"] = "major"
         entry["since"] = str(recent[0][0])
     return {"entry": entry, "deps": deps}
@@ -111,8 +117,33 @@ def npm_entry(name: str) -> dict | None:
     return {"entry": {"title": name, "since": str(recent[0]), "requires": ["nodejs"], "explorer": False}}
 
 
+def plugins(rows: list, n: int, have: set) -> list[str]:
+    """Rule 5: the n most-downloaded Django and Flask plugins (by the ranking in rows) that existed before 2022."""
+    out = []
+    for r in rows:
+        name = norm(r["project"])
+        if name in have or not re.search(r"django|flask|(^|-)drf(-|$)|^dj-", name):
+            continue
+        try:
+            d = get(f"https://pypi.org/pypi/{name}/json")
+        except Exception:
+            continue
+        info = d["info"]
+        reqs = {norm(m.group(1)) for x in info.get("requires_dist") or [] if "extra ==" not in x
+                and (m := re.match(r"^\s*([A-Za-z0-9_.-]+)", x))}
+        framework = any(c in ("Framework :: Django", "Framework :: Flask") for c in info.get("classifiers") or [])
+        first = min((f["upload_time"][:10] for fs in d["releases"].values() for f in fs), default="9999")
+        if (reqs & {"django", "flask"} or framework) and first < ERA_END:
+            out.append(name)
+            if len(out) == n:
+                break
+    return out
+
+
 def main() -> None:
     catalog = yaml.safe_load(CATALOG.read_text())
+    if "--plugins" in sys.argv:
+        return main_plugins(catalog, int(sys.argv[sys.argv.index("--plugins") + 1]))
     have = {n for group in catalog.values() if isinstance(group, dict) for n in group}
     cov = json.loads((ROOT / "docs" / "coverage.json").read_text())["before"]["top_uncovered"]
     top = [norm(r["project"]) for r in json.loads(Path(sys.argv[1]).read_text())["rows"][:100]]
@@ -140,6 +171,30 @@ def main() -> None:
     CATALOG.write_text(text)
     print(f"added {len(found_pypi)} PyPI and {len(found_npm)} npm packages; skipped "
           f"{sorted(set(pypi) - set(found_pypi))} {sorted(set(npm) - set(found_npm))}")
+
+
+def main_plugins(catalog: dict, n: int) -> None:
+    have = {x for group in catalog.values() if isinstance(group, dict) for x in group}
+    rows = json.loads(Path(sys.argv[1]).read_text())["rows"]
+    picked = plugins(rows, n, have)
+    # Plugins track their framework minor by minor (django-allauth 0.39 declares Django up to 2.2, 0.41 adds 3.0), so
+    # their lines stay minor: one "0" line for all of 0.x would describe 0.39.1 by 0.63.6's metadata
+    found = {p: e for p in picked if (e := pypi_entry(p, era_only=True, by_major=False))}
+    names = have | set(found)
+    for p, e in found.items():
+        e["entry"]["requires"] = ["python"] + sorted(d for d in e["deps"] if d in names and d != p and d not in INSTALLERS)
+        # a plugin that never names its framework in requires_dist still declares it by classifier
+        if not any(f in e["entry"]["requires"] for f in ("django", "flask")):
+            e["entry"]["requires"].append("flask" if "flask" in p else "django")
+    text = CATALOG.read_text()
+    head = ("  # Added by scripts/widen_catalog.py --plugins (rule 5: Django and Flask plugins; see its docstring).\n"
+            "  # explorer: false keeps them out of the browser explorer's graph; the CLI, MCP and scanner use them.\n")
+    block = "".join(
+        f"  {n}:\n" + "".join(f"    {k}: {json.dumps(v) if isinstance(v, str) else ('[' + ', '.join(v) + ']' if isinstance(v, list) else str(v).lower())}\n"
+                              for k, v in e["entry"].items()) for n, e in found.items())
+    i = text.index("\nnpm:")
+    CATALOG.write_text(text[:i].rstrip("\n") + "\n" + head + block + text[i:])
+    print(f"added {len(found)} plugins; skipped {sorted(set(picked) - set(found))}")
 
 
 if __name__ == "__main__":

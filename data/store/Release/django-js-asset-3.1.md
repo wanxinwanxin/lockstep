@@ -1,0 +1,65 @@
+---
+type: Release
+cycle: "3.1"
+latest: 3.1.2
+lts: false
+name: django-js-asset-3.1
+product: django-js-asset
+registry_source: https://pypi.org/project/django-js-asset/3.1.2/
+released:
+  __type: date
+  value: 2025-02-28
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/django-4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/django-5.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/django-5.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/django-5.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/django-6.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/django-6.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/python-3.13]]"
+NEXT:
+  - "[[Release/django-js-asset-4.0]]"
+RELEASE_OF:
+  - "[[Product/django-js-asset]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    spec: Django 4.2–6.1 (>=4.2)
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    spec: Python 3.10–3.13
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/django-js-asset/3.1.2/
+    target: "[[Release/python-3.15]]"
+---
+
+django-js-asset 3.1, latest patch 3.1.2, released 2025-02-28.

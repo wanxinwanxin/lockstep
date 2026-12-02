@@ -1,0 +1,895 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.0.1",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-06-27",
+   "requires_dist": [
+    "django (>=2)"
+   ],
+   "requires_python": ">=3.6,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/1.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [],
+   "first": "1.1.0",
+   "latest": "1.1.0",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-07-21",
+   "requires_dist": [
+    "django (>=2)"
+   ],
+   "requires_python": ">=3.6,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/1.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.2",
+   "django_classifiers": [],
+   "first": "1.2.0",
+   "latest": "1.2.0",
+   "line": "1.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-07-23",
+   "requires_dist": [
+    "django (>=2)",
+    "django-pgconnection (>=1.0.1)"
+   ],
+   "requires_python": ">=3.6,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/1.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3",
+   "django_classifiers": [],
+   "first": "1.3.0",
+   "latest": "1.3.0",
+   "line": "1.3",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-07-23",
+   "requires_dist": [
+    "django (>=2)",
+    "django-pgconnection (>=1.0.1)"
+   ],
+   "requires_python": ">=3.6,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/1.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.0.0",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-10-12",
+   "requires_dist": [
+    "django (>=2)",
+    "django-pgconnection (>=1.0.1)"
+   ],
+   "requires_python": ">=3.6,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/2.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [],
+   "first": "2.1.0",
+   "latest": "2.1.0",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-10-20",
+   "requires_dist": [
+    "django (>=2)",
+    "django-pgconnection (>=1.0.1)"
+   ],
+   "requires_python": ">=3.6,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/2.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [],
+   "first": "2.2.0",
+   "latest": "2.2.1",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-02-09",
+   "requires_dist": [
+    "django (>=2)",
+    "django-pgconnection (>=1.0.1)"
+   ],
+   "requires_python": ">=3.6,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/2.2.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.3",
+   "django_classifiers": [],
+   "first": "2.3.0",
+   "latest": "2.3.3",
+   "line": "2.3",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-03-15",
+   "requires_dist": [
+    "django (>=2)",
+    "django-pgconnection (>=1.0.1)"
+   ],
+   "requires_python": ">=3.6.2,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/2.3.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.4.0",
+   "django_classifiers": [],
+   "first": "2.4.0",
+   "latest": "2.4.0",
+   "line": "2.4",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-08-15",
+   "requires_dist": [
+    "django (>=2)",
+    "django-pgconnection (>=1.0.1)"
+   ],
+   "requires_python": ">=3.6.2,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/2.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.4.1",
+   "django_classifiers": [],
+   "first": "2.4.1",
+   "latest": "2.4.1",
+   "line": "2.4",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-02-24",
+   "requires_dist": [
+    "django (>=2)",
+    "django-pgconnection (>=1.0.1)"
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/2.4.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.5",
+   "django_classifiers": [],
+   "first": "2.5.0",
+   "latest": "2.5.1",
+   "line": "2.5",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-07-30",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\"",
+    "django-pgconnection (>=1.0.1)"
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/2.5.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.1",
+   "django_classifiers": [],
+   "first": "3.1.0",
+   "latest": "3.1.0",
+   "line": "3.1",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-08",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/3.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.2",
+   "django_classifiers": [],
+   "first": "3.2.0",
+   "latest": "3.2.0",
+   "line": "3.2",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-08",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/3.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.3",
+   "django_classifiers": [],
+   "first": "3.3.0",
+   "latest": "3.3.0",
+   "line": "3.3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-10",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/3.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.4",
+   "django_classifiers": [],
+   "first": "3.4.0",
+   "latest": "3.4.0",
+   "line": "3.4",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-11",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/3.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.0",
+   "django_classifiers": [],
+   "first": "4.0.0",
+   "latest": "4.0.1",
+   "line": "4.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-15",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.1",
+   "django_classifiers": [],
+   "first": "4.1.0",
+   "latest": "4.1.0",
+   "line": "4.1",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-17",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.2",
+   "django_classifiers": [],
+   "first": "4.2.0",
+   "latest": "4.2.1",
+   "line": "4.2",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-18",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.2.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.3.3",
+   "django_classifiers": [],
+   "first": "4.3.0",
+   "latest": "4.3.3",
+   "line": "4.3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-18",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.3.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.3.4",
+   "django_classifiers": [
+    "2.2",
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "4.3.4",
+   "latest": "4.3.4",
+   "line": "4.3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-26",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.3.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.4",
+   "django_classifiers": [
+    "2.2",
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "4.4.0",
+   "latest": "4.4.0",
+   "line": "4.4",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-27",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.5",
+   "django_classifiers": [
+    "2.2",
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "4.5.0",
+   "latest": "4.5.3",
+   "line": "4.5",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-31",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.5.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.6",
+   "django_classifiers": [
+    "2.2",
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "4.6.0",
+   "latest": "4.6.0",
+   "line": "4.6",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-10-07",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4); python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.7",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "4.7.0",
+   "latest": "4.7.0",
+   "line": "4.7",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-06-08",
+   "requires_dist": [
+    "django (>=2)",
+    "importlib_metadata (>=4) ; python_version >= \"3.7\" and python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.7.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.8",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "4.8.0",
+   "latest": "4.8.0",
+   "line": "4.8",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-10-09",
+   "requires_dist": [
+    "django (>=3)"
+   ],
+   "requires_python": ">=3.8.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.8.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.9",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "4.9.0",
+   "latest": "4.9.0",
+   "line": "4.9",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-10-16",
+   "requires_dist": [
+    "django (>=3)"
+   ],
+   "requires_python": ">=3.8.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.9.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.10",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "4.10.0",
+   "latest": "4.10.1",
+   "line": "4.10",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-23",
+   "requires_dist": [
+    "django (>=3)"
+   ],
+   "requires_python": ">=3.8.0,<4",
+   "source": "https://pypi.org/project/django-pgtrigger/4.10.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.11",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "first": "4.11.0",
+   "latest": "4.11.1",
+   "line": "4.11",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-26",
+   "requires_dist": [
+    "django>=3"
+   ],
+   "requires_python": "<4,>=3.8.0",
+   "source": "https://pypi.org/project/django-pgtrigger/4.11.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.12",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1"
+   ],
+   "first": "4.12.0",
+   "latest": "4.12.2",
+   "line": "4.12",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-08-26",
+   "requires_dist": [
+    "django>=4"
+   ],
+   "requires_python": "<4,>=3.8.0",
+   "source": "https://pypi.org/project/django-pgtrigger/4.12.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.13",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1"
+   ],
+   "first": "4.13.0",
+   "latest": "4.13.3",
+   "line": "4.13",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-11-02",
+   "requires_dist": [
+    "django>=4"
+   ],
+   "requires_python": "<4,>=3.9.0",
+   "source": "https://pypi.org/project/django-pgtrigger/4.13.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.14",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "4.14.0",
+   "latest": "4.14.0",
+   "line": "4.14",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-04-18",
+   "requires_dist": [
+    "django>=4"
+   ],
+   "requires_python": "<4,>=3.9.0",
+   "source": "https://pypi.org/project/django-pgtrigger/4.14.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.15",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "4.15.0",
+   "latest": "4.15.4",
+   "line": "4.15",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-04-21",
+   "requires_dist": [
+    "django>=4"
+   ],
+   "requires_python": "<4,>=3.9.0",
+   "source": "https://pypi.org/project/django-pgtrigger/4.15.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.16",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2",
+    "6.0"
+   ],
+   "first": "4.16.0",
+   "latest": "4.16.0",
+   "line": "4.16",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-30",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": "<4,>=3.10.0",
+   "source": "https://pypi.org/project/django-pgtrigger/4.16.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.17",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2",
+    "6.0"
+   ],
+   "first": "4.17.0",
+   "latest": "4.17.0",
+   "line": "4.17",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-04",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": "<4,>=3.10.0",
+   "source": "https://pypi.org/project/django-pgtrigger/4.17.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-pgtrigger/",
+ "retrieved": "2026-12-02T03:48:24+00:00",
+ "source": "https://pypi.org/pypi/django-pgtrigger/json"
+}

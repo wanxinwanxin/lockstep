@@ -1,0 +1,58 @@
+---
+type: Release
+cycle: "8.0"
+latest: 8.0.0
+lts: false
+name: django-ipware-8.0
+needs:
+  - python-ipware<5,>=4.1.0
+product: django-ipware
+registry_source: https://pypi.org/project/django-ipware/8.0.0/
+released:
+  __type: date
+  value: 2026-09-22
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    target: "[[Release/django-5.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    target: "[[Release/django-6.0]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    target: "[[Release/django-6.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    target: "[[Release/python-3.14]]"
+NEXT:
+  - "[[Release/django-ipware-9.0]]"
+RELEASE_OF:
+  - "[[Product/django-ipware]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    spec: Django 5.2, 6.0, 6.1
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    spec: Python 3.10–3.14
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/django-ipware/8.0.0/
+    target: "[[Release/python-3.15]]"
+---
+
+django-ipware 8.0, latest patch 8.0.0, released 2026-09-22.

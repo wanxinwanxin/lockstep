@@ -1,0 +1,205 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "3.2",
+   "django_classifiers": [],
+   "first": "3.2.0",
+   "latest": "3.2.4",
+   "line": "3.2",
+   "python_classifiers": [],
+   "released": "2016-08-20",
+   "requires_dist": [
+    "Flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/3.2.4/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.3",
+   "django_classifiers": [],
+   "first": "3.3.0",
+   "latest": "3.3.0",
+   "line": "3.3",
+   "python_classifiers": [],
+   "released": "2019-05-19",
+   "requires_dist": [
+    "Flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/3.3.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.0",
+   "django_classifiers": [],
+   "first": "4.0.0",
+   "latest": "4.0.0",
+   "line": "4.0",
+   "python_classifiers": [],
+   "released": "2020-04-26",
+   "requires_dist": [
+    "Flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/4.0.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.1",
+   "django_classifiers": [],
+   "first": "4.1.0",
+   "latest": "4.1.0",
+   "line": "4.1",
+   "python_classifiers": [],
+   "released": "2020-06-04",
+   "requires_dist": [
+    "Flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/4.1.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.2",
+   "django_classifiers": [],
+   "first": "4.2.0",
+   "latest": "4.2.0",
+   "line": "4.2",
+   "python_classifiers": [],
+   "released": "2020-11-16",
+   "requires_dist": [
+    "Flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/4.2.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.3",
+   "django_classifiers": [],
+   "first": "4.3.0",
+   "latest": "4.3.0",
+   "line": "4.3",
+   "python_classifiers": [],
+   "released": "2021-05-01",
+   "requires_dist": [
+    "Flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/4.3.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.4",
+   "django_classifiers": [],
+   "first": "4.4.0",
+   "latest": "4.4.0",
+   "line": "4.4",
+   "python_classifiers": [],
+   "released": "2021-05-13",
+   "requires_dist": [
+    "Flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/4.4.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.5",
+   "django_classifiers": [],
+   "first": "4.5.0",
+   "latest": "4.5.0",
+   "line": "4.5",
+   "python_classifiers": [],
+   "released": "2021-10-25",
+   "requires_dist": [
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/4.5.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.6",
+   "django_classifiers": [],
+   "first": "4.6.0",
+   "latest": "4.6.0",
+   "line": "4.6",
+   "python_classifiers": [],
+   "released": "2022-04-20",
+   "requires_dist": [
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/4.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.7",
+   "django_classifiers": [],
+   "first": "4.7.0",
+   "latest": "4.7.0",
+   "line": "4.7",
+   "python_classifiers": [],
+   "released": "2022-05-29",
+   "requires_dist": [
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/4.7.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.8",
+   "django_classifiers": [],
+   "first": "4.8.0",
+   "latest": "4.8.1",
+   "line": "4.8",
+   "python_classifiers": [],
+   "released": "2023-04-27",
+   "requires_dist": [
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-httpauth/4.8.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/flask-httpauth/",
+ "retrieved": "2026-12-02T03:41:48+00:00",
+ "source": "https://pypi.org/pypi/flask-httpauth/json"
+}

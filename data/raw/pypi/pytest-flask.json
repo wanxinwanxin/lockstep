@@ -1,0 +1,254 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.10",
+   "django_classifiers": [],
+   "first": "0.10.0",
+   "latest": "0.10.0",
+   "line": "0.10",
+   "python_classifiers": [
+    "3.3"
+   ],
+   "released": "2015-09-16",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/pytest-flask/0.10.0/",
+   "wheel_tags": [
+    "2.7"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.11",
+   "django_classifiers": [],
+   "first": "0.11.0",
+   "latest": "0.11.0",
+   "line": "0.11",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-08-27",
+   "requires_dist": [
+    "Flask",
+    "Werkzeug (>=0.7)",
+    "pytest"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/pytest-flask/0.11.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.12",
+   "django_classifiers": [],
+   "first": "0.12.0",
+   "latest": "0.12.0",
+   "line": "0.12",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-09-08",
+   "requires_dist": [
+    "pytest (>=3.6)",
+    "Flask",
+    "Werkzeug (>=0.7)",
+    "pytest"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/pytest-flask/0.12.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.13",
+   "django_classifiers": [],
+   "first": "0.13.0",
+   "latest": "0.13.0",
+   "line": "0.13",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-10-01",
+   "requires_dist": [
+    "pytest (>=3.6)",
+    "Flask",
+    "Werkzeug (>=0.7)",
+    "pytest"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/pytest-flask/0.13.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.14",
+   "django_classifiers": [],
+   "first": "0.14.0",
+   "latest": "0.14.0",
+   "line": "0.14",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-10-22",
+   "requires_dist": [
+    "pytest (>=3.6)",
+    "Flask",
+    "Werkzeug (>=0.7)",
+    "pytest"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/pytest-flask/0.14.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.15",
+   "django_classifiers": [],
+   "first": "0.15.0",
+   "latest": "0.15.1",
+   "line": "0.15",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-05-13",
+   "requires_dist": [
+    "pytest (>=3.6)",
+    "Flask",
+    "Werkzeug (>=0.7)",
+    "pytest"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/pytest-flask/0.15.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.0.0",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-03-03",
+   "requires_dist": [
+    "pytest (>=5.2)",
+    "Flask",
+    "Werkzeug (>=0.7)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/pytest-flask/1.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [],
+   "first": "1.1.0",
+   "latest": "1.1.0",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-11-09",
+   "requires_dist": [
+    "pytest (>=5.2)",
+    "Flask",
+    "Werkzeug (>=0.7)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/pytest-flask/1.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.2",
+   "django_classifiers": [],
+   "first": "1.2.0",
+   "latest": "1.2.0",
+   "line": "1.2",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2021-02-27",
+   "requires_dist": [
+    "pytest (>=5.2)",
+    "Flask",
+    "Werkzeug (>=0.7)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/pytest-flask/1.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3",
+   "django_classifiers": [],
+   "first": "1.3.0",
+   "latest": "1.3.0",
+   "line": "1.3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2023-10-23",
+   "requires_dist": [
+    "pytest >=5.2",
+    "Flask",
+    "Werkzeug"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/pytest-flask/1.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/pytest-flask/",
+ "retrieved": "2026-12-02T03:41:36+00:00",
+ "source": "https://pypi.org/pypi/pytest-flask/json"
+}

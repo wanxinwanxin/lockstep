@@ -1,0 +1,115 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "2021",
+   "django_classifiers": [],
+   "first": "2021.9.25",
+   "latest": "2021.12.13",
+   "line": "2021",
+   "python_classifiers": [],
+   "released": "2021-09-24",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/drf-spectacular-sidecar/2021.12.13/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2022",
+   "django_classifiers": [],
+   "first": "2022.1.24",
+   "latest": "2022.12.1",
+   "line": "2022",
+   "python_classifiers": [],
+   "released": "2022-01-24",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/drf-spectacular-sidecar/2022.12.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2023",
+   "django_classifiers": [],
+   "first": "2023.3.1",
+   "latest": "2023.12.1",
+   "line": "2023",
+   "python_classifiers": [],
+   "released": "2023-03-01",
+   "requires_dist": [
+    "Django >=2.2"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/drf-spectacular-sidecar/2023.12.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2024",
+   "django_classifiers": [],
+   "first": "2024.1.1",
+   "latest": "2024.12.1",
+   "line": "2024",
+   "python_classifiers": [],
+   "released": "2024-01-01",
+   "requires_dist": [
+    "Django>=2.2"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/drf-spectacular-sidecar/2024.12.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2025",
+   "django_classifiers": [],
+   "first": "2025.2.1",
+   "latest": "2025.12.1",
+   "line": "2025",
+   "python_classifiers": [],
+   "released": "2025-02-01",
+   "requires_dist": [
+    "Django>=2.2"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/drf-spectacular-sidecar/2025.12.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2026",
+   "django_classifiers": [],
+   "first": "2026.1.1",
+   "latest": "2026.10.1",
+   "line": "2026",
+   "python_classifiers": [],
+   "released": "2026-01-01",
+   "requires_dist": [
+    "Django>=2.2"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/drf-spectacular-sidecar/2026.10.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/drf-spectacular-sidecar/",
+ "retrieved": "2026-12-02T03:47:48+00:00",
+ "source": "https://pypi.org/pypi/drf-spectacular-sidecar/json"
+}

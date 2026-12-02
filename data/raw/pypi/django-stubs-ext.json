@@ -1,0 +1,474 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.1",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "0.1.0",
+   "latest": "0.1.0",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-11-14",
+   "requires_dist": [
+    "django"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-stubs-ext/0.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.2",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2"
+   ],
+   "first": "0.2.0",
+   "latest": "0.2.0",
+   "line": "0.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-04-14",
+   "requires_dist": [
+    "django"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-stubs-ext/0.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.3",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2"
+   ],
+   "first": "0.3.0",
+   "latest": "0.3.1",
+   "line": "0.3",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-09-04",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-stubs-ext/0.3.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.4",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2"
+   ],
+   "first": "0.4.0",
+   "latest": "0.4.0",
+   "line": "0.4",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2022-03-28",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-stubs-ext/0.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.5",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.0"
+   ],
+   "first": "0.5.0",
+   "latest": "0.5.0",
+   "line": "0.5",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2022-06-17",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-stubs-ext/0.5.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.0"
+   ],
+   "first": "0.7.0",
+   "latest": "0.7.0",
+   "line": "0.7",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-11-03",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-stubs-ext/0.7.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.8",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "0.8.0",
+   "latest": "0.8.0",
+   "line": "0.8",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-03-16",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-stubs-ext/0.8.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.2.0",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "4.2.0",
+   "latest": "4.2.0",
+   "line": "4.2",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-04-27",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-stubs-ext/4.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.2.1",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.1",
+    "4.2"
+   ],
+   "first": "4.2.1",
+   "latest": "4.2.1",
+   "line": "4.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-06-02",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-stubs-ext/4.2.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.2.7",
+   "django_classifiers": [
+    "3.2",
+    "4.1",
+    "4.2"
+   ],
+   "first": "4.2.2",
+   "latest": "4.2.7",
+   "line": "4.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-06-27",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-stubs-ext/4.2.7/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.0.0",
+   "django_classifiers": [
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "first": "5.0.0",
+   "latest": "5.0.0",
+   "line": "5.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-04-30",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-stubs-ext/5.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.0.4",
+   "django_classifiers": [
+    "4.2",
+    "5.0"
+   ],
+   "first": "5.0.2",
+   "latest": "5.0.4",
+   "line": "5.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-05-27",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-stubs-ext/5.0.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.1",
+   "django_classifiers": [
+    "4.2",
+    "5.0"
+   ],
+   "first": "5.1.0",
+   "latest": "5.1.3",
+   "line": "5.1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-09-23",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-stubs-ext/5.1.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.2",
+   "django_classifiers": [
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "5.2.0",
+   "latest": "5.2.9",
+   "line": "5.2",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-04-26",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-stubs-ext/5.2.9/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.0",
+   "django_classifiers": [
+    "5.0",
+    "5.1",
+    "5.2",
+    "6.0"
+   ],
+   "first": "6.0.0",
+   "latest": "6.0.9",
+   "line": "6.0",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-03-17",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-stubs-ext/6.0.9/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.1",
+   "django_classifiers": [
+    "5.2",
+    "6.0",
+    "6.1"
+   ],
+   "first": "6.1.0",
+   "latest": "6.1.2",
+   "line": "6.1",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-08-12",
+   "requires_dist": [
+    "django",
+    "typing-extensions"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/django-stubs-ext/6.1.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-stubs-ext/",
+ "retrieved": "2026-12-02T03:33:39+00:00",
+ "source": "https://pypi.org/pypi/django-stubs-ext/json"
+}

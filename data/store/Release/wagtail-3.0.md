@@ -15,8 +15,6 @@ needs:
   - beautifulsoup4<4.10,>=4.8
   - django-modelcluster<7.0,>=6.0
   - django-permissionedforms<1.0,>=0.1
-  - django-taggit<3.0,>=2.0
-  - django-treebeard<5.0,>=4.5.1
   - draftjs-exporter<3.0,>=2.1.5
   - html5lib<2,>=0.999
   - l18n>=2018.5
@@ -48,6 +46,24 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/3.0.3/
     target: "[[Release/django-filter-21.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/3.0.3/
+    target: "[[Release/django-taggit-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/3.0.3/
+    target: "[[Release/django-taggit-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/3.0.3/
+    target: "[[Release/django-treebeard-4.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/3.0.3/
+    target: "[[Release/django-treebeard-4.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/3.0.3/
+    target: "[[Release/django-treebeard-4.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/3.0.3/
+    target: "[[Release/django-treebeard-4.8]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/3.0.3/
     target: "[[Release/djangorestframework-3.11]]"
@@ -199,6 +215,14 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/3.0.3/
     spec: django-filter 2.2–21.1 (<22,>=2.2)
     target: "[[Product/django-filter]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/3.0.3/
+    spec: django-taggit 2.0–2.1 (<3.0,>=2.0)
+    target: "[[Product/django-taggit]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/3.0.3/
+    spec: django-treebeard 4.5–4.8 (<5.0,>=4.5.1)
+    target: "[[Product/django-treebeard]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/3.0.3/
     spec: Django REST framework 3.11–3.18 (<4.0,>=3.11.1)

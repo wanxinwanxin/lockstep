@@ -1,0 +1,155 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.0",
+   "django_classifiers": [],
+   "first": "0.0.1",
+   "latest": "0.0.5",
+   "line": "0.0",
+   "python_classifiers": [],
+   "released": "2021-03-27",
+   "requires_dist": [
+    "wsproto"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/flask-sock/0.0.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.1",
+   "django_classifiers": [],
+   "first": "0.1.0",
+   "latest": "0.1.0",
+   "line": "0.1",
+   "python_classifiers": [],
+   "released": "2021-04-02",
+   "requires_dist": [
+    "wsproto"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/flask-sock/0.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.2",
+   "django_classifiers": [],
+   "first": "0.2.0",
+   "latest": "0.2.0",
+   "line": "0.2",
+   "python_classifiers": [],
+   "released": "2021-04-14",
+   "requires_dist": [
+    "wsproto"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/flask-sock/0.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.3",
+   "django_classifiers": [],
+   "first": "0.3.0",
+   "latest": "0.3.0",
+   "line": "0.3",
+   "python_classifiers": [],
+   "released": "2021-05-10",
+   "requires_dist": [
+    "simple-websocket"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/flask-sock/0.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.4",
+   "django_classifiers": [],
+   "first": "0.4.0",
+   "latest": "0.4.0",
+   "line": "0.4",
+   "python_classifiers": [],
+   "released": "2021-06-06",
+   "requires_dist": [
+    "flask (>=2)",
+    "simple-websocket"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/flask-sock/0.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.5",
+   "django_classifiers": [],
+   "first": "0.5.0",
+   "latest": "0.5.2",
+   "line": "0.5",
+   "python_classifiers": [],
+   "released": "2022-02-17",
+   "requires_dist": [
+    "flask (>=2)",
+    "simple-websocket (>=0.5.1)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/flask-sock/0.5.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.6",
+   "django_classifiers": [],
+   "first": "0.6.0",
+   "latest": "0.6.0",
+   "line": "0.6",
+   "python_classifiers": [],
+   "released": "2022-12-24",
+   "requires_dist": [
+    "flask (>=2)",
+    "simple-websocket (>=0.5.1)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/flask-sock/0.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [],
+   "first": "0.7.0",
+   "latest": "0.7.0",
+   "line": "0.7",
+   "python_classifiers": [],
+   "released": "2023-10-02",
+   "requires_dist": [
+    "flask >=2",
+    "simple-websocket >=0.5.1"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/flask-sock/0.7.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/flask-sock/",
+ "retrieved": "2026-12-02T03:40:01+00:00",
+ "source": "https://pypi.org/pypi/flask-sock/json"
+}

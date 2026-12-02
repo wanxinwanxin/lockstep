@@ -1,0 +1,39 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.3",
+   "django_classifiers": [
+    "2.2",
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2",
+    "6.0"
+   ],
+   "first": "0.3.0",
+   "latest": "0.3.14",
+   "line": "0.3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2016-12-05",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-loginas/0.3.14/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-loginas/",
+ "retrieved": "2026-12-02T03:38:57+00:00",
+ "source": "https://pypi.org/pypi/django-loginas/json"
+}

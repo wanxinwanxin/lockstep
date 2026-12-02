@@ -1,0 +1,77 @@
+---
+type: Release
+cycle: "1.25"
+latest: "1.25"
+lts: false
+name: flask-compress-1.25
+needs:
+  - backports-zstd; python_version < "3.14"
+  - brotli; platform_python_implementation != "PyPy"
+  - brotlicffi; platform_python_implementation == "PyPy"
+product: flask-compress
+registry_source: https://pypi.org/project/flask-compress/1.25/
+released:
+  __type: date
+  value: 2026-09-15
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/flask-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/flask-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/flask-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/flask-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/flask-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/flask-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/flask-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/flask-3.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/python-3.14]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/python-3.15]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-compress/1.25/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/flask-compress-1.26]]"
+RELEASE_OF:
+  - "[[Product/flask-compress]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.25/
+    spec: Flask 1.0–3.1 (any)
+    target: "[[Product/flask]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-compress/1.25/
+    spec: Python 3.9–3.15
+    target: "[[Product/python]]"
+---
+
+Flask-Compress 1.25, latest patch 1.25, released 2026-09-15.

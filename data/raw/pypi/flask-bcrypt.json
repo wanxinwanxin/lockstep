@@ -1,0 +1,44 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [],
+   "first": "0.7.0",
+   "latest": "0.7.1",
+   "line": "0.7",
+   "python_classifiers": [],
+   "released": "2015-10-05",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-bcrypt/0.7.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.0.1",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2022-04-01",
+   "requires_dist": [
+    "Flask",
+    "bcrypt (>=3.1.1)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-bcrypt/1.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/flask-bcrypt/",
+ "retrieved": "2026-12-02T03:42:20+00:00",
+ "source": "https://pypi.org/pypi/flask-bcrypt/json"
+}

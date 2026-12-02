@@ -1,0 +1,84 @@
+---
+type: Release
+cycle: 0.95.3
+latest: 0.95.3
+lts: false
+name: drf-nested-routers-0.95.3
+product: drf-nested-routers
+registry_source: https://pypi.org/project/drf-nested-routers/0.95.3/
+released:
+  __type: date
+  value: 2026-07-31
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/django-4.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/django-5.0]]"
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/django-5.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/django-5.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/djangorestframework-3.15.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/djangorestframework-3.15.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/djangorestframework-3.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/djangorestframework-3.17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/djangorestframework-3.18]]"
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/python-3.13]]"
+NEXT:
+  - "[[Release/drf-nested-routers-0.96]]"
+RELEASE_OF:
+  - "[[Product/drf-nested-routers]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    spec: Django 4.2, 5.0, 5.1, 5.2
+    target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    spec: Django REST framework 3.15.1–3.18 (>=3.15.0)
+    target: "[[Product/djangorestframework]]"
+  - evidence: classifier
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    spec: Python 3.10–3.13
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 4.2, 5.0, 5.1, 5.2
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 4.2, 5.0, 5.1, 5.2
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.10, 3.11, 3.12, 3.13
+    source: https://pypi.org/project/drf-nested-routers/0.95.3/
+    target: "[[Release/python-3.15]]"
+---
+
+drf-nested-routers 0.95.3, latest patch 0.95.3, released 2026-07-31.

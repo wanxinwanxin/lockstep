@@ -1,0 +1,52 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.10",
+   "django_classifiers": [
+    "1.8",
+    "1.9"
+   ],
+   "first": "0.10.0",
+   "latest": "0.10.0",
+   "line": "0.10",
+   "python_classifiers": [
+    "3.4",
+    "3.5"
+   ],
+   "released": "2016-10-15",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-htmlmin/0.10.0/",
+   "wheel_tags": [
+    "2.7"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.11",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "0.11.0",
+   "latest": "0.11.0",
+   "line": "0.11",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-03-18",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-htmlmin/0.11.0/",
+   "wheel_tags": []
+  }
+ ],
+ "page": "https://pypi.org/project/django-htmlmin/",
+ "retrieved": "2026-12-02T03:41:55+00:00",
+ "source": "https://pypi.org/pypi/django-htmlmin/json"
+}

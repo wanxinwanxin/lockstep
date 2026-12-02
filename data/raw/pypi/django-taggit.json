@@ -1,0 +1,517 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.22.1",
+   "django_classifiers": [
+    "1.8",
+    "1.9",
+    "1.10",
+    "1.11"
+   ],
+   "first": "0.22.0",
+   "latest": "0.22.1",
+   "line": "0.22",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-01-30",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-taggit/0.22.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.22.2",
+   "django_classifiers": [
+    "1.8",
+    "1.9",
+    "1.10",
+    "1.11",
+    "2.0"
+   ],
+   "first": "0.22.2",
+   "latest": "0.22.2",
+   "line": "0.22",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-12-27",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-taggit/0.22.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.23",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "0.23.0",
+   "latest": "0.23.0",
+   "line": "0.23",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-08-08",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/django-taggit/0.23.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.24",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "0.24.0",
+   "latest": "0.24.0",
+   "line": "0.24",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-02-20",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/django-taggit/0.24.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "1.0.0",
+   "latest": "1.0.0",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-03-17",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/django-taggit/1.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "1.1.0",
+   "latest": "1.1.0",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-03-22",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/django-taggit/1.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.2",
+   "django_classifiers": [
+    "1.11",
+    "2.2",
+    "3.0"
+   ],
+   "first": "1.2.0",
+   "latest": "1.2.0",
+   "line": "1.2",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-12-04",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/django-taggit/1.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3",
+   "django_classifiers": [
+    "1.11",
+    "2.2",
+    "3.0"
+   ],
+   "first": "1.3.0",
+   "latest": "1.3.0",
+   "line": "1.3",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-05-22",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/django-taggit/1.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4",
+   "django_classifiers": [
+    "2.2",
+    "3.1",
+    "3.2"
+   ],
+   "first": "1.4.0",
+   "latest": "1.4.0",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-04-19",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-taggit/1.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.5",
+   "django_classifiers": [
+    "2.2",
+    "3.1",
+    "3.2"
+   ],
+   "first": "1.5.0",
+   "latest": "1.5.1",
+   "line": "1.5",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-06-30",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-taggit/1.5.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [
+    "2.2",
+    "3.1",
+    "3.2"
+   ],
+   "first": "2.0.0",
+   "latest": "2.0.0",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-11-16",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-taggit/2.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [
+    "2.2",
+    "3.2",
+    "4.0"
+   ],
+   "first": "2.1.0",
+   "latest": "2.1.0",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-01-24",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-taggit/2.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.0",
+   "django_classifiers": [
+    "3.2",
+    "4.0"
+   ],
+   "first": "3.0.0",
+   "latest": "3.0.0",
+   "line": "3.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-05-02",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-taggit/3.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.1",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "3.1.0",
+   "latest": "3.1.0",
+   "line": "3.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-11-18",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-taggit/3.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.0",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "4.0.0",
+   "latest": "4.0.0",
+   "line": "4.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-05-04",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-taggit/4.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.0",
+   "django_classifiers": [
+    "4.1",
+    "4.2"
+   ],
+   "first": "5.0.1",
+   "latest": "5.0.1",
+   "line": "5.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-10-29",
+   "requires_dist": [
+    "Django >=4.1"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-taggit/5.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.0",
+   "django_classifiers": [
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "first": "6.0.0",
+   "latest": "6.0.0",
+   "line": "6.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-07-29",
+   "requires_dist": [
+    "Django>=4.1"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-taggit/6.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.1",
+   "django_classifiers": [
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "first": "6.1.0",
+   "latest": "6.1.0",
+   "line": "6.1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-09-29",
+   "requires_dist": [
+    "Django>=4.1"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-taggit/6.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7.0",
+   "django_classifiers": [
+    "5.2",
+    "6.0",
+    "6.1"
+   ],
+   "first": "7.0.0",
+   "latest": "7.0.0",
+   "line": "7.0",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-11-02",
+   "requires_dist": [
+    "Django>=5.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-taggit/7.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-taggit/",
+ "retrieved": "2026-12-02T03:39:51+00:00",
+ "source": "https://pypi.org/pypi/django-taggit/json"
+}

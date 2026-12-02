@@ -1,0 +1,82 @@
+---
+type: Release
+cycle: "1.2"
+latest: 1.2.4
+lts: false
+name: django-otp-1.2
+product: django-otp
+registry_source: https://pypi.org/project/django-otp/1.2.4/
+released:
+  __type: date
+  value: 2023-05-11
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/django-3.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/django-4.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/django-4.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/django-4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/django-5.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/django-5.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/django-5.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/django-6.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/django-6.1]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/python-3.10]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/python-3.11]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/python-3.12]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/python-3.13]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/python-3.14]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/python-3.15]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/python-3.7]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/python-3.8]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/django-otp-1.3]]"
+RELEASE_OF:
+  - "[[Product/django-otp]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-otp/1.2.4/
+    spec: Django 3.2–6.1 (>=3.2)
+    target: "[[Product/django]]"
+  - evidence: requires_python
+    source: https://pypi.org/project/django-otp/1.2.4/
+    spec: Python 3.7–3.15
+    target: "[[Product/python]]"
+---
+
+django-otp 1.2, latest patch 1.2.4, released 2023-05-11.

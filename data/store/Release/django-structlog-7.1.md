@@ -1,0 +1,96 @@
+---
+type: Release
+cycle: "7.1"
+latest: 7.1.0
+lts: false
+name: django-structlog-7.1
+needs:
+  - asgiref>=3.6.0
+  - structlog>=21.4.0
+product: django-structlog
+registry_source: https://pypi.org/project/django-structlog/7.1.0/
+released:
+  __type: date
+  value: 2023-12-21
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-3.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-4.1]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-4.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-5.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-ipware-6.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-ipware-7.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-ipware-8.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-ipware-9.0]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/django-structlog-8.0]]"
+RELEASE_OF:
+  - "[[Product/django-structlog]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    spec: Django 3.2, 4.1, 4.2, 5.0
+    target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    spec: django-ipware 6.0–9.0 (>=6.0.2)
+    target: "[[Product/django-ipware]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    spec: Python 3.8–3.12
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 3.2, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 3.2, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 3.2, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 3.2, 4.1, 4.2, 5.0
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
+    source: https://pypi.org/project/django-structlog/7.1.0/
+    target: "[[Release/python-3.15]]"
+---
+
+django-structlog 7.1, latest patch 7.1.0, released 2023-12-21.

@@ -1,0 +1,23 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.0.3",
+   "line": "1.0",
+   "python_classifiers": [],
+   "released": "2017-04-14",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-list-filter-dropdown/1.0.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-admin-list-filter-dropdown/",
+ "retrieved": "2026-12-02T03:40:23+00:00",
+ "source": "https://pypi.org/pypi/django-admin-list-filter-dropdown/json"
+}

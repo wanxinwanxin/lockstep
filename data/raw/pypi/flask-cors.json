@@ -1,0 +1,130 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "3.0",
+   "django_classifiers": [],
+   "first": "3.0.0",
+   "latest": "3.0.10",
+   "line": "3.0",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2016-08-20",
+   "requires_dist": [
+    "Flask (>=0.9)",
+    "Six"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-cors/3.0.10/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.0",
+   "django_classifiers": [],
+   "first": "4.0.0",
+   "latest": "4.0.2",
+   "line": "4.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-06-26",
+   "requires_dist": [
+    "Flask>=0.9"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-cors/4.0.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.0.0",
+   "django_classifiers": [],
+   "first": "5.0.0",
+   "latest": "5.0.0",
+   "line": "5.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-08-31",
+   "requires_dist": [
+    "Flask>=0.9"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-cors/5.0.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5.0.1",
+   "django_classifiers": [],
+   "first": "5.0.1",
+   "latest": "5.0.1",
+   "line": "5.0",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-02-24",
+   "requires_dist": [
+    "flask>=0.9",
+    "Werkzeug>=0.7"
+   ],
+   "requires_python": "<4.0,>=3.9",
+   "source": "https://pypi.org/project/flask-cors/5.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.0",
+   "django_classifiers": [],
+   "first": "6.0.0",
+   "latest": "6.0.5",
+   "line": "6.0",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-05-17",
+   "requires_dist": [
+    "flask>=0.9",
+    "Werkzeug>=0.7",
+    "typing_extensions>=4.6.0; python_version < \"3.11\""
+   ],
+   "requires_python": "<4.0,>=3.9",
+   "source": "https://pypi.org/project/flask-cors/6.0.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/flask-cors/",
+ "retrieved": "2026-12-02T03:33:27+00:00",
+ "source": "https://pypi.org/pypi/flask-cors/json"
+}

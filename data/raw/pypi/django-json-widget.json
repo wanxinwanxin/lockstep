@@ -1,0 +1,228 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.1",
+   "django_classifiers": [
+    "1.11"
+   ],
+   "first": "0.1.0",
+   "latest": "0.1.1",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-05-16",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-json-widget/0.1.1/",
+   "wheel_tags": [
+    "2.7"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.2",
+   "django_classifiers": [
+    "1.11"
+   ],
+   "first": "0.2.0",
+   "latest": "0.2.0",
+   "line": "0.2",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-10-29",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-json-widget/0.2.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.3",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "0.3.0",
+   "latest": "0.3.0",
+   "line": "0.3",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-01-15",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-json-widget/0.3.0/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "1.0.0",
+   "latest": "1.0.1",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-01-16",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-json-widget/1.0.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "1.1.0",
+   "latest": "1.1.1",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2021-02-05",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-json-widget/1.1.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0.3",
+   "django_classifiers": [
+    "3.2",
+    "4.2",
+    "5.0"
+   ],
+   "first": "2.0.0",
+   "latest": "2.0.3",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-03-25",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-json-widget/2.0.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0.4",
+   "django_classifiers": [
+    "3.2",
+    "4.2",
+    "5.0",
+    "5.2"
+   ],
+   "first": "2.0.4",
+   "latest": "2.0.4",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-10-11",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-json-widget/2.0.4/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [
+    "3.2",
+    "4.2",
+    "5.0",
+    "5.2"
+   ],
+   "first": "2.1.0",
+   "latest": "2.1.1",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-10-24",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-json-widget/2.1.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [
+    "5.0",
+    "5.2"
+   ],
+   "first": "2.2.0",
+   "latest": "2.2.0",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2026-11-13",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-json-widget/2.2.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-json-widget/",
+ "retrieved": "2026-12-02T03:41:02+00:00",
+ "source": "https://pypi.org/pypi/django-json-widget/json"
+}

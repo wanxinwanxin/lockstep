@@ -1,0 +1,509 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.1",
+   "django_classifiers": [],
+   "first": "0.1.0",
+   "latest": "0.1.2",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-12-04",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.1.2/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.2",
+   "django_classifiers": [],
+   "first": "0.2.0",
+   "latest": "0.2.3",
+   "line": "0.2",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-02-27",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.2.3/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.3",
+   "django_classifiers": [],
+   "first": "0.3.0",
+   "latest": "0.3.4",
+   "line": "0.3",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-09-20",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.3.4/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.4",
+   "django_classifiers": [],
+   "first": "0.4.0",
+   "latest": "0.4.1",
+   "line": "0.4",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-11-13",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.4.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.5",
+   "django_classifiers": [],
+   "first": "0.5.0",
+   "latest": "0.5.1",
+   "line": "0.5",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-12-17",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.5.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.6",
+   "django_classifiers": [],
+   "first": "0.6.0",
+   "latest": "0.6.0",
+   "line": "0.6",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-03-06",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.6.0/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [],
+   "first": "0.7.0",
+   "latest": "0.7.4",
+   "line": "0.7",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-03-21",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.7.4/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.8",
+   "django_classifiers": [],
+   "first": "0.8.0",
+   "latest": "0.8.2",
+   "line": "0.8",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-05-20",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.8.2/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.9",
+   "django_classifiers": [],
+   "first": "0.9.0",
+   "latest": "0.9.3",
+   "line": "0.9",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-06-24",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.9.3/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.10",
+   "django_classifiers": [],
+   "first": "0.10.0",
+   "latest": "0.10.0",
+   "line": "0.10",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-09-26",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.10.0/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.11",
+   "django_classifiers": [],
+   "first": "0.11.0",
+   "latest": "0.11.0",
+   "line": "0.11",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-10-03",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.11.0/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.12",
+   "django_classifiers": [],
+   "first": "0.12.0",
+   "latest": "0.12.2",
+   "line": "0.12",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-12-04",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.12.2/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.13",
+   "django_classifiers": [],
+   "first": "0.13.0",
+   "latest": "0.13.0",
+   "line": "0.13",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-03-07",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.13.0/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.14",
+   "django_classifiers": [],
+   "first": "0.14.0",
+   "latest": "0.14.1",
+   "line": "0.14",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-06-11",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.14.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.15",
+   "django_classifiers": [],
+   "first": "0.15.0",
+   "latest": "0.15.4",
+   "line": "0.15",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-07-10",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.15.4/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.16",
+   "django_classifiers": [],
+   "first": "0.16.0",
+   "latest": "0.16.5",
+   "line": "0.16",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-08-26",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.16.5/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.17",
+   "django_classifiers": [],
+   "first": "0.17.0",
+   "latest": "0.17.0",
+   "line": "0.17",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-09-03",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.17.0/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.18.2",
+   "django_classifiers": [],
+   "first": "0.18.0",
+   "latest": "0.18.2",
+   "line": "0.18",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-09-20",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.18.2/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.18.7",
+   "django_classifiers": [],
+   "first": "0.18.3",
+   "latest": "0.18.7",
+   "line": "0.18",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-10-01",
+   "requires_dist": [
+    "prometheus-client",
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.18.7/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.19",
+   "django_classifiers": [],
+   "first": "0.19.0",
+   "latest": "0.19.0",
+   "line": "0.19",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2022-03-08",
+   "requires_dist": [
+    "prometheus-client",
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.19.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.20",
+   "django_classifiers": [],
+   "first": "0.20.0",
+   "latest": "0.20.3",
+   "line": "0.20",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-04-05",
+   "requires_dist": [
+    "prometheus-client",
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.20.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.21",
+   "django_classifiers": [],
+   "first": "0.21.0",
+   "latest": "0.21.0",
+   "line": "0.21",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-11-10",
+   "requires_dist": [
+    "prometheus-client",
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.21.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.22",
+   "django_classifiers": [],
+   "first": "0.22.0",
+   "latest": "0.22.4",
+   "line": "0.22",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-02-18",
+   "requires_dist": [
+    "prometheus-client",
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.22.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.23",
+   "django_classifiers": [],
+   "first": "0.23.0",
+   "latest": "0.23.2",
+   "line": "0.23",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-10-27",
+   "requires_dist": [
+    "prometheus_client",
+    "flask"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/prometheus-flask-exporter/0.23.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/prometheus-flask-exporter/",
+ "retrieved": "2026-12-02T03:39:19+00:00",
+ "source": "https://pypi.org/pypi/prometheus-flask-exporter/json"
+}

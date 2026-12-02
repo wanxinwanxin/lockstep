@@ -1,0 +1,197 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.4.1",
+   "django_classifiers": [],
+   "first": "1.4",
+   "latest": "1.4.1",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "released": "2015-06-26",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-widget-tweaks/1.4.1/",
+   "wheel_tags": [
+    "2.7"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4.3",
+   "django_classifiers": [],
+   "first": "1.4.2",
+   "latest": "1.4.3",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-03-31",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-widget-tweaks/1.4.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4.5",
+   "django_classifiers": [],
+   "first": "1.4.5",
+   "latest": "1.4.5",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-06-08",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-widget-tweaks/1.4.5/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4.9",
+   "django_classifiers": [],
+   "first": "1.4.6",
+   "latest": "1.4.9",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-03-11",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-widget-tweaks/1.4.9/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4.12",
+   "django_classifiers": [
+    "2.2",
+    "3.2",
+    "4.0"
+   ],
+   "first": "1.4.11",
+   "latest": "1.4.12",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-01-10",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-widget-tweaks/1.4.12/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.5.0",
+   "django_classifiers": [
+    "3.2",
+    "4.1",
+    "4.2"
+   ],
+   "first": "1.5.0",
+   "latest": "1.5.0",
+   "line": "1.5",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-08-25",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-widget-tweaks/1.5.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.5.1",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "1.5.1",
+   "latest": "1.5.1",
+   "line": "1.5",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2026-01-02",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-widget-tweaks/1.5.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.6",
+   "django_classifiers": [
+    "5.2",
+    "6.0",
+    "6.1"
+   ],
+   "first": "1.6.0",
+   "latest": "1.6.0",
+   "line": "1.6",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-11-22",
+   "requires_dist": [
+    "django>=5.2"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/django-widget-tweaks/1.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-widget-tweaks/",
+ "retrieved": "2026-12-02T03:41:06+00:00",
+ "source": "https://pypi.org/pypi/django-widget-tweaks/json"
+}

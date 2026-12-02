@@ -11,8 +11,6 @@ name: wagtail-2.4
 needs:
   - beautifulsoup4<4.6.1,>=4.5.1
   - django-modelcluster<5.0,>=4.2
-  - django-taggit<0.24,>=0.23
-  - django-treebeard<5.0,>=4.2.0
   - draftjs-exporter<3.0,>=2.1.5
   - html5lib<2,>=0.999
   - unidecode<2.0,>=0.04.14
@@ -29,6 +27,30 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/wagtail/2.4/
     target: "[[Release/django-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    target: "[[Release/django-taggit-0.23]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    target: "[[Release/django-treebeard-4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    target: "[[Release/django-treebeard-4.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    target: "[[Release/django-treebeard-4.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    target: "[[Release/django-treebeard-4.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    target: "[[Release/django-treebeard-4.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    target: "[[Release/django-treebeard-4.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    target: "[[Release/django-treebeard-4.8]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/2.4/
     target: "[[Release/djangorestframework-3.10]]"
@@ -182,6 +204,14 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/2.4/
     spec: Django 2.0, 2.1
     target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    spec: django-taggit 0.23 (<0.24,>=0.23)
+    target: "[[Product/django-taggit]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.4/
+    spec: django-treebeard 4.2–4.8 (<5.0,>=4.2.0)
+    target: "[[Product/django-treebeard]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/2.4/
     spec: Django REST framework 3.8–3.18 (<4.0,>=3.7.4)

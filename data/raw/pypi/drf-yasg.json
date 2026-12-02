@@ -1,0 +1,762 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "1.1.0",
+   "latest": "1.1.3",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-12-26",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/drf-yasg/1.1.3/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "1.2",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "1.2.1",
+   "latest": "1.2.2",
+   "line": "1.2",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-01-12",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "openapi-codec (>=1.3.2)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "future (>=0.16.0)",
+    "six (>=1.11.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (<2.0,>=1.11.7); python_version <= \"2.7\"",
+    "Django (>=1.11.7); python_version >= \"3.4\""
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.2.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "1.3.0",
+   "latest": "1.3.1",
+   "line": "1.3",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-01-23",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "openapi-codec (>=1.3.2)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "future (>=0.16.0)",
+    "six (>=1.11.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (<2.0,>=1.11.7); python_version <= \"2.7\"",
+    "Django (>=1.11.7); python_version >= \"3.4\""
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.3.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "1.4.0",
+   "latest": "1.4.7",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-02-04",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "openapi-codec (>=1.3.2)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "future (>=0.16.0)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (<2.0,>=1.11.7); python_version <= \"2.7\"",
+    "Django (>=1.11.7); python_version >= \"3.4\""
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.4.7/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.5",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "1.5.0",
+   "latest": "1.5.1",
+   "line": "1.5",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-03-12",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "openapi-codec (>=1.3.2)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "future (>=0.16.0)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (<2.0,>=1.11.7); python_version <= \"2.7\"",
+    "Django (>=1.11.7); python_version >= \"3.4\""
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.5.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.6",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "1.6.0",
+   "latest": "1.6.2",
+   "line": "1.6",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-03-24",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "openapi-codec (>=1.3.2)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "future (>=0.16.0)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (<2.0,>=1.11.7); python_version <= \"2.7\"",
+    "Django (>=1.11.7); python_version >= \"3.4\""
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.6.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.7",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "1.7.0",
+   "latest": "1.7.4",
+   "line": "1.7",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-04-26",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "openapi-codec (>=1.3.2)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "future (>=0.16.0)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.7.4/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.8",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "1.8.0",
+   "latest": "1.8.0",
+   "line": "1.8",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-05-30",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "openapi-codec (>=1.3.2)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "future (>=0.16.0)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.8.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.9",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "1.9.0",
+   "latest": "1.9.2",
+   "line": "1.9",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-06-16",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "openapi-codec (>=1.3.2)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "future (>=0.16.0)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.9.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.10",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "1.10.0",
+   "latest": "1.10.2",
+   "line": "1.10",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-08-07",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.10.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.11",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "1.11.0",
+   "latest": "1.11.1",
+   "line": "1.11",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-10-14",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.11.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.12",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "1.12.0",
+   "latest": "1.12.1",
+   "line": "1.12",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-12-23",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.12.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.13",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "1.13.0",
+   "latest": "1.13.0",
+   "line": "1.13",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-01-29",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.13.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.14",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "1.14.0",
+   "latest": "1.14.0",
+   "line": "1.14",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-03-03",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.14.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.15.0",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "1.15.0",
+   "latest": "1.15.0",
+   "line": "1.15",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-04-01",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/drf-yasg/1.15.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.15.1",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "1.15.1",
+   "latest": "1.15.1",
+   "line": "1.15",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-06-13",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.7.7)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*",
+   "source": "https://pypi.org/project/drf-yasg/1.15.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.16",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "1.16.0",
+   "latest": "1.16.1",
+   "line": "1.16",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-06-13",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "djangorestframework (>=3.8)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*",
+   "source": "https://pypi.org/project/drf-yasg/1.16.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.17",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "1.17.0",
+   "latest": "1.17.1",
+   "line": "1.17",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-10-02",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "ruamel.yaml (>=0.15.34)",
+    "inflection (>=0.3.1)",
+    "six (>=1.10.0)",
+    "uritemplate (>=3.0.0)",
+    "packaging",
+    "djangorestframework (>=3.8)",
+    "Django (>=1.11.7)"
+   ],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*",
+   "source": "https://pypi.org/project/drf-yasg/1.17.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.20",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "1.20.0",
+   "latest": "1.20.3",
+   "line": "1.20",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-10-25",
+   "requires_dist": [
+    "coreapi (>=2.3.3)",
+    "coreschema (>=0.0.4)",
+    "djangorestframework (>=3.10.3)",
+    "django (>=2.2.16)",
+    "ruamel.yaml (>=0.16.13)",
+    "inflection (>=0.3.1)",
+    "packaging (>=21.0)",
+    "pytz (>=2021.1)",
+    "uritemplate (>=3.0.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/drf-yasg/1.20.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.21.10",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "1.21.0",
+   "latest": "1.21.10",
+   "line": "1.21",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2022-07-14",
+   "requires_dist": [
+    "djangorestframework>=3.10.3",
+    "django>=2.2.16",
+    "pyyaml>=5.1",
+    "inflection>=0.3.1",
+    "packaging>=21.0",
+    "pytz>=2021.1",
+    "uritemplate>=3.0.0"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/drf-yasg/1.21.10/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.21.15",
+   "django_classifiers": [
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "1.21.11",
+   "latest": "1.21.15",
+   "line": "1.21",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-09-26",
+   "requires_dist": [
+    "django>=4.0",
+    "djangorestframework>=3.13",
+    "inflection>=0.3.1",
+    "packaging>=21.0",
+    "pytz>=2021.1",
+    "pyyaml>=5.1",
+    "uritemplate>=3.0.0"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/drf-yasg/1.21.15/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.21.18",
+   "django_classifiers": [
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "1.21.17",
+   "latest": "1.21.18",
+   "line": "1.21",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2026-10-04",
+   "requires_dist": [
+    "django>=4.0",
+    "djangorestframework>=3.13",
+    "inflection>=0.3.1",
+    "packaging>=21.0",
+    "pytz>=2021.1",
+    "pyyaml>=5.1",
+    "swagger-spec-validator>=2.1.0",
+    "uritemplate>=3.0.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/drf-yasg/1.21.18/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/drf-yasg/",
+ "retrieved": "2026-12-02T03:38:23+00:00",
+ "source": "https://pypi.org/pypi/drf-yasg/json"
+}

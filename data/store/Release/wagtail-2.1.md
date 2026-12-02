@@ -8,8 +8,6 @@ name: wagtail-2.1
 needs:
   - beautifulsoup4<4.6.1,>=4.5.1
   - django-modelcluster<5.0,>=4.0
-  - django-taggit<1.0,>=0.22.2
-  - django-treebeard<5.0,>=4.2.0
   - draftjs-exporter<3.0,>=2.0
   - html5lib<2,>=0.999
   - unidecode<2.0,>=0.04.14
@@ -26,6 +24,36 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/wagtail/2.1.3/
     target: "[[Release/django-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-taggit-0.22.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-taggit-0.23]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-taggit-0.24]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-treebeard-4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-treebeard-4.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-treebeard-4.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-treebeard-4.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-treebeard-4.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-treebeard-4.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    target: "[[Release/django-treebeard-4.8]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/2.1.3/
     target: "[[Release/djangorestframework-3.10]]"
@@ -176,6 +204,14 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/2.1.3/
     spec: Django 1.11, 2.0
     target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    spec: django-taggit 0.22.2–0.24 (<1.0,>=0.22.2)
+    target: "[[Product/django-taggit]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/2.1.3/
+    spec: django-treebeard 4.2–4.8 (<5.0,>=4.2.0)
+    target: "[[Product/django-treebeard]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/2.1.3/
     spec: Django REST framework 3.8–3.18 (<4.0,>=3.7.4)

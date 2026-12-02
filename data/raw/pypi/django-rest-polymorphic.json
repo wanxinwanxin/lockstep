@@ -1,0 +1,120 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.1.1",
+   "django_classifiers": [
+    "1.10",
+    "1.11"
+   ],
+   "first": "0.1.0",
+   "latest": "0.1.1",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-12-07",
+   "requires_dist": [
+    "django",
+    "djangorestframework",
+    "django-polymorphic"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-rest-polymorphic/0.1.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.1.8",
+   "django_classifiers": [
+    "1.11",
+    "2.0"
+   ],
+   "first": "0.1.2",
+   "latest": "0.1.8",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-01-30",
+   "requires_dist": [
+    "django",
+    "djangorestframework",
+    "django-polymorphic",
+    "six"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-rest-polymorphic/0.1.8/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.1.9",
+   "django_classifiers": [
+    "2.2",
+    "3.0"
+   ],
+   "first": "0.1.9",
+   "latest": "0.1.9",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-04-02",
+   "requires_dist": [
+    "django",
+    "djangorestframework",
+    "django-polymorphic",
+    "six"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-rest-polymorphic/0.1.9/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.1.10",
+   "django_classifiers": [
+    "2.2",
+    "3.0"
+   ],
+   "first": "0.1.10",
+   "latest": "0.1.10",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2022-07-17",
+   "requires_dist": [
+    "django",
+    "djangorestframework",
+    "django-polymorphic",
+    "six"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-rest-polymorphic/0.1.10/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-rest-polymorphic/",
+ "retrieved": "2026-12-02T03:41:46+00:00",
+ "source": "https://pypi.org/pypi/django-rest-polymorphic/json"
+}

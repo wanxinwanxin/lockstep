@@ -1,0 +1,86 @@
+---
+type: Release
+cycle: 1.4.12
+latest: 1.4.12
+lts: false
+name: django-widget-tweaks-1.4.12
+product: django-widget-tweaks
+registry_source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+released:
+  __type: date
+  value: 2022-01-10
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-2.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-3.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-4.0]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/python-3.9]]"
+NEXT:
+  - "[[Release/django-widget-tweaks-1.5.0]]"
+RELEASE_OF:
+  - "[[Product/django-widget-tweaks]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    spec: Django 2.2, 3.2, 4.0
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    spec: Python 3.7–3.10
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Django 2.2, 3.2, 4.0
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-4.1]]"
+  - declared: Django 2.2, 3.2, 4.0
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-4.2]]"
+  - declared: Django 2.2, 3.2, 4.0
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-5.0]]"
+  - declared: Django 2.2, 3.2, 4.0
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 2.2, 3.2, 4.0
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 2.2, 3.2, 4.0
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 2.2, 3.2, 4.0
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.7, 3.8, 3.9, 3.10
+    source: https://pypi.org/project/django-widget-tweaks/1.4.12/
+    target: "[[Release/python-3.15]]"
+---
+
+django-widget-tweaks 1.4.12, latest patch 1.4.12, released 2022-01-10.

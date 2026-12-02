@@ -1,0 +1,148 @@
+---
+type: Release
+cycle: "1.2"
+latest: 1.2.0
+lts: false
+name: pytest-flask-1.2
+product: pytest-flask
+registry_source: https://pypi.org/project/pytest-flask/1.2.0/
+released:
+  __type: date
+  value: 2021-02-27
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/flask-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/flask-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/flask-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/flask-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/flask-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/flask-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/flask-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/flask-3.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/pytest-5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/pytest-6.1.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/pytest-6.2.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/pytest-7.0.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/pytest-7.4.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/pytest-8.2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/pytest-8.3.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/pytest-8.4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/pytest-9]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.6]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-0.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-0.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-0.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/werkzeug-3.1]]"
+NEXT:
+  - "[[Release/pytest-flask-1.3]]"
+RELEASE_OF:
+  - "[[Product/pytest-flask]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    spec: Flask 1.0–3.1 (any)
+    target: "[[Product/flask]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    spec: pytest 5–9 (>=5.2)
+    target: "[[Product/pytest]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    spec: Python 3.6–3.8
+    target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    spec: Werkzeug 0.14–3.1 (>=0.7)
+    target: "[[Product/werkzeug]]"
+UNDECLARED:
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.15]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/pytest-flask/1.2.0/
+    target: "[[Release/python-3.9]]"
+---
+
+pytest-flask 1.2, latest patch 1.2.0, released 2021-02-27.

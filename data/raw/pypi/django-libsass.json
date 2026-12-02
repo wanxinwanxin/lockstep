@@ -1,0 +1,87 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [],
+   "first": "0.7",
+   "latest": "0.7",
+   "line": "0.7",
+   "python_classifiers": [],
+   "released": "2016-05-02",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-libsass/0.7/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.8",
+   "django_classifiers": [
+    "1.8",
+    "1.9",
+    "1.10",
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2",
+    "3.0"
+   ],
+   "first": "0.8",
+   "latest": "0.8",
+   "line": "0.8",
+   "python_classifiers": [],
+   "released": "2020-01-06",
+   "requires_dist": [
+    "django-compressor (>=1.3)",
+    "libsass (<1,>=0.7.0)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-libsass/0.8/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.9",
+   "django_classifiers": [
+    "1.8",
+    "1.9",
+    "1.10",
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2"
+   ],
+   "first": "0.9",
+   "latest": "0.9",
+   "line": "0.9",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-07-08",
+   "requires_dist": [
+    "django-compressor (>=1.3)",
+    "libsass (<1,>=0.7.0)",
+    "django-appconf (==1.0.3) ; python_version < \"3\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-libsass/0.9/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-libsass/",
+ "retrieved": "2026-12-02T03:42:10+00:00",
+ "source": "https://pypi.org/pypi/django-libsass/json"
+}

@@ -1,0 +1,80 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.0",
+   "django_classifiers": [
+    "1.10",
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2"
+   ],
+   "first": "0.0.1",
+   "latest": "0.0.4",
+   "line": "0.0",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-10-12",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-deprecate-fields/0.0.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.1",
+   "django_classifiers": [
+    "2.1",
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "0.1.0",
+   "latest": "0.1.2",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-09-18",
+   "requires_dist": [
+    "Django>=2.1"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-deprecate-fields/0.1.2/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.2",
+   "django_classifiers": [],
+   "first": "0.2.0",
+   "latest": "0.2.4",
+   "line": "0.2",
+   "python_classifiers": [],
+   "released": "2024-12-31",
+   "requires_dist": [
+    "Django>=2.1"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-deprecate-fields/0.2.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-deprecate-fields/",
+ "retrieved": "2026-12-02T03:41:50+00:00",
+ "source": "https://pypi.org/pypi/django-deprecate-fields/json"
+}

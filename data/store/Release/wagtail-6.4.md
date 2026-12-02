@@ -13,9 +13,7 @@ needs:
   - beautifulsoup4<5,>=4.8
   - django-modelcluster<7.0,>=6.2.1
   - django-permissionedforms<1.0,>=0.1
-  - django-taggit<7,>=5.0
   - django-tasks<0.7,>=0.6.1
-  - django-treebeard<5.0,>=4.5.1
   - draftjs-exporter<6.0,>=2.1.5
   - laces<0.2,>=0.1
   - openpyxl<4.0,>=3.0.10
@@ -66,6 +64,27 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/6.4.2/
     target: "[[Release/django-filter-26.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/6.4.2/
+    target: "[[Release/django-taggit-5.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/6.4.2/
+    target: "[[Release/django-taggit-6.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/6.4.2/
+    target: "[[Release/django-taggit-6.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/6.4.2/
+    target: "[[Release/django-treebeard-4.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/6.4.2/
+    target: "[[Release/django-treebeard-4.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/6.4.2/
+    target: "[[Release/django-treebeard-4.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/6.4.2/
+    target: "[[Release/django-treebeard-4.8]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/6.4.2/
     target: "[[Release/djangorestframework-3.15.1]]"
@@ -199,6 +218,14 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/6.4.2/
     spec: django-filter 23.3–26.2 (>=23.3)
     target: "[[Product/django-filter]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/6.4.2/
+    spec: django-taggit 5.0–6.1 (<7,>=5.0)
+    target: "[[Product/django-taggit]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/6.4.2/
+    spec: django-treebeard 4.5–4.8 (<5.0,>=4.5.1)
+    target: "[[Product/django-treebeard]]"
   - evidence: requires_dist
     source: https://pypi.org/project/wagtail/6.4.2/
     spec: Django REST framework 3.15.1–3.18 (<4.0,>=3.15.1)

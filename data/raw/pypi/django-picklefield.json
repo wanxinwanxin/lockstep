@@ -1,0 +1,294 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.0.0",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "released": "2017-06-29",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-picklefield/1.0.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [],
+   "first": "1.1.0",
+   "latest": "1.1.0",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-08-28",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-picklefield/1.1.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "2.0",
+   "latest": "2.0",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-11-25",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-picklefield/2.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [
+    "1.11",
+    "2.2"
+   ],
+   "first": "2.1",
+   "latest": "2.1",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-01-28",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-picklefield/2.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1.1",
+   "django_classifiers": [
+    "1.11",
+    "2.2"
+   ],
+   "first": "2.1.1",
+   "latest": "2.1.1",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-01-28",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-picklefield/2.1.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.0",
+   "django_classifiers": [
+    "1.11",
+    "2.2",
+    "3.0"
+   ],
+   "first": "3.0",
+   "latest": "3.0",
+   "line": "3.0",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-06-05",
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_python": ">=3",
+   "source": "https://pypi.org/project/django-picklefield/3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.0.1",
+   "django_classifiers": [
+    "2.2",
+    "3.0"
+   ],
+   "first": "3.0.1",
+   "latest": "3.0.1",
+   "line": "3.0",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-06-05",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3",
+   "source": "https://pypi.org/project/django-picklefield/3.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.1",
+   "django_classifiers": [
+    "3.2",
+    "4.0"
+   ],
+   "first": "3.1",
+   "latest": "3.1",
+   "line": "3.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2022-06-18",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3",
+   "source": "https://pypi.org/project/django-picklefield/3.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.2",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "first": "3.2",
+   "latest": "3.2",
+   "line": "3.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-04-05",
+   "requires_dist": [
+    "Django>=3.2"
+   ],
+   "requires_python": ">=3",
+   "source": "https://pypi.org/project/django-picklefield/3.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.3",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "3.3",
+   "latest": "3.3",
+   "line": "3.3",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-03-13",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-picklefield/3.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.4",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2",
+    "6.0"
+   ],
+   "first": "3.4.0",
+   "latest": "3.4.0",
+   "line": "3.4",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-27",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/django-picklefield/3.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-picklefield/",
+ "retrieved": "2026-12-02T03:42:19+00:00",
+ "source": "https://pypi.org/pypi/django-picklefield/json"
+}

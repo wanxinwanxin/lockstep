@@ -1,0 +1,268 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.4",
+   "django_classifiers": [],
+   "first": "0.4.0.1",
+   "latest": "0.4.3",
+   "line": "0.4",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-07-19",
+   "requires_dist": [
+    "django (>=1.8)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-otp/0.4.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.5",
+   "django_classifiers": [],
+   "first": "0.5.0",
+   "latest": "0.5.2",
+   "line": "0.5",
+   "python_classifiers": [],
+   "released": "2018-08-14",
+   "requires_dist": [
+    "django (>=1.11)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-otp/0.5.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.6",
+   "django_classifiers": [],
+   "first": "0.6.0",
+   "latest": "0.6.0",
+   "line": "0.6",
+   "python_classifiers": [],
+   "released": "2019-04-22",
+   "requires_dist": [
+    "django (>=1.11)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-otp/0.6.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [],
+   "first": "0.7.0",
+   "latest": "0.7.5",
+   "line": "0.7",
+   "python_classifiers": [],
+   "released": "2019-08-26",
+   "requires_dist": [
+    "django (>=1.11)",
+    "six (>=1.10.0)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-otp/0.7.5/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.8",
+   "django_classifiers": [],
+   "first": "0.8.0",
+   "latest": "0.8.1",
+   "line": "0.8",
+   "python_classifiers": [],
+   "released": "2020-02-06",
+   "requires_dist": [
+    "django (>=1.11)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-otp/0.8.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.9",
+   "django_classifiers": [],
+   "first": "0.9.0",
+   "latest": "0.9.4",
+   "line": "0.9",
+   "python_classifiers": [],
+   "released": "2020-04-17",
+   "requires_dist": [
+    "django (>=1.11)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-otp/0.9.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.0.6",
+   "line": "1.0",
+   "python_classifiers": [],
+   "released": "2020-08-13",
+   "requires_dist": [
+    "django (>=2.2)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-otp/1.0.6/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [],
+   "first": "1.1.0",
+   "latest": "1.1.6",
+   "line": "1.1",
+   "python_classifiers": [],
+   "released": "2021-09-13",
+   "requires_dist": [
+    "django (>=2.2)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-otp/1.1.6/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.2",
+   "django_classifiers": [],
+   "first": "1.2.0",
+   "latest": "1.2.4",
+   "line": "1.2",
+   "python_classifiers": [],
+   "released": "2023-05-11",
+   "requires_dist": [
+    "django>=3.2"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-otp/1.2.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3",
+   "django_classifiers": [],
+   "first": "1.3.0",
+   "latest": "1.3.0",
+   "line": "1.3",
+   "python_classifiers": [],
+   "released": "2023-11-08",
+   "requires_dist": [
+    "django>=3.2"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-otp/1.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4",
+   "django_classifiers": [],
+   "first": "1.4.0",
+   "latest": "1.4.1",
+   "line": "1.4",
+   "python_classifiers": [],
+   "released": "2024-04-09",
+   "requires_dist": [
+    "django>=3.2"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-otp/1.4.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.5",
+   "django_classifiers": [],
+   "first": "1.5.0",
+   "latest": "1.5.4",
+   "line": "1.5",
+   "python_classifiers": [],
+   "released": "2024-04-16",
+   "requires_dist": [
+    "django>=3.2"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-otp/1.5.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.6",
+   "django_classifiers": [
+    "4.2",
+    "5.1",
+    "5.2"
+   ],
+   "first": "1.6.0",
+   "latest": "1.6.3",
+   "line": "1.6",
+   "python_classifiers": [],
+   "released": "2025-04-02",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-otp/1.6.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.7",
+   "django_classifiers": [],
+   "first": "1.7.0",
+   "latest": "1.7.5",
+   "line": "1.7",
+   "python_classifiers": [],
+   "released": "2026-01-07",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-otp/1.7.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-otp/",
+ "retrieved": "2026-12-02T03:35:16+00:00",
+ "source": "https://pypi.org/pypi/django-otp/json"
+}

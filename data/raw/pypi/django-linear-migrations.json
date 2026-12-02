@@ -1,0 +1,784 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "1.0.0",
+   "latest": "1.0.2",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-12-10",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/1.0.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "1.1.0",
+   "latest": "1.1.0",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-12-13",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/1.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.2",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "1.2.0",
+   "latest": "1.2.1",
+   "line": "1.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-12-14",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/1.2.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "1.3.0",
+   "latest": "1.3.0",
+   "line": "1.3",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-12-17",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/1.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "1.4.0",
+   "latest": "1.4.0",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-01-06",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/1.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.5",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2"
+   ],
+   "first": "1.5.0",
+   "latest": "1.5.1",
+   "line": "1.5",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-01-25",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/1.5.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.6",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2"
+   ],
+   "first": "1.6.0",
+   "latest": "1.6.0",
+   "line": "1.6",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-04-08",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/1.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2"
+   ],
+   "first": "2.0.0",
+   "latest": "2.0.0",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-08-06",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/2.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.0"
+   ],
+   "first": "2.1.0",
+   "latest": "2.1.0",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-09-28",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/2.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.0"
+   ],
+   "first": "2.2.0",
+   "latest": "2.2.0",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-10-05",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/django-linear-migrations/2.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.3",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.0"
+   ],
+   "first": "2.3.0",
+   "latest": "2.3.0",
+   "line": "2.3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-01-10",
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-linear-migrations/2.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.4",
+   "django_classifiers": [
+    "3.2",
+    "4.0"
+   ],
+   "first": "2.4.0",
+   "latest": "2.4.0",
+   "line": "2.4",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-05-10",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-linear-migrations/2.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.5",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "2.5.0",
+   "latest": "2.5.1",
+   "line": "2.5",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-06-05",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-linear-migrations/2.5.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.6",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1"
+   ],
+   "first": "2.6.0",
+   "latest": "2.6.0",
+   "line": "2.6",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-01-03",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-linear-migrations/2.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.7",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "2.7.0",
+   "latest": "2.7.0",
+   "line": "2.7",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-02-25",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-linear-migrations/2.7.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.8",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "2.8.0",
+   "latest": "2.8.0",
+   "line": "2.8",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-05-29",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-linear-migrations/2.8.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.9",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "2.9.0",
+   "latest": "2.9.0",
+   "line": "2.9",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-06-14",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-linear-migrations/2.9.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.10",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "2.10.0",
+   "latest": "2.10.0",
+   "line": "2.10",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-07-03",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/django-linear-migrations/2.10.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.11",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "2.11.0",
+   "latest": "2.11.0",
+   "line": "2.11",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-07-10",
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-linear-migrations/2.11.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.12",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "first": "2.12.0",
+   "latest": "2.12.0",
+   "line": "2.12",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-10-11",
+   "requires_dist": [
+    "Django >=3.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-linear-migrations/2.12.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.13",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0",
+    "5.1"
+   ],
+   "first": "2.13.0",
+   "latest": "2.13.0",
+   "line": "2.13",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-06-19",
+   "requires_dist": [
+    "django>=3.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/django-linear-migrations/2.13.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.14",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0",
+    "5.1"
+   ],
+   "first": "2.14.0",
+   "latest": "2.14.0",
+   "line": "2.14",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-12",
+   "requires_dist": [
+    "django>=3.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-linear-migrations/2.14.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.15",
+   "django_classifiers": [
+    "3.2",
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0",
+    "5.1"
+   ],
+   "first": "2.15.0",
+   "latest": "2.15.0",
+   "line": "2.15",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-13",
+   "requires_dist": [
+    "django>=3.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-linear-migrations/2.15.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.16",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1"
+   ],
+   "first": "2.16.0",
+   "latest": "2.16.0",
+   "line": "2.16",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-29",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-linear-migrations/2.16.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.17",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "2.17.0",
+   "latest": "2.17.0",
+   "line": "2.17",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-02-06",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-linear-migrations/2.17.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.18",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "2.18.0",
+   "latest": "2.18.0",
+   "line": "2.18",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-09-08",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-linear-migrations/2.18.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.19",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2",
+    "6.0"
+   ],
+   "first": "2.19.0",
+   "latest": "2.19.0",
+   "line": "2.19",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-09-18",
+   "requires_dist": [
+    "django>=4.2"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/django-linear-migrations/2.19.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-linear-migrations/",
+ "retrieved": "2026-12-02T03:36:56+00:00",
+ "source": "https://pypi.org/pypi/django-linear-migrations/json"
+}

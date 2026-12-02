@@ -1,0 +1,308 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.6",
+   "django_classifiers": [
+    "1.8",
+    "1.9",
+    "1.10",
+    "1.11",
+    "2.0",
+    "2.1"
+   ],
+   "first": "0.6.0",
+   "latest": "0.6.21",
+   "line": "0.6",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2015-11-10",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/0.6.21/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.7.5",
+   "django_classifiers": [
+    "1.8",
+    "1.9",
+    "1.10",
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2",
+    "3.0"
+   ],
+   "first": "0.7",
+   "latest": "0.7.5",
+   "line": "0.7",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-01-21",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/0.7.5/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.7.8",
+   "django_classifiers": [
+    "1.10",
+    "1.11",
+    "2.0",
+    "2.1",
+    "2.2",
+    "3.0",
+    "3.1"
+   ],
+   "first": "0.7.6",
+   "latest": "0.7.8",
+   "line": "0.7",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-03-04",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/0.7.8/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.0.2",
+   "django_classifiers": [
+    "2.2",
+    "3.0",
+    "3.1",
+    "3.2",
+    "4.0"
+   ],
+   "first": "1.0",
+   "latest": "1.0.2",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-04-21",
+   "requires_dist": [
+    "Django (<3.3,>=1.8)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/1.0.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.0.4",
+   "django_classifiers": [
+    "2.2",
+    "3.2",
+    "4.0"
+   ],
+   "first": "1.0.3",
+   "latest": "1.0.4",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-12-11",
+   "requires_dist": [
+    "Django (<4.1,>=2.2)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/1.0.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [
+    "4.0"
+   ],
+   "first": "2.0",
+   "latest": "2.0.5",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-04-02",
+   "requires_dist": [
+    "Django (>=4.0)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/2.0.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [
+    "4.0",
+    "4.1",
+    "4.2"
+   ],
+   "first": "2.1",
+   "latest": "2.1.11",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-06-22",
+   "requires_dist": [
+    "Django>=4.0"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/2.1.11/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [
+    "4.0",
+    "4.1",
+    "4.2",
+    "5.0"
+   ],
+   "first": "2.2",
+   "latest": "2.2",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2024-05-15",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/2.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2.8",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "2.2.1",
+   "latest": "2.2.8",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-05-17",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/2.2.8/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.3",
+   "django_classifiers": [
+    "4.2",
+    "5.0",
+    "5.1",
+    "5.2"
+   ],
+   "first": "2.3",
+   "latest": "2.3.1",
+   "line": "2.3",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-11-25",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/2.3.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.4",
+   "django_classifiers": [
+    "5.2",
+    "6.0",
+    "6.1"
+   ],
+   "first": "2.4",
+   "latest": "2.4",
+   "line": "2.4",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2026-11-08",
+   "requires_dist": [
+    "Django>=4.2"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/django-admin-sortable2/2.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/django-admin-sortable2/",
+ "retrieved": "2026-12-02T03:39:31+00:00",
+ "source": "https://pypi.org/pypi/django-admin-sortable2/json"
+}
