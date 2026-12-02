@@ -570,3 +570,56 @@ def test_a_step_without_python_changes_says_uv_had_nothing_to_resolve(tmp_path, 
         assert r["status"] == "skipped" and "changes no Python package" in r["detail"]
     notes = api.check_notes(plan, checks)
     assert any("change no Python package" in n or "changes no Python package" in n for n in notes)
+
+
+def test_a_lock_files_indirect_pins_join_the_pin_set(tmp_path):
+    """Mock judge 4: a Flask app's Pipfile.lock pinned Werkzeug 0.14 under Flask, the scan dropped it, and the plan's
+    Flask 2.0 step let uv pick Werkzeug 3 (which removed url_quote). Indirect pins from a Python lock file now join the
+    pin set, and the stack when the graph covers them; its develop section counts as development-only."""
+    from lockstep.scan import scan_project
+    app = tmp_path / "shop"
+    app.mkdir()
+    (app / "Pipfile").write_text('[packages]\nflask = "*"\n\n[dev-packages]\npytest = "*"\n\n[requires]\npython_version = "3.8"\n')
+    (app / "Pipfile.lock").write_text(json.dumps({
+        "default": {"flask": {"version": "==1.0.2"}, "werkzeug": {"version": "==0.14.1"}, "jinja2": {"version": "==2.10"},
+                    "itsdangerous": {"version": "==1.1.0"}},
+        "develop": {"pytest": {"version": "==3.10.1"}, "pluggy": {"version": "==0.8.0"}}}))
+    st = scan_project(str(app))
+    assert st.name == "shop"  # not the name of a locked package (a loop once shadowed it)
+    assert st.pins["werkzeug"] == "werkzeug==0.14.1" and "werkzeug" in st.components and "jinja2" in st.components
+    assert "pluggy" in st.dev and "werkzeug" not in st.dev and "flask" not in st.dev
+
+
+def test_a_requirement_with_no_upper_bound_dates_from_when_it_was_written():
+    """Mock judge 4: 'Flask-WTF 0.14.2 supports Flask 2.2' rested on a plain `Flask` requirement from January 2017. The
+    build now reads when each major first shipped (PyPI's whole history), so only Flask 0.x counts as declared."""
+    from lockstep.build import _major_then
+    flask = json.loads((ROOT / "data" / "raw" / "pypi" / "flask.json").read_text())["major_first"]
+    first = {int(k): v for k, v in flask.items()}
+    assert _major_then(first, "2017-01-10") == 0 and _major_then(first, "2022-02-15") == 2
+    assert _major_then(first, "2009-01-01") == -1  # written before Flask existed: no major is declared
+
+
+def test_verify_blames_the_package_whose_import_failed():
+    """lockstep verify: `import flask_wtf` can fail inside Flask's own code; the fact names Flask and Werkzeug."""
+    from lockstep.verify import _importer, _provider
+    owner = {"flask": "Flask", "flask_wtf": "Flask-WTF", "werkzeug": "Werkzeug"}
+    f = {"error": "ImportError: cannot import name 'url_quote' from 'werkzeug.urls' (/v/site-packages/werkzeug/urls.py)",
+         "traceback": 'File "/v/lib/python3.12/site-packages/flask_wtf/__init__.py", line 1\n'
+                      'File "/v/lib/python3.12/site-packages/flask/__init__.py", line 2\n'
+                      'File "/v/lib/python3.12/site-packages/flask/helpers.py", line 3\n'}
+    assert _importer(f, owner) == "flask" and _provider(f, owner, "flask") == "werkzeug"
+    g = {"error": "AttributeError: module 'collections' has no attribute 'Mapping'", "traceback": ""}
+    assert _provider(g, owner, "jinja2") == "python"
+
+
+def test_the_resolver_note_never_reads_as_works():
+    """Mock judge 4: 'uv resolves every step' read as 'every step works'. The note says what uv checked, and how to
+    install and import each step."""
+    class P:
+        stack = "x"
+        steps = [type("S", (), {"n": 1})()]
+    checks = {"notes": [], "outside": [], "steps": {1: {"resolver": {"status": "ok", "detail": "", "left_out": []}}}}
+    note = next(n for n in api.check_notes(P(), checks) if n.startswith("Resolver check"))
+    assert "nothing was installed or imported" in note and "lockstep verify x" in note
+    assert "works" not in note and "resolves for" not in note
