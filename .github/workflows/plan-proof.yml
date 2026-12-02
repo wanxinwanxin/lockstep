@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -e .
       - id: states
-        run: echo "matrix=$(python proof/plan_states.py django-on-docker-2020 bakerydemo-2021 --until 2027-12-01)" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python proof/plan_states.py django-on-docker-2020 bakerydemo-2021 mlh-flask-starter --until 2027-12-01)" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: plan
