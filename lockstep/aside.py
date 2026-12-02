@@ -75,7 +75,15 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
     if better.problems or better.struggled:
         return plan
     better.set_aside = sorted(aside)
-    end = dict(better.end or {})
+    notes = _aside_notes(pl, sub, stack, aside, dict(better.end or {}), stepwise)
+    better.notes = [f"Set aside so the rest could be planned as one: {', '.join(pl.title(f'{p}-{stack.components[p].cycle}') for p in sorted(aside))} "
+                    f"({len(aside)} of {len(plugins)} {', '.join(sorted(product_index()[q]['title'] for q in stepwise))} "
+                    f"plugins; chosen in {time.monotonic() - t0:.0f} s). Each has its own note below."] + better.notes + notes
+    return better
+
+
+def _aside_notes(pl: Planner, sub: Subgraph, stack: Stack, aside: list[str], end: dict, stepwise: set[str]) -> list[str]:
+    """One TEST note per set-aside component: what it doesn't declare, and the release that runs with the end state."""
     notes = []
     for p in sorted(aside):
         a = f"{p}-{stack.components[p].cycle}"
@@ -85,16 +93,93 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
         fits = [r for r in sub.by_product.get(p, [])
                 if all(pl.declared_ok(r, end[q]) for q in sub.requires.get(r, {}) if q in end)
                 and all(pl.declared_ok(c, r) for c in end.values() if p in sub.requires.get(c, {}))]
+        movers = sorted({pl.title(end[q]).rsplit(' ', 1)[0] for q in sub.requires.get(a, {}) if q in end and q in stepwise})
         suggestion = (f"The plan's end state runs with {pl.title(fits[-1])}: upgrade to it alongside the steps that move "
-                      f"{', '.join(sorted({pl.title(end[q]).rsplit(' ', 1)[0] for q in sub.requires.get(a, {}) if q in end and q in stepwise})) or 'its partners'}, "
-                      "and test it." if fits else "No release of it declares the plan's end state: test it, or replace it.")
+                      f"{', '.join(movers) or 'its partners'}, and test it." if fits else
+                      "No release of it declares the plan's end state: test it, or replace it.")
         notes.append(f"TEST (set aside): {pl.title(a)} was planned separately: with it in, no order of deploys fit the "
                      "search budget. " + (f"As it is, it doesn't declare {', '.join(missing)}. " if missing else "")
                      + suggestion)
-    better.notes = [f"Set aside so the rest could be planned as one: {', '.join(pl.title(f'{p}-{stack.components[p].cycle}') for p in sorted(aside))} "
-                    f"({len(aside)} of {len(plugins)} {', '.join(sorted(product_index()[q]['title'] for q in stepwise))} "
-                    f"plugins; chosen in {time.monotonic() - t0:.0f} s). Each has its own note below."] + better.notes + notes
-    return better
+    return notes
+
+
+SPINE_SECONDS = 20.0  # the spine fallback's own time, after the full search ran out of its budget
+
+
+def plan_spine(conn, stack: Stack, until: dt.date, targets: dict, step_releases: bool,
+               seconds: float = SPINE_SECONDS) -> Plan | None:
+    """The full search ran out of budget with no order of deploys. Plan the spine first: the OS, runtimes, databases and
+    frameworks (and the components outside the graph, which only move in), with every component on other tracks. Then
+    add the spine's libraries back: those whose release declares what it runs on today and whose newest declares the
+    spine's end state as one group, the rest one at a time while time remains. What doesn't fit is set aside, each with
+    a TEST note naming the release that runs with the end state. None: even the spine doesn't plan quickly."""
+    t0 = time.monotonic()
+    deadline = t0 + seconds
+    sub = Subgraph.load(conn, list(stack.components) + list(stack.unknown))
+    pl = Planner(sub, stack, until, targets, step_releases=step_releases)
+    spine = {p for p in stack.components if pl.anchored(p) or pl.stepwise(p) or p in OS_PRODUCTS
+             or stack.components[p].provided_by == "os"}
+    if not spine:
+        return None
+    on_spine = set().union(*[t for t in pl.tracks() if t & spine])
+    candidates = sorted(p for p in stack.components if p in on_spine and p not in spine)
+    if not candidates:
+        return None
+
+    def trial(keep: set[str]) -> Plan | None:
+        secs = min(QUICK_SECONDS, deadline - time.monotonic())
+        if secs < 1:
+            return None
+        st = Stack(name=stack.name, components={p: c for p, c in stack.components.items() if p in keep},
+                   description=stack.description, source=stack.source, unknown=dict(stack.unknown), pins=dict(stack.pins))
+        plan = Planner(sub, st, until, targets, step_releases=step_releases).search(
+            QUICK_STATES, seconds=secs, fast_states=QUICK_STATES, last_resort=False)
+        return plan if not plan.problems and not plan.struggled else None
+
+    kept = set(stack.components) - set(candidates)
+    best = trial(kept)
+    if best is None:
+        return None
+    end = dict(best.end or {})
+    stepwise = {p for p in spine if pl.stepwise(p)}
+
+    def end_ok(p: str) -> bool:  # some release declares the spine's end state
+        return any(all((r, end[q]) in sub.compat for q in sub.requires.get(r, {}) if q in spine and q in end)
+                   for r in sub.by_product.get(p, []))
+
+    def declares(p: str) -> bool:  # and the release in use declares what it runs on today
+        a = f"{p}-{stack.components[p].cycle}"
+        return a in sub.releases and end_ok(p) and all(
+            (a, best.start[q]) in sub.compat for q in sub.requires.get(a, {}) if q in spine and best.start.get(q))
+
+    def add(group: list[str]) -> None:
+        nonlocal best, kept
+        if not group or time.monotonic() + 1 > deadline:
+            return
+        got = trial(kept | set(group))
+        if got is not None:
+            best, kept = got, kept | set(group)
+        elif len(group) > 1:
+            add(group[:len(group) // 2])
+            add(group[len(group) // 2:])
+    safe = [p for p in candidates if declares(p)]
+    add(safe)
+    # one at a time: those whose release in use declares nothing, plugins of the framework first. None of a component's
+    # releases declaring the end state: a strict plan can't hold it, so it is set aside without a trial
+    for p in sorted({q for q in candidates if q not in safe and end_ok(q)}, key=lambda p: (not any(q in stepwise for r in sub.by_product.get(p, [])
+                                                                        for q in sub.requires.get(r, {})), p)):
+        add([p])
+    aside = sorted(set(candidates) - kept)
+    best.set_aside = aside
+    notes = _aside_notes(pl, sub, stack, aside, dict(best.end or {}), stepwise)
+    names = ", ".join(sorted(product_index().get(q, {}).get("title", q) for q in spine if q not in OS_PRODUCTS))
+    best.notes = [f"Planned the spine first: the full search found no order of deploys for all {len(stack.components)} "
+                  f"components in its budget, so {names} and what moves with them were planned first "
+                  f"({len(candidates) - len(aside)} of {len(candidates)} of their libraries added back, "
+                  f"{time.monotonic() - t0:.0f} s more)"
+                  + (f"; set aside: {', '.join(pl.title(f'{q}-{stack.components[q].cycle}') for q in aside)}, each with a note below."
+                     if aside else ".")] + best.notes + notes
+    return best
 
 
 def dev_note(conn, stack: Stack, plan: Plan, dev: list[str]) -> str:

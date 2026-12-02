@@ -223,7 +223,13 @@ export class Planner {
   declaredOk(a, b) { const k = a + "|" + b; return this.sub.compat.has(k) || this.observed.has(k); }
   plainStep(s, before, after) {
     // Only libraries or tools: no OS, runtime, database or framework, no lockstep, no breaking release, no new undeclared pair
-    if (s.action !== "upgrade" || (s.unverified && s.unverified.length) || s.nPrimary < s.moves.length) return false;
+    if (s.action !== "upgrade" || s.nPrimary < s.moves.length) return false;
+    if (s.unverified && s.unverified.length) {
+      // moving in from releases older than the graph covers: these merge only with each other (lockstep/planner.py)
+      return s.moves.every(([a, b]) => { const p = this.product(b);
+        return ["library", "tool"].includes(this.kindOf(p)) && !OS_PRODUCTS.includes(p) && !this.breaks(a, b).length; })
+        ? "unverified" : false;
+    }
     for (const [a, b] of s.moves) {
       const p = this.product(b);
       if (OS_PRODUCTS.includes(p) || !["library", "tool"].includes(this.kindOf(p)) || this.breaks(a, b).length) return false;
@@ -238,11 +244,13 @@ export class Planner {
     steps.forEach((s, i) => {
       const plain = this.plainStep(s, states[i], states[i + 1]);
       const prev = out[out.length - 1];
-      if (prev && plain && lastPlain && prev.track === s.track) {
+      if (prev && plain && lastPlain === plain && prev.track === s.track) {
         const used = new Set(prev.moves.map(([, b]) => this.product(b)));
         if (!s.moves.some(([, b]) => used.has(this.product(b)))) {
           prev.moves = prev.moves.concat(s.moves);
           prev.nPrimary = prev.moves.length;
+          prev.unverified = (prev.unverified || []).concat(s.unverified || []);
+          prev.major = (prev.major || []).concat(s.major || []);
           outStates[outStates.length - 1] = states[i + 1];
           return;
         }

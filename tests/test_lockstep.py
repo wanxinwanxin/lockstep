@@ -650,3 +650,64 @@ def test_import_checks_replace_the_edge_that_allowed_the_pair(store):
                      "RETURN count(e) AS n")[0]["n"]
         assert q("MATCH (:Product {name: 'flask-restplus'})-[:REPLACED_BY]->(p:Product) RETURN p.name AS p")[0]["p"] == "flask-restx"
         assert str(q("MATCH (r:Release {name: 'vue-2'}) RETURN r.eol AS e")[0]["e"]) == "2023-12-31"
+
+
+def _planner(conn, comps: dict[str, str], unknown: dict[str, str] | None = None):
+    from lockstep.planner import Planner, Subgraph
+    from lockstep.stack import Component, Stack
+    st = Stack(name="t", components={p: Component(c) for p, c in comps.items()},
+               unknown={p: Component(c) for p, c in (unknown or {}).items()})
+    return Planner(Subgraph.load(conn, list(comps) + list(unknown or {})), st, UNTIL, {}), st
+
+
+def test_a_faster_searchs_big_lockstep_step_splits_at_a_breaking_release(store):
+    """Mock judge 5 (greyli/bluelog): one step moved nine packages, Flask 1.1 -> 2.3 with SQLAlchemy 1.4 -> 2.0, though
+    Flask-SQLAlchemy 3.0 takes SQLAlchemy 1.4. Holding SQLAlchemy below its breaking 2.0 splits the step in two, each
+    ending in a stack that keeps every edge."""
+    comps = {"python": "3.9", "flask": "1.1", "werkzeug": "1.0", "jinja2": "2.11", "markupsafe": "1.1",
+             "itsdangerous": "1.1", "click": "7.1", "flask-sqlalchemy": "2.4", "sqlalchemy": "1.4"}
+    with G.open_store(store, read_only=True) as conn:
+        pl, _ = _planner(conn, comps)
+        before = {p: f"{p}-{c}" for p, c in comps.items()}
+        newest = {"flask": "flask-2.3", "werkzeug": "werkzeug-2.3", "jinja2": "jinja2-3.1", "markupsafe": "markupsafe-2.1",
+                  "itsdangerous": "itsdangerous-2.2", "click": "click-8.1", "flask-sqlalchemy": "flask-sqlalchemy-3.1",
+                  "sqlalchemy": pl.sub.by_product["sqlalchemy"][-1]}
+        after = {**before, **newest}
+        order = ["flask-sqlalchemy", "flask", "click", "itsdangerous", "jinja2", "werkzeug", "sqlalchemy", "markupsafe"]
+        parts = pl._split_step(before, "lockstep", [(before[p], after[p]) for p in order], 1, after, 0)
+    assert len(parts) == 2
+    (_, first, _, mid), (_, second, _, end) = parts
+    assert end == after and mid["sqlalchemy"] == "sqlalchemy-1.4" and mid["flask"] == "flask-2.3"
+    assert {pl.product(b) for _, b in second} == {"flask-sqlalchemy", "sqlalchemy"}
+    assert all(pl._fits(mid, p, r) for p, r in mid.items())
+
+
+def test_a_removal_step_renumbers_the_plan_and_its_notes(store):
+    """Mock judge 5 (18F/calc): cg-django-uaa (Django < 2.1) blocked 25 steps. A package with no release for a line the
+    plan needs gets one "replace or remove it first" deploy; every step number in the plan's notes follows."""
+    import re
+    with G.open_store(store, read_only=True) as conn:
+        st = api.load_stack(conn, "bakerydemo-2021")
+        p = api.plan_object(conn, st, UNTIL, {})
+    n = len(p.steps)
+    note = lambda: next(x for x in p.notes if "breaking releases" in x)
+    was = [int(x) for x in re.findall(r"\d+", note().split(" cross")[0])]
+    p.planner.insert_removals(p, [(3, "x", "Replace or remove x 1.0 first", ["no release of x runs on the next step"])])
+    assert [s.n for s in p.steps] == list(range(1, n + 2))
+    assert p.steps[2].action == "remove" and p.steps[2].removes == ["x"] and not p.steps[2].moves
+    assert [int(x) for x in re.findall(r"\d+", note().split(" cross")[0])] == [k + (k >= 3) for k in was]
+    assert sum("breaking releases" in x for x in p.notes) == 1
+
+
+def test_releases_older_than_the_graph_move_in_together(store):
+    """Mock judge 5 (18F/calc): eleven one-package UNVERIFIED deploys, each moving a library from a release older than
+    the graph covers. Nothing is known about any of them either way: one deploy per ecosystem moves them all in."""
+    from lockstep.planner import Planner, Subgraph
+    from lockstep.stack import Component, Stack
+    st = Stack(name="t", components={"python": Component("3.8"), "django": Component("3.2")},
+               unknown={"django-cors-headers": Component("2.0.2"), "whitenoise": Component("3.3.0")})
+    with G.open_store(store, read_only=True) as conn:
+        plan = Planner(Subgraph.load(conn, ["python", "django", "django-cors-headers", "whitenoise"]), st, UNTIL, {}).search()
+    first = plan.steps[0]
+    assert first.unverified and {m[1].rsplit("-", 1)[0] for m in first.moves} == {"django-cors-headers", "whitenoise"}
+    assert not any(s.unverified for s in plan.steps[1:])

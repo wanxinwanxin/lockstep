@@ -61,6 +61,7 @@ EXACT_MAX_SECONDS = 12.0  # and after this whatever the floor (CTFd: 380 states/
 EXACT_SLOW = EXACT_FLOOR // 4  # fewer states than this by EXACT_SECONDS: too slow to finish (knboard: 350 states/s)
 FAST_SECONDS = 5.0
 LAST_RESORT_SECONDS = 6.0  # kept back from the budget, so the last-resort search always gets to run  # each faster (weighted) attempt hands over after this; the plans it finds take well under a second
+SPLIT_MIN = 5       # a faster search's lockstep step this big, crossing a breaking release, is split if it can be
 PLAN_SECONDS = 30   # the whole plan, set-aside included (lockstep plan --budget); past it, the best plan found so far  # wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
 
 
@@ -131,6 +132,8 @@ class Step:
     unverified: list[str] = field(default_factory=list)  # products this step moves from a version outside the graph
     unchecked: list[str] = field(default_factory=list)  # products left outside the graph whose partners this step moves
     major: list[dict] = field(default_factory=list)  # {release, from, majors}: new major versions with no breaking.yml entry
+    removes: list[str] = field(default_factory=list)  # action "remove": packages to replace or remove in this deploy
+    raises: dict[str, str] = field(default_factory=dict)  # pins outside the graph raised in this step: {name: version}
 
 
 @dataclass
@@ -280,6 +283,15 @@ class Planner:
 
     def rel(self, name: str) -> dict:
         return self.sub.releases[name]
+
+    def _eco(self, p: str) -> str:
+        """npm or pypi for libraries and tools (from the catalog); everything else keeps its own deploy."""
+        if self.kind(p) not in ("library", "tool") or p in OS_PRODUCTS:
+            return "~" + p
+        if not hasattr(self, "_ecosystems"):
+            from .catalog import product_index
+            self._ecosystems = {q: v.get("ecosystem") for q, v in product_index().items()}
+        return self._ecosystems.get(p) or "~" + p
 
     def kind(self, p: str) -> str | None:
         rs = self.sub.by_product.get(p)
@@ -1041,6 +1053,7 @@ class Planner:
     def _search(self, max_states: int) -> Plan:
         # Entry steps first: versions outside the graph move to their entry release (self.start holds the result)
         true_start = {**self.start, **{p: pseudo for p, pseudo, _ in self.entries}}
+        self.blockers = []
         states = [dict(true_start)]
         steps: list[Step] = []
         if self.entry_problems:
@@ -1048,7 +1061,8 @@ class Planner:
                         notes=list(self.notes))
             return plan
         labels = {p: self._track_label(t) for t in self.tracks() for p in t}
-        for p, pseudo, entry in self.entries:
+        # grouped by ecosystem, so the merge pass can make the libraries' and tools' move-ins one deploy for each
+        for p, pseudo, entry in sorted(self.entries, key=lambda e: (self._eco(e[0]), e[0])):
             new = dict(states[-1])
             new[p] = entry
             steps.append(Step(len(steps) + 1, "upgrade", [(pseudo, entry)], track=labels.get(p, ""), unverified=[p]))
@@ -1107,6 +1121,8 @@ class Planner:
                         explored += n
                         if chain is not None:
                             approximate = approximate or weight != 1.0
+                            if weight != 1.0:  # a faster search's plan: break up its oversized lockstep steps
+                                chain = self._split_chain(state, chain)
                             break
                         if weight == 1.0 and self.too_slow:
                             # knboard: 350 states/s; the greedier searches need about 6,000 (bakerydemo's cold scan:
@@ -1145,7 +1161,36 @@ class Planner:
                     state if not problems else None, steps, problems, explored, notes=list(self.notes))
         plan.struggled = open_relaxed or budget_failed
         plan.out_of_time = self.out_of_time
-        self._explain(plan, states)
+        plan.planner, plan.states, plan.flags = self, states, (approximate, open_relaxed)
+        plan.blockers = list(self.blockers)  # (release, product, spec): no release of it runs on a line the goal needs
+        return self._wrap_up(plan)
+
+    def insert_removals(self, plan: Plan, removals: list[tuple[int, str, str, list[str]]]) -> None:
+        """Insert a "replace or remove X first" deploy before step n for each (n, package, summary, why), then explain
+        the plan again so every step number in it is right."""
+        states = plan.states
+        for n, pkg, summary, why in sorted(removals, key=lambda r: -r[0]):
+            i = n - 1
+            plan.steps.insert(i, Step(0, "remove", [], track=plan.steps[i].track if i < len(plan.steps) else "",
+                                      summary=summary, why=list(why), removes=[pkg]))
+            states.insert(i + 1, dict(states[i]))
+        for k, s in enumerate(plan.steps, 1):
+            s.n = k
+            if s.action != "remove":
+                s.summary, s.why, s.safe, s.because, s.breaking, s.major, s.unchecked = "", [], [], [], [], [], []
+                s.untested = []
+        self._wrap_up(plan)
+
+    def _wrap_up(self, plan: Plan) -> Plan:
+        """Explain each step and add the plan's notes (again, after insert_removals: the old notes are replaced)."""
+        approximate, open_relaxed = plan.flags
+        old = getattr(plan, "finish_notes", [])
+        at = next((k for k, x in enumerate(plan.notes) if x in old), len(plan.notes))
+        rest = [x for x in plan.notes if x not in old]
+        plan.notes = rest[:at]
+        tail = rest[at:]
+        self._explain(plan, plan.states)
+        before = len(plan.notes)
         if approximate:
             plan.notes.append("The shortest-plan search ran out of budget on this stack, so this plan comes from a faster "
                               "search: every deploy is still checked, but a plan with fewer deploys may exist.")
@@ -1153,9 +1198,10 @@ class Planner:
             plan.notes.append("No order that keeps the libraries on releases declaring what they run with fit in the search budget, so this plan comes from the last-resort search, which allows undeclared support anywhere: it leaves libraries where they are and flags each step TEST. A better plan probably upgrades them; plan fewer components at a time (`exclude:` in a lockstep.yml) so the full search can finish.")
         for s in plan.steps:
             if s.unverified:
-                a, b = s.moves[0]
-                plan.notes.append(f"{self.title(a)} is older than the graph covers, so step {s.n} moves it to {self.title(b)}: "
-                                  "that step is UNVERIFIED (test it by hand).")
+                plan.notes.append(f"{', '.join(self.title(a) for a, _ in s.moves)} "
+                                  f"{'is' if len(s.moves) == 1 else 'are'} older than the graph covers, so step {s.n} moves "
+                                  f"{'it' if len(s.moves) == 1 else 'each'} to the graph's oldest release that fits: that step is "
+                                  "UNVERIFIED (test it by hand).")
         breaking = [s for s in plan.steps if s.breaking]
         if breaking:
             names = list(dict.fromkeys(self.title(x["release"]) for s in breaking for x in s.breaking))
@@ -1177,13 +1223,19 @@ class Planner:
             plan.notes.append(f"No fully declared plan exists. {which} on {len(pairs)} pair{'s' if len(pairs) > 1 else ''} "
                               f"no release declares: {'; '.join(pairs)}. Test {'it' if len(untested) == 1 else 'them'}, "
                               "or replace the package.")
+        plan.finish_notes = plan.notes[before:]
+        plan.notes += tail
         return plan
 
-    def _plain(self, s: Step, before: dict[str, str], after: dict[str, str]) -> bool:
+    def _plain(self, s: Step, before: dict[str, str], after: dict[str, str]) -> bool | str:
         """A step that only upgrades libraries or tools: no OS, runtime, database or framework, no lockstep, no breaking
-        release, no new undeclared pair."""
-        if s.action != "upgrade" or s.unverified or s.n_primary < len(s.moves):
+        release, no new undeclared pair. "unverified": the same, but moving in from releases older than the graph covers
+        (nothing is known about those either way, so they merge only with each other, into one UNVERIFIED deploy)."""
+        if s.action != "upgrade" or s.n_primary < len(s.moves):
             return False
+        if s.unverified:
+            return "unverified" if all(self.kind(self.product(b)) in ("library", "tool") and self.product(b) not in OS_PRODUCTS
+                                       and not self.breaks(a, b) for a, b in s.moves) else False
         for a, b in s.moves:
             p = self.product(b)
             if p in OS_PRODUCTS or self.kind(p) not in ("library", "tool") or self.breaks(a, b):
@@ -1200,10 +1252,14 @@ class Planner:
         last_plain = False
         for i, s in enumerate(steps):
             plain = self._plain(s, states[i], states[i + 1])
-            if out and plain and last_plain and out[-1].track == s.track and \
+            same = (out[-1].track == s.track if plain is True else
+                    {self._eco(self.product(b)) for _, b in out[-1].moves + s.moves}.__len__() == 1) if out else False
+            if out and plain and last_plain == plain and same and \
                     not ({self.product(b) for _, b in out[-1].moves} & {self.product(b) for _, b in s.moves}):
                 out[-1].moves = out[-1].moves + s.moves
                 out[-1].n_primary = len(out[-1].moves)
+                out[-1].unverified = out[-1].unverified + s.unverified
+                out[-1].major = out[-1].major + s.major
                 out_states[-1] = states[i + 1]
                 continue
             s.n = len(out) + 1
@@ -1211,6 +1267,59 @@ class Planner:
             out_states.append(states[i + 1])
             last_plain = plain
         return out, out_states
+
+    def _split_chain(self, start: dict[str, str], chain: list) -> list:
+        """The faster searches can put many packages in one lockstep step (bluelog: Flask 1.1 -> 2.3 with SQLAlchemy
+        1.3 -> 2.0 and seven more). For a step of SPLIT_MIN or more moves that crosses a breaking release, hold one of
+        its breaking products on its newest line before that release and find a stack in between that keeps every edge
+        (the same constraint solver as the end state); the step becomes two, each checked like any other."""
+        out, state = [], dict(start)
+        for action, moved, n_primary, new in chain:
+            out.extend(self._split_step(state, action, moved, n_primary, new, 0))
+            state = new
+        return out
+
+    def _split_step(self, before: dict, action: str, moved: list, n_primary: int, after: dict, depth: int) -> list:
+        whole = [(action, moved, n_primary, after)]
+        if len(moved) < SPLIT_MIN or depth > 3 or action not in ("upgrade", "lockstep"):
+            return whole
+        movers = [self.product(b) for _, b in moved]
+        if any(a not in self.sub.releases or p in OS_PRODUCTS or self.provided.get(p) == "os"
+               for (a, _), p in zip(moved, movers)):
+            return whole
+        primary = set(movers[:n_primary])
+        best = None
+        for h in [p for (a, b), p in zip(moved, movers) if self.breaks(a, b)]:
+            rs = self.sub.by_product[h]
+            hold = rs[rs.index(before[h]): rs.index(self.breaks(before[h], after[h])[0])][::-1]
+            if not hold:
+                continue
+            domains = {h: hold}
+            for p in movers:
+                if p != h:
+                    rp = self.sub.by_product[p]
+                    domains[p] = rp[rp.index(before[p]): rp.index(after[p]) + 1][::-1]  # as far as the step goes first
+            chosen = {p: r for p, r in after.items() if p not in movers}
+            if not self._assign(list(chosen) + [h] + [p for p in movers if p != h], domains, chosen):
+                continue
+            mid = {**after, **{p: chosen[p] for p in movers}}
+            n1 = sum(mid[p] != before[p] for p in movers)
+            n2 = sum(mid[p] != after[p] for p in movers)
+            if n1 == 0 or n2 == 0 or not all(self._fits(mid, p, mid[p]) for p in movers):
+                continue
+            key = (max(n1, n2), n2)
+            if best is None or key < best[0]:
+                best = (key, mid)
+        if best is None:
+            return whole
+        mid = best[1]
+        parts = []
+        for frm, to in ((before, mid), (mid, after)):
+            mv = [(frm[p], to[p]) for p in movers if frm[p] != to[p]]
+            k = sum(self.product(b) in primary for _, b in mv) or 1
+            mv = sorted(mv, key=lambda m: self.product(m[1]) not in primary)  # stable: primaries first
+            parts += self._split_step(frm, action if k < len(mv) else "upgrade", mv, k, dict(to), depth + 1)
+        return parts
 
     def _track_label(self, track: set[str]) -> str:
         if self.os_product in track or "python" in track:
@@ -1255,6 +1364,8 @@ class Planner:
         end = states[-1]
         for i, step in enumerate(plan.steps):
             before, after = states[i], states[i + 1]
+            if step.action == "remove":
+                continue  # its summary and why come with it (insert_removals)
             parts = []
             for a, b in step.moves:
                 same = self.product(a) == self.product(b)
@@ -1266,15 +1377,17 @@ class Planner:
             if parts[k:]:
                 step.summary += " — in lockstep with " + ", ".join(parts[k:])
             primary = step.moves[0]
-            if step.unverified:
-                a, b = step.moves[0]
+            for a, b in (step.moves if step.unverified else []):
                 first = self.sub.by_product[self.product(b)][0]
                 step.why.append(f"{self.title(a)} is older than the graph covers ({self.title(first)} and later), so what it "
                                 f"requires can't be checked. This step moves it to {self.title(b)}, the oldest release in the "
                                 "graph that fits the rest of the stack.")
-                step.why.append(f"UNVERIFIED: the move from {self.title(a)} itself can't be checked; test this step by hand.")
                 step.because.append({"release": b, "reason": f"{self.title(a)} is not in the graph; entry release",
                                      "source": ""})
+            if step.unverified:
+                step.why.append("UNVERIFIED: a move from a release outside the graph can't be checked; test this step by hand"
+                                + (" (they share one deploy: nothing is known about any of them either way)."
+                                   if len(step.moves) > 1 else "."))
             for idx, (a, b) in enumerate(step.moves if not step.unverified else []):
                 p = self.product(a)
                 if idx >= k:
@@ -1482,6 +1595,7 @@ class Planner:
             a = start.get(p)
             for q, req in sorted(self.sub.requires.get(a, {}).items()) if a else []:
                 if "has no release for" in (req.get("spec") or ""):
+                    self.blockers.append((a, q, req["spec"]))
                     out.append(f"{self.title(a)} can't move past {req['spec'].split(' (')[0]}: {req['spec'].split(' (', 1)[1].rstrip(')')}. "
                                f"Replace or remove {self.rel(a)['title']} first, then plan again.")
         if not out:
