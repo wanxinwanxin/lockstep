@@ -204,7 +204,7 @@ function stepLabel(st) {
 function renderChart() {
   const { states, steps, rows: order } = view;
   $("#chart-title").textContent = `Plan for ${view.stack}`;
-  $("#chart-goal").textContent = (view.goal ? `Goal: ${view.goal}. ${steps.length} deploys; every column is a stack whose pairs the packages declare compatible. ` : "") + (view.how || "");
+  $("#chart-goal").textContent = (view.goal ? `Goal: ${view.goal}. ${steps.length} deploys; every column is a stack; each pair a step changes is declared compatible by the packages, or the step is flagged. ` : "") + (view.how || "");
   const el = $("#chart");
   const dense = states.length > 12;  // long plans: narrower columns, so 17 deploys fit at 1280 px
   el.classList.toggle("dense", dense);
