@@ -140,7 +140,13 @@ def _support(meta: dict, product: str, target: dict) -> tuple[str, str]:
 # The resolver
 # --------------------------------------------------------------------------
 
+# Each Python line's newest patch release (check_plan fills it from the graph): uv reads "--python-version 3.8" as
+# 3.8.0, so flake8 7.1.2 (Python >= 3.8.1) looked uninstallable on a 3.8 that every image ships as 3.8.20
+PY_PATCH: dict[str, str] = {}
+
+
 def _uv(uv: str, lines: list[str], python: str) -> tuple[int, str, str]:
+    python = PY_PATCH.get(python, python)
     try:
         res = subprocess.run([uv, "pip", "compile", "-", "--python-version", python, "--python-platform", PLATFORM,
                               "--no-header", "--annotation-style", "line", "--quiet"],
@@ -157,7 +163,7 @@ _NET = re.compile(r"Failed to fetch|error sending request|dns error|Could not co
 def resolve(uv: str, lines: list[str], python: str, skip: set[str]) -> dict:
     """uv pip compile the lines (minus skip), cached on disk by the exact pin set and Python: a pinned set resolves the
     same way until a pin's release is yanked, so a re-run of the same plan is instant."""
-    key = hashlib.sha256(json.dumps([sorted(lines), python, sorted(skip), PLATFORM]).encode()).hexdigest()[:32]
+    key = hashlib.sha256(json.dumps([sorted(lines), PY_PATCH.get(python, python), sorted(skip), PLATFORM]).encode()).hexdigest()[:32]
     path = CACHE.parent / "resolve" / f"{key}.json"
     try:
         return json.loads(path.read_text())
@@ -223,6 +229,9 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         RETURN r.name AS name, r.product AS product, r.cycle AS cycle, r.latest AS latest, r.needs AS needs""",
                                            {"names": names})}
     states = [{rels[r]["product"]: r for r in st.values() if r in rels} for st in raw_states]
+    PY_PATCH.update({x["cycle"]: x["latest"] for x in G.rows(conn, "MATCH (r:Release {product: 'python'}) "
+                                                               "RETURN r.cycle AS cycle, r.latest AS latest")
+                     if x["latest"] and x["latest"].count(".") == 2})
     # which releases make a statement about which products (a REQUIRES edge), for components in the graph that
     # plug into what a step moves but say nothing about it (django-crispy-forms 1.7 and Django)
     says = {(r["r"], r["p"]) for r in G.rows(conn, """
