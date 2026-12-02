@@ -89,8 +89,13 @@ TOOLS = [
                        "declared compatible (by the packages' metadata and cited curated facts) and nothing is past end of life "
                        "on the goal date. Each step says why it is needed now and what the packages declare. Flags: lockstep "
                        "(change those components in one deploy), breaking (crosses an API-changing release: code may have to "
-                       "change, follow the migration notes), untested (relies on undeclared support), unverified (moves a "
-                       "version older than the graph covers). Flagged steps are never just 'safe': test them.",
+                       "change, follow the migration notes), untested (relies on undeclared support), major (a new major "
+                       "version with no migration notes in the graph), unverified (moves a version older than the graph "
+                       "covers). Each step is also checked against the project's own pins: bumps (pins outside the graph "
+                       "that a moved release requires, raised in the same deploy), outside_test (pins outside the graph "
+                       "whose own metadata doesn't declare what the step moves to), unchecked_pins (pins that say "
+                       "nothing), and resolver (uv pip compile on the whole pin set: ok, blocked with the conflicting "
+                       "pin, or unchecked). Flagged or blocked steps are never just 'safe': test them.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -99,6 +104,7 @@ TOOLS = [
                 "targets": {"type": "array", "items": {"type": "string"}, "description": "Extra targets like ['django=5.2']"},
                 "save": {"type": "boolean", "description": "Store the plan in the graph as Step nodes (default false)"},
                 "jump": {"type": "boolean", "description": "Allow skipping release lines that Django and Wagtail docs say to upgrade through one at a time (default false)"},
+                "check": {"type": "boolean", "description": "Check each step against the project's own pins with PyPI metadata and uv (default true; needs the network)"},
             },
             "required": ["stack"],
         },
@@ -148,7 +154,7 @@ def call_tool(name: str, args: dict, store: str):
         return api.why(args["stack"], args["target"], store)
     if name == "lockstep_plan":
         return api.plan(args["stack"], _date(args.get("until")), args.get("targets"), bool(args.get("save")), store,
-                        jump=bool(args.get("jump")))
+                        jump=bool(args.get("jump")), check=False if args.get("check") is False else None)
     if name == "lockstep_steps":
         return api.steps(args["stack"], store)
     if name == "lockstep_mark_done":

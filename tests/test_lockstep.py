@@ -36,6 +36,19 @@ def _copy_store(dst: Path) -> Path:
     return dst
 
 
+@pytest.fixture(scope="session", autouse=True)
+def offline():
+    """Plans skip the PyPI and uv checks unless a test asks for them (with a stand-in uv): the suite runs offline."""
+    import os
+    old = os.environ.get("LOCKSTEP_CHECK")
+    os.environ["LOCKSTEP_CHECK"] = "0"
+    yield
+    if old is None:
+        os.environ.pop("LOCKSTEP_CHECK", None)
+    else:
+        os.environ["LOCKSTEP_CHECK"] = old
+
+
 @pytest.fixture(scope="session")
 def store(tmp_path_factory) -> Path:
     return _copy_store(tmp_path_factory.mktemp("lockstep") / "store")
@@ -237,13 +250,15 @@ def test_breaking_release_is_never_safe(tmp_path, scratch_store):
 
 def test_version_outside_the_graph_is_never_dropped(tmp_path, scratch_store):
     """Mock judge: FastAPI 0.54 (the graph starts at 0.60) was dropped, then pydantic moved to 2.x, which 0.54
-    can't use. Now step 1 moves FastAPI into the graph (UNVERIFIED) and every later step is checked."""
+    can't use. Now step 1 moves FastAPI into the graph (UNVERIFIED); the plan no longer claims every later step is
+    checked (mock judge 2): each step lists what it can't check instead."""
     st = _add(scratch_store, tmp_path, "name: fa054\ncomponents: {python: '3.8', fastapi: '0.54', pydantic: '1.5'}\n")
     assert "fastapi" in st.unknown and "fastapi" not in st.components
     plan = api.plan("fa054", UNTIL, store=scratch_store, save=True)
     first = plan["steps"][0]
     assert first["unverified"] == ["fastapi"] and first["moves"] == [{"from": "fastapi-0.54", "to": "fastapi-0.60"}]
     assert not any(s["unverified"] for s in plan["steps"][1:])
+    assert not any("Every later step is checked" in n for n in plan["notes"])
     pydantic = [m["to"] for s in plan["steps"] for m in s["moves"] if m["to"].startswith("pydantic-")]
     assert all(not p.startswith("pydantic-2") for p in pydantic)  # FastAPI 0.60 declares pydantic<2
     assert api.status("fa054", store=scratch_store)["outside_graph"][0]["product"] == "fastapi"
@@ -251,6 +266,80 @@ def test_version_outside_the_graph_is_never_dropped(tmp_path, scratch_store):
     with G.open_store(scratch_store, read_only=True) as conn:
         st2 = api.load_stack(conn, "fa054")
     assert st2.components["fastapi"].cycle == "0.60" and not st2.unknown
+
+
+def test_outside_pin_is_raised_where_the_graph_needs_it(tmp_path, scratch_store):
+    """Mock judge 2: on their repo, Django 4.1 -> 4.2 failed pip against its own sqlparse==0.2.4, a pin outside the
+    catalog (Django 4.2 needs sqlparse>=0.3.1). The step that moves to Django 4.2 now raises it in the same deploy."""
+    from lockstep.pins import check_plan
+    _add(scratch_store, tmp_path, "name: sq\ncomponents: {python: '3.10', django: '4.1'}\n"
+                                  "pins: [Django==4.1.13, sqlparse==0.2.4]\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "sq")
+        plan = api.plan_object(conn, st, UNTIL, {})
+        checks = check_plan(conn, plan, st, resolver=False, metadata=False)
+    step = next(s for s in plan.steps if any(b == "django-4.2" for _, b in s.moves))
+    assert [(b["package"], b["from"], b["to"]) for b in checks["steps"][step.n]["bumps"]] == [("sqlparse", "0.2.4", ">=0.3.1")]
+    assert not any(c["bumps"] for n, c in checks["steps"].items() if n != step.n)
+    assert all(c["resolver"]["status"] == "unchecked" for c in checks["steps"].values())  # never "checked" when it didn't run
+
+
+def test_a_step_uv_cannot_resolve_is_blocked_and_names_the_pin(tmp_path, scratch_store, monkeypatch):
+    """The resolver check: a step whose whole pin set uv can't resolve is BLOCKED, with the pin in the way."""
+    from lockstep.pins import check_plan
+    fake = tmp_path / "uv"
+    fake.write_text(f"#!{sys.executable}\nimport sys\nreqs = sys.stdin.read()\n"
+                    "if 'django==4.2' in reqs:\n"
+                    "    sys.stderr.write('error: No solution found when resolving dependencies:\\n  cause: Because "
+                    "django==4.2.27 depends on sqlparse>=0.3.1 and you require sqlparse<0.3, we can conclude that your "
+                    "requirements are unsatisfiable.\\n')\n"
+                    "    sys.exit(1)\n"
+                    "print('django==4.1.13')\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("LOCKSTEP_UV", str(fake))
+    _add(scratch_store, tmp_path, "name: sq2\ncomponents: {python: '3.10', django: '4.1'}\n"
+                                  "pins: [Django==4.1.13, 'sqlparse<0.3']\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "sq2")
+        plan = api.plan_object(conn, st, UNTIL, {})
+        checks = check_plan(conn, plan, st, metadata=False)
+    step = next(s for s in plan.steps if any(b == "django-4.2" for _, b in s.moves))
+    r = checks["steps"][step.n]["resolver"]
+    assert r["status"] == "blocked" and r["conflict"] == ["sqlparse<0.3"] and "sqlparse>=0.3.1" in r["detail"]
+    assert all(c["resolver"]["status"] == "ok" for n, c in checks["steps"].items() if n != step.n)
+    assert api._resolver_text(r).startswith("BLOCKED")
+
+
+def test_major_versions_without_migration_notes_are_flagged(store):
+    """Mock judge 2: Flask 1.1 -> 2.3 and NumPy 1.19 -> 1.24 went unflagged. Both are breaking releases now, and any
+    other move to a new major version that breaking.yml says nothing about is flagged TEST."""
+    with G.open_store(store, read_only=True) as conn:
+        breaking = {r["n"] for r in G.rows(conn, "MATCH (r:Release) WHERE r.breaking IS NOT NULL RETURN r.name AS n")}
+    assert {"numpy-1.24", "flask-2.0", "flask-2.3", "django-3.0"} <= breaking
+    plan = api.plan("priya-shop", UNTIL, store=store)
+    for s in plan["steps"]:
+        for m in s["moves"]:
+            a, b = m["from"].rsplit("-", 1), m["to"].rsplit("-", 1)
+            crosses = a[0] == b[0] and a[1].split(".")[0] != b[1].split(".")[0] and int(b[1].split(".")[0]) < 1990
+            flagged = any(x["release"] == m["to"] for x in s["major"]) or any(
+                x["release"].rsplit("-", 1)[0] == b[0] for x in s["breaking"])
+            if crosses and b[0] not in ("python", "nodejs", "postgresql", "ubuntu"):
+                assert flagged, (s["n"], m)
+    assert any(s["major"] for s in plan["steps"]) and any("Major version:" in w for s in plan["steps"] for w in s["why"])
+
+
+def test_scan_keeps_every_pin_and_infers_python(tmp_path, scratch_store):
+    """Mock judge 2's repo pins no Python anywhere: the plan checked no Python at all. The scanner keeps every pin
+    (for the resolver) and assumes the newest Python every pinned package runs on, saying so."""
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "requirements.txt").write_text("Django==2.2.14\nPillow==6.2.2\nsqlparse==0.2.4\ndjango-allauth==0.39.1\n")
+    res = api.scan(str(app), name="je", save=True, store=scratch_store)
+    assert res["components"]["python"]["cycle"] == "3.8"  # Pillow 6.2 has wheels up to CPython 3.8
+    assert any("assumed Python 3.8" in n and "Pillow 6.2" in n for n in res["notes"])
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "je")
+    assert st.pins["sqlparse"] == "sqlparse==0.2.4" and st.pins["django-allauth"] == "django-allauth==0.39.1"
 
 
 def test_dashboard_needs_a_real_lockstep(store):

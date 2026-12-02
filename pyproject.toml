@@ -10,6 +10,7 @@ dependencies = [
   "packaging>=23",
   "semantic_version>=2.10",
   "pyyaml>=6",
+  "uv>=0.5",  # the independent resolver check of each plan step (uv pip compile)
 ]
 
 [project.optional-dependencies]

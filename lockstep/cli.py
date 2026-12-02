@@ -70,9 +70,14 @@ def cmd_build(args) -> None:
             G.save_stack(conn, st)
             print(f"  stack {st.name} from {path.relative_to(ROOT)}")
             if args.plans:
+                from .pins import check_plan
                 plan = api.plan_object(conn, st, until, {})
-                api._save_plan(conn, plan)
-                print(f"  plan for {st.name}: {len(plan.steps)} steps (goal date {until.isoformat()})")
+                checks = check_plan(conn, plan, st)  # precomputed, so the explorer can show each step's pin checks
+                api._save_plan(conn, plan, checks)
+                blocked = [n for n, c in checks["steps"].items() if c["resolver"]["status"] == "blocked"]
+                unrun = [n for n, c in checks["steps"].items() if c["resolver"]["status"] == "unchecked"]
+                print(f"  plan for {st.name}: {len(plan.steps)} steps (goal date {until.isoformat()}); resolver: "
+                      + (f"blocked at {blocked}" if blocked else f"not run at {unrun}" if unrun else "every step resolves"))
 
 
 def cmd_stacks(args) -> None:
@@ -177,7 +182,8 @@ def cmd_why(args) -> None:
 
 
 def cmd_plan(args) -> None:
-    res = api.plan(args.stack, _date(args.until), args.target, args.save, args.store, jump=args.jump)
+    res = api.plan(args.stack, _date(args.until), args.target, args.save, args.store, jump=args.jump,
+                   check=False if args.no_check else None)
     if args.json:
         return _print_json(res)
     print(bold(f"Plan for {res['stack']}") + dim(f"  goal: {res['goal']}"))
@@ -185,18 +191,35 @@ def cmd_plan(args) -> None:
         caveat = " for what the graph covers (see the notes)" if res.get("notes") else ""
         print(green(f"  nothing to do: the stack already meets the goal{caveat}"))
     track = None
+    seen: dict = {}
     for s in res["steps"]:
         if s["track"] != track:
             track = s["track"]
             print(cyan(f"\n  [{track}]"))
-        tag = ((yellow("  LOCKSTEP") if s["lockstep"] else "") + (red("  TEST: undeclared pair") if s.get("untested") else "")
+        r = s.get("resolver") or {}
+        tag = ((red(f"  BLOCKED: {', '.join(r['conflict']) or 'see below'}") if r.get("status") == "blocked" else "")
+               + (yellow("  LOCKSTEP") if s["lockstep"] else "") + (red("  TEST: undeclared pair") if s.get("untested") else "")
+               + (red("  TEST: major version") if s.get("major") else "")
+               + (red("  TEST: pins outside the graph") if s.get("outside_test") else "")
                + (red("  BREAKING: test it") if s.get("breaking") else "") + (red("  UNVERIFIED") if s.get("unverified") else ""))
         print(f"  {bold(str(s['n']) + '.')} {s['summary']}{tag}")
+        for b in s.get("bumps", []):
+            print(f"      {yellow('also:')} {b['text']}")
         for w in s["why"]:
             print(f"      {dim('why:')} {w}")
+        if r.get("status") == "blocked":
+            print(f"      {red('blocked:')} uv can't install this step with your other pins: {r['detail']}")
+        for c in s.get("conflicts", []):
+            print(f"      {red('conflict:')} {c}")
+        _print_pin_lines(s, seen, args.verbose)
         if args.verbose:
             for w in s["safe"]:
                 print(f"      {dim('declared:')} {w}")
+            if r.get("status") == "ok":
+                print(f"      {dim('resolver:')} uv resolves this step's whole pin set"
+                      + (f" (left out: {', '.join(r['left_out'])})" if r.get("left_out") else ""))
+            elif r.get("status") == "unchecked" and r.get("detail"):
+                print(f"      {dim('resolver:')} not run: {r['detail']}")
     for n in res.get("notes", []):
         print(yellow(f"  note: {n}"))
     for p in res["problems"]:
@@ -211,6 +234,29 @@ def cmd_plan(args) -> None:
         print(dim("\n  add --save to store the plan in the graph, -v to see what the packages declare at each step"))
 
 
+def _print_pin_lines(s: dict, seen: dict, verbose: bool) -> None:
+    """Pins outside the graph at this step: in full the first time, then a short reference to that step."""
+    lines = [("test:", red, t["text"]) for t in s.get("outside_test", [])] + \
+            [("not checked:", dim, u) for u in s.get("unchecked_pins", [])]
+    again = []
+    for label, color, text in lines:
+        pin = text.split(" ")[0]
+        if not verbose and pin in seen and seen[pin][1] == (label, _shape(text)):
+            again.append(pin)
+            continue
+        seen.setdefault(pin, (s["n"], (label, _shape(text))))
+        print(f"      {color(label)} {text}")
+    if again:
+        steps = sorted({seen[p][0] for p in again})
+        print(f"      {dim('as at step ' + ', '.join(map(str, steps)) + ':')} {', '.join(again)}")
+
+
+def _shape(text: str) -> str:
+    """A pin line without the version it is checked against, to tell a repeat from a new finding."""
+    import re
+    return re.sub(r"(: )?\d+(\.\d+)* is newer than it says$|, not \d+(\.\d+)*$", "", text)
+
+
 def cmd_steps(args) -> None:
     rows = api.steps(args.stack, args.store)
     if args.json:
@@ -221,7 +267,10 @@ def cmd_steps(args) -> None:
     print(bold(rows[0]["plan"]) + dim(f"  goal: {rows[0]['goal']}"))
     for r in rows:
         mark = green("✓ done") if r["status"] == "done" else dim("· todo")
-        tag = ((yellow("  LOCKSTEP") if r.get("lockstep") else "") + (red("  TEST") if r.get("untested") else "")
+        tag = ((red("  BLOCKED") if r.get("resolver") == "blocked" else "")
+               + (yellow("  LOCKSTEP") if r.get("lockstep") else "") + (red("  TEST") if r.get("untested") else "")
+               + (red("  TEST: major version") if r.get("major") else "")
+               + (red("  TEST: pins outside the graph") if r.get("outside_test") else "")
                + (red("  BREAKING") if r.get("breaking") else "") + (red("  UNVERIFIED") if r.get("unverified") else ""))
         print(f"  {r['n']:>2}. {mark}  {r['summary']}{tag}")
 
@@ -312,6 +361,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--jump", action="store_true",
                    help="allow skipping release lines that Django's and Wagtail's docs say to go through one at a time")
     p.add_argument("-v", "--verbose", action="store_true", help="show what the packages declare at each step")
+    p.add_argument("--no-check", action="store_true",
+                   help="skip checking each step against your own pins (PyPI metadata and uv pip compile; needs the network)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_plan)
 

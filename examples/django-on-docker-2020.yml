@@ -7,3 +7,8 @@ components:
   django: '3.0'
   gunicorn: '20.0'
   psycopg2-binary: '2.8'
+# The project's own PyPI requirements, as scanned: the pin file each plan step is checked against (uv)
+pins:
+  - django==3.0.7
+  - gunicorn==20.0.4
+  - psycopg2-binary==2.8.5

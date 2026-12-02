@@ -327,12 +327,29 @@ def build_graph_data() -> GraphData:
                     wants.append(dep)
         return wants
 
+    def _needs(c: dict) -> list[str]:
+        """What a release requires of packages outside the catalog (sqlparse, asgiref), to check a project's own pins."""
+        out = []
+        for d in c.get("requires_dist") or []:
+            try:
+                req = Requirement(d)
+            except InvalidRequirement:
+                continue
+            if req.marker is not None and ("extra" in str(req.marker) or not _on_linux(req.marker)):
+                continue
+            dep = req.name.lower().replace("_", "-").replace(".", "-")
+            if dep in pypi or dep in INSTALLERS or not (str(req.specifier) or req.marker is not None):
+                continue
+            out.append(f"{dep}{req.specifier}" + (f"; {req.marker}" if req.marker is not None else ""))
+        return sorted(out)
+
     for name, cycles in pypi.items():
         wants = _wants(name, cycles)
         for cyc, c in cycles.items():
             a = g.releases.get(g.release_name(name, cyc))
             if a is None:
                 continue
+            a["needs"] = _needs(c) or None
             src = c["source"]
             if "python" in wants:
                 ok_cycles, evidence = [], "requires_python"
@@ -487,6 +504,7 @@ LOAD_STATEMENTS = [
                            codename: row.codename, body: row.body,
                            eol_source: row.eol_source, registry_source: row.registry_source,
                            deprecated: row.deprecated, breaking: row.breaking, breaking_source: row.breaking_source,
+                           needs: row.needs,
                            released: CASE WHEN row.released IS NULL THEN null ELSE date(row.released) END,
                            eol: CASE WHEN row.eol IS NULL THEN null ELSE date(row.eol) END})
         CREATE (r)-[:RELEASE_OF]->(p)"""),

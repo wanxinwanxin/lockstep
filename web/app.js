@@ -80,6 +80,9 @@ function loadStack(name) {
     RETURN st.n AS n, st.name AS name, st.summary AS summary, st.action AS action, st.body AS body,
            st.status AS status, st.track AS track, st.lockstep AS lockstep, coalesce(st.untested, false) AS untested,
            size(coalesce(st.breaking, [])) > 0 AS breaking, coalesce(st.unverified, false) AS unverified,
+           size(coalesce(st.major, [])) > 0 AS major, coalesce(st.bumps, []) AS bumps,
+           coalesce(st.outside_test, []) AS outside_test, coalesce(st.unchecked_pins, []) AS unchecked_pins,
+           st.resolver AS resolver, st.resolver_detail AS resolver_detail,
            collect({from: m.from, to: t.name, lockstep: m.lockstep}) AS moves
     ORDER BY n`, { s: name });
   const { state, provided } = stackStart(name);
@@ -106,7 +109,8 @@ function planHere(name, components, until) {
   const ms = performance.now() - t0;
   const steps = plan.steps.map((st) => ({
     n: st.n, summary: st.summary, action: st.action, body: st.body, lockstep: st.lockstep, track: st.track,
-    untested: st.untested.length > 0, breaking: st.breaking.length > 0, unverified: false,
+    untested: st.untested.length > 0, breaking: st.breaking.length > 0, unverified: false, major: st.major.length > 0,
+    inTab: true,
     because: st.because, moves: st.moves.map(([a, b], i) => ({ from: a, to: b, lockstep: i >= st.nPrimary })),
   }));
   const start = {}, provided = {};
@@ -255,11 +259,30 @@ function renderChart() {
 // Flags a step can carry; none of them is "safe"
 function badges(st, sep) {
   const b = [];
+  if (st.resolver === "blocked") b.push(`<span class="testbadge" title="uv can't install this step with the project's other pins">BLOCKED</span>`);
   if (st.lockstep) b.push(`<span class="lockbadge" title="several components change in one deploy">LOCKSTEP</span>`);
   if (st.breaking) b.push(`<span class="testbadge" title="crosses a release that changes an API: your code may have to change">BREAKING</span>`);
   if (st.untested) b.push(`<span class="testbadge" title="relies on support nobody declared">TEST</span>`);
+  if (st.major) b.push(`<span class="testbadge" title="a new major version with no migration notes in the graph">MAJOR</span>`);
+  if (st.outside_test && st.outside_test.length) b.push(`<span class="testbadge" title="a pin outside the graph doesn't declare what this step moves to">PINS</span>`);
   if (st.unverified) b.push(`<span class="testbadge" title="moves a version older than the graph covers">UNVERIFIED</span>`);
   return b.map((x) => sep + x).join("");
+}
+
+// The step against the project's own pins: computed by `lockstep plan` (PyPI metadata and uv), saved on the Step node
+function pinsBox(st) {
+  if (st.inTab) {
+    return `<div class="proof"><span class="k">Your own pins</span><p class="small muted">Planned from the graph alone. ` +
+      `The CLI also checks each step against the project's whole pin file: pins outside the graph, by their own PyPI ` +
+      `metadata, and an independent resolver (<code>uv pip compile</code>). Run <code>lockstep plan</code>.</p></div>`;
+  }
+  if (!st.resolver_detail) return "";
+  const li = (xs, cls) => xs.map((x) => `<li${cls ? ` class="${cls}"` : ""}>${esc(x)}</li>`).join("");
+  return `<div class="proof"><span class="k">Your own pins</span><ul>` +
+    (st.bumps.length ? li(st.bumps.map((b) => "Raised in this deploy: " + b)) : "") +
+    li(st.outside_test.map((t) => "Test: " + t), "untested") +
+    li(st.unchecked_pins.map((u) => "Not checked: " + u)) +
+    `<li${st.resolver === "blocked" ? ` class="untested"` : ""}>Resolver: ${esc(st.resolver_detail)}</li></ul></div>`;
 }
 
 function parseBody(body) {
@@ -269,6 +292,7 @@ function parseBody(body) {
     if (line.startsWith("Why now")) cur = out.why;
     else if (line.startsWith("Safe because") || line.startsWith("Declared compatible")) cur = out.safe;
     else if (line.startsWith("- ") && cur) cur.push(line.slice(2));
+    else if (line.trim()) cur = null; // a section this view shows from its own fields
   }
   return out;
 }
@@ -321,6 +345,7 @@ function renderDetail() {
     </div>
     ${because.length ? `<div class="proof"><span class="k">${st.name ? "BECAUSE edges in the graph" : "Because"}</span><ul>${because.map((b) =>
       `<li><code>${esc(b.release)}</code>: ${esc(b.reason)}${b.source ? ` <a href="${esc(b.source)}" target="_blank" rel="noopener">source</a>` : ""}</li>`).join("")}</ul></div>` : ""}
+    ${pinsBox(st)}
     <div class="proof"><span class="k">The graph behind this step</span>${LEGEND}<div class="gwrap" id="step-graph"></div>
       <details><summary class="small">the Cypher behind the drawing</summary><pre>${esc(STEP_EDGES)}\n\n${esc(GHOST_EDGES)}\n\n${esc(STEP_SHIPS)}</pre></details></div>
     <div class="proof"><span class="k">Is every pair in the stack after this step declared compatible?</span>${proofTable(state)}</div>`;

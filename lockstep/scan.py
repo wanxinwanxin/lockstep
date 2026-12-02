@@ -184,10 +184,21 @@ class Findings:
         self.unparsed: list[str] = []
         # every direct dependency a manifest declares, for coverage: (ecosystem, name) -> has a version or range
         self.declared: dict[tuple[str, str], bool] = {}
+        # every PyPI requirement as written (name -> requirement text), for the resolver check of each plan step
+        self.pins: dict[str, str] = {}
         self._noted: set = set()
 
     def declare(self, eco: str, name: str, versioned: bool) -> None:
         self.declared[(eco, name)] = self.declared.get((eco, name), False) or versioned
+
+    def pin(self, name: str, spec: SpecifierSet, marker=None, extras=()) -> None:
+        """Keep the strictest requirement seen for a PyPI package: an exact pin over a range over nothing."""
+        rank = lambda sp: 2 if any(s.operator in ("==", "===") and "*" not in s.version for s in sp) else 1 if str(sp) else 0
+        old = self.pins.get(name)
+        if old is not None and rank(Requirement(old).specifier) >= rank(spec):
+            return
+        text = name + (f"[{','.join(sorted(extras))}]" if extras else "") + str(spec)
+        self.pins[name] = text + (f"; {marker}" if marker is not None else "")
 
     def note_once(self, key, text: str) -> None:
         if key not in self._noted:
@@ -250,9 +261,10 @@ def _norm(name: str) -> str:
     return ALIASES.get(name, name)
 
 
-def _from_specifier(f: Findings, name: str, spec: SpecifierSet, where: str) -> None:
+def _from_specifier(f: Findings, name: str, spec: SpecifierSet, where: str, marker=None, extras=()) -> None:
     """Record a PyPI product from a version specifier: an exact pin, a pinned line, a range, or nothing."""
     f.declare("pypi", name, bool(str(spec)))
+    f.pin(name, spec, marker, extras)
     if name not in f.index or f.index[name]["ecosystem"] != "pypi":
         f.unknown.add(name)
         return
@@ -279,7 +291,7 @@ def _python_req(f: Findings, req_text: str, where: str) -> None:
     except InvalidRequirement:
         f.unparsed.append(where)
         return
-    _from_specifier(f, _norm(req.name), req.specifier, where)
+    _from_specifier(f, _norm(req.name), req.specifier, where, req.marker, req.extras)
 
 
 def _logical_lines(text: str) -> list[str]:
@@ -624,6 +636,10 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
         if product in f.locked:
             version, lock = f.locked[product]
             f.add(product, version, f"{lock} (locks {version})")
+    for pkg, text in list(f.pins.items()):
+        req = Requirement(text)
+        if pkg in f.locked and not any(s.operator in ("==", "===") for s in req.specifier):
+            f.pins[pkg] = f"{pkg}=={f.locked[pkg][0]}" + (f"; {req.marker}" if req.marker is not None else "")
 
     # runtimes installed with apt come from the OS release: python3 on Ubuntu 20.04 is Python 3.8
     os_found = next(((p, f.found[p][0]) for p in ("ubuntu", "debian") if p in f.found and f.found[p][0] != "?"), None)
@@ -698,6 +714,7 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
         if product in comps:  # a lockstep.yml override set a covered version
             del unknown[product]
     st = Stack(name=name or override and override.get("name") or default_name, components=comps,
-               description=f"scanned from {source}", source=source, notes=notes, unknown=unknown)
+               description=f"scanned from {source}", source=source, notes=notes, unknown=unknown,
+               pins={n: t for n, t in sorted(f.pins.items()) if n not in (override or {}).get("exclude", [])})
     st.declared = f.declared  # not saved; used by scripts/coverage.py
     return st

@@ -1,0 +1,345 @@
+"""A plan's steps checked against the project's own pins, two ways the graph alone can't.
+
+1. Pins outside the catalog (sqlparse, django-allauth). A release a step moves to may require a newer one (Django 4.2
+   needs sqlparse>=0.3.1), so the step raises it. And each such pin's own PyPI metadata says which Python and Django it
+   supports; it is read with the same rules the graph is built with (lockstep/build.py), at the steps that move them.
+2. An independent resolver: `uv pip compile` on the project's whole pin set with the step applied, for Linux and the
+   step's Python. A step it can't resolve is BLOCKED and names the conflicting pin; it is never called checked.
+
+Needs the network (PyPI) and uv (a dependency: `pip install -e .` installs it). Without them, every step says so.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.specifiers import SpecifierSet
+from packaging.version import InvalidVersion, Version
+
+from . import graph as G
+from .build import _django_undeclared, _python_compat, _python_undeclared, _req_compat
+from .catalog import product_index
+from .fetch import _DJ_CLASSIFIER, _PY_CLASSIFIER, _linux_wheels
+
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "lockstep" / "pypi"
+PLATFORM = "x86_64-unknown-linux-gnu"  # every deployment here is a Linux server or container
+# A package's "Framework :: X" classifier says it plugs into X even when it declares no versions of it
+FRAMEWORKS = {"Django": "django", "Flask": "flask", "Wagtail": "wagtail", "Celery": "celery", "FastAPI": "fastapi",
+              "Pytest": "pytest", "Pydantic": "pydantic", "Sphinx": "sphinx"}
+
+
+def _norm(name: str) -> str:
+    return name.lower().replace("_", "-").replace(".", "-")
+
+
+def find_uv() -> str | None:
+    if os.environ.get("LOCKSTEP_UV"):
+        return os.environ["LOCKSTEP_UV"]
+    local = Path(sys.executable).parent / "uv"
+    if local.exists():
+        return str(local)
+    return shutil.which("uv")
+
+
+# --------------------------------------------------------------------------
+# A pin's own metadata, in the shape lockstep/build.py reads
+# --------------------------------------------------------------------------
+
+def _fetch_meta(name: str, version: str) -> dict | None:
+    path = CACHE / f"{name}-{version}.json"
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        pass
+    try:
+        req = urllib.request.Request(f"https://pypi.org/pypi/{name}/{version}/json",
+                                     headers={"User-Agent": "lockstep (upgrade planner)"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            doc = json.load(resp)
+    except Exception:
+        return None
+    info, files = doc.get("info") or {}, doc.get("urls") or []
+    classifiers = info.get("classifiers") or []
+    meta = {
+        "latest": version,
+        "requires_python": info.get("requires_python") or None,
+        "requires_dist": [d for d in (info.get("requires_dist") or []) if "extra ==" not in d],
+        "python_classifiers": sorted({m.group(1) for c in classifiers if (m := _PY_CLASSIFIER.match(c))}, key=Version),
+        "django_classifiers": sorted({m.group(1) for c in classifiers if (m := _DJ_CLASSIFIER.match(c))}, key=Version),
+        "wheel_tags": sorted({f["python_version"] for f in _linux_wheels(files)}),
+        "abi3": any("abi3" in f["filename"] for f in _linux_wheels(files)),
+        "frameworks": sorted({FRAMEWORKS[c.split(" :: ")[1]] for c in classifiers
+                              if c.startswith("Framework :: ") and c.split(" :: ")[1] in FRAMEWORKS}),
+        "source": f"https://pypi.org/project/{name}/{version}/",
+    }
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(meta))
+    except OSError:
+        pass
+    return meta
+
+
+def _exact(req: Requirement) -> str | None:
+    for s in req.specifier:
+        if s.operator in ("==", "===") and "*" not in s.version:
+            return s.version
+    return None
+
+
+def _support(meta: dict, product: str, target: dict) -> tuple[str, str]:
+    """How a pin outside the catalog stands with a release it will run with: ("ok" | "test" | "silent", text)."""
+    if product == "python":
+        if not (meta["requires_python"] or meta["python_classifiers"] or meta["wheel_tags"]):
+            return "silent", "says nothing about which Python it supports"
+        ok, ev = _python_compat(meta, target)
+        if ok:
+            return "ok", ""
+        if ev == "wheel":
+            return "test", f"has no Linux wheel for Python {target['cycle']} (it builds from source, if it can)"
+        declared = ", ".join(meta["python_classifiers"]) or meta["requires_python"] or "?"
+        if _python_undeclared(meta, target):
+            return "test", f"declares Python {declared} ({ev}): {target['cycle']} is newer than it says"
+        return "test", f"declares Python {declared} ({ev}), not {target['cycle']}"
+    hit = _req_compat(meta, product, target)
+    if hit is None:
+        if product in meta["frameworks"]:
+            return "silent", f"is a {product.capitalize()} package that doesn't say which versions it supports"
+        return "none", ""
+    ok, ev, text = hit
+    if ok:
+        return "ok", ""
+    if product == "django" and _django_undeclared(meta, target):
+        return "test", f"declares {text} ({ev}): {target['cycle']} is newer than it says"
+    return "test", f"declares {text} ({ev}), not {target['cycle']}"
+
+
+# --------------------------------------------------------------------------
+# The resolver
+# --------------------------------------------------------------------------
+
+def _uv(uv: str, lines: list[str], python: str) -> tuple[int, str, str]:
+    try:
+        res = subprocess.run([uv, "pip", "compile", "-", "--python-version", python, "--python-platform", PLATFORM,
+                              "--no-header", "--annotation-style", "line", "--quiet"],
+                             input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=300)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 99, "", f"could not run uv ({type(exc).__name__})"
+    return res.returncode, res.stdout, res.stderr
+
+
+_BUILD = re.compile(r"Failed to (?:download and )?build `([^`=]+)==")
+_NET = re.compile(r"Failed to fetch|error sending request|dns error|Could not connect|timed out|Network unreachable", re.I)
+
+
+def resolve(uv: str, lines: list[str], python: str, skip: set[str]) -> dict:
+    """uv pip compile the lines (minus skip). Packages whose metadata can only come from a build that fails today
+    (an old sdist) are left out and listed; anything else that fails is a real conflict."""
+    left_out = []
+    for _ in range(6):
+        use = [x for x in lines if _norm(Requirement(x).name) not in skip]
+        code, out, err = _uv(uv, use, python)
+        if code == 0:
+            resolved, via = {}, {}
+            for line in out.splitlines():
+                m = re.match(r"^([A-Za-z0-9_.\-]+)==(\S+)(?:\s+# via (.*))?$", line.strip())
+                if m:
+                    resolved[_norm(m.group(1))] = m.group(2)
+                    via[_norm(m.group(1))] = [_norm(v.strip()) for v in (m.group(3) or "").split(",") if v.strip() and v.strip() != "-r -"]
+            return {"status": "ok", "resolved": resolved, "via": via, "left_out": left_out}
+        b = _BUILD.search(err)
+        if b and _norm(b.group(1)) not in skip:
+            skip = skip | {_norm(b.group(1))}
+            left_out.append(_norm(b.group(1)))
+            continue
+        if code == 99 or (_NET.search(err) and "No solution found" not in err):
+            return {"status": "unchecked", "detail": "the resolver couldn't run or reach PyPI", "left_out": left_out}
+        cause = " ".join(x.strip() for x in err.splitlines() if x.strip() and not x.strip().startswith("hint:"))
+        cause = re.sub(r"^error: No solution found when resolving dependencies:?\s*", "", cause)
+        cause = re.sub(r"\s*cause:\s*", " ", cause).strip()
+        mentioned = sorted({_norm(Requirement(x).name) for x in use
+                            if re.search(rf"(?<![\w-]){re.escape(_norm(Requirement(x).name))}(?![\w-])", _norm(err))})
+        return {"status": "blocked", "detail": cause[:400], "mentioned": mentioned, "left_out": left_out}
+    return {"status": "unchecked", "detail": "too many packages fail to build", "left_out": left_out}
+
+
+# --------------------------------------------------------------------------
+# A plan, step by step
+# --------------------------------------------------------------------------
+
+def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True) -> dict:
+    """Per step: bumps of outside pins, how outside pins stand with what moves, and the resolver's verdict."""
+    index = product_index()
+    raw_states = [dict(plan.start)]
+    for s in plan.steps:
+        st = dict(raw_states[-1])
+        for _, b in s.moves:
+            st[b.rsplit("-", 1)[0]] = b
+        raw_states.append(st)
+    names = sorted({r for st in raw_states for r in st.values()})
+    rels = {r["name"]: r for r in G.rows(conn, """
+        MATCH (r:Release) WHERE r.name IN $names
+        RETURN r.name AS name, r.product AS product, r.cycle AS cycle, r.latest AS latest, r.needs AS needs""",
+                                           {"names": names})}
+    states = [{rels[r]["product"]: r for r in st.values() if r in rels} for st in raw_states]
+    moved = [sorted(p for p in after if before.get(p) != after[p]) for before, after in zip(states, states[1:])]
+
+    pypi_products = {p for p, v in index.items() if v.get("ecosystem") == "pypi"}
+    in_stack = set(stack.components) | set(stack.unknown)
+    pins = dict(stack.pins)
+    outside = {n: t for n, t in pins.items() if n not in in_stack}
+    out = {"steps": {}, "notes": [], "outside": sorted(outside.values(), key=str.lower)}
+
+    # 1. What releases in the graph require of pins outside it (Django 4.2: sqlparse>=0.3.1): raise them in the
+    #    step that needs it, or say they conflict when raising can't help (an upper bound)
+    current = {}
+    for n, t in outside.items():
+        try:
+            req = Requirement(t)
+        except InvalidRequirement:
+            continue
+        current[n] = _exact(req) or next((s.version for s in req.specifier if s.operator in (">=", "~=", ">")), None)
+    bumps, conflicts = {}, {}
+    for i, st in enumerate(states):
+        py = rels[st["python"]]["latest"] if st.get("python") in rels else "3.12.0"
+        env = {"python_version": ".".join(py.split(".")[:2]), "python_full_version": py, "sys_platform": "linux",
+               "platform_system": "Linux", "os_name": "posix", "platform_machine": "x86_64", "implementation_name":
+               "cpython", "platform_python_implementation": "CPython", "extra": ""}
+        for p, r in sorted(st.items()):
+            for need in rels[r].get("needs") or []:
+                req = Requirement(need)
+                n = _norm(req.name)
+                if current.get(n) is None or (req.marker is not None and not req.marker.evaluate(env)):
+                    continue
+                try:
+                    if req.specifier.contains(current[n], prereleases=True):
+                        continue
+                    lows = [s.version for s in req.specifier if s.operator in (">=", "~=", ">", "==")]
+                    raise_ok = bool(lows) and all(Version(lo) > Version(current[n]) for lo in lows)
+                except InvalidVersion:
+                    continue
+                if raise_ok:
+                    bumps.setdefault(i, []).append({
+                        "package": n, "from": current[n], "to": str(req.specifier), "by": r,
+                        "text": f"{n} {current[n]} → {req.specifier}, which {_title(r, rels)} requires"})
+                    current[n] = max(lows, key=Version)
+                else:
+                    conflicts.setdefault(i, []).append(f"{_title(r, rels)} requires {n}{req.specifier}; you pin {n} {current[n]}")
+    if bumps.get(0) or conflicts.get(0):
+        out["notes"].append("Your own pins already fall short of what the stack requires: " + "; ".join(
+            [b["text"] for b in bumps.get(0, [])] + conflicts.get(0, [])))
+
+    # 2. The resolver, on the whole pin set with each step applied
+    spec_now = dict(outside)
+    step_lines = []
+    for i, st in enumerate(states):
+        for b in bumps.get(i, []):
+            spec_now[b["package"]] = f"{b['package']}{b['to']}"
+        lines = dict(spec_now)
+        for p, r in st.items():
+            if p not in pypi_products or (p in stack.components and stack.components[p].provided_by == "os"):
+                continue
+            unmoved = states[0].get(p) == r
+            lines[p] = pins[p] if unmoved and p in pins else f"{p}=={rels[r]['latest']}"
+        for p in stack.unknown:
+            if p not in st and p in pins:
+                lines[p] = pins[p]  # still outside the graph: as the project pins it
+        py = rels[st["python"]]["cycle"] if st.get("python") in rels else None
+        step_lines.append((sorted(lines.values(), key=str.lower), py))
+    uv = find_uv() if resolver else None
+    if not resolver:
+        results = [{"status": "unchecked", "detail": "resolver check skipped (--no-check)"}] * len(states)
+    elif not uv:
+        results = [{"status": "unchecked", "detail": "uv not found (pip install uv)"}] * len(states)
+    elif step_lines[0][1] is None:
+        results = [{"status": "unchecked", "detail": "the stack has no Python version"}] * len(states)
+    else:
+        base = resolve(uv, *step_lines[0], set())
+        skip = set(base.get("left_out", []))
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = [base] + list(pool.map(lambda x: resolve(uv, x[0], x[1], skip), step_lines[1:]))
+        if skip:
+            out["notes"].append(f"uv can't read {', '.join(sorted(skip))}'s requirements without building it from "
+                                "source, and that build fails today (an old source release), so the resolver leaves it "
+                                "out at every step; pip install would fail on it too.")
+        if base["status"] == "blocked":
+            out["notes"].append(f"Your pins as they are don't resolve today: {base['detail']}")
+    out["start"] = results[0]
+
+    # 3. Each outside pin against what a step moves, from the pin's own metadata
+    resolved0 = results[0].get("resolved", {})
+    versions = {}
+    for n, t in outside.items():
+        try:
+            v = _exact(Requirement(t)) or resolved0.get(n)
+        except InvalidRequirement:
+            v = None
+        if v:
+            versions[n] = v
+    metas = {}
+    if metadata and versions:
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            metas = dict(zip(versions, pool.map(lambda n: _fetch_meta(n, versions[n]), versions)))
+    bumped: set[str] = set()
+    for i, s in enumerate(plan.steps, 1):
+        st, r = states[i], results[i]
+        bumped |= {b["package"] for b in bumps.get(i, [])}
+        via = r.get("via") or results[0].get("via") or {}
+        test, silent = [], []
+        for p in moved[i - 1]:
+            target = {"cycle": rels[st[p]]["cycle"], "latest": rels[st[p]]["latest"]}
+            for n in sorted(outside):
+                if n in bumped:
+                    continue  # raised to a range: the resolver picks the version
+                pin = f"{n} {versions.get(n, '(unpinned)')}"
+                meta = metas.get(n)
+                if meta is None:
+                    if p == "python" or n in via.get(p, []):
+                        silent.append(f"{pin}: its metadata couldn't be read")
+                    continue
+                verdict, text = _support(meta, p, target)
+                if verdict == "test":
+                    test.append({"pin": pin, "product": p, "text": f"{pin} {text}", "source": meta["source"]})
+                elif verdict == "silent":
+                    silent.append(f"{pin} {text}")
+        status, detail, conflict = r["status"], r.get("detail", ""), []
+        if status == "blocked":
+            mine = set(moved[i - 1]) | {b["package"] for b in bumps.get(i, [])}
+            conflict = [m for m in r.get("mentioned", []) if m not in mine] or r.get("mentioned", [])
+            if results[0]["status"] == "blocked" and not set(r.get("mentioned", [])) & mine:
+                status, detail, conflict = "unchecked", "your pins don't resolve at the start either (see the notes)", []
+        out["steps"][s.n] = {
+            "bumps": bumps.get(i, []),
+            "conflicts": conflicts.get(i, []),
+            "outside_test": test,
+            "unchecked": silent,
+            "resolver": {"status": status, "detail": detail, "left_out": r.get("left_out", []),
+                         "conflict": [_pin_text(c, step_lines[i][0]) for c in conflict]},
+        }
+    return out
+
+
+def _title(r: str, rels: dict) -> str:
+    rr = rels.get(r)
+    if not rr:
+        return r
+    t = product_index().get(rr["product"], {}).get("title") or rr["product"]
+    return f"{t} {rr['cycle']}"
+
+
+def _pin_text(name: str, lines: list[str]) -> str:
+    for x in lines:
+        try:
+            if _norm(Requirement(x).name) == name:
+                return x
+        except InvalidRequirement:
+            continue
+    return name

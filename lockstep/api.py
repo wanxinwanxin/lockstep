@@ -55,7 +55,7 @@ def _unknown(values) -> dict[str, Component]:
 def load_stack(conn, name: str) -> Stack:
     rows = G.rows(conn, """
         MATCH (s:Stack {name: $name})-[u:USES]->(r:Release)
-        RETURN s.description AS description, s.source AS source, s.unknown AS unknown, r.product AS product,
+        RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, r.product AS product,
                r.cycle AS cycle, u.provided_by AS provided_by""", {"name": name})
     if not rows:
         names = [r["name"] for r in G.rows(conn, "MATCH (s:Stack) RETURN s.name AS name ORDER BY name")]
@@ -64,8 +64,9 @@ def load_stack(conn, name: str) -> Stack:
                               "Scan again and read its notes, or add versions in a lockstep.yml.")
         raise LookupError(f"no stack named {name!r} in the store. Stacks: {', '.join(names) or 'none'}")
     comps = {r["product"]: Component(r["cycle"], r["provided_by"] or "self") for r in rows}
+    from .stack import pins_dict
     return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "",
-                 unknown=_unknown(rows[0]["unknown"]))
+                 unknown=_unknown(rows[0]["unknown"]), pins=pins_dict(rows[0]["pins"]))
 
 
 # --------------------------------------------------------------------------
@@ -121,15 +122,35 @@ def goal_text(plan) -> str:
     return goal
 
 
-def _save_plan(conn, plan) -> str:
+def _resolver_text(r: dict) -> str:
+    if r["status"] == "blocked":
+        return f"BLOCKED: uv can't resolve this step ({', '.join(r['conflict'])}): {r['detail']}"
+    if r["status"] == "ok":
+        return "uv resolves this step's whole pin set" + (f" (left out: {', '.join(r['left_out'])})" if r["left_out"] else "")
+    return f"not checked by the resolver: {r['detail']}"
+
+
+def _save_plan(conn, plan, checks: dict | None = None) -> str:
     name = f"{plan.stack}-plan"
     steps = []
+    checks = checks or {"steps": {}}
     for s in plan.steps:
-        body = "\n".join(["Why now:"] + [f"- {w}" for w in s.why] + ["", "Declared compatible:"] + [f"- {w}" for w in s.safe])
+        c = checks["steps"].get(s.n) or {}
+        r = c.get("resolver") or {"status": "unchecked", "detail": "not run", "conflict": [], "left_out": []}
+        body = "\n".join(["Why now:"] + [f"- {w}" for w in s.why] + ["", "Declared compatible:"] + [f"- {w}" for w in s.safe]
+                         + (["", "Raises pins outside the graph:"] + [f"- {b['text']}" for b in c["bumps"]] if c.get("bumps") else [])
+                         + (["", "Test (pins outside the graph):"] + [f"- {t['text']}" for t in c["outside_test"]] if c.get("outside_test") else [])
+                         + (["", "Not checked (pins outside the graph):"] + [f"- {u}" for u in c["unchecked"]] if c.get("unchecked") else [])
+                         + ["", "Resolver:", f"- {_resolver_text(r)}"])
         steps.append({"n": s.n, "action": s.action, "summary": s.summary, "why": " ".join(s.why), "body": body,
                       "track": s.track, "lockstep": s.n_primary < len(s.moves), "untested": bool(s.untested),
                       "breaking": [f"{b['release']}: {b['note']} ({b['source']})" for b in s.breaking],
                       "unverified": bool(s.unverified or s.unchecked),
+                      "major": [x["release"] for x in s.major],
+                      "bumps": [b["text"] for b in c.get("bumps", [])],
+                      "outside_test": [t["text"] for t in c.get("outside_test", [])],
+                      "unchecked_pins": c.get("unchecked", []),
+                      "resolver": r["status"], "resolver_detail": _resolver_text(r),
                       "moves": [{"from": a, "to": b, "lockstep": i >= s.n_primary} for i, (a, b) in enumerate(s.moves)]})
     conn.execute(G.SAVE_PLAN, {"stack": plan.stack, "name": name, "created": dt.date.today().isoformat(),
                                "goal": goal_text(plan), "until": plan.until.isoformat(), "steps": steps})
@@ -150,8 +171,42 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
     return make_plan(conn, stack, until, targets, step_releases=not jump)
 
 
+def check_notes(p, checks: dict) -> list[str]:
+    """One summary of the per-step checks, in place of a blanket "checked"."""
+    notes = list(checks["notes"])
+    steps = checks["steps"]
+    statuses = [steps[s.n]["resolver"]["status"] for s in p.steps if s.n in steps]
+    blocked = [s.n for s in p.steps if s.n in steps and steps[s.n]["resolver"]["status"] == "blocked"]
+    if blocked:
+        notes.append(f"BLOCKED: uv can't resolve step{'s' if len(blocked) > 1 else ''} {', '.join(map(str, blocked))} "
+                     "with your other pins; each says which pin is in the way.")
+    elif statuses and all(x == "ok" for x in statuses):
+        notes.append(f"Resolver check (uv pip compile, independent of the graph): every step's whole pin set resolves "
+                     f"for Linux and its Python.")
+    elif statuses:
+        reasons = sorted({steps[s.n]["resolver"]["detail"] for s in p.steps
+                          if s.n in steps and steps[s.n]["resolver"]["status"] == "unchecked"})
+        notes.append("The resolver check didn't run on every step: " + "; ".join(reasons) + ".")
+    if checks["outside"]:
+        test = sorted({s.n for s in p.steps if steps.get(s.n, {}).get("outside_test")})
+        silent = sorted({s.n for s in p.steps if steps.get(s.n, {}).get("unchecked")})
+        notes.append(f"{len(checks['outside'])} pins are outside the graph. At each step that moves what they plug into, "
+                     "their own PyPI metadata is read with the graph's rules"
+                     + (f"; flagged TEST at step{'s' if len(test) > 1 else ''} {', '.join(map(str, test))}" if test else "")
+                     + (f"; listed as not checked at step{'s' if len(silent) > 1 else ''} {', '.join(map(str, silent))}, "
+                        "where they don't say which versions they support" if silent else "") + ".")
+    return notes
+
+
 def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | None = None,
-         save: bool = False, store: Path | str = STORE_DIR, jump: bool = False) -> dict:
+         save: bool = False, store: Path | str = STORE_DIR, jump: bool = False, check: bool | None = None) -> dict:
+    """Plan, then check each step against the project's own pins (see lockstep/pins.py; needs uv and PyPI).
+    check=None means on, unless LOCKSTEP_CHECK=0 (the test suite runs offline)."""
+    import os
+
+    from .pins import check_plan
+    if check is None:
+        check = os.environ.get("LOCKSTEP_CHECK", "1") != "0"
     until = until or default_until()
     if isinstance(targets, dict):
         tdict = {k.lower(): str(v) for k, v in targets.items()}
@@ -160,15 +215,23 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
     with G.open_store(store, read_only=not save) as conn:
         st = load_stack(conn, stack)
         p = plan_object(conn, st, until, tdict, jump)
-        saved = _save_plan(conn, p) if save and p.steps else None
+        checks = check_plan(conn, p, st, resolver=check, metadata=check) if p.steps else {"steps": {}, "notes": [], "outside": []}
+        saved = _save_plan(conn, p, checks) if save and p.steps else None
+    empty = {"bumps": [], "conflicts": [], "outside_test": [], "unchecked": [],
+             "resolver": {"status": "unchecked", "detail": "", "conflict": [], "left_out": []}}
     return {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
-        "problems": p.problems, "notes": p.notes, "saved_as": saved,
+        "problems": p.problems, "notes": p.notes + (check_notes(p, checks) if p.steps else []), "saved_as": saved,
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
-                   "breaking": s.breaking, "unverified": s.unverified + s.unchecked,
+                   "breaking": s.breaking, "unverified": s.unverified + s.unchecked, "major": s.major,
                    "moves": [{"from": a, "to": b} for a, b in s.moves], "why": s.why, "safe": s.safe,
-                   "because": s.because} for s in p.steps],
+                   "because": s.because,
+                   "bumps": checks["steps"].get(s.n, empty)["bumps"],
+                   "conflicts": checks["steps"].get(s.n, empty)["conflicts"],
+                   "outside_test": checks["steps"].get(s.n, empty)["outside_test"],
+                   "unchecked_pins": checks["steps"].get(s.n, empty)["unchecked"],
+                   "resolver": checks["steps"].get(s.n, empty)["resolver"]} for s in p.steps],
     }
 
 
@@ -221,14 +284,50 @@ def done(stack: str, n: int, store: Path | str = STORE_DIR, force: bool = False)
     return {"step": marked[0], "moved": moved, "already_done": False}
 
 
+def infer_python(conn, st: Stack) -> None:
+    """No Python version anywhere in the repo: assume the newest Python every pinned package runs on (declared, or
+    allowed but undeclared), no newer than the newest any of them declares; and say so."""
+    from packaging.version import Version
+
+    from .catalog import product_index
+    index = product_index()
+    rels = [f"{p}-{c.cycle}" for p, c in st.components.items() if index.get(p, {}).get("ecosystem") == "pypi"]
+    if "python" in st.components or "python" in st.unknown or not rels:
+        return
+    runs: dict[str, set] = {}
+    declared: set = set()
+    for row in G.rows(conn, """MATCH (r:Release)-[e:COMPATIBLE_WITH|UNDECLARED]->(py:Release {product: 'python'})
+                               WHERE r.name IN $rels RETURN r.name AS r, py.cycle AS py, type(e) AS t""", {"rels": rels}):
+        runs.setdefault(row["r"], set()).add(row["py"])
+        if row["t"] == "COMPATIBLE_WITH":
+            declared.add(row["py"])
+    if not runs or not declared:
+        return
+    cap = max(declared, key=Version)
+    common = {py for py in set.intersection(*runs.values()) if Version(py) <= Version(cap)}
+    if not common:
+        return
+    best = max(common, key=Version)
+    limits = [r for r in sorted(runs) if max(runs[r], key=Version) == best][:3]
+    st.components["python"] = Component(best, "self")
+    st.notes = [n for n in st.notes if not n.startswith("no Python version found")]
+    names = [index[r.rsplit("-", 1)[0]]["title"] + " " + r.rsplit("-", 1)[1] for r in limits]
+    why = (", ".join(names) + (" runs" if len(names) == 1 else " run") + " on nothing newer") if names \
+        else "no pinned package declares anything newer"
+    st.notes.append(f"no Python version found (runtime.txt, .python-version, a Dockerfile, pyproject.toml): assumed "
+                    f"Python {best}, the newest every pinned package runs on ({why}). If you run another, set it in "
+                    "a lockstep.yml")
+
+
 def scan(target: str, name: str | None = None, save: bool = False, store: Path | str = STORE_DIR) -> dict:
     from .scan import scan_project
     st = scan_project(target, name=name)
     if save and not st.components and not st.unknown:
         st.notes.append("nothing the graph covers was found, so the stack was not saved")
         save = False
-    if save:
-        with G.open_store(store) as conn:
+    with G.open_store(store, read_only=not save) as conn:
+        infer_python(conn, st)
+        if save:
             G.save_stack(conn, st)
     return {"name": st.name, "source": st.source, "saved": save,
             "components": {p: {"cycle": c.cycle, "provided_by": c.provided_by} for p, c in st.components.items()},
