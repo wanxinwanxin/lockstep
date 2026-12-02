@@ -40,6 +40,19 @@ def _norm(name: str) -> str:
     return name.lower().replace("_", "-").replace(".", "-")
 
 
+def pypi_reachable(timeout: float = 4.0) -> bool:
+    """One quick request, so an offline plan says 'not checked' at once instead of waiting on retries per step."""
+    if os.environ.get("LOCKSTEP_UV"):  # a stand-in resolver (tests) needs no network
+        return True
+    try:
+        req = urllib.request.Request("https://pypi.org/simple/pip/", method="HEAD",
+                                     headers={"User-Agent": "lockstep (upgrade planner)"})
+        with urllib.request.urlopen(req, timeout=timeout):
+            return True
+    except Exception:
+        return False
+
+
 def find_uv() -> str | None:
     if os.environ.get("LOCKSTEP_UV"):
         return os.environ["LOCKSTEP_UV"]
@@ -259,8 +272,12 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True) 
                 lines[p] = pins[p]  # still outside the graph: as the project pins it
         py = rels[st["python"]]["cycle"] if st.get("python") in rels else None
         step_lines.append((sorted(lines.values(), key=str.lower), py))
+    online = (resolver or metadata) and pypi_reachable()
     uv = find_uv() if resolver else None
-    if not resolver:
+    if (resolver or metadata) and not online:
+        resolver = metadata = False
+        results = [{"status": "unchecked", "detail": "PyPI isn't reachable (offline?), so the pin checks didn't run"}] * len(states)
+    elif not resolver:
         results = [{"status": "unchecked", "detail": "resolver check skipped (--no-check)"}] * len(states)
     elif not uv:
         results = [{"status": "unchecked", "detail": "uv not found (pip install uv)"}] * len(states)
@@ -269,8 +286,11 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True) 
     else:
         base = resolve(uv, *step_lines[0], set())
         skip = set(base.get("left_out", []))
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            results = [base] + list(pool.map(lambda x: resolve(uv, x[0], x[1], skip), step_lines[1:]))
+        if base["status"] == "unchecked":  # the resolver can't run at all: don't wait on it once per step
+            results = [base] * len(states)
+        else:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = [base] + list(pool.map(lambda x: resolve(uv, x[0], x[1], skip), step_lines[1:]))
         if skip:
             out["notes"].append(f"uv can't read {', '.join(sorted(skip))}'s requirements without building it from "
                                 "source, and that build fails today (an old source release), so the resolver leaves it "
