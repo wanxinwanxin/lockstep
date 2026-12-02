@@ -33,7 +33,11 @@ checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `wh
    person. `unchecked_pins` lists pins nothing could check at that step: say so rather than calling the step safe.
 4. **Execute one step at a time**: change only that step's versions (requirements, package.json, Dockerfile, CI
    images), run the tests, then `lockstep_mark_done(stack, n)`. A step's `edits` are the exact Python requirement
-   lines it changes (`django==4.2.30`, `sqlparse>=0.3.1`); a `remove x` edit drops that line. Do not bump other components "while you are at it":
+   lines it changes (`django==4.2.30`, `sqlparse>=0.3.1`, or `react-scripts@5.0.1` for npm); a `remove x` edit drops
+   that line. One deploy may upgrade several unrelated libraries at once (the planner merges plain library bumps);
+   apply them together. Requirements only in development files (`dev` in the result: black, pytest,
+   django-debug-toolbar from `requirements/local.txt`) are set aside: no step moves them, and a note says which release
+   of each fits the end state; bump them after the last step. Do not bump other components "while you are at it":
    the order is what keeps every intermediate stack compatible.
 5. If someone asks "why not jump straight to X?", call `lockstep_why(stack, "django=5.2")` and quote the blocking
    edges and their sources.

@@ -96,7 +96,9 @@ TOOLS = [
                        "that a moved release requires, raised in the same deploy), outside_test (pins outside the graph "
                        "whose own metadata doesn't declare what the step moves to), unchecked_pins (pins that say "
                        "nothing), and resolver (uv pip compile on the whole pin set: ok, blocked with the conflicting "
-                       "pin, or unchecked). Flagged or blocked steps are never just 'safe': test them.",
+                       "pin, or unchecked; 'skipped' when the step changes no Python package). dev lists requirements found "
+                       "only in development files: they are set aside, and a note gives the release of each that fits the "
+                       "end state. Flagged or blocked steps are never just 'safe': test them.",
         "inputSchema": {
             "type": "object",
             "properties": {
