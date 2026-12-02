@@ -1201,6 +1201,17 @@ export class Planner {
       const ok = (this.sub.byProduct[p] || []).filter((r) => !this.rel(r).eol || this.rel(r).eol > this.until);
       if (!ok.length) out.push(`No release of ${p} is supported on ${this.until}.`);
     }
+    // a package with no release for a line the goal needs (Flask-Script and Flask 2): name it, it is the blocker
+    for (const p of [...track].sort()) {
+      const a = start[p];
+      for (const [, req] of Object.entries((a && this.sub.requires[a]) || {}).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))) {
+        const spec = req.spec || "";
+        if (spec.includes("has no release for")) {
+          out.push(`${this.title(a)} can't move past ${spec.split(" (")[0]}: ${spec.slice(spec.indexOf(" (") + 2).replace(/\)$/, "")}. ` +
+                   `Replace or remove ${this.rel(a).title} first, then plan again.`);
+        }
+      }
+    }
     if (!out.length) out.push(`No safe order found for ${[...track].sort().join(", ")}. Try a later goal date, or install the runtime yourself instead of from the OS.`);
     return out;
   }

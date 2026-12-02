@@ -1477,6 +1477,13 @@ class Planner:
             ok = [r for r in rs if (self.rel(r)["eol"] is None or self.rel(r)["eol"] > self.until)]
             if not ok:
                 out.append(f"No release of {p} is supported on {self.until.isoformat()}.")
+        # a package with no release for a line the goal needs (Flask-Script and Flask 2): name it, it is the blocker
+        for p in sorted(track):
+            a = start.get(p)
+            for q, req in sorted(self.sub.requires.get(a, {}).items()) if a else []:
+                if "has no release for" in (req.get("spec") or ""):
+                    out.append(f"{self.title(a)} can't move past {req['spec'].split(' (')[0]}: {req['spec'].split(' (', 1)[1].rstrip(')')}. "
+                               f"Replace or remove {self.rel(a)['title']} first, then plan again.")
         if not out:
             out.append(f"No safe order found for {', '.join(sorted(track))}. "
                        "Try a later --until date, or install the runtime yourself (provided_by: self).")
