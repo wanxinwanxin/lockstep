@@ -6,12 +6,12 @@ Relate's launch demo has a coding agent find what is stale in your dependencies.
 **in what order can you upgrade, so that every deploy in between still works?** Dependabot and the pip/npm resolvers
 pick an end state; Lockstep plans the path, and the graph explains each step.
 
-| [![Demo video, 1 min 48 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=5) |
+| [![Demo video, 1 min 48 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=2) |
 |---|---|
 
 > **Judge in 60 seconds**
 > 1. **Nothing to install:** open the live explorer, **https://wanxinwanxin.github.io/lockstep/**. Relate runs in your
->    tab (WebAssembly). Click step **5**, see the graph behind it, then **Ask the graph**.
+>    tab (WebAssembly). Click step **2**, see the graph behind it, then **Ask the graph**.
 > 2. **Clone and run:** `git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .`
 >    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01 -v`. No keys. Planning needs no network; online, each
 >    step is also checked against your pins with PyPI metadata and uv.
@@ -37,9 +37,10 @@ public sources, each carrying its evidence and source URL; a "why is this blocke
 
 ### What a plan tells you
 
-[![The DRF 3.15.1 bridge as Lockstep draws it: the step moves DRF to 3.15.1, which runs with Python 3.8 and Django 3.2; DRF 3.12 and DRF 3.15.2 are ruled out](docs/img/bridge-graph.png)](https://wanxinwanxin.github.io/lockstep/?step=5)
+[![The DRF 3.15.1 bridge as Lockstep draws it: the step moves DRF to 3.15.1, which runs with Python 3.8 and Django 3.2; DRF 3.12 and DRF 3.15.2 are ruled out](docs/img/bridge-graph.png)](https://wanxinwanxin.github.io/lockstep/?step=2)
 
-*Step 5 of the example plan, drawn from the graph. DRF 3.15.1 is the bridge: it runs with Django 3.2 and with the next
+*Step 2 of the example plan, drawn from the graph (one of four independent bumps in that deploy; the explorer draws each
+in turn). DRF 3.15.1 is the bridge: it runs with Django 3.2 and with the next
 Django releases. DRF 3.15.2 is ruled out (it dropped Django 3.2), and so is staying on DRF 3.12 (it doesn't support
 Django 4.0).*
 
@@ -75,8 +76,8 @@ in its own job on the official `python:<version>` image and a `postgres:<version
   ([Django #32856](https://code.djangoproject.com/ticket/32856)). It is now a curated fact.
 - [wagtail/bakerydemo](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021): **37 of 37** (38 of 38 before
   adjacent library bumps were merged into one deploy), each in a fresh
-  site from that Wagtail's own template. The 2021 app's own code, unchanged, runs through step 12 and then breaks where
-  the plan now says BREAKING: Django 4.0 (`url()`), Wagtail 5.0 (`wagtail.core`), Wagtail 6.0 (ModelAdmin), three
+  site from that Wagtail's own template. The 2021 app's own code, unchanged, runs until the Django 4.0 step and then breaks
+  where the plan now says BREAKING: Django 4.0 (`url()`), Wagtail 5.0 (`wagtail.core`), Wagtail 6.0 (ModelAdmin), three
   flags this proof added.
 
 The naive upgrade, the end state in one deploy, doesn't install for either repo.
@@ -92,13 +93,15 @@ amendment committed beforehand ([results, transcripts](experiments/agent-eval/RE
 | Stacks `uv pip compile` can't resolve (independent of Lockstep's graph) | 4 of 69 | 0 of 102 | **0 of 104** |
 | Django and Wagtail feature releases skipped against their docs | 29 | 0 | **0** |
 | Safe plans, graded by the graph of their run (pre-registered) | 3 of 6 | 5 of 6 | **5 of 6** |
-| Safe plans, graded by today's graph | 1 of 6 | 3 of 6 | **5 of 6** |
+| Safe plans, graded by today's graph (stricter since Dec 2: bare `>=` bounds, wheel-checked breaks) | 1 of 6 | 2 of 6 (was 3) | **4 of 6** (was 5) |
 | Cost and time, 6 runs | $1.16, 8.9 min | $0.65, 2.5 min | **$0.69, 2.2 min** |
 
 No fully declared plan exists for the sixth project (bakerydemo); the best is one pair flagged TEST. The grader replays
 only pins of packages in Lockstep's catalog, so widening it (below) let both checks see more of the plans without
 Lockstep: uv went from 1 to 4 of 69 (MarkupSafe 2.0.1 with Werkzeug 2.2.3), today's graph from 3 to 1 of 6 safe. The
-plans with Lockstep didn't change.
+stricter graph of Dec 2 (a bare `>=` bound counts only for the majors that existed when it was written) flags both
+Lockstep runs' plans for one project: they keep Channels 3.0 through Django 4.0–5.0, which its `Django>=2.2`, written
+before Django 4, doesn't declare. Lockstep's own plan for it moves Channels instead and stays safe (5 of 6 overall).
 
 **Coverage.** The graph plans **47% of the packages 12 real repos pin** (13% at first, 43% after the first widening,
 47% with Django and Flask plugins), and 44% (14%, 41%) on 6 more repos that played no part in choosing the catalog
@@ -120,7 +123,7 @@ plans with Lockstep didn't change.
 
   | Node | What it is |
   |---|---|
-  | `Product` | 292 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 284 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,230 releases, 68,713 `COMPATIBLE_WITH` and 22,069 `UNDECLARED` edges. The browser explorer loads the 46 core products (795 releases) so it opens in about 4 s (3.5 to 4.7 s measured from GitHub Pages); the CLI and MCP use all of them |
+  | `Product` | 292 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 284 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,230 releases, 62,395 `COMPATIBLE_WITH` and 28,366 `UNDECLARED` edges (68,713 and 22,069 before a bare `>=` bound counted only for the majors it was written against). The browser explorer loads the 46 core products (795 releases) so it opens in about 4 s (3.5 to 4.7 s measured from GitHub Pages); the CLI and MCP use all of them |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -151,7 +154,7 @@ python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Re
 .venv/bin/lockstep plan priya-shop --until 2027-12-01 -v # the order, with reasons and what the packages declare
 ```
 
-First result: a 17-step plan, each step explained ([in full](docs/planner.md#the-plan-for-priya-shop)). These commands
+First result: a 14-step plan, each step explained ([in full](docs/planner.md#the-plan-for-priya-shop)). These commands
 don't change any file.
 
 On your own project (a directory, or any public GitHub repo at a ref). Writes go to a scratch copy of the store, so
