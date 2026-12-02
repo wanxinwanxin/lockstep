@@ -203,8 +203,8 @@ await sleep(3000);
 mark("eval");
 await waitSpeech();
 await page.goto(`${base}/video/scenes/card.html?mode=eval`);
-await say("In an agent eval, the check that doesn't use Lockstep's graph failed 1 of 69 stacks without Lockstep, none with it.",
-          "In an agent eval, the check that doesn't use Lockstep's graph failed one of sixty nine stacks without Lockstep, and none with it.");
+await say("In an agent eval, the check that doesn't use Lockstep's graph failed 4 of 69 stacks without Lockstep, none with it.",
+          "In an agent eval, the check that doesn't use Lockstep's graph failed four of sixty nine stacks without Lockstep, and none with it.");
 await sleep(3000);
 
 // 8. The store
