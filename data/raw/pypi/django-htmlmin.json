@@ -9,6 +9,7 @@
    ],
    "first": "0.10.0",
    "latest": "0.10.0",
+   "latest_released": "2016-10-15",
    "line": "0.10",
    "python_classifiers": [
     "3.4",
@@ -32,6 +33,7 @@
    ],
    "first": "0.11.0",
    "latest": "0.11.0",
+   "latest_released": "2019-03-18",
    "line": "0.11",
    "python_classifiers": [
     "3.4",

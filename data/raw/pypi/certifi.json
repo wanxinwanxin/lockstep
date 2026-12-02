@@ -6,6 +6,7 @@
    "django_classifiers": [],
    "first": "2017.1.23",
    "latest": "2017.11.5",
+   "latest_released": "2017-11-05",
    "line": "2017",
    "python_classifiers": [
     "3.3",
@@ -27,6 +28,7 @@
    "django_classifiers": [],
    "first": "2018.1.18",
    "latest": "2018.11.29",
+   "latest_released": "2018-11-29",
    "line": "2018",
    "python_classifiers": [
     "3.3",
@@ -49,6 +51,7 @@
    "django_classifiers": [],
    "first": "2019.3.9",
    "latest": "2019.11.28",
+   "latest_released": "2019-11-28",
    "line": "2019",
    "python_classifiers": [
     "3.3",
@@ -71,6 +74,7 @@
    "django_classifiers": [],
    "first": "2020.4.5",
    "latest": "2020.12.5",
+   "latest_released": "2020-12-05",
    "line": "2020",
    "python_classifiers": [
     "3.3",
@@ -95,6 +99,7 @@
    "django_classifiers": [],
    "first": "2021.5.30",
    "latest": "2021.10.8",
+   "latest_released": "2021-10-08",
    "line": "2021",
    "python_classifiers": [
     "3.3",
@@ -119,6 +124,7 @@
    "django_classifiers": [],
    "first": "2022.5.18.1",
    "latest": "2022.12.7",
+   "latest_released": "2022-12-07",
    "line": "2022",
    "python_classifiers": [
     "3.6",
@@ -142,6 +148,7 @@
    "django_classifiers": [],
    "first": "2023.5.7",
    "latest": "2023.11.17",
+   "latest_released": "2023-11-18",
    "line": "2023",
    "python_classifiers": [
     "3.6",
@@ -165,6 +172,7 @@
    "django_classifiers": [],
    "first": "2024.2.2",
    "latest": "2024.12.14",
+   "latest_released": "2024-12-14",
    "line": "2024",
    "python_classifiers": [
     "3.6",
@@ -190,6 +198,7 @@
    "django_classifiers": [],
    "first": "2025.1.31",
    "latest": "2025.4.26",
+   "latest_released": "2025-04-26",
    "line": "2025",
    "python_classifiers": [
     "3.6",
@@ -215,6 +224,7 @@
    "django_classifiers": [],
    "first": "2025.6.15",
    "latest": "2025.11.12",
+   "latest_released": "2025-11-12",
    "line": "2025",
    "python_classifiers": [
     "3.7",
@@ -240,6 +250,7 @@
    "django_classifiers": [],
    "first": "2026.1.4",
    "latest": "2026.11.20",
+   "latest_released": "2026-11-20",
    "line": "2026",
    "python_classifiers": [
     "3.7",

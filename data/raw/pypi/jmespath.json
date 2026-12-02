@@ -6,6 +6,7 @@
    "django_classifiers": [],
    "first": "0.9.0",
    "latest": "0.9.5",
+   "latest_released": "2020-02-24",
    "line": "0.9",
    "python_classifiers": [
     "3.3",
@@ -28,6 +29,7 @@
    "django_classifiers": [],
    "first": "0.10.0",
    "latest": "0.10.0",
+   "latest_released": "2020-05-12",
    "line": "0.10",
    "python_classifiers": [
     "3.3",
@@ -50,6 +52,7 @@
    "django_classifiers": [],
    "first": "1.0.0",
    "latest": "1.0.1",
+   "latest_released": "2022-06-17",
    "line": "1.0",
    "python_classifiers": [
     "3.7",
@@ -72,6 +75,7 @@
    "django_classifiers": [],
    "first": "1.1.0",
    "latest": "1.1.0",
+   "latest_released": "2026-01-22",
    "line": "1.1",
    "python_classifiers": [
     "3.9",

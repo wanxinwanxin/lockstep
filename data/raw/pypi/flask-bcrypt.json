@@ -6,6 +6,7 @@
    "django_classifiers": [],
    "first": "0.7.0",
    "latest": "0.7.1",
+   "latest_released": "2015-10-05",
    "line": "0.7",
    "python_classifiers": [],
    "released": "2015-10-05",
@@ -20,6 +21,7 @@
    "django_classifiers": [],
    "first": "1.0.0",
    "latest": "1.0.1",
+   "latest_released": "2022-04-05",
    "line": "1.0",
    "python_classifiers": [
     "3.7",

@@ -6,6 +6,7 @@
    "django_classifiers": [],
    "first": "0.0.0",
    "latest": "0.0.0",
+   "latest_released": "2026-05-11",
    "line": "0.0",
    "python_classifiers": [],
    "released": "2026-05-11",
@@ -22,6 +23,7 @@
    "django_classifiers": [],
    "first": "2.0.0",
    "latest": "2.0.0",
+   "latest_released": "2026-05-12",
    "line": "2.0",
    "python_classifiers": [
     "3.9",
@@ -49,6 +51,7 @@
    "django_classifiers": [],
    "first": "2.1.0",
    "latest": "2.1.0",
+   "latest_released": "2026-05-15",
    "line": "2.1",
    "python_classifiers": [
     "3.10",
@@ -76,6 +79,7 @@
    "django_classifiers": [],
    "first": "2.2.0",
    "latest": "2.2.0",
+   "latest_released": "2026-05-17",
    "line": "2.2",
    "python_classifiers": [
     "3.10",
@@ -103,6 +107,7 @@
    "django_classifiers": [],
    "first": "2.3.0",
    "latest": "2.3.0",
+   "latest_released": "2026-06-01",
    "line": "2.3",
    "python_classifiers": [
     "3.10",
@@ -130,6 +135,7 @@
    "django_classifiers": [],
    "first": "2.4.0",
    "latest": "2.4.0",
+   "latest_released": "2026-06-11",
    "line": "2.4",
    "python_classifiers": [
     "3.10",
@@ -158,6 +164,7 @@
    "django_classifiers": [],
    "first": "2.5.0",
    "latest": "2.5.0",
+   "latest_released": "2026-06-25",
    "line": "2.5",
    "python_classifiers": [
     "3.10",
@@ -186,6 +193,7 @@
    "django_classifiers": [],
    "first": "2.6.0",
    "latest": "2.6.0",
+   "latest_released": "2026-07-14",
    "line": "2.6",
    "python_classifiers": [
     "3.10",
@@ -214,6 +222,7 @@
    "django_classifiers": [],
    "first": "2.7.0",
    "latest": "2.7.0",
+   "latest_released": "2026-07-14",
    "line": "2.7",
    "python_classifiers": [
     "3.10",
@@ -242,6 +251,7 @@
    "django_classifiers": [],
    "first": "2.8.0",
    "latest": "2.8.0",
+   "latest_released": "2026-07-23",
    "line": "2.8",
    "python_classifiers": [
     "3.10",
@@ -270,6 +280,7 @@
    "django_classifiers": [],
    "first": "2.9.0",
    "latest": "2.9.1",
+   "latest_released": "2026-07-24",
    "line": "2.9",
    "python_classifiers": [
     "3.10",
@@ -298,6 +309,7 @@
    "django_classifiers": [],
    "first": "2.10.0",
    "latest": "2.10.0",
+   "latest_released": "2026-08-09",
    "line": "2.10",
    "python_classifiers": [
     "3.10",
@@ -328,6 +340,7 @@
    "django_classifiers": [],
    "first": "2.11.0",
    "latest": "2.11.0",
+   "latest_released": "2026-08-18",
    "line": "2.11",
    "python_classifiers": [
     "3.10",
@@ -358,6 +371,7 @@
    "django_classifiers": [],
    "first": "2.12.0",
    "latest": "2.12.0",
+   "latest_released": "2026-08-18",
    "line": "2.12",
    "python_classifiers": [
     "3.10",
@@ -388,6 +402,7 @@
    "django_classifiers": [],
    "first": "2.13.0",
    "latest": "2.13.1",
+   "latest_released": "2026-09-23",
    "line": "2.13",
    "python_classifiers": [
     "3.10",
@@ -418,6 +433,7 @@
    "django_classifiers": [],
    "first": "2.14.0",
    "latest": "2.14.0",
+   "latest_released": "2026-10-18",
    "line": "2.14",
    "python_classifiers": [
     "3.10",
@@ -448,6 +464,7 @@
    "django_classifiers": [],
    "first": "2.15.0",
    "latest": "2.15.1",
+   "latest_released": "2026-10-19",
    "line": "2.15",
    "python_classifiers": [
     "3.11",
@@ -477,6 +494,7 @@
    "django_classifiers": [],
    "first": "2.16.0",
    "latest": "2.16.2",
+   "latest_released": "2026-11-16",
    "line": "2.16",
    "python_classifiers": [
     "3.11",
@@ -506,6 +524,7 @@
    "django_classifiers": [],
    "first": "2.17.0",
    "latest": "2.17.0",
+   "latest_released": "2026-11-30",
    "line": "2.17",
    "python_classifiers": [
     "3.11",

@@ -16,6 +16,7 @@
    ],
    "first": "0.3.0",
    "latest": "0.3.14",
+   "latest_released": "2026-01-06",
    "line": "0.3",
    "python_classifiers": [
     "3.7",

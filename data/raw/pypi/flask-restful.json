@@ -6,6 +6,7 @@
    "django_classifiers": [],
    "first": "0.3.0",
    "latest": "0.3.10",
+   "latest_released": "2023-05-21",
    "line": "0.3",
    "python_classifiers": [
     "3.4",

@@ -160,6 +160,7 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
                 "line": key,
                 "first": entries[0][1],
                 "latest": latest,
+                "latest_released": min(f["upload_time"] for f in files)[:10],
                 "released": released,
                 "requires_python": info.get("requires_python") or None,
                 "requires_dist": [d for d in (info.get("requires_dist") or []) if "extra ==" not in d],

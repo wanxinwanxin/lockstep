@@ -9,6 +9,7 @@
    ],
    "first": "0.8.1",
    "latest": "0.8.8",
+   "latest_released": "2020-03-20",
    "line": "0.8",
    "python_classifiers": [
     "3.6",
@@ -38,6 +39,7 @@
    ],
    "first": "0.9.0",
    "latest": "0.9.14",
+   "latest_released": "2020-10-04",
    "line": "0.9",
    "python_classifiers": [
     "3.6",
@@ -68,6 +70,7 @@
    ],
    "first": "0.10.0",
    "latest": "0.10.0",
+   "latest_released": "2020-10-20",
    "line": "0.10",
    "python_classifiers": [
     "3.6",
@@ -98,6 +101,7 @@
    ],
    "first": "0.11.0",
    "latest": "0.11.1",
+   "latest_released": "2020-11-15",
    "line": "0.11",
    "python_classifiers": [
     "3.6",
@@ -128,6 +132,7 @@
    ],
    "first": "0.12.0",
    "latest": "0.12.0",
+   "latest_released": "2020-12-19",
    "line": "0.12",
    "python_classifiers": [
     "3.6",
@@ -158,6 +163,7 @@
    ],
    "first": "0.13.0",
    "latest": "0.13.2",
+   "latest_released": "2021-02-10",
    "line": "0.13",
    "python_classifiers": [
     "3.6",
@@ -188,6 +194,7 @@
    ],
    "first": "0.14.0",
    "latest": "0.14.0",
+   "latest_released": "2021-03-09",
    "line": "0.14",
    "python_classifiers": [
     "3.6",
@@ -218,6 +225,7 @@
    ],
    "first": "0.15.0",
    "latest": "0.15.1",
+   "latest_released": "2021-04-08",
    "line": "0.15",
    "python_classifiers": [
     "3.6",
@@ -248,6 +256,7 @@
    ],
    "first": "0.16.0",
    "latest": "0.16.0",
+   "latest_released": "2021-05-10",
    "line": "0.16",
    "python_classifiers": [
     "3.6",
@@ -279,6 +288,7 @@
    ],
    "first": "0.17.0",
    "latest": "0.17.3",
+   "latest_released": "2021-07-26",
    "line": "0.17",
    "python_classifiers": [
     "3.6",
@@ -311,6 +321,7 @@
    ],
    "first": "0.18.0",
    "latest": "0.18.2",
+   "latest_released": "2021-09-04",
    "line": "0.18",
    "python_classifiers": [
     "3.6",
@@ -343,6 +354,7 @@
    ],
    "first": "0.19.0",
    "latest": "0.19.0",
+   "latest_released": "2021-09-21",
    "line": "0.19",
    "python_classifiers": [
     "3.6",
@@ -375,6 +387,7 @@
    ],
    "first": "0.20.0",
    "latest": "0.20.2",
+   "latest_released": "2021-10-15",
    "line": "0.20",
    "python_classifiers": [
     "3.6",
@@ -408,6 +421,7 @@
    ],
    "first": "0.21.0",
    "latest": "0.21.2",
+   "latest_released": "2022-02-01",
    "line": "0.21",
    "python_classifiers": [
     "3.6",
@@ -441,6 +455,7 @@
    ],
    "first": "0.22.0",
    "latest": "0.22.1",
+   "latest_released": "2022-04-25",
    "line": "0.22",
    "python_classifiers": [
     "3.6",
@@ -475,6 +490,7 @@
    ],
    "first": "0.23.0",
    "latest": "0.23.1",
+   "latest_released": "2022-07-26",
    "line": "0.23",
    "python_classifiers": [
     "3.6",
@@ -510,6 +526,7 @@
    ],
    "first": "0.24.0",
    "latest": "0.24.2",
+   "latest_released": "2022-09-26",
    "line": "0.24",
    "python_classifiers": [
     "3.6",
@@ -545,6 +562,7 @@
    ],
    "first": "0.25.0",
    "latest": "0.25.1",
+   "latest_released": "2022-12-16",
    "line": "0.25",
    "python_classifiers": [
     "3.6",
@@ -582,6 +600,7 @@
    ],
    "first": "0.26.0",
    "latest": "0.26.5",
+   "latest_released": "2023-09-23",
    "line": "0.26",
    "python_classifiers": [
     "3.6",
@@ -620,6 +639,7 @@
    ],
    "first": "0.27.0",
    "latest": "0.27.2",
+   "latest_released": "2024-04-01",
    "line": "0.27",
    "python_classifiers": [
     "3.6",
@@ -660,6 +680,7 @@
    ],
    "first": "0.28.0",
    "latest": "0.28.0",
+   "latest_released": "2024-11-30",
    "line": "0.28",
    "python_classifiers": [
     "3.6",
@@ -701,6 +722,7 @@
    ],
    "first": "0.29.0",
    "latest": "0.29.0",
+   "latest_released": "2025-11-02",
    "line": "0.29",
    "python_classifiers": [
     "3.6",
@@ -745,6 +767,7 @@
    ],
    "first": "0.30.0",
    "latest": "0.30.0",
+   "latest_released": "2026-07-06",
    "line": "0.30",
    "python_classifiers": [
     "3.6",
