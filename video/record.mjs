@@ -197,8 +197,8 @@ await sleep(1500);
 mark("proof");
 await waitSpeech();
 await page.goto(`${base}/video/scenes/card.html?mode=proof`);
-await say("Proof by installing: CI deploys every planned stack of a real 2020 repo and runs it. All 13 run; the first run caught a break the graph now knows.",
-          "Proof by installing: C I deploys every planned stack of a real twenty twenty repo, and runs it. All thirteen run, and the first run caught a break the graph now knows.");
+await say("Proof by installing: CI deploys every planned stack of two real repos and runs it. All 51 run, and what broke along the way is now in the graph.",
+          "Proof by installing: C I deploys every planned stack of two real repos, and runs it. All fifty one run, and what broke along the way is now in the graph.");
 await sleep(3000);
 
 // 7. The agent eval
