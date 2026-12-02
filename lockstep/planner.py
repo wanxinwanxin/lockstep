@@ -1054,7 +1054,9 @@ class Planner:
                 # Undeclared support only between the products the end state needs it for; if no plan exists
                 # that way, anywhere (a last, weighted search)
                 allowed_options: list = [None]
-                if self.need_undeclared:
+                # also when a strict end state exists but no order for it fit the budget (CTFd on the stricter graph):
+                # allowing undeclared pairs anywhere then gives a lazy plan that keeps every library where it is
+                if relaxed:
                     need = {(self.product(a), self.product(b)) for a, b in self.undeclared_pairs(goal)}
                     need |= self._bridge_gaps(state, track, {p: r for p, r in goal.items() if self.anchored(p)})
                     allowed_options = [need, None] if need and self.last_resort else [need] if need else [None]

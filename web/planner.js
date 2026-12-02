@@ -869,7 +869,8 @@ export class Planner {
         // Undeclared support only between the products the end state needs it for; if no plan exists
         // that way, anywhere (a last, weighted search)
         let allowedOptions = [null];
-        if (this.needUndeclared) {
+        // also when a strict end state exists but no order for it fit the budget (see lockstep/planner.py)
+        if (relaxed) {
           const need = new Set([...this.undeclaredPairs(goal).values()].map(([a, b]) => this.product(a) + "|" + this.product(b)));
           for (const g of this.bridgeGaps(state, track, Object.fromEntries(Object.entries(goal).filter(([p]) => this.anchored(p))))) need.add(g);
           allowedOptions = need.size ? [need, null] : [null];
