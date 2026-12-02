@@ -6,7 +6,7 @@ Relate's launch demo has a coding agent find what is stale in your dependencies.
 **in what order can you upgrade, so that every deploy in between still works?** Dependabot and the pip/npm resolvers
 pick an end state; Lockstep plans the path, and the graph explains each step.
 
-| [![Demo video, 1 min 48 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=2) |
+| [![Demo video, 1 min 50 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=2) |
 |---|---|
 
 > **Judge in 60 seconds**

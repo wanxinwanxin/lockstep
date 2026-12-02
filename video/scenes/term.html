@@ -68,7 +68,7 @@ window.clearTerm = () => { out.innerHTML = ""; };
 window.playAgent = async () => {
   const data = await (await fetch("data.json")).json();
   const a = data.agent;
-  document.getElementById("title").textContent = "claude: ~/shop (replay of a recorded session, condensed)";
+  document.getElementById("title").textContent = "claude: ~/shop (replay of a session recorded on Dec 1, condensed)";
   await type('<span class="you">&gt;</span> ', a.prompt, "c", 90);
   add("\n"); await sleep(400);
   for (const ev of a.events) {

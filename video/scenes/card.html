@@ -94,7 +94,7 @@
         return { n: x.length, safe: x.filter((r) => r.safe).length, uv: total("uv_fail"), uvn: total("uv_checked"),
                  skips: total("skipped_feature_releases"), cost: total("cost_usd"), mins: total("minutes") };
       };
-      const a = agg(rs, "A"), b = agg(rs, "B"), b2 = agg(rs, "B2"), a0 = agg(old, "A"), b0 = agg(old, "B");
+      const a = agg(rs, "A"), b = agg(rs, "B"), b2 = agg(rs, "B2"), a0 = agg(old, "A"), b0 = agg(old, "B"), b20 = agg(old, "B2");
       const line = (label, x, y, z) => "<tr><td>" + label + "</td><td>" + x + "</td><td class=\"m\">" + y + "</td><td>" + z + "</td></tr>";
       const of = (k, n) => (x) => x[k] + " of " + x[n];
       const uv = of("uv", "uvn"), safe = of("safe", "n");
@@ -102,7 +102,7 @@
       document.getElementById("etb").innerHTML =
         line("Stacks <code>uv pip compile</code> can't resolve", uv(a), uv(b), uv(b2)) +
         line("Feature releases skipped", a.skips, b.skips, b2.skips) +
-        line("Safe plans, graph of their run", safe(a0), safe(b0), safe(b2)) +
+        line("Safe plans, graph of their run", safe(a0), safe(b0), safe(b20.n ? b20 : b2)) +
         line("Safe plans, today's graph", safe(a), safe(b), safe(b2)) +
         line("Cost, time", cost(a), cost(b), cost(b2));
     });
