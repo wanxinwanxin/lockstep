@@ -31,6 +31,10 @@ checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `wh
    release needs, such as sqlparse for Django 4.2) in the **same** deploy; treat `outside_test` like `untested`; and
    if `resolver.status` is `blocked`, the step won't install as planned: fix the pin it names first, and tell the
    person. `unchecked_pins` lists pins nothing could check at that step: say so rather than calling the step safe.
+   Before you change anything, run `lockstep_verify(stack)` (minutes): it installs and imports every step in a
+   throwaway venv. `resolver: ok` in the plan only means uv found versions; verify is what shows a step imports.
+   A step that fails there is re-planned around (FAILS_WITH); tell the person about any step that still fails or
+   that couldn't be checked (no Python build for that version here).
 4. **Execute one step at a time**: change only that step's versions (requirements, package.json, Dockerfile, CI
    images), run the tests, then `lockstep_mark_done(stack, n)`. A step's `edits` are the exact Python requirement
    lines it changes (`django==4.2.30`, `sqlparse>=0.3.1`, or `react-scripts@5.0.1` for npm); a `remove x` edit drops

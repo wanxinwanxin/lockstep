@@ -130,10 +130,25 @@ TOOLS = [
         },
     },
     {
+        "name": "lockstep_verify",
+        "description": "Install and import every step of the plan, each in a throwaway venv made by uv for that step's "
+                       "Python (takes minutes). Per step: ok (modules imported), fails (the module, the error and its "
+                       "traceback), install-failed, or not checked (no Python build for this platform). A failure between "
+                       "two releases in the graph is recorded as a FAILS_WITH edge and the plan is made again around it. "
+                       "Use it before applying a plan: the resolver check in lockstep_plan doesn't install anything.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"stack": {"type": "string"}, "until": {"type": "string"},
+                           "budget": {"type": "number", "description": "Seconds for all installs (default 900)"}},
+            "required": ["stack"],
+        },
+    },
+    {
         "name": "lockstep_cypher",
         "description": "Run a read-only Cypher query against the Lockstep graph. Labels: Product, Release, Stack, Plan, Step. "
                        "Relationships: RELEASE_OF, NEXT, SHIPS, REQUIRES {spec, evidence, source}, "
-                       "COMPATIBLE_WITH {evidence, source}, REPLACED_BY, USES {provided_by}, FOR, HAS_STEP, MOVES, BECAUSE, THEN.",
+                       "COMPATIBLE_WITH {evidence, source}, UNDECLARED, FAILS_WITH {error, evidence}, REPLACED_BY, "
+                       "USES {provided_by}, FOR, HAS_STEP, MOVES, BECAUSE, THEN.",
         "inputSchema": {
             "type": "object",
             "properties": {"query": {"type": "string"}, "params": {"type": "object"}},
@@ -164,6 +179,9 @@ def call_tool(name: str, args: dict, store: str):
         return api.steps(args["stack"], store)
     if name == "lockstep_mark_done":
         return api.done(args["stack"], int(args["n"]), store, force=bool(args.get("force")))
+    if name == "lockstep_verify":
+        from .verify import verify
+        return verify(args["stack"], _date(args.get("until")), store, budget=float(args.get("budget") or 900))
     if name == "lockstep_cypher":
         return api.cypher(args["query"], args.get("params"), store)
     raise KeyError(f"unknown tool {name}")
