@@ -1,5 +1,5 @@
 {
- "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46952398951",
+ "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46973853391",
  "repos": [
   {
    "stack": "django-on-docker-2020",
@@ -29,6 +29,13 @@
      "detail": "check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/site-packages/django/conf/urls/__init__.py) "
     }
    }
+  },
+  {
+   "stack": "mlh-flask-starter",
+   "repo": "MLH/mlh-hackathon-flask-starter@94ce6a8fb7",
+   "deployed": 8,
+   "stacks": 8,
+   "naive": "fails to install: install:   Could not find a version that satisfies the requirement cffi==1.17.1 (from vers"
   }
  ]
 }

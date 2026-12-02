@@ -8,10 +8,13 @@ Run: https://github.com/wanxinwanxin/lockstep/actions/runs/46795214150 (workflow
 | [testdrivenio/django-on-docker@19554beaf1](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020) | **13 of 13** | doesn't install (Django 5.2 needs Python 3.10+) |
 | [wagtail/bakerydemo@7803f451d2](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021) | **38 of 38** | doesn't install (Django 5.2 needs Python 3.10+; the start runs 3.7) |
 
-Latest run (Dec 2, on the rebuilt store, after adjacent library bumps were merged into one deploy):
-https://github.com/wanxinwanxin/lockstep/actions/runs/46952398951: django-on-docker **13 of 13**, bakerydemo **37 of 37**
-(its plan now has 36 deploys; the 2021 app's own code again runs unchanged until the Django 4.0 step). The per-step
-tables below are from the 38-stack run above.
+Latest run (Dec 2, evening, on the store with the import facts):
+https://github.com/wanxinwanxin/lockstep/actions/runs/46973853391: django-on-docker **13 of 13**, bakerydemo **37 of 37**
+(its plan now has 36 deploys; the 2021 app's own code again runs unchanged until the Django 4.0 step), and a Flask app,
+MLH/mlh-hackathon-flask-starter@94ce6a8fb7, **8 of 8**: each stack installs every pin the resolver checked and serves the
+app's home page through Flask's test client, the app's code unchanged (proof/check_flask_starter.sh). Its first run
+failed the two Python 3.6 stacks, the unchanged start among them, in misaka 2.1.1's setup.py, which needs cffi first;
+installing the pinned cffi first fixed both. The per-step tables below are from the 38-stack run above.
 
 Each stack runs in its own CI job, in the official `python:<version>` image the repo deployed on, with a
 `postgres:<version>` service, and installs exactly the planned pins (each release line's newest patch).
