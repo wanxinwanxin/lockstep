@@ -67,6 +67,9 @@ export function drawGraph(el, { nodes, edges, title }) {
   svg += "</svg>";
   el.innerHTML = svg;
   el.classList.toggle("fit", compact);
+  // Scaled to fit, but never below 85%: labels stay readable on a phone, and a wide drawing scrolls inside its box
+  const svgEl = el.querySelector("svg");
+  if (compact && svgEl) svgEl.style.minWidth = `${Math.round(width * 0.85)}px`;
 }
 
 export const LEGEND = `<div class="glegend">
