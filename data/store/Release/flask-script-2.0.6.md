@@ -9,9 +9,20 @@ registry_source: https://pypi.org/project/flask-script/2.0.6/
 released:
   __type: date
   value: 2017-09-06
+COMPATIBLE_WITH:
+  - evidence: import-check
+    source: https://flask.palletsprojects.com/en/stable/cli/
+    target: "[[Release/flask-1.0]]"
+  - evidence: import-check
+    source: https://flask.palletsprojects.com/en/stable/cli/
+    target: "[[Release/flask-1.1]]"
 RELEASE_OF:
   - "[[Product/flask-script]]"
 REQUIRES:
+  - evidence: import-check
+    source: https://github.com/smurfix/flask-script
+    spec: Flask 1.0–1.1 (Flask 2.0 removed flask._compat, which Flask-Script imports; Flask's own CLI (flask run, app.cli.command) replaces it; Flask-Script has no release for Flask 2.0)
+    target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-script/2.0.6/
     spec: Python none
