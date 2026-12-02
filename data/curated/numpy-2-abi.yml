@@ -10,6 +10,8 @@ source: https://github.com/numpy/numpy/issues/26191
 evidence: issue-tracker
 breaks_at: "2.0"
 reason: built against NumPy 1
+# the first supporting releases are built against NumPy 2 and work with it (vouched for by the linked issues)
+vouches: true
 # package -> first release that supports NumPy 2 (the "min compatible version" column)
 first_supporting:
   pandas: {version: "2.2.2", source: "https://github.com/pandas-dev/pandas/issues/55519"}

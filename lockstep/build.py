@@ -435,6 +435,12 @@ def build_graph_data() -> GraphData:
         for pkg, first in cur["first_supporting"].items():
             for a in g.releases_of(pkg):
                 if _v(a.get("latest") or a["cycle"]) >= _v(first["version"]):
+                    if cur.get("vouches"):
+                        # the fact names the first release that works with the new lines (Matplotlib 3.8.4 with NumPy
+                        # 2): a bare lower bound written before them no longer leaves that pair undeclared
+                        for u in [u for u in g.undeclared if u["from"] == a["name"] and u["to"] in new_lines]:
+                            g.undeclared.remove(u)
+                            _add_compat(g, a, g.releases[u["to"]], cur["evidence"], first.get("source") or cur["source"])
                     continue
                 allows_new = any(e["from"] == a["name"] and e["to"] in new_lines for e in g.compat) or \
                     any(u["from"] == a["name"] and u["to"] in new_lines for u in g.undeclared)
