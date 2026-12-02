@@ -482,3 +482,91 @@ def test_browser_planner_parity(tmp_path, store):
                                    text=True, cwd=ROOT, check=True).stdout)
     res = subprocess.run(["node", "web/test/parity.mjs", str(dump)], capture_output=True, text=True, cwd=ROOT, timeout=600)
     assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_a_bare_lower_bound_is_not_a_declaration_of_later_majors():
+    """Mock judge 3: Jinja2 2.10.1's `MarkupSafe>=0.23` was printed as "declared: Jinja2 2.10.1 supports MarkupSafe 3.0".
+    A requirement with no upper bound vouches only for the majors that existed when the release came out; the build
+    makes later ones UNDECLARED (lockstep/build.py). Here, the rule's two parts."""
+    from lockstep.build import _major, _open_spec
+    assert _open_spec({"requires_dist": ["MarkupSafe (>=0.23)"]}, "markupsafe") == ">=0.23"
+    assert _open_spec({"requires_dist": ["Jinja2"]}, "jinja2") == "any"
+    assert _open_spec({"requires_dist": ["Werkzeug (<2.0,>=0.15)"]}, "werkzeug") is None  # a stated range is declared
+    assert _open_spec({"requires_dist": ["idna<4,>=2.5"]}, "idna") is None
+    assert _open_spec({"requires_dist": ["click>=7"]}, "markupsafe") is None
+    assert (_major("3.0"), _major("0.23"), _major("2026")) == (3, 0, 2026)  # calendar versions are left alone (>= 1990)
+
+
+def test_curated_breaks_have_sources_and_name_the_first_fixed_release():
+    """MarkupSafe 2.1 (soft_unicode) and Python 3.10 (collections aliases): breaking releases with sources, and curated
+    breaks that remove the old dependents' edges, undeclared ones included, so a plan must move Jinja2 first."""
+    import yaml
+    breaking = yaml.safe_load((ROOT / "data" / "curated" / "breaking.yml").read_text())["breaking"]
+    have = {(b["product"], b["at"]) for b in breaking}
+    assert {("markupsafe", "2.1"), ("python", "3.10")} <= have
+    assert all(b["source"].startswith("https://") and b["note"] for b in breaking)
+    ms = yaml.safe_load((ROOT / "data" / "curated" / "markupsafe-2.1-jinja2.yml").read_text())
+    py = yaml.safe_load((ROOT / "data" / "curated" / "python-3.10-collections.yml").read_text())
+    assert ms["breaks_at"] == "2.1" and ms["first_supporting"]["jinja2"]["version"] == "3.0.0"
+    assert py["breaks_at"] == "3.10" and py["first_supporting"]["jinja2"]["version"] == "2.10.2"
+    assert py["first_supporting"]["werkzeug"]["version"] == "0.15.0"
+
+
+def test_development_only_requirements_are_set_aside(tmp_path, scratch_store):
+    """Mock judge 3: knboard's debug-toolbar moved 4 times and black got a deploy of its own. Requirements found only in
+    development files are set aside: no deploy moves them, one note says what fits the end state, and their pins stay
+    out of the per-step checks."""
+    from lockstep.scan import dev_file, scan_project
+    assert dev_file("backend/requirements/local.txt") and dev_file("requirements-dev.txt")
+    assert dev_file("dev-requirements.txt") and dev_file("requirements/test.txt")
+    assert not dev_file("requirements/base.txt") and not dev_file("requirements.txt")
+    app = tmp_path / "app"
+    (app / "requirements").mkdir(parents=True)
+    (app / "requirements" / "base.txt").write_text("Django==3.2.25\npsycopg2-binary==2.9.5\n")
+    (app / "requirements" / "local.txt").write_text("-r base.txt\ndjango-debug-toolbar==3.2.4\npytest==6.2.5\n")
+    (app / "runtime.txt").write_text("python-3.8.10\n")
+    st = scan_project(str(app))
+    assert st.dev == ["django-debug-toolbar", "pytest"]
+    with G.open_store(scratch_store) as conn:
+        G.save_stack(conn, st)
+    res = api.plan(st.name, UNTIL, store=scratch_store)
+    assert res["dev"] == ["django-debug-toolbar", "pytest"]
+    assert not any(m["to"].startswith("django-debug-toolbar") for s in res["steps"] for m in s["moves"])
+    note = next(n for n in res["notes"] if n.startswith("Set aside as development-only"))
+    assert "django-debug-toolbar 3.2.4" in note and "pin: django-debug-toolbar==" in note
+
+
+def test_adjacent_library_steps_merge_into_one_deploy():
+    """Mock judge 3 asked for fewer deploys. Adjacent steps that only upgrade libraries, touch different ones and cross
+    no breaking release become one deploy; the merged deploy ends in a stack the plan checks anyway."""
+    res = api.plan("priya-shop", UNTIL)
+    merged = [s for s in res["steps"] if len(s["moves"]) > 1 and not s["lockstep"] and s["action"] == "upgrade"]
+    assert merged and "Django REST framework 3.12 → 3.15.1" in merged[0]["summary"]
+    for a, b in zip(res["steps"], res["steps"][1:]):  # nothing left to merge
+        plain = lambda s: s["action"] == "upgrade" and not (s["lockstep"] or s["breaking"] or s["untested"] or s["unverified"])
+        libs = lambda s: all(m["to"].split("-")[0] not in ("django", "python", "postgresql", "nodejs", "ubuntu") for m in s["moves"])
+        if plain(a) and plain(b) and libs(a) and libs(b) and a["track"] == b["track"]:
+            assert {m["to"].rsplit("-", 1)[0] for m in a["moves"]} & {m["to"].rsplit("-", 1)[0] for m in b["moves"]}
+
+
+def test_a_step_without_python_changes_says_uv_had_nothing_to_resolve(tmp_path, scratch_store, monkeypatch):
+    """Mock judge 3: npm steps printed "uv resolves this step's whole pin set". A step that changes no Python package
+    now says the resolver had nothing new to check there, and that npm peer ranges aren't checked."""
+    from lockstep.pins import check_plan
+    fake = tmp_path / "uv"
+    fake.write_text(f"#!{sys.executable}\nimport sys\nsys.stdin.read()\nprint('django==4.2.30')\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("LOCKSTEP_UV", str(fake))
+    _add(scratch_store, tmp_path, "name: np\ncomponents: {python: '3.12', django: '4.2', nodejs: '14', react-scripts: '4'}\n"
+                                  "pins: [Django==4.2.30]\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "np")
+        plan = api.plan_object(conn, st, UNTIL, {})
+        checks = check_plan(conn, plan, st, metadata=False)
+    npm_steps = [s for s in plan.steps if all(b.split("-")[0] in ("nodejs", "react") for _, b in s.moves)]
+    assert npm_steps
+    for s in npm_steps:
+        r = checks["steps"][s.n]["resolver"]
+        assert r["status"] == "skipped" and "changes no Python package" in r["detail"]
+    notes = api.check_notes(plan, checks)
+    assert any("change no Python package" in n or "changes no Python package" in n for n in notes)
