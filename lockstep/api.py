@@ -55,7 +55,7 @@ def _unknown(values) -> dict[str, Component]:
 def load_stack(conn, name: str) -> Stack:
     rows = G.rows(conn, """
         MATCH (s:Stack {name: $name})-[u:USES]->(r:Release)
-        RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, s.dev AS dev,
+        RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, s.dev AS dev, s.lock_only AS lock_only,
                r.product AS product,
                r.cycle AS cycle, u.provided_by AS provided_by""", {"name": name})
     if not rows:
@@ -67,7 +67,8 @@ def load_stack(conn, name: str) -> Stack:
     comps = {r["product"]: Component(r["cycle"], r["provided_by"] or "self") for r in rows}
     from .stack import pins_dict
     return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "",
-                 unknown=_unknown(rows[0]["unknown"]), pins=pins_dict(rows[0]["pins"]), dev=list(rows[0].get("dev") or []))
+                 unknown=_unknown(rows[0]["unknown"]), pins=pins_dict(rows[0]["pins"]), dev=list(rows[0].get("dev") or []),
+                 lock_only=list(rows[0].get("lock_only") or []))
 
 
 # --------------------------------------------------------------------------
@@ -186,7 +187,7 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
         stack = Stack(name=stack.name, components={p: c for p, c in stack.components.items() if p not in dev},
                       description=stack.description, source=stack.source,
                       unknown={p: c for p, c in stack.unknown.items() if p not in dev}, pins=dict(stack.pins),
-                      dev=list(stack.dev))
+                      dev=list(stack.dev), lock_only=list(stack.lock_only))
     p = make_plan(conn, stack, until, targets, step_releases=not jump, seconds=budget)
     cut = ["the search for an order of deploys"] if p.out_of_time else []
     if p.struggled:  # out of budget, or the last resort: try setting a few plugins aside (lockstep/aside.py)
@@ -197,6 +198,33 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
         elif better is not p and better.out_of_time:
             cut.append("planning the rest once plugins were set aside")
         p = better
+    if p.problems and getattr(p, "blockers", None) and getattr(p, "planner", None):
+        # a package with no release for a line the goal needs (Flask-Script and Flask 2): plan without it, and give it
+        # one "replace or remove it first" deploy before the step that needs it gone
+        old = p.planner
+        gone = sorted({old.product(a) for a, _, _ in p.blockers})
+        rest = Stack(name=stack.name, components={q: c for q, c in stack.components.items() if q not in gone},
+                     description=stack.description, source=stack.source, unknown=dict(stack.unknown),
+                     pins=dict(stack.pins), dev=list(stack.dev), lock_only=list(stack.lock_only))
+        p2 = make_plan(conn, rest, until, targets, step_releases=not jump, seconds=max(5.0, budget - (time.monotonic() - t0)))
+        if not p2.problems and getattr(p2, "planner", None):
+            removals = []
+            for a, q, spec in p.blockers:
+                ok = lambda r: (a, r) in old.sub.compat or (a, r) in old.sub.undeclared
+                n = next((i for i, st in enumerate(p2.states[1:], 1) if q in st and not ok(st[q])), 1)
+                why_text = spec.split(" (", 1)[1].rstrip(")") if " (" in spec else spec
+                removals.append((n, old.product(a), f"Replace or remove {old.title(a)} first", [
+                    f"{old.title(a)} can't move past {spec.split(' (')[0]}: {why_text}.",
+                    "Replace it, or remove it, in its own deploy; the steps after this one are planned and checked "
+                    "without it."]))
+            p2.planner.insert_removals(p2, removals)
+            p = p2
+    if p.problems and any("ran out of budget" in x for x in p.problems):
+        # no order of deploys at all: plan the runtime-and-framework spine first, set the rest aside (lockstep/aside.py)
+        from .aside import plan_spine
+        spine = plan_spine(conn, stack, until, targets, not jump)
+        if spine is not None:
+            p, cut = spine, []
     if cut:
         what = cut[0] + " was" if len(cut) == 1 else ", ".join(cut[:-1]) + " and " + cut[-1] + " were"
         p.notes.append(f"Planning stopped at its {budget:.0f} s budget: {what} cut short, so this is the best plan found "
@@ -207,6 +235,32 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
         p.notes.append(dev_note(conn, full, p, dev) if dev else
                        f"Left out of the per-step checks as development-only: {', '.join(full.dev)}.")
     return p
+
+
+def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = True, progress=None) -> dict:
+    """The per-step checks (lockstep/pins.py), with what they find fixed in the plan: a pin outside the graph that
+    alone keeps a step from installing is raised in that step if some release of it installs, or else gets one
+    "replace or remove it first" deploy before the step, and the plan is checked again without it."""
+    from .pins import check_plan
+    checks = check_plan(conn, p, st, resolver=resolver, metadata=metadata, progress=progress)
+    planner = getattr(p, "planner", None)
+    for _ in range(6):
+        fixes = checks.get("fixes") or []
+        if not fixes or planner is None:
+            break
+        f = fixes[0]
+        step = next(s for s in p.steps if s.n == f["n"])
+        if f["action"] == "raise":
+            step.raises[f["package"]] = f["version"]
+        else:
+            moves = ", ".join(planner.title(b) for _, b in step.moves) or "this stack"
+            planner.insert_removals(p, [(f["n"], f["package"], f"Replace or remove {f['pin']} first", [
+                f"No release of {f['package']} installs with step {f['n'] + 1} ({moves})"
+                + (f": {f['pin']} requires {f['needs']}" if f.get("needs") else "") + ", and uv finds no newer "
+                "release that allows it. Replace it with a maintained package, or remove it, in its own deploy; the "
+                "steps after this one are checked without it."])])
+        checks = check_plan(conn, p, st, resolver=resolver, metadata=metadata, progress=progress)
+    return checks
 
 
 def check_notes(p, checks: dict) -> list[str]:
@@ -254,7 +308,6 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
     check=None means on, unless LOCKSTEP_CHECK=0 (the test suite runs offline)."""
     import os
 
-    from .pins import check_plan
     if check is None:
         check = os.environ.get("LOCKSTEP_CHECK", "1") != "0"
     until = until or default_until()
@@ -269,7 +322,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         p = plan_object(conn, st, until, tdict, jump, budget=budget)
         if progress:
             progress(f"planned {len(p.steps)} steps")
-        checks = check_plan(conn, p, st, resolver=check, metadata=check, progress=progress) if p.steps else \
+        checks = checked_plan(conn, p, st, resolver=check, metadata=check, progress=progress) if p.steps else \
             {"steps": {}, "notes": [], "outside": []}
         saved = _save_plan(conn, p, checks) if save and p.steps else None
     empty = {"edits": [], "bumps": [], "conflicts": [], "outside_test": [], "unchecked": [],
@@ -277,7 +330,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
     out = {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
         "problems": p.problems, "notes": p.notes + (check_notes(p, checks) if p.steps else []), "saved_as": saved,
-        "set_aside": getattr(p, "set_aside", []), "dev": getattr(p, "dev", []),
+        "set_aside": getattr(p, "set_aside", []), "dev": getattr(p, "dev", []), "lock_only": list(st.lock_only),
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
                    "breaking": s.breaking, "unverified": s.unverified + s.unchecked, "major": s.major,
@@ -379,9 +432,10 @@ def infer_python(conn, st: Stack) -> None:
                     "a lockstep.yml")
 
 
-def scan(target: str, name: str | None = None, save: bool = False, store: Path | str = STORE_DIR) -> dict:
+def scan(target: str, name: str | None = None, save: bool = False, store: Path | str = STORE_DIR,
+         exclude: list[str] | None = None) -> dict:
     from .scan import scan_project
-    st = scan_project(target, name=name)
+    st = scan_project(target, name=name, exclude=exclude)
     if save and not st.components and not st.unknown:
         st.notes.append("nothing the graph covers was found, so the stack was not saved")
         save = False

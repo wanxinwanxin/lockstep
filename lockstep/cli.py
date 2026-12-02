@@ -70,9 +70,8 @@ def cmd_build(args) -> None:
             G.save_stack(conn, st)
             print(f"  stack {st.name} from {path.relative_to(ROOT)}")
             if args.plans:
-                from .pins import check_plan
                 plan = api.plan_object(conn, st, until, {})
-                checks = check_plan(conn, plan, st)  # precomputed, so the explorer can show each step's pin checks
+                checks = api.checked_plan(conn, plan, st)  # precomputed, so the explorer can show each step's pin checks
                 api._save_plan(conn, plan, checks)
                 blocked = [n for n, c in checks["steps"].items() if c["resolver"]["status"] == "blocked"]
                 unrun = [n for n, c in checks["steps"].items() if c["resolver"]["status"] == "unchecked"]
@@ -99,10 +98,11 @@ def cmd_add_stack(args) -> None:
 
 
 def cmd_scan(args) -> None:
-    res = api.scan(args.path, name=args.name, save=args.save, store=args.store)
+    ex = [x.strip() for x in (args.exclude or "").split(",") if x.strip()]
+    res = api.scan(args.path, name=args.name, save=args.save, store=args.store, exclude=ex)
     if args.write:
         from .scan import scan_project
-        Path(args.write).write_text(scan_project(args.path, name=args.name).to_yaml())
+        Path(args.write).write_text(scan_project(args.path, name=args.name, exclude=ex).to_yaml())
     if args.json:
         return _print_json(res)
     print(bold(f"stack {res['name']}") + dim(f"  (from {res['source']})"))
@@ -267,6 +267,88 @@ def _shape(text: str) -> str:
     return re.sub(r"(: )?\d+(\.\d+)* is newer than it says$|, not \d+(\.\d+)*$", "", text)
 
 
+def cmd_check(args) -> None:
+    """Scan, plan and verify a repo on a throwaway copy of the store, so the committed store stays as it is."""
+    import shutil
+    import tempfile
+    from .verify import verify
+
+    def progress(text: str) -> None:
+        if sys.stderr.isatty():
+            sys.stderr.write(f"\r\033[K  {text}…")
+            sys.stderr.flush()
+    work = Path(tempfile.mkdtemp(prefix="lockstep-check-"))
+    store = work / "store"
+    try:
+        progress("copying the store (yours stays as it is)")
+        shutil.copytree(args.store, store)
+        progress(f"scanning {args.target}")
+        sc = api.scan(args.target, save=True, store=store,
+                      exclude=[x.strip() for x in (args.exclude or "").split(",") if x.strip()])
+        if not sc["saved"]:
+            print(red(f"{args.target}: nothing the graph covers was found") + "".join(f"\n  note: {n}" for n in sc["notes"]))
+            raise SystemExit(2)
+        name = sc["name"]
+        progress("planning")
+        if args.no_verify:
+            ver, pl = None, api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
+        else:  # verify plans (again after each fact it records): its last plan is the one to show
+            ver = verify(name, _date(args.until), store, progress=progress, budget_plan=args.budget)
+            pl = ver.get("plan") or api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
+        if sys.stderr.isatty():
+            sys.stderr.write("\r\033[K")
+        if args.json:
+            return _print_json({"scan": sc, "plan": pl, "verify": ver})
+        steps = pl["steps"]
+        print(bold(f"Check {args.target}") + dim(f"  goal: {pl['goal']}"))
+        for s in steps:
+            r = s.get("resolver") or {}
+            tags = [t for t, on in (("LOCKSTEP", s["lockstep"]), ("BREAKING", s["breaking"]), ("TEST", s["untested"] or s["major"]),
+                                    ("UNVERIFIED", s["unverified"]), ("BLOCKED", r.get("status") == "blocked")) if on]
+            line = f"  {s['n']:>3}. {s['summary']}"
+            print((line[:118] + "…" if len(line) > 119 else line) + (red("  " + " ".join(tags)) if tags else ""))
+        flags = {t: sum(1 for s in steps if c(s)) for t, c in (
+            ("BREAKING", lambda s: s["breaking"]), ("TEST", lambda s: s["untested"] or s["major"]),
+            ("LOCKSTEP", lambda s: s["lockstep"]), ("BLOCKED", lambda s: (s.get("resolver") or {}).get("status") == "blocked"),
+            ("to replace or remove", lambda s: s["action"] == "remove"))}
+        print()
+        older = len(sc["outside_graph"])
+        print(f"  {bold('Scan:')}    {len(sc['components']) + older} components in the graph"
+              + (f" ({older} on releases older than it covers)" if older else "")
+              + f", Python {sc['components'].get('python', {}).get('cycle', '?')}")
+        if pl["problems"]:
+            print(f"  {bold('Plan:')}    " + red("no complete plan: ") + pl["problems"][0][:200])
+        else:
+            print(f"  {bold('Plan:')}    {len(steps)} deploys" + (" (" + ", ".join(f"{n} {t}" for t, n in flags.items() if n) + ")"
+                                                              if any(flags.values()) else ""))
+        cut = next((n for n in pl["notes"] if n.startswith(("Planned the spine", "Planning stopped", "Set aside", "No order that keeps"))), None)
+        if cut:
+            print(f"  {bold('Note:')}    {cut[:200]}" + ("…" if len(cut) > 200 else ""))
+        fix = None
+        if ver and ver.get("rounds"):
+            rows = [r for r in ver["rounds"][-1]["rows"] if r["n"] != 0]
+            ok = sum(r["status"] == "ok" for r in rows)
+            bad = [r for r in rows if r["status"] in ("fails", "install-failed")]
+            row0 = next((r for r in ver["rounds"][-1]["rows"] if r["n"] == 0), {})
+            err = lambda r: ((r.get("failures") or [{}])[0].get("error") or r.get("detail") or "").split(" (/")[0]
+            today = row0.get("status") in ("fails", "install-failed") and any(err(r) == err(row0) for r in bad)
+            print(f"  {bold('Verify:')}  {ok} of {len(rows)} steps install and import here, {len(bad)} fail"
+                  + (" (the stack as it is fails the same way today)" if today else "")
+                  + f", {len(rows) - ok - len(bad)} not checked here" + dim(f"  ({ver['seconds']:.0f} s, {ver['platform']})"))
+            if bad:
+                f = (bad[0].get("failures") or [{}])[0]
+                what = f"{f.get('module')}: {f.get('error', '').split(' (/')[0]}" if f else bad[0].get("detail", "")
+                fix = f"step {bad[0]['n']}: {what[:110]}" + (f" → {f['hint']}" if f.get("hint") else "")
+        elif ver and ver.get("error"):
+            print(f"  {bold('Verify:')}  not run: {ver['error']}")
+        if fix:
+            print(f"  {bold('Fix:')}     {fix[:260]}")
+        print(f"  {bold('Next:')}    lockstep scan {args.target} --save; lockstep plan {name} -v (every step's reasons)"
+              + ("" if args.no_verify else f"; lockstep verify {name} (each step's imports)"))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def cmd_verify(args) -> None:
     from .verify import verify
 
@@ -309,6 +391,8 @@ def cmd_verify(args) -> None:
                     print(f"        {yellow('recorded in the graph:')} {fact} (the plan is made again around it)")
             else:
                 print(f"{head}  " + dim(f"not checked: {r['detail']}"))
+            if r.get("skipped") and st in ("ok", "fails", "install-failed"):
+                print(dim(f"        left out, can't be built here (the rest was installed and imported): {'; '.join(r['skipped'])}"))
             for x in r.get("inconclusive", [])[:3]:
                 print(dim(f"        inconclusive: {x}"))
     last = res["rounds"][-1]
@@ -405,6 +489,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--name")
     p.add_argument("--save", action="store_true", help="save the stack into the store")
     p.add_argument("--write", metavar="FILE", help="also write the stack as YAML")
+    p.add_argument("--exclude", metavar="NAMES", help="comma-separated packages to leave out (as lockstep.yml's exclude:)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_scan)
 
@@ -434,6 +519,15 @@ def main(argv: list[str] | None = None) -> None:
                    help="skip checking each step against your own pins (PyPI metadata and uv pip compile; needs the network)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_plan)
+
+    p = sub.add_parser("check", help="your own repo in one command: scan, plan, verify, a short summary (store untouched)")
+    p.add_argument("target", help="a local folder, or a GitHub owner/repo[@ref]")
+    p.add_argument("--until", help="goal date (default: one year from today)")
+    p.add_argument("--no-verify", action="store_true", help="skip installing and importing each step")
+    p.add_argument("--budget", type=float, metavar="SECONDS", help="planning time (default 30)")
+    p.add_argument("--exclude", metavar="NAMES", help="comma-separated packages to leave out (as lockstep.yml's exclude:)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_check)
 
     p = sub.add_parser("verify", help="install and import each step of the plan in a throwaway venv (uv); minutes")
     p.add_argument("stack")

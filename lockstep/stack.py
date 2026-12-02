@@ -34,6 +34,8 @@ class Stack:
     pins: dict[str, str] = field(default_factory=dict)
     # Requirements only in development sources (requirements/local.txt, Poetry's dev group): set aside by the planner
     dev: list[str] = field(default_factory=list)
+    # Pins found only in a lock file (Pipfile.lock, poetry.lock), not in any manifest: a stale lock can't block a step
+    lock_only: list[str] = field(default_factory=list)
 
     @property
     def os_product(self) -> str | None:
@@ -51,6 +53,8 @@ class Stack:
             doc["pins"] = sorted(self.pins.values())
         if self.dev:
             doc["dev"] = list(self.dev)
+        if self.lock_only:
+            doc["lock_only"] = list(self.lock_only)
         return yaml.safe_dump(doc, sort_keys=False)
 
 
@@ -139,6 +143,7 @@ def load_stack(path: Path | str) -> Stack:
         unknown=unknown,
         pins=pins_dict(doc.get("pins") or []),
         dev=list(doc.get("dev") or []),
+        lock_only=list(doc.get("lock_only") or []),
     )
 
 

@@ -123,7 +123,8 @@ def _run(cmd: list[str], timeout: float, **kw) -> tuple[int, str, str]:
         return 127, "", str(exc)
 
 
-def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, timeout: float = 240) -> dict:
+def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, timeout: float = 240,
+               lock_only: set[str] | None = None) -> dict:
     """Make a venv with `python`, install `lines`, import every pinned package. Returns
     {status: ok | fails | install-failed | unchecked, detail, failures: [...], imported: n}."""
     names = _names(lines)
@@ -137,23 +138,45 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             else err.strip().splitlines()[-1][:160] if err.strip() else "unknown error"
         return {"status": "unchecked", "detail": f"uv can't provide Python {python} here ({why})"}
     py = str(venv / "bin" / "python")
-    req = work / f"requirements-{label}.txt"
-    req.write_text("\n".join(lines) + "\n")
     t0 = time.monotonic()
-    code, _, err = _run([uv, "pip", "install", "--quiet", "--python", py, "-r", str(req)], timeout)
-    if code != 0:
+    skipped: list[str] = []       # packages this machine can't build: left out, named, and the rest still checked
+    python_fail = None            # a package whose build fails because of this Python: a real finding
+    todo = list(lines)
+    for _ in range(6):
+        req = work / f"requirements-{label}.txt"
+        req.write_text("\n".join(todo) + "\n")
+        code, _, err = _run([uv, "pip", "install", "--quiet", "--python", py, "-r", str(req)], timeout)
+        if code == 0:
+            break
+        # a pin found only in a lock file (perhaps a stale one) never blocks a step: install without it
+        stale = [x for x in todo if lock_only and _norm(Requirement(x).name) in lock_only
+                 and re.search(rf"\b{re.escape(Requirement(x).name)}\b", err, re.I)]
+        if "No solution found" in err and stale:
+            skipped += [f"{x} (only in a lock file; it conflicts with the rest)" for x in stale]
+            todo = [x for x in todo if x not in stale]
+            continue
         m = re.search(r"Failed to (?:build|download|prepare distributions?)[^`]*`([^`]+)`", err)
         pkg, ver = (m.group(1).split("==") + [""])[:2] if m else (None, None)
         cause = next((c for c in PYTHON_CAUSES if c in err), None)
         machine = None if cause else next((c for c in MACHINE_CAUSES if c in err), None)
-        if machine:
-            return {"status": "unchecked", "detail": f"{pkg} {ver} has no wheel here and this machine can't build it "
-                    f"({machine}: a system library or compiler is missing), so this step isn't checked"}
-        tail = [x.strip() for x in err.strip().splitlines() if x.strip()][-4:]
-        return {"status": "install-failed", "package": _norm(pkg) if pkg else None, "version": ver,
-                "python_cause": cause, "detail": (f"{pkg} {ver} doesn't build: " if pkg else "") + (
-                    f"{cause} (gone in this Python)" if cause else " / ".join(tail)[-400:]),
-                "seconds": time.monotonic() - t0}
+        if pkg and cause and python_fail is None:
+            python_fail = {"package": _norm(pkg), "version": ver, "python_cause": cause,
+                           "detail": f"{pkg} {ver} doesn't build: {cause} (gone in this Python)"}
+        if not pkg or not (cause or machine):
+            tail = [x.strip() for x in err.strip().splitlines() if x.strip()][-4:]
+            return {"status": "install-failed", "package": _norm(pkg) if pkg else None, "version": ver,
+                    "python_cause": None, "detail": (f"{pkg} {ver} doesn't build: " if pkg else "") + " / ".join(tail)[-400:],
+                    "seconds": time.monotonic() - t0}
+        # leave that one out and install the rest
+        skipped.append(f"{pkg} {ver}" + ("" if cause else f" ({machine}: no wheel here and this machine can't build it)"))
+        todo = [x for x in todo if _norm(Requirement(x).name) != _norm(pkg)] if pkg else todo
+        if not todo:
+            break
+    else:
+        return {"status": "unchecked", "detail": "too many packages this machine can't build: " + "; ".join(skipped)}
+    if python_fail:
+        return {"status": "install-failed", **python_fail, "skipped": skipped, "seconds": time.monotonic() - t0}
+    names = _names(todo)
     settings = work / "settings"
     settings.mkdir(exist_ok=True)
     (settings / "lockstep_verify_settings.py").write_text(DJANGO_SETTINGS)
@@ -173,7 +196,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             importer = _importer(f, data["owner"]) or _norm(name)  # import flask_wtf can fail in Flask's code
             failures.append({"package": importer, "imported": _norm(name), "version": res["version"], **f,
                              "provider": _provider(f, data["owner"], importer)})
-    return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported,
+    return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0}
 
 
@@ -222,7 +245,7 @@ def record(conn, a: str, b: str, failure: dict, python: str) -> None:
 
 
 def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: int = 3, budget: float = 900,
-           progress=None) -> dict:
+           progress=None, budget_plan: float | None = None) -> dict:
     """Plan, install and import each step; record failures between releases in the graph and plan again."""
     from . import api
     uv = find_uv()
@@ -233,7 +256,9 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
     work = Path(tempfile.mkdtemp(prefix="lockstep-verify-"))
     try:
         for rnd in range(1, rounds + 1):
-            res = api.plan(stack, until, store=store, check=True, checks_out=True)
+            if progress:
+                progress(f"round {rnd}: planning")
+            res = api.plan(stack, until, store=store, check=True, checks_out=True, budget=budget_plan)
             checks = res.pop("_checks")
             states = checks.get("states") or [{}]
             steps = [{"n": 0, "summary": "the stack as it is", "lines": checks.get("start_lines") or [],
@@ -244,6 +269,26 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                               "python": c.get("python"), "state": states[i] if i < len(states) else {}})
             recorded, rows = [], []
             last_key, last_row = None, None
+            fixed: dict = {}
+
+            def loose_fix(pkg: str, st: dict, rnd: int) -> str:
+                """A package outside the graph fails to import: install the step again with it unpinned. Does uv's pick
+                import? Then raise the pin to it; does none? Then replace or remove it first."""
+                if pkg in fixed:
+                    return fixed[pkg]
+                old = next((x for x in st["lines"] if _norm(Requirement(x).name) == pkg), pkg)
+                lines = [x for x in st["lines"] if _norm(Requirement(x).name) != pkg] + [pkg]
+                r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-{pkg}",
+                                lock_only={_norm(n) for n in res.get("lock_only") or []})
+                new = r2.get("versions", {}).get(pkg)
+                if r2["status"] in ("ok", "fails") and new and not any(x.get("package") == pkg for x in r2.get("failures", [])):
+                    fixed[pkg] = (f"{pkg} is outside the graph, so the plan doesn't move it. Raise {old} to {pkg}=={new} "
+                                  f"in this step: installed with the step's other pins, it imports")
+                else:
+                    fixed[pkg] = (f"{pkg} is outside the graph, so the plan doesn't move it, and no release of it imports "
+                                  f"with this step{' (uv picked ' + new + ')' if new else ''}: replace or remove {old} "
+                                  "first, in its own deploy")
+                return fixed[pkg]
             for st in steps:
                 if time.monotonic() - t0 > budget:
                     rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked",
@@ -260,7 +305,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     rows.append({**last_row, "n": st["n"], "summary": st["summary"], "same_as": last_row["n"],
                                  "failures": [{**f, "facts": []} for f in last_row.get("failures", [])]})
                     continue
-                r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}")
+                r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}",
+                               lock_only={_norm(n) for n in res.get("lock_only") or []})
                 r.update({"n": st["n"], "summary": st["summary"], "python": st["python"]})
                 rows.append(r)
                 last_key, last_row = key, r
@@ -281,6 +327,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                         f["hint"] = (f"{prov} isn't one of your pins, so uv installed its newest "
                                      f"({r.get('versions', {}).get(prov, '?')}): pin a release that still has what "
                                      f"{f['package']} imports, or move {f['package']}")
+                    elif f["package"] not in st["state"] and f["package"] in pinned:
+                        f["hint"] = loose_fix(f["package"], st, rnd)
                     if st["n"] == 0:
                         continue  # it runs today (or so the project says): nothing to learn about the plan
                     a = st["state"].get(f["package"])
@@ -297,7 +345,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                             "notes": res["notes"], "problems": res["problems"]})
             if not recorded:
                 break
-        return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0,
+        return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res,
                 "platform": f"{platform.system()} {platform.machine()}"}
     finally:
         shutil.rmtree(work, ignore_errors=True)

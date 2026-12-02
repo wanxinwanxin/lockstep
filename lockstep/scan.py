@@ -181,6 +181,7 @@ class Findings:
         self.unpinned: dict[str, str] = {}                # product -> where: no version at all
         self.locked: dict[str, tuple[str, str]] = {}      # name -> (version, lock file)
         self.locked_dev: set[str] = set()                 # names a lock file lists only for development
+        self.lock_only: set[str] = set()                  # pins that come only from a lock file
         self.other_images: set[str] = set()
         self.unparsed: list[str] = []
         # every direct dependency a manifest declares, for coverage: (ecosystem, name) -> has a version or range
@@ -646,7 +647,8 @@ def _os_ships(os_product: str, os_cycle: str, product: str) -> str | None:
     return versions[0] if versions else None
 
 
-def scan_project(target: str | Path, name: str | None = None) -> Stack:
+def scan_project(target: str | Path, name: str | None = None, exclude: list[str] | None = None) -> Stack:
+    """exclude: package names to leave out of the stack, as a lockstep.yml `exclude:` would (lockstep scan --exclude)."""
     files, default_name, source, early = collect_files(str(target))
     f = Findings()
     override = None
@@ -674,6 +676,9 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
             parse_version_file(f, path, text)
         elif base.startswith("lockstep.y"):
             override = yaml.safe_load(text) or {}
+    if exclude:
+        override = dict(override or {})
+        override["exclude"] = list(override.get("exclude") or []) + [_norm(x) for x in exclude]
     f.dev = None  # lock files settle versions; they say nothing about where a requirement belongs
     for path in locks:
         parse_lock(f, path, files[path])
@@ -700,6 +705,7 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
         f.dev = locked_name in f.locked_dev
         f.pin(locked_name, spec)
         indirect.append(locked_name)
+        f.lock_only.add(locked_name)
         product = ALIASES.get(locked_name, locked_name)
         if product in f.index and f.index[product]["ecosystem"] == "pypi" and product not in f.found:
             f.add(product, version, f"{lock} (indirect, locks {version})")
@@ -774,7 +780,8 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
                 comps[product] = Component(str(value["cycle"]), value.get("provided_by", "self"))
             else:
                 comps[product] = Component(str(value), "os" if product in ("ubuntu", "debian") else "self")
-        notes.append("applied lockstep.yml overrides")
+        notes.append(f"left out, as asked (--exclude): {', '.join(exclude)}" if exclude and set(override) == {"exclude"}
+                     else "applied lockstep.yml overrides" + (f" and --exclude {','.join(exclude)}" if exclude else ""))
     if comps and not os_present:
         notes.append("no Ubuntu or Debian release found (the base image or host OS is outside the catalog, or "
                      "unnamed); runtimes are treated as self-installed")
@@ -791,6 +798,7 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
         dev = []
     st = Stack(name=name or override and override.get("name") or default_name, components=comps,
                description=f"scanned from {source}", source=source, notes=notes, unknown=unknown,
-               pins={n: t for n, t in sorted(f.pins.items()) if n not in (override or {}).get("exclude", [])}, dev=dev)
+               pins={n: t for n, t in sorted(f.pins.items()) if n not in (override or {}).get("exclude", [])}, dev=dev,
+               lock_only=sorted(n for n in f.lock_only if n in f.pins))
     st.declared = f.declared  # not saved; used by scripts/coverage.py
     return st

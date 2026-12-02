@@ -279,17 +279,28 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     # 2. The resolver, on the whole pin set with each step applied
     spec_now = dict(outside)
     step_lines = []
+    removed: set[str] = set()   # replaced or removed by a "remove" step of the plan, from that step on
+    removed_at = []
     for i, st in enumerate(states):
+        step = plan.steps[i - 1] if i else None
+        if step is not None:
+            removed |= set(step.removes)
+            for n, v in step.raises.items():  # an outside pin raised so this step installs (fixes, below)
+                bumps.setdefault(i, []).append({"package": n, "from": current.get(n), "to": f"=={v}", "by": "",
+                                                "text": f"{n} {current.get(n) or '(unpinned)'} → {v}: the release you pin "
+                                                        "doesn't install with this step, and uv finds this one does"})
+                current[n] = v
+        removed_at.append(set(removed))
         for b in bumps.get(i, []):
             spec_now[b["package"]] = f"{b['package']}{b['to']}"
-        lines = dict(spec_now)
+        lines = {n: x for n, x in spec_now.items() if n not in removed}
         for p, r in st.items():
             if p not in pypi_products or (p in stack.components and stack.components[p].provided_by == "os"):
                 continue
             unmoved = states[0].get(p) == r
             lines[p] = pins[p] if unmoved and p in pins else f"{p}=={rels[r]['latest']}"
         for p in list(stack.unknown) + list(stack.components):
-            if p not in st and p in pins:
+            if p not in st and p in pins and p not in removed:
                 lines[p] = pins[p]  # outside the graph, or set aside by the plan: as the project pins it
         py = rels[st["python"]]["cycle"] if st.get("python") in rels else None
         step_lines.append((sorted(lines.values(), key=str.lower), py))
@@ -314,8 +325,16 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         else:
             done = [0]
 
+            lock_only = {_norm(n) for n in (getattr(stack, "lock_only", []) or [])}
+
             def one(x):
                 r = resolve(uv, x[0], x[1], skip)
+                # a pin found only in a lock file (perhaps a stale one) never blocks a step: check again without it
+                stale = set(r.get("mentioned", [])) & lock_only if r["status"] == "blocked" else set()
+                if stale:
+                    r = dict(resolve(uv, x[0], x[1], skip | stale))
+                    r["left_out"] = sorted(set(r.get("left_out", [])) | stale)
+                    r["lock_only_left_out"] = sorted(stale)
                 done[0] += 1
                 if progress:
                     progress(f"checking each step against your pins: {done[0]} of {len(step_lines) - 1}")
@@ -326,8 +345,14 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             out["notes"].append(f"uv can't read {', '.join(sorted(skip))}'s requirements without building it from "
                                 "source, and that build fails today (an old source release), so the resolver leaves it "
                                 "out at every step; pip install would fail on it too.")
+        stale_all = sorted({n for r in results for n in r.get("lock_only_left_out", [])})
+        if stale_all:
+            out["notes"].append(f"Pins found only in a lock file ({', '.join(stale_all)}) were left out of the resolver check "
+                                "where they alone stood in the way: a lock file that no manifest uses may be stale.")
         if base["status"] == "blocked":
             out["notes"].append(f"Your pins as they are don't resolve today: {base['detail']}")
+    out["fixes"] = _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip) \
+        if uv and len(results) == len(states) and results[0]["status"] != "unchecked" else []
     out["start"] = results[0]
     out["start_lines"], out["start_python"] = step_lines[0]
     out["states"] = states  # {product: release} before and after each step (lockstep verify)
@@ -355,8 +380,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         for p in moved[i - 1]:
             target = {"cycle": rels[st[p]]["cycle"], "latest": rels[st[p]]["latest"]}
             for n in sorted(outside):
-                if n in bumped:
-                    continue  # raised to a range: the resolver picks the version
+                if n in bumped or n in removed_at[i]:
+                    continue  # raised to a range (the resolver picks the version), or removed by an earlier step
                 pin = f"{n} {versions.get(n, '(unpinned)')}"
                 meta = metas.get(n)
                 if meta is None:
@@ -402,6 +427,39 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                          "conflict": [_pin_text(c, step_lines[i][0]) for c in conflict]},
         }
     return out
+
+
+def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip) -> list[dict]:
+    """The first step uv can't install because of a pin outside the graph (or set aside by the plan) on its own: does
+    some release of it install with the step? Then raise it in that step. Does none? Then one step before it replaces
+    or removes the package, and the rest of the plan is checked without it (api.checked_plan applies these and checks
+    again). The start isn't fixed here: pins that don't resolve today are the project's to sort out first."""
+    if results[0]["status"] == "blocked":
+        return []
+    graph_side = set(stack.components)
+    for i in range(1, len(states)):
+        r = results[i]
+        if r["status"] != "blocked":
+            continue
+        cands = [m for m in r.get("mentioned", []) if m not in moved[i - 1] and m not in removed_at[i]
+                 and (m in outside or (m in graph_side and m not in states[i]))]
+        for c in cands:
+            lines, py = step_lines[i]
+            rest = [x for x in lines if _req_name(x) != c]
+            loose = resolve(uv, rest + [c], py, skip)
+            pin = _pin_text(c, lines)
+            if loose["status"] == "ok" and c in loose.get("resolved", {}):
+                return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": loose["resolved"][c],
+                         "pin": pin}]
+            # no release allows the step, or only one whose old source release doesn't build today
+            if (loose["status"] == "blocked" and c in loose.get("mentioned", [])) or c in loose.get("left_out", []):
+                m = re.search(rf"{re.escape(pin)} depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", r["detail"]) or \
+                    re.search(rf"{re.escape(c)}\S* depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", loose.get("detail", ""), re.I)
+                return [{"n": plan.steps[i - 1].n, "package": c, "action": "remove", "pin": pin,
+                         "needs": m.group(1) if m else "", "detail": loose.get("detail") or r["detail"]}]
+        if cands:
+            return []
+    return []
 
 
 def _title(r: str, rels: dict) -> str:
