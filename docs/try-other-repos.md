@@ -1,7 +1,7 @@
 # Try it on other repos
 
-Seven real repos from 2020–21, scanned the way you would scan yours. Each row is
-the real result of `lockstep scan <repo> --save` and `lockstep plan <name> --until 2027-12-01`, on a copy of the store.
+Seven real repos from 2020–21, scanned the way you would scan yours; six get a plan, and PostHog's 75 pins run out of
+the planning budget (the plan says so). Each row is the real result of `lockstep scan <repo> --save` and `lockstep plan <name> --until 2027-12-01`, on a copy of the store.
 
 | Repo, as of | What the scan reads | The plan |
 |---|---|---|
@@ -11,11 +11,11 @@ the real result of `lockstep scan <repo> --save` and `lockstep plan <name> --unt
 | **Express:** `sahat/hackathon-starter@6.0.0` (January 2020) | Node.js 12, Express 4, Mongoose, Passport, Lodash, Moment, Multer, Pug, Mocha, …: 24 components | 3 deploys, 4 s: replace node-sass with Dart Sass first, then Node.js 12 → 24, then ESLint 6 → 10 (BREAKING, and TEST for the major versions with no notes) |
 | **Django, with plugins:** `wger-project/wger@2.0` (May 2021) | 22 components, including its Django plugins (crispy-forms, formtools, compressor, cors-headers, filter, …); `~=` and `>=` ranges flagged; Python 3.8 and Node.js 10 from Ubuntu 20.04's apt | In 31 s (the 30 s budget), the last-resort plan: 14 deploys, each Django step TEST, with a note giving `lockstep plan wger --budget 180`. With that budget, in 105 s: 26 deploys, 1 TEST step (no django-storages release declares Django 5.2). The full search ran out of budget with all 8 plugins, so 4 are set aside (cors-headers, crispy-forms, extensions, filter), each with a TEST note naming the release that runs with the end state (before: 14 deploys with every Django step TEST). The resolver finds a real blocker: wger's own `django-recaptcha~=2.0.6` needs Django `<4.0`, so the steps from Django 4.0 on are BLOCKED and name it |
 | **Poetry:** `nsidnev/fastapi-realworld-example-app@9f1be60d9e` (February 2021) | `pyproject.toml` carets settled by `poetry.lock`: FastAPI, Uvicorn, pydantic, PyJWT, passlib, alembic, httpx, pytest, mypy, black, …: 15 components | 15 deploys, 3 s, and every step BLOCKED, each naming the pin: the app's own `aiosql 3.2.0` pins `typing-extensions<4` while FastAPI 0.124 needs `>=4.8.0`, and Uvicorn 0.13.3 pins `click==7.*` while black 22.8 needs `click>=8`. Raise aiosql first |
-| **Mock judge 2's own:** `justdjango/django-ecommerce@260952e753` (2020) | 13 components from one `requirements.txt` (Django 2.2, django-allauth 0.39, django-crispy-forms, django-countries, django-debug-toolbar, Pillow, Requests, …); no Python pinned anywhere, so Python 3.8 is assumed (Pillow 6.2 has wheels up to 3.8) and said so | 26 deploys, 13 s: django-allauth 0.39 → 0.54 before Django 3.0 (0.39 declares Django up to 2.2 and imports `django.utils.six`, which 3.0 removed); the Django 4.2 step raises the repo's own `sqlparse 0.2.4` to `>=0.3.1`; crispy-forms 1.7 and countries 5.3 are listed as not checked where they declare no Django versions. uv resolves every step |
+| **Django shop:** `justdjango/django-ecommerce@260952e753` (2020) | 13 components from one `requirements.txt` (Django 2.2, django-allauth 0.39, django-crispy-forms, django-countries, django-debug-toolbar, Pillow, Requests, …); no Python pinned anywhere, so Python 3.8 is assumed (Pillow 6.2 has wheels up to 3.8) and said so | 26 deploys, 13 s: django-allauth 0.39 → 0.54 before Django 3.0 (0.39 declares Django up to 2.2 and imports `django.utils.six`, which 3.0 removed); the Django 4.2 step raises the repo's own `sqlparse 0.2.4` to `>=0.3.1`; crispy-forms 1.7 and countries 5.3 are listed as not checked where they declare no Django versions. uv resolves every step |
 
 ## How long planning takes
 
-`lockstep plan <name> --until 2027-12-01`, timed as you would run it (pin checks on, default 30 s budget), on the 12 repos of the coverage measurement, the 6 holdout repos and mock judge 2's repo, one at a time on the build VM (Dec 2). **Median 5.7 s, maximum 41.4 s** (19 repos). The slowest stop at the budget, say which part was cut short, and give the command for a longer search; the time over 30 s is opening the store and the pin checks. Before the budget, the same repos took up to 170 s (wger) and 95 s (flask-realworld, 4 deploys).
+`lockstep plan <name> --until 2027-12-01`, timed as you would run it (pin checks on, default 30 s budget), on the 12 repos of the coverage measurement, the 6 holdout repos and justdjango/django-ecommerce, one at a time on the build VM (Dec 2). **Median 5.7 s, maximum 41.4 s** (19 repos). The slowest stop at the budget, say which part was cut short, and give the command for a longer search; the time over 30 s is opening the store and the pin checks. Before the budget, the same repos took up to 170 s (wger) and 95 s (flask-realworld, 4 deploys).
 
 | Repo | Plan time | Deploys | Notes |
 |---|---|---|---|
@@ -31,7 +31,7 @@ the real result of `lockstep scan <repo> --save` and `lockstep plan <name> --unt
 | `testdrivenio/fastapi-tdd-docker@ec51c24ec3` | 5.7 s | 14 |  |
 | `justdjango/django-ecommerce@260952e753` | 13.2 s | 26 |  |
 | `testdrivenio/flask-react-aws@aa77294b5d` | 18.0 s | 23 |  |
-| `wagtail/bakerydemo@7803f451d2` | 20.4 s | 47 |  |
+| `wagtail/bakerydemo@7803f451d2` | 20.4 s | 47 | a cold scan of the repo reads 12 components; the committed example plans 7 of them (37 steps) |
 | `CTFd/CTFd@2.5.0` | 21.9 s | 22 |  |
 | `testdrivenio/django-celery-project@c8d516ac6e` | 29.3 s | 13 |  |
 | `wger-project/wger@2.0` | 31.3 s | 14 | cut short at the budget, says so; last-resort plan; `--budget 180` sets plugins aside (26 deploys, 1 TEST step) |

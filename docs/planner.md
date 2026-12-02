@@ -44,7 +44,7 @@ agent can paste them as one deploy. They are built even when the checks don't ru
 
 Without uv or the network, or with `--no-check`, the steps say these checks didn't run; nothing is reported as checked
 that wasn't. The committed example plans carry their results (`lockstep build --plans`), so the explorer shows them
-per step. Mock judge 2's own repo, `justdjango/django-ecommerce@260952e753` (2020), is the case that motivated this:
+per step. A 2020 Django shop, `justdjango/django-ecommerce@260952e753`, is the case that motivated this:
 
 ```
 $ lockstep plan je --until 2027-12-01                      (trimmed)

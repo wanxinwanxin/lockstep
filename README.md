@@ -43,11 +43,13 @@ public sources, each carrying its evidence and source URL; a "why is this blocke
 Django releases. DRF 3.15.2 is ruled out (it dropped Django 3.2), and so is staying on DRF 3.12 (it doesn't support
 Django 4.0).*
 
-**A plan never calls a step safe when it isn't.** Each step is *declared compatible* (every pair it changes is vouched
+**Each step says what it rests on.** It is *declared compatible* (every pair it changes is vouched
 for by the packages' metadata or a cited curated fact) or flagged: **LOCKSTEP** (components that must change in one
 deploy), **BREAKING** (an API-changing release such as NumPy 2 or Python 3.12, with its migration notes), **TEST**
 (support nobody declared, or a new major version with no migration notes in the graph), **UNVERIFIED** (a version older
-than the graph). Each step is also checked against **your own pin file**, two ways the graph alone can't:
+than the graph). Declared is the packages' word, not a proof: a bare `>=` bound counts only for the majors that existed
+when it was written, and breaks the metadata misses (MarkupSafe 2.1 with Jinja2 before 3.0) are curated facts with
+sources. Each step is also checked against **your own pin file**, two ways the graph alone can't:
 
 - **Pins outside the graph.** A release a step moves to may need a newer one of your other pins (Django 4.2 needs
   `sqlparse>=0.3.1`), so the step raises it in the same deploy. Each outside pin's own PyPI metadata is read with the
@@ -117,7 +119,7 @@ plans with Lockstep didn't change.
 
   | Node | What it is |
   |---|---|
-  | `Product` | 292 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 284 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,230 releases, 68,713 `COMPATIBLE_WITH` and 22,069 `UNDECLARED` edges. The browser explorer loads the 46 core products (795 releases) so it opens in about 3 s; the CLI and MCP use all of them |
+  | `Product` | 292 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 284 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,230 releases, 68,713 `COMPATIBLE_WITH` and 22,069 `UNDECLARED` edges. The browser explorer loads the 46 core products (795 releases) so it opens in about 4 s (3.5 to 4.7 s measured from GitHub Pages); the CLI and MCP use all of them |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -162,8 +164,9 @@ cp -r data/store /tmp/lockstep-store && export LOCKSTEP_STORE=/tmp/lockstep-stor
 .venv/bin/lockstep done dod 1        # after step 1 is deployed and tested
 ```
 
-Scanning GitHub uses its API (60 requests an hour without a token; set `GITHUB_TOKEN` for more). Seven real 2020–21
-repos, including mock judge 2's own, scan and plan: [results](docs/try-other-repos.md).
+Scanning GitHub uses its API (60 requests an hour without a token; set `GITHUB_TOKEN` for more). Seven more real 2020–21
+repos, scanned and planned cold (PostHog's 75 pins run out of the planning budget, and the plan says so):
+[results](docs/try-other-repos.md).
 
 **In the browser:** https://wanxinwanxin.github.io/lockstep/ (or `python3 -m http.server -d web 8000`). Relate's
 WebAssembly build loads the graph (`web/graph.json`, from `lockstep export-web`) and everything after that is Cypher in
@@ -177,7 +180,7 @@ and Relate's own (`relate serve --mcp`, read-only; it needs the `relate` CLI, be
 how: plan, one step at a time, lockstep steps in one deploy, flagged steps tested. Setup for other projects and a real
 Claude Code run: [Lockstep for coding agents](docs/agents.md). Queries to try: [Cypher worth trying](docs/cypher.md).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (31 tests, offline, including a check that every
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (36 tests, offline, about 6 minutes; they include a check that every
 intermediate stack of each example plan is declared compatible, the pin checks with a stand-in resolver, and
 browser/Python planner parity if Node.js is installed).
 **Rebuild from the public sources:** `.venv/bin/lockstep fetch && .venv/bin/lockstep build --plans --until 2027-12-01`
@@ -192,7 +195,8 @@ browser/Python planner parity if Node.js is installed).
   `relate -d data/store --read-only "MATCH (r:Release) RETURN count(r)"`. `.mcp.json` runs the same CLI as an MCP server.
 - `data/raw/`: the cited extracts of every public API response the graph is built from, with retrieval timestamps.
 - `data/curated/`: cited facts the registries get wrong (node-sass's real Node.js matrix, webpack 4's and react-scripts
-  3–4's Node.js 16 ceiling, NumPy 2's ABI break, psycopg2 2.9 with Django 3.0), and `breaking.yml`: 22 releases that
+  3–4's Node.js 16 ceiling, NumPy 2's ABI break, psycopg2 2.9 with Django 3.0, MarkupSafe 2.1 and Python 3.10 with old
+  Jinja2, Jinja2 3.1 and itsdangerous 2.1 with Flask 1.x, each checked in the wheels), and `breaking.yml`: 24 releases that
   change an API, each with its migration notes.
 - `data/catalog.yml`: which products the graph covers.
 - `examples/`: the four example stacks. `priya-shop` (a 2020 VM) and `dashboard-2022` (a 2022 VM, with the lockstep
@@ -206,8 +210,8 @@ browser/Python planner parity if Node.js is installed).
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. **CI deploys every planned stack of two real repos and runs it: 13 of 13 and 38 of 38** ([proof](proof/RESULTS.md)). The [agent eval](experiments/agent-eval/RESULTS.md) runs on five real 2020–21 repos; [six more](docs/try-other-repos.md) were scanned and planned cold. A real lockstep step in `dashboard-2022`. Every step is also checked against the project's own pin file: pins outside the graph by their own metadata, and the whole set with `uv pip compile` (a step it can't resolve is BLOCKED, naming the pin). 31 tests. |
-| Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). A plan never calls a step safe when it isn't: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) are flagged with migration notes, versions outside the graph are flagged, never dropped. The graph plans 47% of what 12 real repos pin, 44% on 6 it wasn't tuned on, including the 100 most-downloaded Django and Flask plugins; the rest are checked step by step from their own metadata. Measured: without Lockstep, Claude Code's plans skipped 29 feature releases and 4 of 69 stacks fail `uv pip compile` (1 of 69 before the catalog widened let the grader see their MarkupSafe pin); with it, 0 of 102 ([results](experiments/agent-eval/RESULTS.md), graded against today's graph too). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. **CI deploys every planned stack of two real repos and runs it: 13 of 13 and 38 of 38** ([proof](proof/RESULTS.md)). The [agent eval](experiments/agent-eval/RESULTS.md) runs on five real 2020–21 repos; [six more](docs/try-other-repos.md) were scanned and planned cold. A real lockstep step in `dashboard-2022`. Every step is also checked against the project's own pin file: pins outside the graph by their own metadata, and the whole set with `uv pip compile` (a step it can't resolve is BLOCKED, naming the pin). 36 tests. |
+| Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) are flagged with migration notes, versions outside the graph are flagged, never dropped. The graph plans 47% of what 12 real repos pin, 44% on 6 it wasn't tuned on, including the 100 most-downloaded Django and Flask plugins; the rest are checked step by step from their own metadata. Measured: without Lockstep, Claude Code's plans skipped 29 feature releases and 4 of 69 stacks fail `uv pip compile` (1 of 69 before the catalog widened let the grader see their MarkupSafe pin); with it, 0 of 102 ([results](experiments/agent-eval/RESULTS.md), graded against today's graph too). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |
 
