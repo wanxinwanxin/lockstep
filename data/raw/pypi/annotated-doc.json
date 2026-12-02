@@ -120,6 +120,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2023-12-11"
+ },
  "page": "https://pypi.org/project/annotated-doc/",
  "retrieved": "2026-12-02T00:42:29+00:00",
  "source": "https://pypi.org/pypi/annotated-doc/json"

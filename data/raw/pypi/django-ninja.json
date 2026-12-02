@@ -1006,6 +1006,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2019-12-04",
+  "1": "2023-11-16"
+ },
  "page": "https://pypi.org/project/django-ninja/",
  "retrieved": "2026-12-02T03:35:38+00:00",
  "source": "https://pypi.org/pypi/django-ninja/json"

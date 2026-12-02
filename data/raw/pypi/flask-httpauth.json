@@ -210,6 +210,12 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2013-07-27",
+  "2": "2013-09-26",
+  "3": "2016-03-07",
+  "4": "2020-04-26"
+ },
  "page": "https://pypi.org/project/flask-httpauth/",
  "retrieved": "2026-12-02T03:41:48+00:00",
  "source": "https://pypi.org/pypi/flask-httpauth/json"

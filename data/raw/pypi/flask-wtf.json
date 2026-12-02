@@ -205,6 +205,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2010-06-29",
+  "1": "2021-11-07"
+ },
  "page": "https://pypi.org/project/flask-wtf/",
  "retrieved": "2026-12-02T03:34:14+00:00",
  "source": "https://pypi.org/pypi/flask-wtf/json"

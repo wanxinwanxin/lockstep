@@ -494,6 +494,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2024-05-16"
+ },
  "page": "https://pypi.org/project/jiter/",
  "retrieved": "2026-12-02T00:44:50+00:00",
  "source": "https://pypi.org/pypi/jiter/json"

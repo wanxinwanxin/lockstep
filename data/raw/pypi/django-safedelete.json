@@ -224,6 +224,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-07-16",
+  "1": "2021-02-15"
+ },
  "page": "https://pypi.org/project/django-safedelete/",
  "retrieved": "2026-12-02T03:41:23+00:00",
  "source": "https://pypi.org/pypi/django-safedelete/json"

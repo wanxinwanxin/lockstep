@@ -1591,6 +1591,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2022-01-09",
+  "1": "2022-05-18"
+ },
  "page": "https://pypi.org/project/hatchling/",
  "retrieved": "2026-12-02T00:45:07+00:00",
  "source": "https://pypi.org/pypi/hatchling/json"

@@ -952,6 +952,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2014-11-11",
+  "1": "2015-06-22"
+ },
  "page": "https://pypi.org/project/boto3/",
  "retrieved": "2026-12-02T00:36:44+00:00",
  "source": "https://pypi.org/pypi/boto3/json"

@@ -797,6 +797,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2020-03-01"
+ },
  "page": "https://pypi.org/project/drf-spectacular/",
  "retrieved": "2026-12-02T03:33:48+00:00",
  "source": "https://pypi.org/pypi/drf-spectacular/json"

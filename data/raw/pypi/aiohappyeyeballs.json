@@ -70,6 +70,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2023-12-09",
+  "1": "2023-12-09",
+  "2": "2023-12-10"
+ },
  "page": "https://pypi.org/project/aiohappyeyeballs/",
  "retrieved": "2026-12-02T00:51:44+00:00",
  "source": "https://pypi.org/pypi/aiohappyeyeballs/json"

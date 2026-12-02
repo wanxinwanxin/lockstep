@@ -967,6 +967,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2012-12-21",
+  "1": "2015-06-22"
+ },
  "page": "https://pypi.org/project/botocore/",
  "retrieved": "2026-12-02T00:40:11+00:00",
  "source": "https://pypi.org/pypi/botocore/json"

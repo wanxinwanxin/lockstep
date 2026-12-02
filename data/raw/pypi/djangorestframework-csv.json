@@ -88,6 +88,11 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2013-01-14",
+  "2": "2016-11-05",
+  "3": "2023-10-24"
+ },
  "page": "https://pypi.org/project/djangorestframework-csv/",
  "retrieved": "2026-12-02T03:37:19+00:00",
  "source": "https://pypi.org/pypi/djangorestframework-csv/json"

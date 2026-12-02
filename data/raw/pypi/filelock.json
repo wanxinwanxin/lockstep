@@ -87,6 +87,13 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2014-07-06",
+  "1": "2015-04-07",
+  "2": "2015-05-29",
+  "3": "2018-01-05",
+  "4": "2026-09-17"
+ },
  "page": "https://pypi.org/project/filelock/",
  "retrieved": "2026-12-02T01:01:05+00:00",
  "source": "https://pypi.org/pypi/filelock/json"

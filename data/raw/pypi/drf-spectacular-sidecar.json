@@ -115,6 +115,14 @@
    ]
   }
  ],
+ "major_first": {
+  "2021": "2021-09-24",
+  "2022": "2022-01-24",
+  "2023": "2023-03-01",
+  "2024": "2024-01-01",
+  "2025": "2025-02-01",
+  "2026": "2026-01-01"
+ },
  "page": "https://pypi.org/project/drf-spectacular-sidecar/",
  "retrieved": "2026-12-02T03:47:48+00:00",
  "source": "https://pypi.org/pypi/drf-spectacular-sidecar/json"

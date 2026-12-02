@@ -894,6 +894,13 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-03-07",
+  "1": "2020-06-15",
+  "2": "2021-03-31",
+  "3": "2022-03-31",
+  "4": "2024-04-19"
+ },
  "page": "https://pypi.org/project/django-ses/",
  "retrieved": "2026-12-02T03:48:10+00:00",
  "source": "https://pypi.org/pypi/django-ses/json"

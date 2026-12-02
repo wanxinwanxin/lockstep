@@ -471,6 +471,13 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2017-05-09",
+  "2": "2017-06-27",
+  "3": "2017-10-18",
+  "4": "2019-02-23",
+  "5": "2021-10-13"
+ },
  "page": "https://pypi.org/project/djangorestframework-simplejwt/",
  "retrieved": "2026-12-02T03:34:22+00:00",
  "source": "https://pypi.org/pypi/djangorestframework-simplejwt/json"

@@ -308,6 +308,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2015-07-15",
+  "2": "2017-09-02"
+ },
  "page": "https://pypi.org/project/django-postgres-copy/",
  "retrieved": "2026-12-02T03:41:33+00:00",
  "source": "https://pypi.org/pypi/django-postgres-copy/json"

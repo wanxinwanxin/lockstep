@@ -383,6 +383,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2014-04-26",
+  "1": "2024-01-16"
+ },
  "page": "https://pypi.org/project/flask-marshmallow/",
  "retrieved": "2026-12-02T03:41:39+00:00",
  "source": "https://pypi.org/pypi/flask-marshmallow/json"

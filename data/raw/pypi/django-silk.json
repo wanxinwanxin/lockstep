@@ -507,6 +507,14 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2014-06-06",
+  "1": "2017-03-25",
+  "2": "2018-01-28",
+  "3": "2018-05-15",
+  "4": "2020-01-21",
+  "5": "2022-06-27"
+ },
  "page": "https://pypi.org/project/django-silk/",
  "retrieved": "2026-12-02T03:38:13+00:00",
  "source": "https://pypi.org/pypi/django-silk/json"

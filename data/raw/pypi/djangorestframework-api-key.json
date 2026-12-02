@@ -386,6 +386,12 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2018-07-29",
+  "1": "2019-04-24",
+  "2": "2020-04-07",
+  "3": "2023-10-19"
+ },
  "page": "https://pypi.org/project/djangorestframework-api-key/",
  "retrieved": "2026-12-02T03:38:32+00:00",
  "source": "https://pypi.org/pypi/djangorestframework-api-key/json"

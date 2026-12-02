@@ -368,6 +368,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2019-09-09",
+  "1": "2021-10-23"
+ },
  "page": "https://pypi.org/project/djangorestframework-dataclasses/",
  "retrieved": "2026-12-02T03:37:46+00:00",
  "source": "https://pypi.org/pypi/djangorestframework-dataclasses/json"

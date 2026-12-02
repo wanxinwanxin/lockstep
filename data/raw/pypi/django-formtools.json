@@ -238,6 +238,10 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2015-03-31",
+  "2": "2017-01-07"
+ },
  "page": "https://pypi.org/project/django-formtools/",
  "retrieved": "2026-12-02T03:36:48+00:00",
  "source": "https://pypi.org/pypi/django-formtools/json"

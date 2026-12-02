@@ -206,6 +206,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2024-10-02"
+ },
  "page": "https://pypi.org/project/propcache/",
  "retrieved": "2026-12-02T00:43:14+00:00",
  "source": "https://pypi.org/pypi/propcache/json"

@@ -480,6 +480,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-09-22",
+  "1": "2021-09-24"
+ },
  "page": "https://pypi.org/project/scikit-learn/",
  "retrieved": "2026-12-01T20:56:46+00:00",
  "source": "https://pypi.org/pypi/scikit-learn/json"

@@ -433,6 +433,10 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2006-12-02",
+  "2": "2024-06-16"
+ },
  "page": "https://pypi.org/project/numpy/",
  "retrieved": "2026-12-01T20:54:44+00:00",
  "source": "https://pypi.org/pypi/numpy/json"

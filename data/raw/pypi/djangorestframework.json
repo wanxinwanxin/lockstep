@@ -357,6 +357,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-02-21",
+  "2": "2012-10-30",
+  "3": "2014-12-01"
+ },
  "page": "https://pypi.org/project/djangorestframework/",
  "retrieved": "2026-12-01T20:53:58+00:00",
  "source": "https://pypi.org/pypi/djangorestframework/json"

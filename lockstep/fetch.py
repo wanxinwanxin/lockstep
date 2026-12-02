@@ -123,6 +123,25 @@ _DJ_CLASSIFIER = re.compile(r"^Framework :: Django :: (\d+\.\d+)$")
 _CP_TAG = re.compile(r"^cp3(\d+)$")
 
 
+def major_first(project: dict) -> dict[str, str]:
+    """The upload date of each major version's first non-yanked release ({"0": "2010-04-16", "1": "2018-04-26", ...})."""
+    out: dict[str, str] = {}
+    for version, files in project["releases"].items():
+        if not files or all(f.get("yanked") for f in files):
+            continue
+        try:
+            v = Version(version)
+        except InvalidVersion:
+            continue
+        if v.is_prerelease:
+            continue
+        day = min(f["upload_time"] for f in files)[:10]
+        key = str(v.major)
+        if key not in out or day < out[key]:
+            out[key] = day
+    return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
+
+
 def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
     url = f"https://pypi.org/pypi/{package}/json"
     project = get_json(url)
@@ -176,6 +195,7 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
         "page": f"https://pypi.org/project/{package}/",
         "retrieved": _now(),
         "cycles": cycles,
+        "major_first": major_first(project),
     })
 
 

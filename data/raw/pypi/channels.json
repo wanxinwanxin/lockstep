@@ -319,6 +319,13 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2015-06-15",
+  "1": "2017-01-09",
+  "2": "2018-02-02",
+  "3": "2020-10-30",
+  "4": "2022-10-15"
+ },
  "page": "https://pypi.org/project/channels/",
  "retrieved": "2026-12-01T20:55:13+00:00",
  "source": "https://pypi.org/pypi/channels/json"

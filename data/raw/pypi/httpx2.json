@@ -549,6 +549,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2026-05-11",
+  "2": "2026-05-12"
+ },
  "page": "https://pypi.org/project/httpx2/",
  "retrieved": "2026-12-02T00:44:01+00:00",
  "source": "https://pypi.org/pypi/httpx2/json"

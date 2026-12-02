@@ -129,6 +129,14 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2013-07-28",
+  "2": "2015-03-24",
+  "3": "2016-08-20",
+  "4": "2023-06-26",
+  "5": "2024-08-31",
+  "6": "2025-05-17"
+ },
  "page": "https://pypi.org/project/flask-cors/",
  "retrieved": "2026-12-02T03:33:27+00:00",
  "source": "https://pypi.org/pypi/flask-cors/json"

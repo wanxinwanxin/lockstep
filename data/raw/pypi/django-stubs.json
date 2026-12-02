@@ -1176,6 +1176,13 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2019-01-20",
+  "1": "2019-07-25",
+  "4": "2023-04-27",
+  "5": "2024-04-30",
+  "6": "2026-03-17"
+ },
  "page": "https://pypi.org/project/django-stubs/",
  "retrieved": "2026-12-02T03:46:19+00:00",
  "source": "https://pypi.org/pypi/django-stubs/json"

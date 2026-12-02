@@ -89,6 +89,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-06-24",
+  "1": "2018-10-27",
+  "2": "2021-05-11"
+ },
  "page": "https://pypi.org/project/itsdangerous/",
  "retrieved": "2026-12-02T00:37:18+00:00",
  "source": "https://pypi.org/pypi/itsdangerous/json"

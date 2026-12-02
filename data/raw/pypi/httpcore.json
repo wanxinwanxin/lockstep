@@ -485,6 +485,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2019-04-04",
+  "1": "2023-10-06"
+ },
  "page": "https://pypi.org/project/httpcore/",
  "retrieved": "2026-12-02T00:40:23+00:00",
  "source": "https://pypi.org/pypi/httpcore/json"

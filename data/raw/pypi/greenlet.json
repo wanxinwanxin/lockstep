@@ -381,6 +381,12 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2006-01-10",
+  "1": "2021-01-13",
+  "2": "2022-10-31",
+  "3": "2023-10-02"
+ },
  "page": "https://pypi.org/project/greenlet/",
  "retrieved": "2026-12-02T00:45:20+00:00",
  "source": "https://pypi.org/pypi/greenlet/json"

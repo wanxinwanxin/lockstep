@@ -778,6 +778,9 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2017-12-13"
+ },
  "page": "https://pypi.org/project/drf-yasg/",
  "retrieved": "2026-12-02T03:38:23+00:00",
  "source": "https://pypi.org/pypi/drf-yasg/json"

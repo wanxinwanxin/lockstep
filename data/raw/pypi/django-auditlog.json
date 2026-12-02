@@ -310,6 +310,12 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-10-23",
+  "1": "2022-01-24",
+  "2": "2022-05-09",
+  "3": "2024-04-12"
+ },
  "page": "https://pypi.org/project/django-auditlog/",
  "retrieved": "2026-12-02T03:39:59+00:00",
  "source": "https://pypi.org/pypi/django-auditlog/json"

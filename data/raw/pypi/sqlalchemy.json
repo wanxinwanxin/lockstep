@@ -204,6 +204,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2006-02-14",
+  "1": "2015-04-16",
+  "2": "2023-01-26"
+ },
  "page": "https://pypi.org/project/sqlalchemy/",
  "retrieved": "2026-12-01T20:56:24+00:00",
  "source": "https://pypi.org/pypi/sqlalchemy/json"

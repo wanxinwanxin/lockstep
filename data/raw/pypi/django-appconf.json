@@ -204,6 +204,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2015-02-16",
+  "1": "2015-02-15"
+ },
  "page": "https://pypi.org/project/django-appconf/",
  "retrieved": "2026-12-02T03:36:28+00:00",
  "source": "https://pypi.org/pypi/django-appconf/json"

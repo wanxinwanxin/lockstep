@@ -41,6 +41,9 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2011-03-25"
+ },
  "page": "https://pypi.org/project/passlib/",
  "retrieved": "2026-12-02T00:37:19+00:00",
  "source": "https://pypi.org/pypi/passlib/json"

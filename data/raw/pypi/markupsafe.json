@@ -110,6 +110,12 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2010-06-22",
+  "1": "2017-03-07",
+  "2": "2021-05-11",
+  "3": "2024-10-07"
+ },
  "page": "https://pypi.org/project/markupsafe/",
  "retrieved": "2026-12-02T00:37:46+00:00",
  "source": "https://pypi.org/pypi/markupsafe/json"

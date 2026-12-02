@@ -194,6 +194,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2022-05-02"
+ },
  "page": "https://pypi.org/project/annotated-types/",
  "retrieved": "2026-12-02T00:39:58+00:00",
  "source": "https://pypi.org/pypi/annotated-types/json"

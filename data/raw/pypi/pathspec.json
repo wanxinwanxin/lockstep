@@ -227,6 +227,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-12-17",
+  "1": "2026-01-06"
+ },
  "page": "https://pypi.org/project/pathspec/",
  "retrieved": "2026-12-02T00:41:33+00:00",
  "source": "https://pypi.org/pypi/pathspec/json"

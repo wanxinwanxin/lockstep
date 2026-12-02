@@ -368,6 +368,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-04-02"
+ },
  "page": "https://pypi.org/project/django-environ/",
  "retrieved": "2026-12-02T03:34:16+00:00",
  "source": "https://pypi.org/pypi/django-environ/json"

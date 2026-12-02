@@ -146,6 +146,10 @@
    "wheel_tags": []
   }
  ],
+ "major_first": {
+  "1": "2014-04-28",
+  "2": "2020-07-02"
+ },
  "page": "https://pypi.org/project/mysqlclient/",
  "retrieved": "2026-12-01T20:54:24+00:00",
  "source": "https://pypi.org/pypi/mysqlclient/json"

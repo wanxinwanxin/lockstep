@@ -136,6 +136,9 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2019-11-11"
+ },
  "page": "https://pypi.org/project/aiosignal/",
  "retrieved": "2026-12-02T00:43:29+00:00",
  "source": "https://pypi.org/pypi/aiosignal/json"

@@ -446,6 +446,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-02-24",
+  "1": "2015-03-18",
+  "2": "2020-12-22"
+ },
  "page": "https://pypi.org/project/pyjwt/",
  "retrieved": "2026-12-02T00:36:09+00:00",
  "source": "https://pypi.org/pypi/pyjwt/json"

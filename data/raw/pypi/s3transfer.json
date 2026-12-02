@@ -494,6 +494,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2016-01-18"
+ },
  "page": "https://pypi.org/project/s3transfer/",
  "retrieved": "2026-12-02T00:40:38+00:00",
  "source": "https://pypi.org/pypi/s3transfer/json"

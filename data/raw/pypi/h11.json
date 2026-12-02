@@ -226,6 +226,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2016-05-14"
+ },
  "page": "https://pypi.org/project/h11/",
  "retrieved": "2026-12-02T00:40:00+00:00",
  "source": "https://pypi.org/pypi/h11/json"

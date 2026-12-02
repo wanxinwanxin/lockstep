@@ -224,6 +224,11 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2021-04-03",
+  "2": "2022-03-14",
+  "3": "2023-11-14"
+ },
  "page": "https://pypi.org/project/django-vite/",
  "retrieved": "2026-12-02T03:41:26+00:00",
  "source": "https://pypi.org/pypi/django-vite/json"

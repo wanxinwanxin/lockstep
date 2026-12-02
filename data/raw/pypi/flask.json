@@ -196,6 +196,12 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2010-04-16",
+  "1": "2018-04-26",
+  "2": "2021-05-11",
+  "3": "2023-09-30"
+ },
  "page": "https://pypi.org/project/flask/",
  "retrieved": "2026-12-01T20:55:26+00:00",
  "source": "https://pypi.org/pypi/flask/json"

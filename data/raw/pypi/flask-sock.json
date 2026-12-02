@@ -157,6 +157,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2021-03-27"
+ },
  "page": "https://pypi.org/project/flask-sock/",
  "retrieved": "2026-12-02T03:40:01+00:00",
  "source": "https://pypi.org/pypi/flask-sock/json"

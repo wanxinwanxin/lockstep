@@ -980,6 +980,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2016-08-30",
+  "1": "2018-01-15"
+ },
  "page": "https://pypi.org/project/yarl/",
  "retrieved": "2026-12-02T00:42:58+00:00",
  "source": "https://pypi.org/pypi/yarl/json"

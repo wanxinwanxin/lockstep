@@ -771,6 +771,11 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2013-04-22",
+  "2": "2018-04-05",
+  "3": "2021-04-19"
+ },
  "page": "https://pypi.org/project/django-simple-history/",
  "retrieved": "2026-12-02T03:46:52+00:00",
  "source": "https://pypi.org/pypi/django-simple-history/json"

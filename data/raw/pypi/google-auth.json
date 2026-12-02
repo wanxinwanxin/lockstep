@@ -2765,6 +2765,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2016-10-10",
+  "1": "2017-04-17",
+  "2": "2021-08-17"
+ },
  "page": "https://pypi.org/project/google-auth/",
  "retrieved": "2026-12-02T00:44:39+00:00",
  "source": "https://pypi.org/pypi/google-auth/json"

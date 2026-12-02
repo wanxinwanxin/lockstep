@@ -258,6 +258,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2014-09-11",
+  "1": "2020-03-03"
+ },
  "page": "https://pypi.org/project/pytest-flask/",
  "retrieved": "2026-12-02T03:41:36+00:00",
  "source": "https://pypi.org/pypi/pytest-flask/json"

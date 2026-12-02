@@ -404,6 +404,12 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2009-12-25",
+  "1": "2020-01-30",
+  "2": "2023-04-03",
+  "3": "2026-01-21"
+ },
  "page": "https://pypi.org/project/pandas/",
  "retrieved": "2026-12-01T20:54:48+00:00",
  "source": "https://pypi.org/pypi/pandas/json"

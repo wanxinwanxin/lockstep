@@ -58,6 +58,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2023-03-01",
+  "2026": "2026-05-28"
+ },
  "page": "https://pypi.org/project/rpds-py/",
  "retrieved": "2026-12-02T00:51:32+00:00",
  "source": "https://pypi.org/pypi/rpds-py/json"

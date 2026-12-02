@@ -210,6 +210,13 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2012-01-16",
+  "1": "2013-02-25",
+  "2": "2013-05-21",
+  "3": "2019-02-24",
+  "4": "2021-09-30"
+ },
  "page": "https://pypi.org/project/jsonschema/",
  "retrieved": "2026-12-02T01:00:46+00:00",
  "source": "https://pypi.org/pypi/jsonschema/json"

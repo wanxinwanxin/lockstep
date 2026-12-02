@@ -432,6 +432,10 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2013-09-06",
+  "2": "2025-10-19"
+ },
  "page": "https://pypi.org/project/wrapt/",
  "retrieved": "2026-12-02T00:44:11+00:00",
  "source": "https://pypi.org/pypi/wrapt/json"

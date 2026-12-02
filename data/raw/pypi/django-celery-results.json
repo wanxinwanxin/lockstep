@@ -283,6 +283,10 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2016-09-08",
+  "2": "2020-11-19"
+ },
  "page": "https://pypi.org/project/django-celery-results/",
  "retrieved": "2026-12-02T03:35:19+00:00",
  "source": "https://pypi.org/pypi/django-celery-results/json"

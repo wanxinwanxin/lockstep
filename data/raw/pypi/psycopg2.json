@@ -187,6 +187,9 @@
    "wheel_tags": []
   }
  ],
+ "major_first": {
+  "2": "2010-09-09"
+ },
  "page": "https://pypi.org/project/psycopg2/",
  "retrieved": "2026-12-01T20:54:21+00:00",
  "source": "https://pypi.org/pypi/psycopg2/json"

@@ -348,6 +348,14 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2014-02-10",
+  "1": "2015-10-29",
+  "2": "2016-01-10",
+  "3": "2018-04-30",
+  "4": "2019-05-19",
+  "5": "2020-12-13"
+ },
  "page": "https://pypi.org/project/flask-socketio/",
  "retrieved": "2026-12-02T03:38:06+00:00",
  "source": "https://pypi.org/pypi/flask-socketio/json"

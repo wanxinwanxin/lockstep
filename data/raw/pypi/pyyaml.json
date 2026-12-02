@@ -215,6 +215,11 @@
    ]
   }
  ],
+ "major_first": {
+  "3": "2011-07-01",
+  "5": "2019-03-13",
+  "6": "2021-10-13"
+ },
  "page": "https://pypi.org/project/pyyaml/",
  "retrieved": "2026-12-02T00:39:19+00:00",
  "source": "https://pypi.org/pypi/pyyaml/json"

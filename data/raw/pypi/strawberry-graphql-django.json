@@ -3091,6 +3091,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2020-10-30"
+ },
  "page": "https://pypi.org/project/strawberry-graphql-django/",
  "retrieved": "2026-12-02T03:40:59+00:00",
  "source": "https://pypi.org/pypi/strawberry-graphql-django/json"

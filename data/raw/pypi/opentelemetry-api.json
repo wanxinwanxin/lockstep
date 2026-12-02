@@ -1193,6 +1193,9 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2021-03-26"
+ },
  "page": "https://pypi.org/project/opentelemetry-api/",
  "retrieved": "2026-12-02T00:40:46+00:00",
  "source": "https://pypi.org/pypi/opentelemetry-api/json"

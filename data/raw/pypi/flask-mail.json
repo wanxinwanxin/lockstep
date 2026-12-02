@@ -36,6 +36,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2010-06-01"
+ },
  "page": "https://pypi.org/project/flask-mail/",
  "retrieved": "2026-12-02T03:41:49+00:00",
  "source": "https://pypi.org/pypi/flask-mail/json"

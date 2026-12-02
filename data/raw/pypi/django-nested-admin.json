@@ -217,6 +217,12 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2014-07-01",
+  "2": "2015-04-13",
+  "3": "2016-04-14",
+  "4": "2022-10-14"
+ },
  "page": "https://pypi.org/project/django-nested-admin/",
  "retrieved": "2026-12-02T03:41:10+00:00",
  "source": "https://pypi.org/pypi/django-nested-admin/json"

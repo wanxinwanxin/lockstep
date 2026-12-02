@@ -445,6 +445,12 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-10-14",
+  "1": "2014-09-03",
+  "2": "2015-11-20",
+  "3": "2021-08-05"
+ },
  "page": "https://pypi.org/project/django-hijack/",
  "retrieved": "2026-12-02T03:38:00+00:00",
  "source": "https://pypi.org/pypi/django-hijack/json"

@@ -640,6 +640,14 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-01-23",
+  "1": "2020-06-22",
+  "2": "2020-09-03",
+  "3": "2022-08-30",
+  "4": "2023-07-26",
+  "5": "2025-06-12"
+ },
  "page": "https://pypi.org/project/django-waffle/",
  "retrieved": "2026-12-02T03:48:15+00:00",
  "source": "https://pypi.org/pypi/django-waffle/json"

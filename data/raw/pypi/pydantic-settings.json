@@ -509,6 +509,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2020-06-03",
+  "1": "2023-04-24",
+  "2": "2023-06-30"
+ },
  "page": "https://pypi.org/project/pydantic-settings/",
  "retrieved": "2026-12-02T00:43:27+00:00",
  "source": "https://pypi.org/pypi/pydantic-settings/json"

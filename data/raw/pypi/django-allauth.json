@@ -1644,6 +1644,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-02-12",
+  "64": "2024-07-31",
+  "65": "2024-09-22"
+ },
  "page": "https://pypi.org/project/django-allauth/",
  "retrieved": "2026-12-02T03:46:41+00:00",
  "source": "https://pypi.org/pypi/django-allauth/json"

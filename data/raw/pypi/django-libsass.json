@@ -84,6 +84,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2014-03-05"
+ },
  "page": "https://pypi.org/project/django-libsass/",
  "retrieved": "2026-12-02T03:42:10+00:00",
  "source": "https://pypi.org/pypi/django-libsass/json"

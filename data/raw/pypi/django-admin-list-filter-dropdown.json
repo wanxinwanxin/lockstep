@@ -18,6 +18,9 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2017-04-14"
+ },
  "page": "https://pypi.org/project/django-admin-list-filter-dropdown/",
  "retrieved": "2026-12-02T03:40:23+00:00",
  "source": "https://pypi.org/pypi/django-admin-list-filter-dropdown/json"

@@ -80,6 +80,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-11-06"
+ },
  "page": "https://pypi.org/project/pyasn1-modules/",
  "retrieved": "2026-12-02T00:45:30+00:00",
  "source": "https://pypi.org/pypi/pyasn1-modules/json"

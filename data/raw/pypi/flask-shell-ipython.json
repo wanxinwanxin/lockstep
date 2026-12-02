@@ -103,6 +103,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2016-07-08"
+ },
  "page": "https://pypi.org/project/flask-shell-ipython/",
  "retrieved": "2026-12-02T03:41:18+00:00",
  "source": "https://pypi.org/pypi/flask-shell-ipython/json"

@@ -341,6 +341,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2015-05-07",
+  "1": "2021-08-25"
+ },
  "page": "https://pypi.org/project/pluggy/",
  "retrieved": "2026-12-02T00:39:22+00:00",
  "source": "https://pypi.org/pypi/pluggy/json"

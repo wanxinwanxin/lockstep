@@ -257,6 +257,9 @@
    ]
   }
  ],
+ "major_first": {
+  "2": "2018-01-29"
+ },
  "page": "https://pypi.org/project/psycopg2-binary/",
  "retrieved": "2026-12-01T20:54:16+00:00",
  "source": "https://pypi.org/pypi/psycopg2-binary/json"

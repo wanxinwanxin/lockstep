@@ -245,6 +245,9 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2019-11-09"
+ },
  "page": "https://pypi.org/project/frozenlist/",
  "retrieved": "2026-12-02T00:43:21+00:00",
  "source": "https://pypi.org/pypi/frozenlist/json"

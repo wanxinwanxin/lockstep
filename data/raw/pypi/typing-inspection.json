@@ -148,6 +148,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2025-02-13"
+ },
  "page": "https://pypi.org/project/typing-inspection/",
  "retrieved": "2026-12-02T00:39:57+00:00",
  "source": "https://pypi.org/pypi/typing-inspection/json"

@@ -67,6 +67,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-02-25"
+ },
  "page": "https://pypi.org/project/defusedxml/",
  "retrieved": "2026-12-02T00:37:31+00:00",
  "source": "https://pypi.org/pypi/defusedxml/json"

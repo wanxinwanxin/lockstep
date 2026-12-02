@@ -228,6 +228,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2015-04-05",
+  "1": "2015-07-02",
+  "2": "2020-01-20"
+ },
  "page": "https://pypi.org/project/django-prometheus/",
  "retrieved": "2026-12-02T03:36:22+00:00",
  "source": "https://pypi.org/pypi/django-prometheus/json"

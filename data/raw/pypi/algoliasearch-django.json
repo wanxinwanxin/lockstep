@@ -127,6 +127,12 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2015-06-19",
+  "2": "2021-04-08",
+  "3": "2023-04-28",
+  "4": "2025-01-06"
+ },
  "page": "https://pypi.org/project/algoliasearch-django/",
  "retrieved": "2026-12-02T03:42:22+00:00",
  "source": "https://pypi.org/pypi/algoliasearch-django/json"

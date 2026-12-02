@@ -1325,6 +1325,12 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2013-10-26",
+  "2": "2015-10-11",
+  "3": "2015-11-28",
+  "4": "2016-04-07"
+ },
  "page": "https://pypi.org/project/tqdm/",
  "retrieved": "2026-12-02T00:43:56+00:00",
  "source": "https://pypi.org/pypi/tqdm/json"

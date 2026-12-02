@@ -141,6 +141,13 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2018-11-15",
+  "1": "2020-01-13",
+  "2": "2020-01-20",
+  "3": "2020-02-17",
+  "4": "2026-05-18"
+ },
  "page": "https://pypi.org/project/zipp/",
  "retrieved": "2026-12-02T01:02:56+00:00",
  "source": "https://pypi.org/pypi/zipp/json"

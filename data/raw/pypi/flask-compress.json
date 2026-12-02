@@ -570,6 +570,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-08-15",
+  "1": "2013-10-28"
+ },
  "page": "https://pypi.org/project/flask-compress/",
  "retrieved": "2026-12-02T03:37:23+00:00",
  "source": "https://pypi.org/pypi/flask-compress/json"

@@ -64,6 +64,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-06-18"
+ },
  "page": "https://pypi.org/project/flask-login/",
  "retrieved": "2026-12-02T03:33:34+00:00",
  "source": "https://pypi.org/pypi/flask-login/json"

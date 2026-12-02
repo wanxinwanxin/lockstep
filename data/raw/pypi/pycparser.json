@@ -222,6 +222,10 @@
    ]
   }
  ],
+ "major_first": {
+  "2": "2011-02-18",
+  "3": "2026-01-21"
+ },
  "page": "https://pypi.org/project/pycparser/",
  "retrieved": "2026-12-02T00:39:27+00:00",
  "source": "https://pypi.org/pypi/pycparser/json"

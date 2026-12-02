@@ -970,6 +970,13 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-03-28",
+  "1": "2014-10-20",
+  "2": "2017-01-07",
+  "3": "2017-12-13",
+  "4": "2026-02-12"
+ },
  "page": "https://pypi.org/project/django-health-check/",
  "retrieved": "2026-12-02T03:37:17+00:00",
  "source": "https://pypi.org/pypi/django-health-check/json"

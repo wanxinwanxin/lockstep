@@ -491,6 +491,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2026-05-11",
+  "2": "2026-05-12"
+ },
  "page": "https://pypi.org/project/httpcore2/",
  "retrieved": "2026-12-02T00:44:07+00:00",
  "source": "https://pypi.org/pypi/httpcore2/json"

@@ -482,6 +482,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2014-09-08",
+  "1": "2023-02-24"
+ },
  "page": "https://pypi.org/project/python-dotenv/",
  "retrieved": "2026-12-02T00:37:24+00:00",
  "source": "https://pypi.org/pypi/python-dotenv/json"

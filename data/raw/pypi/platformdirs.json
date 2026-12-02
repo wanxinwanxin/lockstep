@@ -218,6 +218,11 @@
    ]
   }
  ],
+ "major_first": {
+  "2": "2021-07-12",
+  "3": "2023-02-06",
+  "4": "2023-11-10"
+ },
  "page": "https://pypi.org/project/platformdirs/",
  "retrieved": "2026-12-02T01:00:58+00:00",
  "source": "https://pypi.org/pypi/platformdirs/json"

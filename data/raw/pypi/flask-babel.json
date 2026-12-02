@@ -170,6 +170,13 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2010-05-30",
+  "1": "2020-02-06",
+  "2": "2020-08-27",
+  "3": "2023-01-16",
+  "4": "2023-10-02"
+ },
  "page": "https://pypi.org/project/flask-babel/",
  "retrieved": "2026-12-02T03:35:11+00:00",
  "source": "https://pypi.org/pypi/flask-babel/json"

@@ -48,6 +48,9 @@
    "wheel_tags": []
   }
  ],
+ "major_first": {
+  "0": "2011-05-17"
+ },
  "page": "https://pypi.org/project/django-htmlmin/",
  "retrieved": "2026-12-02T03:41:55+00:00",
  "source": "https://pypi.org/pypi/django-htmlmin/json"

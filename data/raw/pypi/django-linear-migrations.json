@@ -805,6 +805,10 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2020-12-10",
+  "2": "2021-08-06"
+ },
  "page": "https://pypi.org/project/django-linear-migrations/",
  "retrieved": "2026-12-02T03:36:56+00:00",
  "source": "https://pypi.org/pypi/django-linear-migrations/json"

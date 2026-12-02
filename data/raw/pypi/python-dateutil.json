@@ -167,6 +167,12 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2008-08-06",
+  "2": "2012-03-28",
+  "3": "2026-10-21",
+  "4": "2026-11-01"
+ },
  "page": "https://pypi.org/project/python-dateutil/",
  "retrieved": "2026-12-02T00:39:26+00:00",
  "source": "https://pypi.org/pypi/python-dateutil/json"

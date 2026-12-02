@@ -394,6 +394,13 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2010-02-23",
+  "1": "2011-09-07",
+  "2": "2016-01-07",
+  "3": "2021-12-12",
+  "4": "2022-04-23"
+ },
  "page": "https://pypi.org/project/django-compressor/",
  "retrieved": "2026-12-02T03:39:22+00:00",
  "source": "https://pypi.org/pypi/django-compressor/json"

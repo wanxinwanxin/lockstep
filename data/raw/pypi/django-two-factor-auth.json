@@ -421,6 +421,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2012-09-12",
+  "1": "2014-09-19"
+ },
  "page": "https://pypi.org/project/django-two-factor-auth/",
  "retrieved": "2026-12-02T03:37:27+00:00",
  "source": "https://pypi.org/pypi/django-two-factor-auth/json"

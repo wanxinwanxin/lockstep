@@ -439,6 +439,10 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2011-11-02",
+  "2": "2023-02-13"
+ },
  "page": "https://pypi.org/project/django-crispy-forms/",
  "retrieved": "2026-12-02T03:37:53+00:00",
  "source": "https://pypi.org/pypi/django-crispy-forms/json"

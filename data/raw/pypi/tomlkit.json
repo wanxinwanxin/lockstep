@@ -396,6 +396,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2018-07-10"
+ },
  "page": "https://pypi.org/project/tomlkit/",
  "retrieved": "2026-12-02T00:42:07+00:00",
  "source": "https://pypi.org/pypi/tomlkit/json"

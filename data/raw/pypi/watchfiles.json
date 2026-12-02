@@ -549,6 +549,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2022-03-23",
+  "1": "2024-11-25"
+ },
  "page": "https://pypi.org/project/watchfiles/",
  "retrieved": "2026-12-02T00:46:30+00:00",
  "source": "https://pypi.org/pypi/watchfiles/json"

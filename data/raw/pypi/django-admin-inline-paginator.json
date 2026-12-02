@@ -85,6 +85,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2020-11-03"
+ },
  "page": "https://pypi.org/project/django-admin-inline-paginator/",
  "retrieved": "2026-12-02T03:38:49+00:00",
  "source": "https://pypi.org/pypi/django-admin-inline-paginator/json"

@@ -129,6 +129,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2010-10-12",
+  "1": "2016-09-23",
+  "2": "2023-01-07"
+ },
  "page": "https://pypi.org/project/iniconfig/",
  "retrieved": "2026-12-02T00:40:01+00:00",
  "source": "https://pypi.org/pypi/iniconfig/json"

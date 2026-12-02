@@ -757,6 +757,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2017-05-03",
+  "1": "2019-10-23",
+  "2": "2023-06-30"
+ },
  "page": "https://pypi.org/project/pydantic/",
  "retrieved": "2026-12-01T20:56:10+00:00",
  "source": "https://pypi.org/pypi/pydantic/json"

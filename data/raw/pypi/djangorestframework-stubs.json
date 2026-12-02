@@ -657,6 +657,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2019-03-05",
+  "1": "2019-07-26",
+  "3": "2023-04-27"
+ },
  "page": "https://pypi.org/project/djangorestframework-stubs/",
  "retrieved": "2026-12-02T03:34:31+00:00",
  "source": "https://pypi.org/pypi/djangorestframework-stubs/json"

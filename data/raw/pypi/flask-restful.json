@@ -29,6 +29,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2012-10-18"
+ },
  "page": "https://pypi.org/project/flask-restful/",
  "retrieved": "2026-12-02T03:38:37+00:00",
  "source": "https://pypi.org/pypi/flask-restful/json"

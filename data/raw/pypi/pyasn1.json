@@ -75,6 +75,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-07-10"
+ },
  "page": "https://pypi.org/project/pyasn1/",
  "retrieved": "2026-12-02T00:43:58+00:00",
  "source": "https://pypi.org/pypi/pyasn1/json"

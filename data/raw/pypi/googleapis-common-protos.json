@@ -792,6 +792,9 @@
    ]
   }
  ],
+ "major_first": {
+  "1": "2015-12-16"
+ },
  "page": "https://pypi.org/project/googleapis-common-protos/",
  "retrieved": "2026-12-02T00:43:42+00:00",
  "source": "https://pypi.org/pypi/googleapis-common-protos/json"

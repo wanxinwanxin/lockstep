@@ -972,6 +972,14 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-11-12",
+  "1": "2014-10-13",
+  "2": "2019-04-18",
+  "3": "2020-07-03",
+  "4": "2022-03-21",
+  "5": "2025-09-09"
+ },
  "page": "https://pypi.org/project/flask-appbuilder/",
  "retrieved": "2026-12-02T03:47:24+00:00",
  "source": "https://pypi.org/pypi/flask-appbuilder/json"

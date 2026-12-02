@@ -40,6 +40,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-06-13",
+  "1": "2022-04-01"
+ },
  "page": "https://pypi.org/project/flask-bcrypt/",
  "retrieved": "2026-12-02T03:42:20+00:00",
  "source": "https://pypi.org/pypi/flask-bcrypt/json"

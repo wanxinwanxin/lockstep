@@ -262,6 +262,14 @@
    ]
   }
  ],
+ "major_first": {
+  "2": "2008-12-05",
+  "3": "2016-07-29",
+  "4": "2022-05-27",
+  "5": "2024-03-13",
+  "6": "2025-03-05",
+  "7": "2026-02-27"
+ },
  "page": "https://pypi.org/project/protobuf/",
  "retrieved": "2026-12-02T01:00:33+00:00",
  "source": "https://pypi.org/pypi/protobuf/json"

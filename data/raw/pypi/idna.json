@@ -634,6 +634,12 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-07-16",
+  "1": "2014-10-12",
+  "2": "2015-05-19",
+  "3": "2021-01-01"
+ },
  "page": "https://pypi.org/project/idna/",
  "retrieved": "2026-12-02T00:37:43+00:00",
  "source": "https://pypi.org/pypi/idna/json"

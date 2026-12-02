@@ -199,6 +199,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2011-01-12",
+  "1": "2012-03-05"
+ },
  "page": "https://pypi.org/project/django-widget-tweaks/",
  "retrieved": "2026-12-02T03:41:06+00:00",
  "source": "https://pypi.org/pypi/django-widget-tweaks/json"

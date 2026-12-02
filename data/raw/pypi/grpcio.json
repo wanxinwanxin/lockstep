@@ -2226,6 +2226,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2016-02-13",
+  "1": "2016-08-19"
+ },
  "page": "https://pypi.org/project/grpcio/",
  "retrieved": "2026-12-02T00:47:21+00:00",
  "source": "https://pypi.org/pypi/grpcio/json"

@@ -2975,6 +2975,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2018-12-08"
+ },
  "page": "https://pypi.org/project/fastapi/",
  "retrieved": "2026-12-01T20:55:54+00:00",
  "source": "https://pypi.org/pypi/fastapi/json"

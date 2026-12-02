@@ -697,6 +697,16 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2017-11-20",
+  "1": "2019-05-12",
+  "2": "2020-02-07",
+  "3": "2021-06-26",
+  "4": "2022-02-20",
+  "5": "2023-07-09",
+  "6": "2026-01-04",
+  "7": "2026-11-15"
+ },
  "page": "https://pypi.org/project/django-migration-linter/",
  "retrieved": "2026-12-02T03:47:39+00:00",
  "source": "https://pypi.org/pypi/django-migration-linter/json"

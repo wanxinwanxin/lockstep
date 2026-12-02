@@ -451,6 +451,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2010-07-27",
+  "1": "2017-10-25"
+ },
  "page": "https://pypi.org/project/scipy/",
  "retrieved": "2026-12-01T20:56:42+00:00",
  "source": "https://pypi.org/pypi/scipy/json"

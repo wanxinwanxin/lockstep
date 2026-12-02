@@ -527,6 +527,12 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-10-25",
+  "1": "2016-09-16",
+  "2": "2017-03-20",
+  "3": "2018-02-12"
+ },
  "page": "https://pypi.org/project/aiohttp/",
  "retrieved": "2026-12-02T00:43:05+00:00",
  "source": "https://pypi.org/pypi/aiohttp/json"

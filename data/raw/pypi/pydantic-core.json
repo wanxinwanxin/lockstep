@@ -2997,6 +2997,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2022-04-20",
+  "2": "2023-06-30"
+ },
  "page": "https://pypi.org/project/pydantic-core/",
  "retrieved": "2026-12-02T00:39:48+00:00",
  "source": "https://pypi.org/pypi/pydantic-core/json"

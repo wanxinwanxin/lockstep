@@ -120,6 +120,10 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2010-06-29",
+  "1": "2011-03-15"
+ },
  "page": "https://pypi.org/project/six/",
  "retrieved": "2026-12-02T00:36:10+00:00",
  "source": "https://pypi.org/pypi/six/json"

@@ -947,6 +947,9 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2022-11-21"
+ },
  "page": "https://pypi.org/project/referencing/",
  "retrieved": "2026-12-02T00:41:30+00:00",
  "source": "https://pypi.org/pypi/referencing/json"

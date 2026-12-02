@@ -110,6 +110,10 @@
    ]
   }
  ],
+ "major_first": {
+  "2": "2008-07-17",
+  "3": "2021-05-11"
+ },
  "page": "https://pypi.org/project/jinja2/",
  "retrieved": "2026-12-02T00:37:44+00:00",
  "source": "https://pypi.org/pypi/jinja2/json"

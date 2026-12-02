@@ -313,6 +313,11 @@
    ]
   }
  ],
+ "major_first": {
+  "0": "2013-07-21",
+  "1": "2021-04-21",
+  "2": "2022-04-02"
+ },
  "page": "https://pypi.org/project/django-admin-sortable2/",
  "retrieved": "2026-12-02T03:39:31+00:00",
  "source": "https://pypi.org/pypi/django-admin-sortable2/json"

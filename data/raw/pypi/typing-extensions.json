@@ -502,6 +502,10 @@
    ]
   }
  ],
+ "major_first": {
+  "3": "2017-09-17",
+  "4": "2021-11-14"
+ },
  "page": "https://pypi.org/project/typing-extensions/",
  "retrieved": "2026-12-02T00:38:12+00:00",
  "source": "https://pypi.org/pypi/typing-extensions/json"
