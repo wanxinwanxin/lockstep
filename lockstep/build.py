@@ -104,6 +104,8 @@ def _add_eol_product(g: GraphData, name: str, spec: dict) -> None:
 def _add_pypi_product(g: GraphData, name: str, spec: dict) -> dict[str, dict]:
     raw = _load(RAW_DIR / "pypi" / f"{name}.json")
     g.products[name]["page"] = raw["page"]
+    # when each major first shipped, from PyPI's whole history (older than the graph's own releases)
+    g.__dict__.setdefault("major_first", {})[name] = {int(k): v for k, v in (raw.get("major_first") or {}).items()}
     by_cycle = {}
     for c in raw["cycles"]:
         rel = g.releases.setdefault(g.release_name(name, c["cycle"]), {
@@ -239,6 +241,11 @@ def _open_spec(c: dict, target_product: str) -> str | None:
                 return None
             specs.append(str(req.specifier) or "any")
     return " or ".join(specs) if specs else None
+
+
+def _major_then(first: dict[int, str], when: str) -> int:
+    """The newest major that had shipped by `when` (first: major -> date of its first release); -1 if none had."""
+    return max((m for m, day in first.items() if day <= when), default=-1)
 
 
 def _major(cycle: str) -> int | None:
@@ -394,9 +401,14 @@ def build_graph_data() -> GraphData:
                 then = None
                 if _open_spec(c, other) is not None:
                     when = c.get("latest_released") or c.get("released")
-                    seen = [_major(b["cycle"]) for b in g.releases_of(other) if when and b.get("released")
-                            and b["released"] <= when]
-                    then = max((m for m in seen if m is not None), default=None)
+                    first = getattr(g, "major_first", {}).get(other) or {}
+                    if first and when:
+                        # Flask-WTF 0.14.2 (2017) requires plain `Flask`: only Flask 0.x had shipped
+                        then = _major_then(first, when)
+                    else:
+                        seen = [_major(b["cycle"]) for b in g.releases_of(other) if when and b.get("released")
+                                and b["released"] <= when]
+                        then = max((m for m in seen if m is not None), default=None)
                 for b in g.releases_of(other):
                     res = _req_compat(c, other, b)
                     if res is None:
