@@ -623,3 +623,30 @@ def test_the_resolver_note_never_reads_as_works():
     note = next(n for n in api.check_notes(P(), checks) if n.startswith("Resolver check"))
     assert "nothing was installed or imported" in note and "lockstep verify x" in note
     assert "works" not in note and "resolves for" not in note
+
+
+def test_universe_runtimes_end_with_themselves(store):
+    """Mock judge 4: dashboard-2022 gave Node.js 12 an end of life of 2027-06-01 through Ubuntu 22.04, which ships it in
+    universe (community-maintained). Only main extends a runtime's end of life; the plan leaves an OS Node.js to the OS
+    and says how to get a supported one."""
+    res = api.status("dashboard-2022", dt.date(2026, 12, 1), store)
+    node = next(c for c in res["components"] if c["product"] == "nodejs")
+    assert node["component"] == "universe" and node["past_eol"] and str(node["effective_eol"]) == "2022-04-30"
+    py = next(c for c in res["components"] if c["product"] == "python")
+    assert py["patched_by"] == "ubuntu-22.04"  # main: Ubuntu's support still covers it
+    plan = api.plan("dashboard-2022", UNTIL, store=store)
+    assert any("universe repository" in n and "NodeSource or nvm" in n for n in plan["notes"])
+
+
+def test_import_checks_replace_the_edge_that_allowed_the_pair(store):
+    """Installed together, Flask 2.0 and Werkzeug 3.0 fail to import (url_quote is gone). The graph keeps a FAILS_WITH
+    edge with the error instead of the edge that let the planner pick them; flask-restplus is replaced by flask-restx;
+    Vue 2 has its end of life."""
+    q = lambda cypher, **p: G.rows(conn, cypher, p)
+    with G.open_store(store, read_only=True) as conn:
+        fails = q("MATCH (:Release {name: 'flask-2.0'})-[f:FAILS_WITH]->(:Release {name: 'werkzeug-3.0'}) RETURN f.error AS e")
+        assert fails and "url_quote" in fails[0]["e"]
+        assert not q("MATCH (:Release {name: 'flask-2.0'})-[e:COMPATIBLE_WITH|UNDECLARED]->(:Release {name: 'werkzeug-3.0'}) "
+                     "RETURN count(e) AS n")[0]["n"]
+        assert q("MATCH (:Product {name: 'flask-restplus'})-[:REPLACED_BY]->(p:Product) RETURN p.name AS p")[0]["p"] == "flask-restx"
+        assert str(q("MATCH (r:Release {name: 'vue-2'}) RETURN r.eol AS e")[0]["e"]) == "2023-12-31"
