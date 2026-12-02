@@ -80,7 +80,7 @@ function loadStack(name) {
     RETURN st.n AS n, st.name AS name, st.summary AS summary, st.action AS action, st.body AS body,
            st.status AS status, st.track AS track, st.lockstep AS lockstep, coalesce(st.untested, false) AS untested,
            size(coalesce(st.breaking, [])) > 0 AS breaking, coalesce(st.unverified, false) AS unverified,
-           size(coalesce(st.major, [])) > 0 AS major, coalesce(st.bumps, []) AS bumps,
+           size(coalesce(st.major, [])) > 0 AS major, coalesce(st.bumps, []) AS bumps, coalesce(st.edits, []) AS edits,
            coalesce(st.outside_test, []) AS outside_test, coalesce(st.unchecked_pins, []) AS unchecked_pins,
            st.resolver AS resolver, st.resolver_detail AS resolver_detail,
            collect({from: m.from, to: t.name, lockstep: m.lockstep}) AS moves
@@ -198,6 +198,7 @@ function saveCustomStack(name, comps) {
 function stepLabel(st) {
   const prods = [...new Set(st.moves.filter((m) => !m.lockstep).map((m) => short(R.get(m.to).product)))];
   if (st.action === "os-upgrade") return short(R.get(st.moves[0].to).product);
+  if (prods.length > 1 && !st.lockstep) return `${prods.length} libs`;  // independent bumps merged into one deploy
   return prods[0] + (prods.length > 1 ? " +" : "");
 }
 
@@ -279,6 +280,7 @@ function pinsBox(st) {
   if (!st.resolver_detail) return "";
   const li = (xs, cls) => xs.map((x) => `<li${cls ? ` class="${cls}"` : ""}>${esc(x)}</li>`).join("");
   return `<div class="proof"><span class="k">Your own pins</span><ul>` +
+    ((st.edits || []).length ? `<li>Pin: <code>${(st.edits || []).map(esc).join(", ")}</code></li>` : "") +
     (st.bumps.length ? li(st.bumps.map((b) => "Raised in this deploy: " + b)) : "") +
     li(st.outside_test.map((t) => "Test: " + t), "untested") +
     li(st.unchecked_pins.map((u) => "Not checked: " + u)) +
@@ -346,7 +348,7 @@ function renderDetail() {
     ${because.length ? `<div class="proof"><span class="k">${st.name ? "BECAUSE edges in the graph" : "Because"}</span><ul>${because.map((b) =>
       `<li><code>${esc(b.release)}</code>: ${esc(b.reason)}${b.source ? ` <a href="${esc(b.source)}" target="_blank" rel="noopener">source</a>` : ""}</li>`).join("")}</ul></div>` : ""}
     ${pinsBox(st)}
-    <div class="proof"><span class="k">The graph behind this step</span>${LEGEND}<div class="gwrap" id="step-graph"></div>
+    <div class="proof"><span class="k">The graph behind this step</span><div class="movechips" id="move-chips"></div>${LEGEND}<div class="gwrap" id="step-graph"></div>
       <details><summary class="small">the Cypher behind the drawing</summary><pre>${esc(STEP_EDGES)}\n\n${esc(GHOST_EDGES)}\n\n${esc(STEP_SHIPS)}</pre></details></div>
     <div class="proof"><span class="k">Is every pair in the stack after this step declared compatible?</span>${proofTable(state)}</div>`;
   drawStepGraph(st, view.states[ci - 1], state, because);
@@ -374,13 +376,43 @@ RETURN os.name AS os, x.name AS x`;
 
 function relLabel(name) { const r = R.get(name); return r ? `${short(r.product)} ${r.cycle}` : name; }
 
-function drawStepGraph(st, before, after, because) {
+// A deploy that upgrades several unrelated libraries (merged by the planner) is drawn one move at a time: all of them
+// at once bury the reasons. The default is a bridge (a move that stops short of a later release), else the first.
+const moveChoice = new Map();  // step key -> product drawn, or "*" for all
+function pickMoves(st, because, key) {
+  const chips = document.getElementById("move-chips");
+  const merged = st.moves.length > 1 && st.action === "upgrade" && !st.lockstep;
+  if (!merged) { if (chips) chips.innerHTML = ""; return { moves: st.moves, because }; }
+  const prodOf = (n) => R.get(n)?.product;
+  // a bridge: the package moves again later in the plan (DRF 3.15.1, then 3.17), so this release is a stop on the way
+  const later = new Set(view.steps.filter((s) => s.n > st.n).flatMap((s) => s.moves.map((m) => prodOf(m.to))));
+  const bridge = st.moves.find((m) => later.has(prodOf(m.to)));
+  const chosen = moveChoice.get(key) || prodOf((bridge || st.moves[0]).to);
+  if (chips) {
+    chips.innerHTML = `<span class="small">This deploy upgrades ${st.moves.length} libraries; draw:</span> ` +
+      st.moves.map((m) => `<button type="button" class="mchip${prodOf(m.to) === chosen ? " on" : ""}" data-p="${esc(prodOf(m.to))}">${esc(relLabel(m.to))}</button>`).join("") +
+      `<button type="button" class="mchip${chosen === "*" ? " on" : ""}" data-p="*">all</button>`;
+    chips.querySelectorAll(".mchip").forEach((b) => b.addEventListener("click", () => {
+      moveChoice.set(key, b.dataset.p);
+      drawStepGraph(st, null, LAST_AFTER, because);
+    }));
+  }
+  if (chosen === "*") return { moves: st.moves, because };
+  const moves = st.moves.filter((m) => prodOf(m.to) === chosen);
+  const title = P.get(chosen)?.title || chosen;
+  return { moves, because: because.filter((b) => prodOf(b.release) === chosen || (b.reason || "").includes(title)) };
+}
+let LAST_AFTER = null;
+
+function drawStepGraph(st, before, after, allBecause) {
   // Columns: the plan's Step -> what moves in -> what it runs with -> what was ruled out
   const box = document.getElementById("step-graph");
   if (!box) return;
+  LAST_AFTER = after;
+  const { moves, because } = pickMoves(st, allBecause, `${view.stack}:${st.n}`);
   const state = Object.values(after);
-  const moved = st.moves.map((m) => m.to);
-  const movedOut = st.moves.map((m) => m.from);
+  const moved = moves.map((m) => m.to);
+  const movedOut = moves.map((m) => m.from);
   const ghosts = [...new Set([...movedOut, ...because.map((b) => b.release)].filter((n) => !state.includes(n) && R.has(n)))];
   const edgesQ = rows(STEP_EDGES, { state, moved });
   const shipsQ = rows(STEP_SHIPS, { state, moved });

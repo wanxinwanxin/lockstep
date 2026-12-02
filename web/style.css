@@ -233,3 +233,8 @@ footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 32px; font-size: 12.
 .chart.dense .lockbadge, .chart.dense .testbadge { font-size: 9px; padding: 0 3px; }
 /* Narrow screens: graphs drawn compact and scaled to fit */
 .gwrap.fit svg { width: 100%; height: auto; }
+
+/* a merged deploy's drawing: one move at a time */
+.movechips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0 2px; }
+.mchip { font: 12px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line, #ccc); background: var(--panel); color: var(--ink); cursor: pointer; }
+.mchip.on { background: var(--accent-soft); border-color: var(--accent); }
