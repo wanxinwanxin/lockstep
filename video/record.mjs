@@ -150,8 +150,8 @@ await say(`The plan: ${nSteps} deploys. Every pair of releases a step changes is
 await sleep(1500);
 await waitSpeech();
 await clickSel(`.chart .hdr[data-col="${bridgeCol}"]`);
-await say(`Step ${bridgeCol} upgrades four libraries in one deploy. Its bridge: DRF 3.15.1, not the latest, the only release that runs on Django 3.2 <em>and</em> 4.2.`,
-          `Step ${bridgeCol} upgrades four libraries in one deploy, and picks a bridge: the only REST framework release that runs on both the old and the new Django.`);
+await say(`Step ${bridgeCol} upgrades four libraries in one deploy. Its bridge: DRF 3.15.1, not the latest, but the newest release that runs on Django 3.2 <em>and</em> 4.2.`,
+          `Step ${bridgeCol} upgrades four libraries in one deploy, and picks a bridge: the newest REST framework release that runs on both the old and the new Django.`);
 await sleep(1200);
 await scrollTo("#detail", 20);
 await waitSpeech();
@@ -199,9 +199,10 @@ await waitSpeech();
 await page.goto(`${base}/video/scenes/card.html?mode=proof`);
 const proof = JSON.parse(fs.readFileSync(path.join(root, "proof", "latest.json")));
 const ran = proof.repos.reduce((n, r) => n + r.deployed, 0), planned = proof.repos.reduce((n, r) => n + r.stacks, 0);
-const words = { 50: "fifty", 51: "fifty one", 49: "forty nine" };
-await say(`Proof by installing: CI deploys every planned stack of two real repos. ${ran === planned ? `All ${planned}` : `${ran} of ${planned}`} install and run; bakerydemo's own old code breaks at three steps, now flagged.`,
-          `Proof by installing: C I deploys every planned stack of two real repos. ${ran === planned ? `All ${words[planned] || planned}` : `${ran} of ${planned}`} install and run.`);
+const words = { 50: "fifty", 51: "fifty one", 49: "forty nine", 58: "fifty eight" };
+const nRepos = ["no", "one", "two", "three", "four"][proof.repos.length] || String(proof.repos.length);
+await say(`Proof by installing: CI deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${planned}` : `${ran} of ${planned}`} install and run; bakerydemo's own old code breaks at three steps, now flagged.`,
+          `Proof by installing: C I deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${words[planned] || planned}` : `${ran} of ${planned}`} install and run.`);
 await sleep(3000);
 
 // 7. The agent eval
