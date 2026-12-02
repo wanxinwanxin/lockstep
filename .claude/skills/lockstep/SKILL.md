@@ -25,7 +25,12 @@ checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `wh
    Steps with `lockstep: true` must change all their components **in one deploy**. Never split them.
    Steps with `breaking` cross a release that changes an API (NumPy 2, pydantic 2, Python 3.12, …): read the linked
    migration notes and change the code before or with the version bump. Steps with `untested` rely on support nobody
-   declared, and `unverified` steps move a version older than the graph covers: tell the person, and test these.
+   declared, `major` steps move a library to a new major version with no migration notes in the graph (read its
+   changelog), and `unverified` steps move a version older than the graph covers: tell the person, and test these.
+   Each step is also checked against the project's own pins: apply its `bumps` (pins outside the graph that a moved
+   release needs, such as sqlparse for Django 4.2) in the **same** deploy; treat `outside_test` like `untested`; and
+   if `resolver.status` is `blocked`, the step won't install as planned: fix the pin it names first, and tell the
+   person. `unchecked_pins` lists pins nothing could check at that step: say so rather than calling the step safe.
 4. **Execute one step at a time**: change only that step's versions (requirements, package.json, Dockerfile, CI
    images), run the tests, then `lockstep_mark_done(stack, n)`. Do not bump other components "while you are at it":
    the order is what keeps every intermediate stack compatible.
@@ -39,4 +44,5 @@ checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `wh
 - A pair the graph cannot vouch for but that already runs in the project counts as compatible ("runs today").
 - If the plan reports a problem (no safe order), tell the person and offer the two levers: a later goal date, or
   installing the runtime yourself instead of from the OS packages.
-- Products outside the catalog are not checked. Say so instead of guessing.
+- Products outside the catalog are not planned by the graph; a plan checks them only through their own metadata and
+  the resolver, step by step. Say what was and wasn't checked instead of guessing.
