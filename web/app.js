@@ -36,7 +36,7 @@ async function loadGraphIntoRelate(setStatus) {
   setStatus("Fetching graph.json…");
   const g = await (await fetch("graph.json")).json();
   const { nodes, rels } = await loadGraph(db, g, (n) => setStatus(`Loading into Relate… ${n.toLocaleString()} relationships`));
-  return { nodes, rels, ms: performance.now() - t0 };
+  return { nodes, rels, ms: performance.now() - t0, full: g.full };
 }
 
 // ------------------------------------------------------------------ status
@@ -544,8 +544,8 @@ const SAMPLES = [
   ["What does Django 5.2 require?", `MATCH (d:Release {name: 'django-5.2'})-[r:REQUIRES]->(p:Product)
 RETURN p.name AS product, r.spec AS requires, r.evidence AS evidence, r.source AS source`],
   ["Which OS ships which Python?", `MATCH (os:Release)-[s:SHIPS]->(py:Release {product: 'python'})
-RETURN os.name AS os, py.cycle AS python, s.package AS package
-ORDER BY os.released`],
+WITH os, s, py ORDER BY os.released
+RETURN os.name AS os, py.cycle AS python, s.package AS package`],
   ["Which DRF release bridges Django 3.2 and 4.2?", `MATCH (:Release {name: 'django-3.2'})<-[:COMPATIBLE_WITH]-(r:Release {product: 'djangorestframework'})
       -[:COMPATIBLE_WITH]->(:Release {name: 'django-4.2'})
 RETURN r.name AS bridge, r.latest AS latest_patch, r.registry_source AS source`],
@@ -603,7 +603,8 @@ async function main() {
     for (const p of rows(`MATCH (p:Product) RETURN p.name AS name, p.title AS title, p.kind AS kind`)) P.set(p.name, p);
     const compat = rows(`MATCH ()-[c:COMPATIBLE_WITH]->() RETURN count(c) AS n`)[0].n;
     $("#engine-dot").classList.add("ready");
-    setStatus(`Relate · WebAssembly · ${R.size} releases, ${compat.toLocaleString()} compatibility edges loaded in ${(stats.ms / 1000).toFixed(1)} s`);
+    setStatus(`Relate · WebAssembly · the core graph: ${P.size} products, ${R.size} releases, ${compat.toLocaleString()} compatibility edges loaded in ${(stats.ms / 1000).toFixed(1)} s` +
+              (stats.full ? ` (the CLI and MCP use all ${stats.full.products} products, ${stats.full.releases.toLocaleString()} releases)` : ""));
     const stacks = rows(`MATCH (s:Stack) RETURN s.name AS name, s.description AS description ORDER BY name DESC`);
     const tabs = $("#stack-tabs");
     tabs.innerHTML = stacks.map((s) => `<button role="tab" data-s="${esc(s.name)}" title="${esc(s.description)}">${esc(s.name)}</button>`).join("");

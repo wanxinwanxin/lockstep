@@ -30,6 +30,10 @@ def export_web(store: Path, out: Path) -> Path:
         used = {r["p"] for r in G.rows(conn, """
             MATCH (r:Release) WHERE (r)<-[:USES]-(:Stack) OR (r)<-[:MOVES]-(:Step) RETURN DISTINCT r.product AS p""")}
         keep = {name for name, spec in product_index().items() if spec.get("explorer") is not False} | used
+        # the whole store's size, so the explorer can say what it loads (the core) against what the CLI uses (all)
+        full = G.rows(conn, """MATCH (p:Product) WITH count(p) AS products MATCH (r:Release)
+                               WITH products, count(r) AS releases RETURN products, releases""")[0]
+        data["full"] = full
         names = set()
         for label in LABELS:
             rows = G.rows(conn, f"MATCH (n:{label}) RETURN properties(n) AS p ORDER BY n.name")
