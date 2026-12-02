@@ -4,6 +4,8 @@ cycle: "0.16"
 latest: 0.16.1
 lts: false
 name: httpx-0.16
+needs:
+  - rfc3986<2,>=1.3
 product: httpx
 registry_source: https://pypi.org/project/httpx/0.16.1/
 released:

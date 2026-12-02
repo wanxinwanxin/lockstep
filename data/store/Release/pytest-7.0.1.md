@@ -4,6 +4,9 @@ cycle: 7.0.1
 latest: 7.0.1
 lts: false
 name: pytest-7.0.1
+needs:
+  - py>=1.8.2
+  - tomli>=1.0.0
 product: pytest
 registry_source: https://pypi.org/project/pytest/7.0.1/
 released:

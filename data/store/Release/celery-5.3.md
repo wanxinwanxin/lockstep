@@ -4,6 +4,14 @@ cycle: "5.3"
 latest: 5.3.6
 lts: false
 name: celery-5.3
+needs:
+  - backports-zoneinfo>=0.2.1; python_version < "3.9"
+  - billiard<5.0,>=4.2.0
+  - click-didyoumean>=0.3.0
+  - click-plugins>=1.1.1
+  - click-repl>=0.2.0
+  - kombu<6.0,>=5.3.4
+  - vine<6.0,>=5.1.0
 product: celery
 registry_source: https://pypi.org/project/celery/5.3.6/
 released:

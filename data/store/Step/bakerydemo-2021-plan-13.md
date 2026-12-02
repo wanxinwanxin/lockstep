@@ -4,12 +4,22 @@ action: upgrade
 breaking:
   - |-
     django-4.0: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext() (https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0)
+bumps: []
 lockstep: false
+major: []
 n: 13
 name: bakerydemo-2021-plan-13
+outside_test:
+  - |-
+    django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 4.0 is newer than it says
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 3.2 → 4.0"
 track: server
+unchecked_pins:
+  - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+  - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 untested: false
 unverified: false
 why: |-
@@ -50,3 +60,13 @@ Declared compatible:
 - django-storages 1.13.2 supports Django 4.0 (classifier).
 - Wagtail 4.0.4 supports Django 4.0 (classifier).
 - WhiteNoise 6.0.0 supports Django 4.0 (classifier).
+
+Test (pins outside the graph):
+- django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 4.0 is newer than it says
+
+Not checked (pins outside the graph):
+- django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+- django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
+
+Resolver:
+- uv resolves this step's whole pin set

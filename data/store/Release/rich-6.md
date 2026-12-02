@@ -4,6 +4,10 @@ cycle: "6"
 latest: 6.2.0
 lts: false
 name: rich-6
+needs:
+  - colorama<0.5.0,>=0.4.0
+  - commonmark<0.10.0,>=0.9.0
+  - dataclasses<0.8,>=0.7; python_version >= "3.6" and python_version < "3.7"
 product: rich
 registry_source: https://pypi.org/project/rich/6.2.0/
 released:

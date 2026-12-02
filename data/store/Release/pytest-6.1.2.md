@@ -4,6 +4,9 @@ cycle: 6.1.2
 latest: 6.1.2
 lts: false
 name: pytest-6.1.2
+needs:
+  - pathlib2>=2.2.0; python_version < "3.6"
+  - py>=1.8.2
 product: pytest
 registry_source: https://pypi.org/project/pytest/6.1.2/
 released:

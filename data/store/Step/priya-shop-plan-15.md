@@ -4,12 +4,18 @@ action: upgrade
 breaking:
   - |-
     webpack-5: webpack 5 removed automatic Node.js polyfills and changed its configuration (https://webpack.js.org/migrate/5/)
+bumps: []
 lockstep: false
+major: []
 n: 15
 name: priya-shop-plan-15
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: webpack 4 → 5"
 track: frontend build
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -38,3 +44,6 @@ Why now:
 
 Declared compatible:
 - webpack 5.113.0 supports Node.js 14 (engines).
+
+Resolver:
+- uv resolves this step's whole pin set

@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 1
 name: bakerydemo-2021-plan-1
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: psycopg2 (source build) 2.7.7 → 2.9.9"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -35,3 +41,6 @@ Why now:
 
 Declared compatible:
 - psycopg2 (source build) 2.9.9 supports Python 3.7 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

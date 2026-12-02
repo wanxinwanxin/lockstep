@@ -4,6 +4,9 @@ cycle: "0.11"
 latest: 0.11.8
 lts: false
 name: uvicorn-0.11
+needs:
+  - httptools==0.1.*; sys_platform != "win32" and sys_platform != "cygwin" and platform_python_implementation != "PyPy"
+  - uvloop>=0.14.0; sys_platform != "win32" and sys_platform != "cygwin" and platform_python_implementation != "PyPy"
 product: uvicorn
 registry_source: https://pypi.org/project/uvicorn/0.11.8/
 released:

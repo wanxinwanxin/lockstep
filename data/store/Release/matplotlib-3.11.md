@@ -4,6 +4,11 @@ cycle: "3.11"
 latest: 3.11.2
 lts: false
 name: matplotlib-3.11
+needs:
+  - contourpy>=1.0.1
+  - cycler>=0.10
+  - fonttools>=4.28.2
+  - kiwisolver>=1.3.1
 product: matplotlib
 registry_source: https://pypi.org/project/matplotlib/3.11.2/
 released:

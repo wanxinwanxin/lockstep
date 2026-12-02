@@ -4,6 +4,9 @@ cycle: 4.12.0
 latest: 4.12.0
 lts: false
 name: tenacity-4.12.0
+needs:
+  - futures>=3.0; python_version == "2.7"
+  - monotonic>=0.6; python_version == "2.7"
 product: tenacity
 registry_source: https://pypi.org/project/tenacity/4.12.0/
 released:

@@ -4,6 +4,9 @@ cycle: "0.1"
 latest: 0.1.1
 lts: false
 name: tomlkit-0.1
+needs:
+  - enum34<2.0,>=1.1; python_version >= "2.7" and python_version < "2.8"
+  - typing<4.0,>=3.6; (python_version >= "2.7" and python_version < "2.8") or (python_version >= "3.4" and python_version < "3.5")
 product: tomlkit
 registry_source: https://pypi.org/project/tomlkit/0.1.1/
 released:

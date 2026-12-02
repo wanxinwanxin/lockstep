@@ -4,6 +4,9 @@ cycle: "0.145"
 latest: 0.145.0
 lts: false
 name: fastapi-0.145
+needs:
+  - annotated-doc>=0.0.2
+  - typing-inspection>=0.4.2
 product: fastapi
 registry_source: https://pypi.org/project/fastapi/0.145.0/
 released:

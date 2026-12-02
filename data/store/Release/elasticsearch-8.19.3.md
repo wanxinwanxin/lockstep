@@ -4,6 +4,8 @@ cycle: 8.19.3
 latest: 8.19.3
 lts: false
 name: elasticsearch-8.19.3
+needs:
+  - elastic-transport<9,>=8.15.1
 product: elasticsearch
 registry_source: https://pypi.org/project/elasticsearch/8.19.3/
 released:

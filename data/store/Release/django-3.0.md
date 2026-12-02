@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django 3.0 removed its Python 2 compatibility helpers, such as django.utils.six and python_2_unicode_compatible, which old apps and plugins import
+breaking_source: https://docs.djangoproject.com/en/3.0/releases/3.0/#removed-private-python-2-compatibility-apis
 cycle: "3.0"
 eol:
   __type: date
@@ -8,6 +10,9 @@ eol_source: https://endoflife.date/django
 latest: 3.0.14
 lts: false
 name: django-3.0
+needs:
+  - asgiref~=3.2
+  - sqlparse>=0.2.2
 product: django
 registry_source: https://pypi.org/project/django/3.0.14/
 released:
@@ -287,4 +292,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django 3.0, latest patch 3.0.14, released 2019-12-02, end of life 2021-04-06.
+Django 3.0, latest patch 3.0.14, released 2019-12-02, end of life 2021-04-06. Breaking release: Django 3.0 removed its Python 2 compatibility helpers, such as django.utils.six and python_2_unicode_compatible, which old apps and plugins import (https://docs.djangoproject.com/en/3.0/releases/3.0/#removed-private-python-2-compatibility-apis).

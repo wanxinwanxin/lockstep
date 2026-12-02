@@ -8,6 +8,9 @@ eol_source: https://endoflife.date/django
 latest: 3.1.14
 lts: false
 name: django-3.1
+needs:
+  - asgiref<4,>=3.2.10
+  - sqlparse>=0.2.2
 product: django
 registry_source: https://pypi.org/project/django/3.1.14/
 released:

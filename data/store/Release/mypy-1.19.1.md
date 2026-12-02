@@ -4,6 +4,10 @@ cycle: 1.19.1
 latest: 1.19.1
 lts: false
 name: mypy-1.19.1
+needs:
+  - librt>=0.6.2; platform_python_implementation != "PyPy"
+  - mypy-extensions>=1.0.0
+  - tomli>=1.1.0; python_version < "3.11"
 product: mypy
 registry_source: https://pypi.org/project/mypy/1.19.1/
 released:

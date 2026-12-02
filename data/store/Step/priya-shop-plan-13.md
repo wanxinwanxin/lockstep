@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 13
 name: priya-shop-plan-13
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 5.1 → 5.2"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: Django 5.1 is past end of life (2025-12-03).
@@ -32,3 +38,6 @@ Declared compatible:
 - Django 5.2.19 supports PostgreSQL 14 (django-docs).
 - Django 5.2.19 supports Python 3.10 (classifier).
 - Django REST framework 3.17.2 supports Django 5.2 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

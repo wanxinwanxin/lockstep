@@ -4,6 +4,8 @@ cycle: "1.7"
 latest: 1.7.4
 lts: false
 name: pydantic-1.7
+needs:
+  - dataclasses>=0.6; python_version < "3.7"
 product: pydantic
 registry_source: https://pypi.org/project/pydantic/1.7.4/
 released:

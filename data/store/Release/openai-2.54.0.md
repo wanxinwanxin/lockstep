@@ -4,6 +4,9 @@ cycle: 2.54.0
 latest: 2.54.0
 lts: false
 name: openai-2.54.0
+needs:
+  - distro<2,>=1.7.0
+  - jiter<1,>=0.10.0
 product: openai
 registry_source: https://pypi.org/project/openai/2.54.0/
 released:

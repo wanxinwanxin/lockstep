@@ -4,6 +4,10 @@ cycle: 1.1.3
 latest: 1.1.3
 lts: false
 name: importlib-metadata-1.1.3
+needs:
+  - configparser>=3.5; python_version < "3"
+  - contextlib2; python_version < "3"
+  - pathlib2; python_version == "3.4.*" or python_version < "3"
 product: importlib-metadata
 registry_source: https://pypi.org/project/importlib-metadata/1.1.3/
 released:

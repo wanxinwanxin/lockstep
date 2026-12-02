@@ -4,6 +4,8 @@ cycle: "10"
 latest: 10.2.0
 lts: false
 name: importlib-metadata-10
+needs:
+  - lazy-importer>=0.1; python_version < "3.15"
 product: importlib-metadata
 registry_source: https://pypi.org/project/importlib-metadata/10.2.0/
 released:

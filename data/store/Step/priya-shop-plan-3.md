@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 3
 name: priya-shop-plan-3
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Celery 5.0 → 5.5"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -35,3 +41,6 @@ Why now:
 
 Declared compatible:
 - Celery 5.5.3 supports Python 3.8 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

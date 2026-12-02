@@ -2,12 +2,22 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 6
 name: bakerydemo-2021-plan-6
+outside_test:
+  - |-
+    django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 3.2 is newer than it says
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 3.1 → 3.2"
 track: server
+unchecked_pins:
+  - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+  - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 untested: false
 unverified: false
 why: |-
@@ -43,3 +53,13 @@ Declared compatible:
 - django-storages 1.12.3 supports Django 3.2 (classifier).
 - Wagtail 2.15.6 supports Django 3.2 (classifier).
 - WhiteNoise 6.0.0 supports Django 3.2 (classifier).
+
+Test (pins outside the graph):
+- django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 3.2 is newer than it says
+
+Not checked (pins outside the graph):
+- django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+- django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
+
+Resolver:
+- uv resolves this step's whole pin set

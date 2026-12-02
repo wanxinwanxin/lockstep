@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 17
 name: bakerydemo-2021-plan-17
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Wagtail 4.0 → 4.1"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -40,3 +46,6 @@ Why now:
 Declared compatible:
 - Wagtail 4.1.9 supports Django 4.1 (classifier).
 - Wagtail 4.1.9 supports Python 3.10 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

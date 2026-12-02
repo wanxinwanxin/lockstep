@@ -4,6 +4,12 @@ cycle: 4.23.0
 latest: 4.23.0
 lts: false
 name: jsonschema-4.23.0
+needs:
+  - importlib-resources>=1.4.0; python_version < "3.9"
+  - jsonschema-specifications>=2023.03.6
+  - pkgutil-resolve-name>=1.3.10; python_version < "3.9"
+  - referencing>=0.28.4
+  - rpds-py>=0.7.1
 product: jsonschema
 registry_source: https://pypi.org/project/jsonschema/4.23.0/
 released:

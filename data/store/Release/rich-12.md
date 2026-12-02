@@ -4,6 +4,9 @@ cycle: "12"
 latest: 12.6.0
 lts: false
 name: rich-12
+needs:
+  - commonmark<0.10.0,>=0.9.0
+  - dataclasses<0.9,>=0.7; python_version < "3.7"
 product: rich
 registry_source: https://pypi.org/project/rich/12.6.0/
 released:

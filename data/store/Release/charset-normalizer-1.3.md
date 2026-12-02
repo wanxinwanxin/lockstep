@@ -4,6 +4,11 @@ cycle: "1.3"
 latest: 1.3.9
 lts: false
 name: charset-normalizer-1.3
+needs:
+  - cached-property<2.0,>=1.5
+  - dragonmapper<0.3,>=0.2
+  - loguru<0.6,>=0.5
+  - prettytable<3.0,>=1.0
 product: charset-normalizer
 registry_source: https://pypi.org/project/charset-normalizer/1.3.9/
 released:

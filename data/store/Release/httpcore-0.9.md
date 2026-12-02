@@ -4,6 +4,8 @@ cycle: "0.9"
 latest: 0.9.1
 lts: false
 name: httpcore-0.9
+needs:
+  - h2==3.*
 product: httpcore
 registry_source: https://pypi.org/project/httpcore/0.9.1/
 released:

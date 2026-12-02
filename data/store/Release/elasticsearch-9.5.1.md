@@ -4,6 +4,8 @@ cycle: 9.5.1
 latest: 9.5.1
 lts: false
 name: elasticsearch-9.5.1
+needs:
+  - elastic-transport<10,>=9.4.1
 product: elasticsearch
 registry_source: https://pypi.org/project/elasticsearch/9.5.1/
 released:

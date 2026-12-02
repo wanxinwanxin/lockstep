@@ -4,6 +4,9 @@ cycle: "0.910"
 latest: "0.910"
 lts: false
 name: mypy-0.910
+needs:
+  - mypy-extensions<0.5.0,>=0.4.3
+  - typed-ast<1.5.0,>=1.4.0; python_version < "3.8"
 product: mypy
 registry_source: https://pypi.org/project/mypy/0.910/
 released:

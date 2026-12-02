@@ -4,6 +4,9 @@ cycle: "1.7"
 latest: 1.7.2
 lts: false
 name: google-auth-1.7
+needs:
+  - cachetools<3.2,>=2.0.0
+  - rsa<4.1,>=3.1.4
 product: google-auth
 registry_source: https://pypi.org/project/google-auth/1.7.2/
 released:

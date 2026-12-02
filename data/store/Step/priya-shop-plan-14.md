@@ -4,13 +4,19 @@ action: os-upgrade
 breaking:
   - |-
     python-3.12: Python 3.12 removed distutils, imp, asynchat and asyncore (https://docs.python.org/3/whatsnew/3.12.html)
+bumps: []
 lockstep: false
+major: []
 n: 14
 name: priya-shop-plan-14
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: |-
   Upgrade the OS: Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -62,3 +68,6 @@ Declared compatible:
 - Gunicorn 23.0.0 supports Python 3.12 (classifier).
 - Pillow 10.4.0 supports Python 3.12 (wheel).
 - psycopg2-binary 2.9.10 supports Python 3.12 (wheel).
+
+Resolver:
+- uv resolves this step's whole pin set

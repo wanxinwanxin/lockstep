@@ -4,6 +4,9 @@ cycle: "3.10"
 latest: 3.10.11
 lts: false
 name: aiohttp-3.10
+needs:
+  - aiohappyeyeballs>=2.3.0
+  - async-timeout<6.0,>=4.0; python_version < "3.11"
 product: aiohttp
 registry_source: https://pypi.org/project/aiohttp/3.10.11/
 released:

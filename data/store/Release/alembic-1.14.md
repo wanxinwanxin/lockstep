@@ -4,6 +4,8 @@ cycle: "1.14"
 latest: 1.14.1
 lts: false
 name: alembic-1.14
+needs:
+  - importlib-resources; python_version < "3.9"
 product: alembic
 registry_source: https://pypi.org/project/alembic/1.14.1/
 released:

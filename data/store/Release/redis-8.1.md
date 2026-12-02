@@ -4,6 +4,8 @@ cycle: "8.1"
 latest: 8.1.0
 lts: false
 name: redis-8.1
+needs:
+  - async-timeout>=4.0.3; python_full_version < "3.11.3"
 product: redis
 registry_source: https://pypi.org/project/redis/8.1.0/
 released:

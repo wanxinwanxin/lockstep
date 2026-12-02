@@ -4,6 +4,9 @@ cycle: 8.3.5
 latest: 8.3.5
 lts: false
 name: pytest-8.3.5
+needs:
+  - exceptiongroup>=1.0.0rc8; python_version < "3.11"
+  - tomli>=1; python_version < "3.11"
 product: pytest
 registry_source: https://pypi.org/project/pytest/8.3.5/
 released:

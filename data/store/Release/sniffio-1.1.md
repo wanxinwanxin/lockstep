@@ -4,6 +4,8 @@ cycle: "1.1"
 latest: 1.1.0
 lts: false
 name: sniffio-1.1
+needs:
+  - contextvars>=2.1; python_version < "3.7"
 product: sniffio
 registry_source: https://pypi.org/project/sniffio/1.1.0/
 released:

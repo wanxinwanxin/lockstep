@@ -4,6 +4,9 @@ cycle: "1.33"
 latest: 1.33.2
 lts: false
 name: grpcio-1.33
+needs:
+  - enum34>=1.0.4; python_version < "3.4"
+  - futures>=2.2.0; python_version < "3.2"
 product: grpcio
 registry_source: https://pypi.org/project/grpcio/1.33.2/
 released:

@@ -4,6 +4,10 @@ cycle: 1.20.2
 latest: 1.20.2
 lts: false
 name: mypy-1.20.2
+needs:
+  - librt>=0.8.0; platform_python_implementation != "PyPy"
+  - mypy-extensions>=1.0.0
+  - tomli>=1.1.0; python_version < "3.11"
 product: mypy
 registry_source: https://pypi.org/project/mypy/1.20.2/
 released:

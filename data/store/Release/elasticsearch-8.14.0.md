@@ -4,6 +4,8 @@ cycle: 8.14.0
 latest: 8.14.0
 lts: false
 name: elasticsearch-8.14.0
+needs:
+  - elastic-transport<9,>=8.13
 product: elasticsearch
 registry_source: https://pypi.org/project/elasticsearch/8.14.0/
 released:

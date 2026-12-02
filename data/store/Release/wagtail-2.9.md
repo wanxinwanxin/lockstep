@@ -8,6 +8,17 @@ eol_source: https://endoflife.date/wagtail
 latest: 2.9.3
 lts: false
 name: wagtail-2.9
+needs:
+  - beautifulsoup4<4.9,>=4.8
+  - django-modelcluster<6.0,>=5.0
+  - django-taggit<2.0,>=1.0
+  - django-treebeard<5.0,>=4.2.0
+  - draftjs-exporter<3.0,>=2.1.5
+  - html5lib<2,>=0.999
+  - l18n>=2018.5
+  - unidecode<2.0,>=0.04.14
+  - willow<1.4,>=1.3
+  - xlsxwriter<2.0,>=1.2.8
 product: wagtail
 registry_source: https://pypi.org/project/wagtail/2.9.3/
 released:

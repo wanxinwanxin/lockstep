@@ -4,12 +4,18 @@ action: upgrade
 breaking:
   - |-
     wagtail-3.0: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change (https://docs.wagtail.org/en/stable/releases/3.0.html)
+bumps: []
 lockstep: false
+major: []
 n: 8
 name: bakerydemo-2021-plan-8
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Wagtail 2.16 → 3.0"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -47,3 +53,6 @@ Why now:
 Declared compatible:
 - Wagtail 3.0.3 supports Django 3.2 (classifier).
 - Wagtail 3.0.3 supports Python 3.7 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

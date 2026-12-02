@@ -4,6 +4,10 @@ cycle: 4.17.3
 latest: 4.17.3
 lts: false
 name: jsonschema-4.17.3
+needs:
+  - importlib-resources>=1.4.0; python_version < "3.9"
+  - pkgutil-resolve-name>=1.3.10; python_version < "3.9"
+  - pyrsistent!=0.17.0,!=0.17.1,!=0.17.2,>=0.14.0
 product: jsonschema
 registry_source: https://pypi.org/project/jsonschema/4.17.3/
 released:

@@ -4,6 +4,8 @@ cycle: "4.4"
 latest: 4.4.0
 lts: false
 name: django-cors-headers-4.4
+needs:
+  - asgiref>=3.6
 product: django-cors-headers
 registry_source: https://pypi.org/project/django-cors-headers/4.4.0/
 released:

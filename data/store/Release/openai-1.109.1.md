@@ -4,6 +4,9 @@ cycle: 1.109.1
 latest: 1.109.1
 lts: false
 name: openai-1.109.1
+needs:
+  - distro<2,>=1.7.0
+  - jiter<1,>=0.4.0
 product: openai
 registry_source: https://pypi.org/project/openai/1.109.1/
 released:

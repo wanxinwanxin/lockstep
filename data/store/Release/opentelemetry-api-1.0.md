@@ -4,6 +4,8 @@ cycle: "1.0"
 latest: 1.0.0
 lts: false
 name: opentelemetry-api-1.0
+needs:
+  - aiocontextvars; python_version < "3.7"
 product: opentelemetry-api
 registry_source: https://pypi.org/project/opentelemetry-api/1.0.0/
 released:

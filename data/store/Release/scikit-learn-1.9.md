@@ -4,6 +4,10 @@ cycle: "1.9"
 latest: 1.9.1
 lts: false
 name: scikit-learn-1.9
+needs:
+  - joblib>=1.4.0
+  - narwhals>=2.0.1
+  - threadpoolctl>=3.5.0
 product: scikit-learn
 registry_source: https://pypi.org/project/scikit-learn/1.9.1/
 released:

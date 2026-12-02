@@ -8,6 +8,9 @@ eol_source: https://endoflife.date/django
 latest: 3.2.25
 lts: true
 name: django-3.2
+needs:
+  - asgiref<4,>=3.3.2
+  - sqlparse>=0.2.2
 product: django
 registry_source: https://pypi.org/project/django/3.2.25/
 released:

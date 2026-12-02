@@ -4,6 +4,11 @@ cycle: "1"
 latest: 1.3.1
 lts: false
 name: rich-1
+needs:
+  - colorama<0.5.0,>=0.4.0
+  - commonmark<0.10.0,>=0.9.0
+  - dataclasses<0.8,>=0.7; python_version >= "3.6" and python_version < "3.7"
+  - pprintpp<0.5.0,>=0.4.0
 product: rich
 registry_source: https://pypi.org/project/rich/1.3.1/
 released:

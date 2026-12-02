@@ -4,6 +4,8 @@ cycle: "1.27"
 latest: 1.27.0
 lts: false
 name: opentelemetry-api-1.27
+needs:
+  - deprecated>=1.2.6
 product: opentelemetry-api
 registry_source: https://pypi.org/project/opentelemetry-api/1.27.0/
 released:

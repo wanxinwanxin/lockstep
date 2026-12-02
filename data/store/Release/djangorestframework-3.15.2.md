@@ -4,6 +4,8 @@ cycle: 3.15.2
 latest: 3.15.2
 lts: false
 name: djangorestframework-3.15.2
+needs:
+  - backports-zoneinfo; python_version < "3.9"
 product: djangorestframework
 registry_source: https://pypi.org/project/djangorestframework/3.15.2/
 released:

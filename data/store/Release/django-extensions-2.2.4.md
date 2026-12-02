@@ -4,6 +4,8 @@ cycle: 2.2.4
 latest: 2.2.4
 lts: false
 name: django-extensions-2.2.4
+needs:
+  - typing; python_version < "3.5"
 product: django-extensions
 registry_source: https://pypi.org/project/django-extensions/2.2.4/
 released:

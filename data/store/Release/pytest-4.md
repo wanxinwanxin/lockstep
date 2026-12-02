@@ -4,6 +4,13 @@ cycle: "4"
 latest: 4.6.11
 lts: false
 name: pytest-4
+needs:
+  - atomicwrites>=1.0
+  - funcsigs>=1.0; python_version < "3.0"
+  - more-itertools<6.0.0,>=4.0.0; python_version <= "2.7"
+  - more-itertools>=4.0.0; python_version > "2.7"
+  - pathlib2>=2.2.0; python_version < "3.6"
+  - py>=1.5.0
 product: pytest
 registry_source: https://pypi.org/project/pytest/4.6.11/
 released:

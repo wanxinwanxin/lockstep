@@ -4,6 +4,9 @@ cycle: "2"
 latest: 2.2.0
 lts: false
 name: anyio-2
+needs:
+  - async-generator; python_version < "3.7"
+  - dataclasses; python_version < "3.7"
 product: anyio
 registry_source: https://pypi.org/project/anyio/2.2.0/
 released:

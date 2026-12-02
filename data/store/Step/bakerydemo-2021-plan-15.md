@@ -2,12 +2,22 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 15
 name: bakerydemo-2021-plan-15
+outside_test:
+  - |-
+    django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 4.1 is newer than it says
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 4.0 → 4.1"
 track: server
+unchecked_pins:
+  - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+  - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 untested: false
 unverified: false
 why: |-
@@ -43,3 +53,13 @@ Declared compatible:
 - django-storages 1.13.2 supports Django 4.1 (classifier).
 - Wagtail 4.0.4 supports Django 4.1 (classifier).
 - WhiteNoise 6.7.0 supports Django 4.1 (classifier).
+
+Test (pins outside the graph):
+- django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 4.1 is newer than it says
+
+Not checked (pins outside the graph):
+- django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+- django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
+
+Resolver:
+- uv resolves this step's whole pin set

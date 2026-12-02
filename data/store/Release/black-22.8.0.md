@@ -4,6 +4,11 @@ cycle: 22.8.0
 latest: 22.8.0
 lts: false
 name: black-22.8.0
+needs:
+  - dataclasses>=0.6; python_version < "3.7"
+  - mypy-extensions>=0.4.3
+  - tomli>=1.1.0; python_full_version < "3.11.0a7"
+  - typed-ast>=1.4.2; python_version < "3.8" and implementation_name == "cpython"
 product: black
 registry_source: https://pypi.org/project/black/22.8.0/
 released:

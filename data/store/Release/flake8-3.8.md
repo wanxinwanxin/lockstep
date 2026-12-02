@@ -4,6 +4,14 @@ cycle: "3.8"
 latest: 3.8.4
 lts: false
 name: flake8-3.8
+needs:
+  - configparser; python_version < "3.2"
+  - enum34; python_version < "3.4"
+  - functools32; python_version < "3.2"
+  - mccabe<0.7.0,>=0.6.0
+  - pycodestyle<2.7.0,>=2.6.0a1
+  - pyflakes<2.3.0,>=2.2.0
+  - typing; python_version < "3.5"
 product: flake8
 registry_source: https://pypi.org/project/flake8/3.8.4/
 released:

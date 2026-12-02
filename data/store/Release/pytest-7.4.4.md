@@ -4,6 +4,9 @@ cycle: 7.4.4
 latest: 7.4.4
 lts: false
 name: pytest-7.4.4
+needs:
+  - exceptiongroup>=1.0.0rc8; python_version < "3.11"
+  - tomli>=1.0.0; python_version < "3.11"
 product: pytest
 registry_source: https://pypi.org/project/pytest/7.4.4/
 released:

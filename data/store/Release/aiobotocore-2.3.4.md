@@ -4,6 +4,9 @@ cycle: 2.3.4
 latest: 2.3.4
 lts: false
 name: aiobotocore-2.3.4
+needs:
+  - aioitertools>=0.5.1
+  - async-generator; python_version < "3.7"
 product: aiobotocore
 registry_source: https://pypi.org/project/aiobotocore/2.3.4/
 released:

@@ -4,6 +4,8 @@ cycle: 3.7.1
 latest: 3.7.1
 lts: false
 name: anyio-3.7.1
+needs:
+  - exceptiongroup; python_version < "3.11"
 product: anyio
 registry_source: https://pypi.org/project/anyio/3.7.1/
 released:

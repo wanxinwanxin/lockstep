@@ -4,6 +4,9 @@ cycle: "2.8"
 latest: 2.8.2
 lts: false
 name: pydantic-2.8
+needs:
+  - annotated-types>=0.4.0
+  - pydantic-core==2.20.1
 product: pydantic
 registry_source: https://pypi.org/project/pydantic/2.8.2/
 released:

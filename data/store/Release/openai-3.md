@@ -4,6 +4,9 @@ cycle: "3"
 latest: 3.62.0
 lts: false
 name: openai-3
+needs:
+  - httpx2<3,>=2.12.0
+  - jiter<1,>=0.16.0
 product: openai
 registry_source: https://pypi.org/project/openai/3.62.0/
 released:

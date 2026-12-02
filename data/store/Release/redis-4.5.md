@@ -4,6 +4,8 @@ cycle: "4.5"
 latest: 4.5.5
 lts: false
 name: redis-4.5
+needs:
+  - async-timeout>=4.0.2; python_full_version <= "3.11.2"
 product: redis
 registry_source: https://pypi.org/project/redis/4.5.5/
 released:

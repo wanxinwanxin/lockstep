@@ -4,12 +4,18 @@ action: upgrade
 breaking:
   - |-
     wagtail-5.0: Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...) (https://docs.wagtail.org/en/stable/releases/5.0.html#removal-of-deprecated-features)
+bumps: []
 lockstep: false
+major: []
 n: 19
 name: bakerydemo-2021-plan-19
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Wagtail 4.2 → 5.0"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -47,3 +53,6 @@ Why now:
 Declared compatible:
 - Wagtail 5.0.5 supports Django 4.1 (classifier).
 - Wagtail 5.0.5 supports Python 3.10 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

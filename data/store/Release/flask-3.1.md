@@ -4,6 +4,8 @@ cycle: "3.1"
 latest: 3.1.3
 lts: false
 name: flask-3.1
+needs:
+  - blinker>=1.9.0
 product: flask
 registry_source: https://pypi.org/project/flask/3.1.3/
 released:

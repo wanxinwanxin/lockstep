@@ -4,6 +4,8 @@ cycle: 1.3.2
 latest: 1.3.2
 lts: false
 name: flask-restx-1.3.2
+needs:
+  - aniso8601>=0.82
 product: flask-restx
 registry_source: https://pypi.org/project/flask-restx/1.3.2/
 released:

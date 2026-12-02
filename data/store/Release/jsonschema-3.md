@@ -4,6 +4,9 @@ cycle: "3"
 latest: 3.2.0
 lts: false
 name: jsonschema-3
+needs:
+  - functools32; python_version < "3"
+  - pyrsistent>=0.14.0
 product: jsonschema
 registry_source: https://pypi.org/project/jsonschema/3.2.0/
 released:

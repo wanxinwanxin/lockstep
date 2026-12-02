@@ -6,6 +6,8 @@ cycle: "4.0"
 latest: 4.0.0
 lts: false
 name: channels-4.0
+needs:
+  - asgiref<4,>=3.5.0
 product: channels
 registry_source: https://pypi.org/project/channels/4.0.0/
 released:

@@ -4,6 +4,9 @@ cycle: "1.2"
 latest: 1.2.2
 lts: false
 name: scikit-learn-1.2
+needs:
+  - joblib>=1.1.1
+  - threadpoolctl>=2.0.0
 product: scikit-learn
 registry_source: https://pypi.org/project/scikit-learn/1.2.2/
 released:

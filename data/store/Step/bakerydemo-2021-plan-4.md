@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 4
 name: bakerydemo-2021-plan-4
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: django-storages 1.8 → 1.12"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -32,3 +38,6 @@ Why now:
 Declared compatible:
 - django-storages 1.12.3 supports Django 3.1 (classifier).
 - django-storages 1.12.3 supports Python 3.7 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

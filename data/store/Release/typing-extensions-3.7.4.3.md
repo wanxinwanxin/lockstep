@@ -4,6 +4,8 @@ cycle: 3.7.4.3
 latest: 3.7.4.3
 lts: false
 name: typing-extensions-3.7.4.3
+needs:
+  - typing>=3.7.4; python_version < "3.5"
 product: typing-extensions
 registry_source: https://pypi.org/project/typing-extensions/3.7.4.3/
 released:

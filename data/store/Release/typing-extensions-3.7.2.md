@@ -4,6 +4,8 @@ cycle: 3.7.2
 latest: 3.7.2
 lts: false
 name: typing-extensions-3.7.2
+needs:
+  - typing>=3.6.2
 product: typing-extensions
 registry_source: https://pypi.org/project/typing-extensions/3.7.2/
 released:

@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 30
 name: bakerydemo-2021-plan-30
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Wagtail 6.3 → 6.4"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: Wagtail 6.3 is past end of life (2026-05-01). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.4 is a stepping stone.
@@ -35,3 +41,6 @@ Why now:
 Declared compatible:
 - Wagtail 6.4.2 supports Django 5.1 (classifier).
 - Wagtail 6.4.2 supports Python 3.10 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

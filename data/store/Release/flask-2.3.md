@@ -1,9 +1,14 @@
 ---
 type: Release
+breaking: |-
+  Flask 2.3 removed code deprecated in 2.2: before_first_request, app.json_encoder and json_decoder, and the JSON_AS_ASCII and JSON_SORT_KEYS settings
+breaking_source: https://flask.palletsprojects.com/en/stable/changes/#version-2-3-0
 cycle: "2.3"
 latest: 2.3.3
 lts: false
 name: flask-2.3
+needs:
+  - blinker>=1.6.2
 product: flask
 registry_source: https://pypi.org/project/flask/2.3.3/
 released:
@@ -137,4 +142,4 @@ REQUIRES:
     target: "[[Product/werkzeug]]"
 ---
 
-Flask 2.3, latest patch 2.3.3, released 2023-04-25.
+Flask 2.3, latest patch 2.3.3, released 2023-04-25. Breaking release: Flask 2.3 removed code deprecated in 2.2: before_first_request, app.json_encoder and json_decoder, and the JSON_AS_ASCII and JSON_SORT_KEYS settings (https://flask.palletsprojects.com/en/stable/changes/#version-2-3-0).

@@ -8,6 +8,8 @@ eol_source: https://endoflife.date/django
 latest: 2.2.28
 lts: true
 name: django-2.2
+needs:
+  - sqlparse>=0.2.2
 product: django
 registry_source: https://pypi.org/project/django/2.2.28/
 released:

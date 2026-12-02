@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 8
 name: priya-shop-plan-8
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 4.1 → 4.2"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -41,3 +47,6 @@ Declared compatible:
 - Django 4.2.30 supports PostgreSQL 12 (django-docs).
 - Django 4.2.30 supports Python 3.8 (classifier).
 - Django REST framework 3.15.1 supports Django 4.2 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

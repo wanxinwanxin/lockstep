@@ -4,6 +4,8 @@ cycle: "6.2"
 latest: 6.2.1
 lts: false
 name: pytest-cov-6.2
+needs:
+  - coverage>=7.5
 product: pytest-cov
 registry_source: https://pypi.org/project/pytest-cov/6.2.1/
 released:

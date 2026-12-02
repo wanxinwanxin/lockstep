@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name)
+breaking_source: https://flask.palletsprojects.com/en/stable/changes/#version-2-0-0
 cycle: "2.0"
 latest: 2.0.3
 lts: false
@@ -121,4 +123,4 @@ REQUIRES:
     target: "[[Product/werkzeug]]"
 ---
 
-Flask 2.0, latest patch 2.0.3, released 2021-05-11.
+Flask 2.0, latest patch 2.0.3, released 2021-05-11. Breaking release: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name) (https://flask.palletsprojects.com/en/stable/changes/#version-2-0-0).

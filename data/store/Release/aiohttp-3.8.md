@@ -4,6 +4,10 @@ cycle: "3.8"
 latest: 3.8.6
 lts: false
 name: aiohttp-3.8
+needs:
+  - async-timeout<5.0,>=4.0.0a3
+  - asynctest==0.13.0; python_version < "3.8"
+  - idna-ssl>=1.0; python_version < "3.7"
 product: aiohttp
 registry_source: https://pypi.org/project/aiohttp/3.8.6/
 released:

@@ -4,6 +4,8 @@ cycle: "4.63"
 latest: 4.63.2
 lts: false
 name: tqdm-4.63
+needs:
+  - importlib-resources; python_version < "3.7"
 product: tqdm
 registry_source: https://pypi.org/project/tqdm/4.63.2/
 released:

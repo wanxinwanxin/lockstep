@@ -4,6 +4,8 @@ cycle: 0.12.0
 latest: 0.12.0
 lts: false
 name: aiobotocore-0.12.0
+needs:
+  - aioitertools>=0.5.1
 product: aiobotocore
 registry_source: https://pypi.org/project/aiobotocore/0.12.0/
 released:

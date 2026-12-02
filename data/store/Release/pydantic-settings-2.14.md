@@ -4,6 +4,8 @@ cycle: "2.14"
 latest: 2.14.2
 lts: false
 name: pydantic-settings-2.14
+needs:
+  - typing-inspection>=0.4.0
 product: pydantic-settings
 registry_source: https://pypi.org/project/pydantic-settings/2.14.2/
 released:

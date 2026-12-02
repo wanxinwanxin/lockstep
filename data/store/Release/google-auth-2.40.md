@@ -4,6 +4,9 @@ cycle: "2.40"
 latest: 2.40.3
 lts: false
 name: google-auth-2.40
+needs:
+  - cachetools<6.0,>=2.0.0
+  - rsa<5,>=3.1.4
 product: google-auth
 registry_source: https://pypi.org/project/google-auth/2.40.3/
 released:

@@ -4,6 +4,10 @@ cycle: "6.1"
 latest: 6.1.0
 lts: false
 name: flake8-6.1
+needs:
+  - mccabe<0.8.0,>=0.7.0
+  - pycodestyle<2.12.0,>=2.11.0
+  - pyflakes<3.2.0,>=3.1.0
 product: flake8
 registry_source: https://pypi.org/project/flake8/6.1.0/
 released:

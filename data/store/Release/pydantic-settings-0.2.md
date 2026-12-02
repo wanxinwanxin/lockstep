@@ -4,6 +4,8 @@ cycle: "0.2"
 latest: 0.2.5
 lts: false
 name: pydantic-settings-0.2
+needs:
+  - class-doc==0.2.0b
 product: pydantic-settings
 registry_source: https://pypi.org/project/pydantic-settings/0.2.5/
 released:

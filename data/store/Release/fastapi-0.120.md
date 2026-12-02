@@ -4,6 +4,8 @@ cycle: "0.120"
 latest: 0.120.4
 lts: false
 name: fastapi-0.120
+needs:
+  - annotated-doc>=0.0.2
 product: fastapi
 registry_source: https://pypi.org/project/fastapi/0.120.4/
 released:

@@ -4,6 +4,8 @@ cycle: 0.23.0
 latest: 0.23.0
 lts: false
 name: httpx-0.23.0
+needs:
+  - rfc3986<2,>=1.3
 product: httpx
 registry_source: https://pypi.org/project/httpx/0.23.0/
 released:

@@ -4,6 +4,11 @@ cycle: "2.9"
 latest: 2.9.1
 lts: false
 name: google-auth-2.9
+needs:
+  - cachetools<6.0,>=2.0.0
+  - enum34>=1.1.10; python_version < "3.4"
+  - rsa<4.6; python_version < "3.6"
+  - rsa<5,>=3.1.4; python_version >= "3.6"
 product: google-auth
 registry_source: https://pypi.org/project/google-auth/2.9.1/
 released:

@@ -4,6 +4,10 @@ cycle: "1.18"
 latest: 1.18.0
 lts: false
 name: google-auth-1.18
+needs:
+  - cachetools<5.0,>=2.0.0
+  - rsa<4.1; python_version < "3"
+  - rsa<5,>=3.1.4; python_version >= "3"
 product: google-auth
 registry_source: https://pypi.org/project/google-auth/1.18.0/
 released:

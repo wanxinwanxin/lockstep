@@ -4,6 +4,8 @@ cycle: 4.12.1
 latest: 4.12.1
 lts: false
 name: anyio-4.12.1
+needs:
+  - exceptiongroup>=1.0.2; python_version < "3.11"
 product: anyio
 registry_source: https://pypi.org/project/anyio/4.12.1/
 released:

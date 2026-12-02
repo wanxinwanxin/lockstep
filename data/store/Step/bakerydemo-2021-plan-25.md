@@ -4,12 +4,18 @@ action: upgrade
 breaking:
   - |-
     wagtail-6.0: Wagtail 6.0 removed the ModelAdmin app (now the separate wagtail-modeladmin package) (https://docs.wagtail.org/en/stable/releases/6.0.html#removal-of-modeladmin-app)
+bumps: []
 lockstep: false
+major: []
 n: 25
 name: bakerydemo-2021-plan-25
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Wagtail 5.2 → 6.0"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -47,3 +53,6 @@ Why now:
 Declared compatible:
 - Wagtail 6.0.6 supports Django 5.0 (classifier).
 - Wagtail 6.0.6 supports Python 3.10 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

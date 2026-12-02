@@ -4,6 +4,8 @@ cycle: "1.20"
 latest: 1.20.1
 lts: false
 name: yarl-1.20
+needs:
+  - propcache>=0.2.1
 product: yarl
 registry_source: https://pypi.org/project/yarl/1.20.1/
 released:

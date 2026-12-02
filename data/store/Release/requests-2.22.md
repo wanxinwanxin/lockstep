@@ -4,6 +4,8 @@ cycle: "2.22"
 latest: 2.22.0
 lts: false
 name: requests-2.22
+needs:
+  - chardet<3.1.0,>=3.0.2
 product: requests
 registry_source: https://pypi.org/project/requests/2.22.0/
 released:

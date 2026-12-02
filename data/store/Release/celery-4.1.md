@@ -4,6 +4,9 @@ cycle: "4.1"
 latest: 4.1.1
 lts: false
 name: celery-4.1
+needs:
+  - billiard<3.6.0,>=3.5.0.2
+  - kombu<5.0,>=4.2.0
 product: celery
 registry_source: https://pypi.org/project/celery/4.1.1/
 released:

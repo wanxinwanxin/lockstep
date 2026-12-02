@@ -4,6 +4,8 @@ cycle: "3.8"
 latest: 3.8.1
 lts: false
 name: django-debug-toolbar-3.8
+needs:
+  - sqlparse>=0.2
 product: django-debug-toolbar
 registry_source: https://pypi.org/project/django-debug-toolbar/3.8.1/
 released:

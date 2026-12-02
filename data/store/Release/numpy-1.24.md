@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: NumPy 1.24 expired the deprecated aliases np.float, np.int, np.bool, np.object, np.str and np.complex, so code that uses them fails
+breaking_source: https://numpy.org/doc/stable/release/1.24.0-notes.html#expired-deprecations
 cycle: "1.24"
 eol:
   __type: date
@@ -37,4 +39,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-NumPy 1.24, latest patch 1.24.4, released 2022-12-18, end of life 2024-12-19.
+NumPy 1.24, latest patch 1.24.4, released 2022-12-18, end of life 2024-12-19. Breaking release: NumPy 1.24 expired the deprecated aliases np.float, np.int, np.bool, np.object, np.str and np.complex, so code that uses them fails (https://numpy.org/doc/stable/release/1.24.0-notes.html#expired-deprecations).

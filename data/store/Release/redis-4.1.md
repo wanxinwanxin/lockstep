@@ -4,6 +4,8 @@ cycle: "4.1"
 latest: 4.1.4
 lts: false
 name: redis-4.1
+needs:
+  - deprecated>=1.2.3
 product: redis
 registry_source: https://pypi.org/project/redis/4.1.4/
 released:

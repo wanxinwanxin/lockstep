@@ -4,6 +4,9 @@ cycle: 4.3.21
 latest: 4.3.21
 lts: false
 name: isort-4.3.21
+needs:
+  - backports-functools-lru-cache; python_version < "3.2"
+  - futures; python_version < "3.2"
 product: isort
 registry_source: https://pypi.org/project/isort/4.3.21/
 released:

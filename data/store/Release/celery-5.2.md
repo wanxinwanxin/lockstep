@@ -4,6 +4,13 @@ cycle: "5.2"
 latest: 5.2.7
 lts: false
 name: celery-5.2
+needs:
+  - billiard<4.0,>=3.6.4.0
+  - click-didyoumean>=0.0.3
+  - click-plugins>=1.1.1
+  - click-repl>=0.2.0
+  - kombu<6.0,>=5.2.3
+  - vine<6.0,>=5.0.0
 product: celery
 registry_source: https://pypi.org/project/celery/5.2.7/
 released:

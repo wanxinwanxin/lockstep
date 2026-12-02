@@ -4,6 +4,8 @@ cycle: "1.20"
 latest: 1.20.1
 lts: false
 name: alembic-1.20
+needs:
+  - tomli; python_version < "3.11"
 product: alembic
 registry_source: https://pypi.org/project/alembic/1.20.1/
 released:

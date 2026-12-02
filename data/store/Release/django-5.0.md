@@ -10,6 +10,9 @@ eol_source: https://endoflife.date/django
 latest: 5.0.14
 lts: false
 name: django-5.0
+needs:
+  - asgiref<4,>=3.7.0
+  - sqlparse>=0.3.1
 product: django
 registry_source: https://pypi.org/project/django/5.0.14/
 released:

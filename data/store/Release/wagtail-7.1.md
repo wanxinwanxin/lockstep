@@ -8,6 +8,19 @@ eol_source: https://endoflife.date/wagtail
 latest: 7.1.3
 lts: false
 name: wagtail-7.1
+needs:
+  - anyascii>=0.1.5
+  - beautifulsoup4<5,>=4.8
+  - django-modelcluster<7.0,>=6.2.1
+  - django-permissionedforms<1.0,>=0.1
+  - django-taggit<7,>=5.0
+  - django-tasks<0.9,>=0.8
+  - django-treebeard<5.0,>=4.5.1
+  - draftjs-exporter<6.0,>=2.1.5
+  - laces<0.2,>=0.1
+  - openpyxl<4.0,>=3.0.10
+  - telepath<1,>=0.3.1
+  - willow<2,>=1.11.0
 product: wagtail
 registry_source: https://pypi.org/project/wagtail/7.1.3/
 released:

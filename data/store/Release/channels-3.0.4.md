@@ -4,6 +4,9 @@ cycle: 3.0.4
 latest: 3.0.4
 lts: false
 name: channels-3.0.4
+needs:
+  - asgiref<4,>=3.3.1
+  - daphne<4,>=3.0
 product: channels
 registry_source: https://pypi.org/project/channels/3.0.4/
 released:

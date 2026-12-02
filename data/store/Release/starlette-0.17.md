@@ -4,6 +4,8 @@ cycle: "0.17"
 latest: 0.17.1
 lts: false
 name: starlette-0.17
+needs:
+  - contextlib2>=21.6.0; python_version < "3.7"
 product: starlette
 registry_source: https://pypi.org/project/starlette/0.17.1/
 released:

@@ -4,6 +4,10 @@ cycle: "7"
 latest: 7.0.0
 lts: false
 name: tenacity-7
+needs:
+  - futures>=3.0; python_version == "2.7"
+  - monotonic>=0.6; python_version == "2.7"
+  - typing>=3.7.4.1; python_version == "2.7"
 product: tenacity
 registry_source: https://pypi.org/project/tenacity/7.0.0/
 released:

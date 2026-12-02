@@ -8,6 +8,22 @@ eol_source: https://endoflife.date/wagtail
 latest: "8.1"
 lts: false
 name: wagtail-8.1
+needs:
+  - anyascii>=0.1.5
+  - beautifulsoup4<5,>=4.13.3
+  - django-modelcluster<7.0,>=6.5
+  - django-ninja<2.0,>=1.6.3
+  - django-permissionedforms<1.0,>=0.1
+  - django-taggit<7,>=5.0
+  - django-tasks<0.13,>=0.9
+  - django-treebeard<6.0,>=4.8
+  - draftjs-exporter<8.0,>=7.3.0
+  - laces<0.2,>=0.1
+  - modelsearch<1.4,>=1.3.2
+  - openpyxl<4.0,>=3.0.10
+  - swapper<2,>=1.4
+  - telepath<1,>=0.3.1
+  - willow<2,>=1.11.0
 product: wagtail
 registry_source: https://pypi.org/project/wagtail/8.1/
 released:

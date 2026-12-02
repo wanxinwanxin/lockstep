@@ -4,6 +4,8 @@ cycle: "1.6"
 latest: 1.6.5
 lts: false
 name: alembic-1.6
+needs:
+  - python-editor>=0.3
 product: alembic
 registry_source: https://pypi.org/project/alembic/1.6.5/
 released:

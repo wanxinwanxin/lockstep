@@ -4,6 +4,8 @@ cycle: "2.0"
 latest: 2.0.3
 lts: false
 name: werkzeug-2.0
+needs:
+  - dataclasses; python_version < "3.7"
 product: werkzeug
 registry_source: https://pypi.org/project/werkzeug/2.0.3/
 released:

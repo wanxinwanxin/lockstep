@@ -4,6 +4,10 @@ cycle: "3.1"
 latest: 3.1.3
 lts: false
 name: aiohttp-3.1
+needs:
+  - async-timeout<3.0,>=1.2
+  - chardet<4.0,>=2.0
+  - idna-ssl>=1.0
 product: aiohttp
 registry_source: https://pypi.org/project/aiohttp/3.1.3/
 released:

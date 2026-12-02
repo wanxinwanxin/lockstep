@@ -4,6 +4,9 @@ cycle: "0.111"
 latest: 0.111.1
 lts: false
 name: fastapi-0.111
+needs:
+  - email-validator>=2.0.0
+  - fastapi-cli>=0.0.2
 product: fastapi
 registry_source: https://pypi.org/project/fastapi/0.111.1/
 released:

@@ -4,6 +4,8 @@ cycle: "0.12"
 latest: 0.12.0
 lts: false
 name: python-dotenv-0.12
+needs:
+  - typing; python_version < "3.5"
 product: python-dotenv
 registry_source: https://pypi.org/project/python-dotenv/0.12.0/
 released:

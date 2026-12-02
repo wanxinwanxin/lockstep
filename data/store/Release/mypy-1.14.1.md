@@ -4,6 +4,9 @@ cycle: 1.14.1
 latest: 1.14.1
 lts: false
 name: mypy-1.14.1
+needs:
+  - mypy-extensions>=1.0.0
+  - tomli>=1.1.0; python_version < "3.11"
 product: mypy
 registry_source: https://pypi.org/project/mypy/1.14.1/
 released:

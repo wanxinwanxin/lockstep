@@ -4,6 +4,8 @@ cycle: 0.11.1
 latest: 0.11.1
 lts: false
 name: aiobotocore-0.11.1
+needs:
+  - async-generator>=1.10
 product: aiobotocore
 registry_source: https://pypi.org/project/aiobotocore/0.11.1/
 released:

@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 14
 name: bakerydemo-2021-plan-14
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: WhiteNoise 6.0 → 6.7"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -32,3 +38,6 @@ Why now:
 Declared compatible:
 - WhiteNoise 6.7.0 supports Django 4.0 (classifier).
 - WhiteNoise 6.7.0 supports Python 3.10 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

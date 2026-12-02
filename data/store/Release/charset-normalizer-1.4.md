@@ -4,6 +4,8 @@ cycle: "1.4"
 latest: 1.4.1
 lts: false
 name: charset-normalizer-1.4
+needs:
+  - cached-property<=1.5.2,>=1.3; python_version < "3.6"
 product: charset-normalizer
 registry_source: https://pypi.org/project/charset-normalizer/1.4.1/
 released:

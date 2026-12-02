@@ -4,12 +4,18 @@ action: upgrade
 breaking:
   - |-
     python-3.12: Python 3.12 removed distutils, imp, asynchat and asyncore (https://docs.python.org/3/whatsnew/3.12.html)
+bumps: []
 lockstep: false
+major: []
 n: 8
 name: django-on-docker-2020-plan-8
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Python 3.8 → 3.12"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -43,3 +49,6 @@ Declared compatible:
 - Django 4.2.30 supports Python 3.12 (classifier).
 - Gunicorn 23.0.0 supports Python 3.12 (classifier).
 - psycopg2-binary 2.9.10 supports Python 3.12 (wheel).
+
+Resolver:
+- uv resolves this step's whole pin set

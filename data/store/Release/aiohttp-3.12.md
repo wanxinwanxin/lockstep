@@ -4,6 +4,10 @@ cycle: "3.12"
 latest: 3.12.15
 lts: false
 name: aiohttp-3.12
+needs:
+  - aiohappyeyeballs>=2.5.0
+  - async-timeout<6.0,>=4.0; python_version < "3.11"
+  - propcache>=0.2.0
 product: aiohttp
 registry_source: https://pypi.org/project/aiohttp/3.12.15/
 released:

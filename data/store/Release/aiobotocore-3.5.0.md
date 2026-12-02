@@ -4,6 +4,8 @@ cycle: 3.5.0
 latest: 3.5.0
 lts: false
 name: aiobotocore-3.5.0
+needs:
+  - aioitertools<1.0.0,>=0.5.1
 product: aiobotocore
 registry_source: https://pypi.org/project/aiobotocore/3.5.0/
 released:

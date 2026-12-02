@@ -4,6 +4,14 @@ cycle: "5.7"
 latest: 5.7.0
 lts: false
 name: celery-5.7
+needs:
+  - billiard>=4.3.2
+  - click-didyoumean>=0.3.1
+  - click-plugins>=1.1.1.2
+  - click-repl>=0.4.1
+  - exceptiongroup>=1.3.1; python_version < "3.11"
+  - kombu>=5.7.0
+  - vine<6.0,>=5.1.0
 product: celery
 registry_source: https://pypi.org/project/celery/5.7.0/
 released:

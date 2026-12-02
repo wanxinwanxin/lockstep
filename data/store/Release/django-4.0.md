@@ -10,6 +10,10 @@ eol_source: https://endoflife.date/django
 latest: 4.0.10
 lts: false
 name: django-4.0
+needs:
+  - asgiref<4,>=3.4.1
+  - backports-zoneinfo; python_version < "3.9"
+  - sqlparse>=0.2.2
 product: django
 registry_source: https://pypi.org/project/django/4.0.10/
 released:

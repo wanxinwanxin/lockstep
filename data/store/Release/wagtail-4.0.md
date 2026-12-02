@@ -8,6 +8,20 @@ eol_source: https://endoflife.date/wagtail
 latest: 4.0.4
 lts: false
 name: wagtail-4.0
+needs:
+  - anyascii>=0.1.5
+  - beautifulsoup4<4.12,>=4.8
+  - django-modelcluster<7.0,>=6.0
+  - django-permissionedforms<1.0,>=0.1
+  - django-taggit<4.0,>=2.0
+  - django-treebeard<5.0,>=4.5.1
+  - draftjs-exporter<3.0,>=2.1.5
+  - html5lib<2,>=0.999
+  - l18n>=2018.5
+  - tablib>=0.14.0
+  - telepath<1,>=0.1.1
+  - willow<1.5,>=1.4
+  - xlsxwriter<4.0,>=1.2.8
 product: wagtail
 registry_source: https://pypi.org/project/wagtail/4.0.4/
 released:

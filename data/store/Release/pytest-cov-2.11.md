@@ -4,6 +4,8 @@ cycle: "2.11"
 latest: 2.11.1
 lts: false
 name: pytest-cov-2.11
+needs:
+  - coverage>=5.2.1
 product: pytest-cov
 registry_source: https://pypi.org/project/pytest-cov/2.11.1/
 released:

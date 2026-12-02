@@ -4,6 +4,14 @@ cycle: "5.6"
 latest: 5.6.3
 lts: false
 name: celery-5.6
+needs:
+  - billiard<5.0,>=4.2.1
+  - click-didyoumean>=0.3.0
+  - click-plugins>=1.1.1
+  - click-repl>=0.2.0
+  - exceptiongroup>=1.3.0; python_version < "3.11"
+  - kombu>=5.6.0
+  - vine<6.0,>=5.1.0
 product: celery
 registry_source: https://pypi.org/project/celery/5.6.3/
 released:

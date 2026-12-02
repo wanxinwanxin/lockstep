@@ -4,6 +4,9 @@ cycle: 1.0.1
 latest: 1.0.1
 lts: false
 name: flask-restx-1.0.1
+needs:
+  - aniso8601==8.0.0; python_version < "3.5"
+  - aniso8601>=0.82; python_version >= "3.5"
 product: flask-restx
 registry_source: https://pypi.org/project/flask-restx/1.0.1/
 released:

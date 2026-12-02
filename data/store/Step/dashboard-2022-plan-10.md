@@ -6,13 +6,19 @@ breaking:
     python-3.12: Python 3.12 removed distutils, imp, asynchat and asyncore (https://docs.python.org/3/whatsnew/3.12.html)
   - |-
     react-scripts-5: Create React App 5 moved to webpack 5, Jest 27 and ESLint 8, so custom configuration and Node.js polyfills change (https://github.com/facebook/create-react-app/blob/main/CHANGELOG.md#500-2021-12-14)
+bumps: []
 lockstep: true
+major: []
 n: 10
 name: dashboard-2022-plan-10
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: |-
   Upgrade the OS: Ubuntu 22.04 → 24.04, Node.js 12 → 18, PostgreSQL 14 → 16, Python 3.10 → 3.12 — in lockstep with Create React App (react-scripts) 4 → 5
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -84,3 +90,6 @@ Declared compatible:
 - Django REST framework 3.17.2 supports Python 3.12 (classifier).
 - Gunicorn 27.0.1 supports Python 3.12 (classifier).
 - psycopg2-binary 2.9.13 supports Python 3.12 (wheel).
+
+Resolver:
+- uv resolves this step's whole pin set

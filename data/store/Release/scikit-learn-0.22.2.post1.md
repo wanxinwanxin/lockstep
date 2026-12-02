@@ -4,6 +4,8 @@ cycle: 0.22.2.post1
 latest: 0.22.2.post1
 lts: false
 name: scikit-learn-0.22.2.post1
+needs:
+  - joblib>=0.11
 product: scikit-learn
 registry_source: https://pypi.org/project/scikit-learn/0.22.2.post1/
 released:

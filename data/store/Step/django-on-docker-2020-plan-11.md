@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 11
 name: django-on-docker-2020-plan-11
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 5.0 → 5.1"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone.
@@ -35,3 +41,6 @@ Why now:
 Declared compatible:
 - Django 5.1.15 supports PostgreSQL 16 (django-docs).
 - Django 5.1.15 supports Python 3.12 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

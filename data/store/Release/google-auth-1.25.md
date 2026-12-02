@@ -4,6 +4,10 @@ cycle: "1.25"
 latest: 1.25.0
 lts: false
 name: google-auth-1.25
+needs:
+  - cachetools<5.0,>=2.0.0
+  - rsa<4.6; python_version < "3.6"
+  - rsa<5,>=3.1.4; python_version >= "3.6"
 product: google-auth
 registry_source: https://pypi.org/project/google-auth/1.25.0/
 released:

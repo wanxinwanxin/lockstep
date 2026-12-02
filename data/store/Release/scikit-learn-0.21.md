@@ -4,6 +4,8 @@ cycle: "0.21"
 latest: 0.21.3
 lts: false
 name: scikit-learn-0.21
+needs:
+  - joblib>=0.11
 product: scikit-learn
 registry_source: https://pypi.org/project/scikit-learn/0.21.3/
 released:

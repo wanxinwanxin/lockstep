@@ -4,6 +4,12 @@ cycle: 3.10.1
 latest: 3.10.1
 lts: false
 name: pytest-3.10.1
+needs:
+  - atomicwrites>=1.0
+  - funcsigs; python_version < "3.0"
+  - more-itertools>=4.0.0
+  - pathlib2>=2.2.0; python_version < "3.6"
+  - py>=1.5.0
 product: pytest
 registry_source: https://pypi.org/project/pytest/3.10.1/
 released:

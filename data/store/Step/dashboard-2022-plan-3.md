@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 3
 name: dashboard-2022-plan-3
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django REST framework 3.13 → 3.15.1"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -36,3 +42,6 @@ Why now:
 Declared compatible:
 - Django REST framework 3.15.1 supports Django 4.0 (classifier).
 - Django REST framework 3.15.1 supports Python 3.10 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

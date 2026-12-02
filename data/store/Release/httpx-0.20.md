@@ -4,6 +4,9 @@ cycle: "0.20"
 latest: 0.20.0
 lts: false
 name: httpx-0.20
+needs:
+  - async-generator; python_version < "3.7"
+  - rfc3986<2,>=1.3
 product: httpx
 registry_source: https://pypi.org/project/httpx/0.20.0/
 released:

@@ -4,6 +4,9 @@ cycle: "2.1"
 latest: 2.1.7
 lts: false
 name: channels-2.1
+needs:
+  - asgiref~=2.3
+  - daphne~=2.2
 product: channels
 registry_source: https://pypi.org/project/channels/2.1.7/
 released:

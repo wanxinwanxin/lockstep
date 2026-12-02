@@ -4,6 +4,10 @@ cycle: "0.971"
 latest: "0.971"
 lts: false
 name: mypy-0.971
+needs:
+  - mypy-extensions>=0.4.3
+  - tomli>=1.1.0; python_version < "3.11"
+  - typed-ast<2,>=1.4.0; python_version < "3.8"
 product: mypy
 registry_source: https://pypi.org/project/mypy/0.971/
 released:

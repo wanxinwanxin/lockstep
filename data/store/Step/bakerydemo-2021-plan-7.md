@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 7
 name: bakerydemo-2021-plan-7
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Wagtail 2.15 → 2.16"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -40,3 +46,6 @@ Why now:
 Declared compatible:
 - Wagtail 2.16.3 supports Django 3.2 (classifier).
 - Wagtail 2.16.3 supports Python 3.7 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

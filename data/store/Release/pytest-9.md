@@ -4,6 +4,9 @@ cycle: "9"
 latest: 9.2.0
 lts: false
 name: pytest-9
+needs:
+  - exceptiongroup>=1; python_version < "3.11"
+  - tomli>=2; python_version < "3.11"
 product: pytest
 registry_source: https://pypi.org/project/pytest/9.2.0/
 released:

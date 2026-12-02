@@ -8,6 +8,9 @@ eol_source: https://endoflife.date/django
 latest: 6.1.3
 lts: false
 name: django-6.1
+needs:
+  - asgiref>=3.9.1
+  - sqlparse>=0.5.0
 product: django
 registry_source: https://pypi.org/project/django/6.1.3/
 released:

@@ -4,6 +4,8 @@ cycle: "0.6"
 latest: 0.6.2
 lts: false
 name: markdown-it-py-0.6
+needs:
+  - mdit-py-plugins~=0.2.1
 product: markdown-it-py
 registry_source: https://pypi.org/project/markdown-it-py/0.6.2/
 released:

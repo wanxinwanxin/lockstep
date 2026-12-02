@@ -4,6 +4,8 @@ cycle: "2.26"
 latest: 2.26.0
 lts: false
 name: requests-2.26
+needs:
+  - chardet<5,>=3.0.2; python_version < "3"
 product: requests
 registry_source: https://pypi.org/project/requests/2.26.0/
 released:

@@ -4,6 +4,8 @@ cycle: "0.17"
 latest: 0.17.6
 lts: false
 name: uvicorn-0.17
+needs:
+  - asgiref>=3.4.0
 product: uvicorn
 registry_source: https://pypi.org/project/uvicorn/0.17.6/
 released:

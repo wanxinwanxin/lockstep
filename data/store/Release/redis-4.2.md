@@ -4,6 +4,9 @@ cycle: "4.2"
 latest: 4.2.2
 lts: false
 name: redis-4.2
+needs:
+  - async-timeout>=4.0.2
+  - deprecated>=1.2.3
 product: redis
 registry_source: https://pypi.org/project/redis/4.2.2/
 released:

@@ -8,6 +8,9 @@ eol_source: https://endoflife.date/django
 latest: 5.2.19
 lts: true
 name: django-5.2
+needs:
+  - asgiref>=3.8.1
+  - sqlparse>=0.3.1
 product: django
 registry_source: https://pypi.org/project/django/5.2.19/
 released:

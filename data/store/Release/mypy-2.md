@@ -4,6 +4,11 @@ cycle: "2"
 latest: 2.4.1
 lts: false
 name: mypy-2
+needs:
+  - ast-serialize<1.0.0,>=0.12.1
+  - librt>=0.16.0; platform_python_implementation != "PyPy"
+  - mypy-extensions>=1.0.0
+  - tomli>=1.1.0; python_version < "3.11"
 product: mypy
 registry_source: https://pypi.org/project/mypy/2.4.1/
 released:

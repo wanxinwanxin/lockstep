@@ -4,6 +4,8 @@ cycle: "3.0"
 latest: 3.0.18
 lts: false
 name: psycopg-3.0
+needs:
+  - backports-zoneinfo>=0.2.0; python_version < "3.9"
 product: psycopg
 registry_source: https://pypi.org/project/psycopg/3.0.18/
 released:

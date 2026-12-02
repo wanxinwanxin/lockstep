@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 2
 name: dashboard-2022-plan-2
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: psycopg2-binary 2.9.5 → 2.9.13"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -31,3 +37,6 @@ Why now:
 
 Declared compatible:
 - psycopg2-binary 2.9.13 supports Python 3.10 (wheel).
+
+Resolver:
+- uv resolves this step's whole pin set

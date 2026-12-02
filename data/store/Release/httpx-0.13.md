@@ -4,6 +4,9 @@ cycle: "0.13"
 latest: 0.13.3
 lts: false
 name: httpx-0.13
+needs:
+  - chardet==3.*
+  - rfc3986<2,>=1.3
 product: httpx
 registry_source: https://pypi.org/project/httpx/0.13.3/
 released:

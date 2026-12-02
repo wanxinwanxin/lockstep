@@ -8,6 +8,10 @@ eol_source: https://endoflife.date/django
 latest: 4.1.13
 lts: false
 name: django-4.1
+needs:
+  - asgiref<4,>=3.5.2
+  - backports-zoneinfo; python_version < "3.9"
+  - sqlparse>=0.2.2
 product: django
 registry_source: https://pypi.org/project/django/4.1.13/
 released:

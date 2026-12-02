@@ -4,6 +4,10 @@ cycle: 1.53.1
 latest: 1.53.1
 lts: false
 name: openai-1.53.1
+needs:
+  - cached-property; python_version < "3.8"
+  - distro<2,>=1.7.0
+  - jiter<1,>=0.4.0
 product: openai
 registry_source: https://pypi.org/project/openai/1.53.1/
 released:

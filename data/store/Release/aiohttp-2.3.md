@@ -4,6 +4,9 @@ cycle: "2.3"
 latest: 2.3.10
 lts: false
 name: aiohttp-2.3
+needs:
+  - async-timeout>=1.2.0
+  - idna-ssl>=1.0.0
 product: aiohttp
 registry_source: https://pypi.org/project/aiohttp/2.3.10/
 released:

@@ -4,6 +4,8 @@ cycle: "0.69"
 latest: 0.69.0
 lts: false
 name: fastapi-0.69
+needs:
+  - contextlib2>=21.6.0; python_version < "3.7"
 product: fastapi
 registry_source: https://pypi.org/project/fastapi/0.69.0/
 released:

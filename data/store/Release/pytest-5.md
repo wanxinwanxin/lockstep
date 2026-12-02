@@ -4,6 +4,10 @@ cycle: "5"
 latest: 5.4.3
 lts: false
 name: pytest-5
+needs:
+  - more-itertools>=4.0.0
+  - pathlib2>=2.2.0; python_version < "3.6"
+  - py>=1.5.0
 product: pytest
 registry_source: https://pypi.org/project/pytest/5.4.3/
 released:

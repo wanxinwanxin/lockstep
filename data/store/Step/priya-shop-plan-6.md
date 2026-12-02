@@ -4,12 +4,18 @@ action: upgrade
 breaking:
   - |-
     django-4.0: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext() (https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0)
+bumps: []
 lockstep: false
+major: []
 n: 6
 name: priya-shop-plan-6
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 3.2 → 4.0"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -48,3 +54,6 @@ Declared compatible:
 - Django 4.0.10 supports PostgreSQL 12 (django-docs).
 - Django 4.0.10 supports Python 3.8 (classifier).
 - Django REST framework 3.15.1 supports Django 4.0 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

@@ -4,6 +4,11 @@ cycle: "0.8"
 latest: 0.8.0
 lts: false
 name: httpx-0.8
+needs:
+  - chardet==3.*
+  - h2==3.*
+  - hstspreload>=2019.8.27
+  - rfc3986==1.*
 product: httpx
 registry_source: https://pypi.org/project/httpx/0.8.0/
 released:

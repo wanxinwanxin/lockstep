@@ -4,6 +4,12 @@ cycle: "3.8"
 latest: 3.8.4
 lts: false
 name: matplotlib-3.8
+needs:
+  - contourpy>=1.0.1
+  - cycler>=0.10
+  - fonttools>=4.22.0
+  - importlib-resources>=3.2.0; python_version < "3.10"
+  - kiwisolver>=1.3.1
 product: matplotlib
 registry_source: https://pypi.org/project/matplotlib/3.8.4/
 released:

@@ -4,6 +4,8 @@ cycle: 6.2.5
 latest: 6.2.5
 lts: false
 name: pytest-6.2.5
+needs:
+  - py>=1.8.2
 product: pytest
 registry_source: https://pypi.org/project/pytest/6.2.5/
 released:

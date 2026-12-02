@@ -4,6 +4,8 @@ cycle: "1"
 latest: 1.2.0
 lts: false
 name: zipp-1
+needs:
+  - contextlib2; python_version < "3.4"
 product: zipp
 registry_source: https://pypi.org/project/zipp/1.2.0/
 released:

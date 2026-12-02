@@ -4,6 +4,8 @@ cycle: "9"
 latest: 9.0.2
 lts: false
 name: isort-9
+needs:
+  - mypy-extensions>=1.1.0
 product: isort
 registry_source: https://pypi.org/project/isort/9.0.2/
 released:

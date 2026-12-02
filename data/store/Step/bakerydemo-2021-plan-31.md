@@ -2,15 +2,23 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major:
+  - wagtail-7.0
 n: 31
 name: bakerydemo-2021-plan-31
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Wagtail 6.4 → 7.0"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
-why: Wagtail 6.4 is past end of life (2025-08-04). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 7.0 is a stepping stone.
+why: |-
+  Wagtail 6.4 is past end of life (2025-08-04). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 7.0 is a stepping stone. Major version: Wagtail 6.4 → Wagtail 7.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
   - reason: end of life 2025-08-04
     source: https://endoflife.date/wagtail
@@ -31,7 +39,11 @@ THEN:
 Why now:
 - Wagtail 6.4 is past end of life (2025-08-04).
 - Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 7.0 is a stepping stone.
+- Major version: Wagtail 6.4 → Wagtail 7.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 
 Declared compatible:
 - Wagtail 7.0.10 supports Django 5.1 (classifier).
 - Wagtail 7.0.10 supports Python 3.10 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

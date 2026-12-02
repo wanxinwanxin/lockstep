@@ -4,12 +4,18 @@ action: upgrade
 breaking:
   - |-
     django-5.0: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True (https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0)
+bumps: []
 lockstep: false
+major: []
 n: 9
 name: django-on-docker-2020-plan-9
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 4.2 → 5.0"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -43,3 +49,6 @@ Why now:
 Declared compatible:
 - Django 5.0.14 supports PostgreSQL 12 (django-docs).
 - Django 5.0.14 supports Python 3.12 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

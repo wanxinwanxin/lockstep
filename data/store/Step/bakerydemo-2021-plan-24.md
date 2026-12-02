@@ -4,12 +4,22 @@ action: upgrade
 breaking:
   - |-
     django-5.0: Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True (https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0)
+bumps: []
 lockstep: false
+major: []
 n: 24
 name: bakerydemo-2021-plan-24
+outside_test:
+  - |-
+    django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.0 is newer than it says
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 4.2 → 5.0"
 track: server
+unchecked_pins:
+  - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+  - django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
 untested: false
 unverified: false
 why: |-
@@ -50,3 +60,13 @@ Declared compatible:
 - django-storages 1.14.6 supports Django 5.0 (classifier).
 - Wagtail 5.2.8 supports Django 5.0 (classifier).
 - WhiteNoise 6.12.0 supports Django 5.0 (classifier).
+
+Test (pins outside the graph):
+- django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.0 is newer than it says
+
+Not checked (pins outside the graph):
+- django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports
+- django-dotenv 1.4.1 is a Django package that doesn't say which versions it supports
+
+Resolver:
+- uv resolves this step's whole pin set

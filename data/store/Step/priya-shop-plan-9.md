@@ -2,13 +2,19 @@
 type: Step
 action: os-upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 9
 name: priya-shop-plan-9
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: |-
   Upgrade the OS: Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -68,3 +74,6 @@ Declared compatible:
 - Gunicorn 23.0.0 supports Python 3.10 (classifier).
 - Pillow 10.4.0 supports Python 3.10 (wheel).
 - psycopg2-binary 2.9.10 supports Python 3.10 (wheel).
+
+Resolver:
+- uv resolves this step's whole pin set

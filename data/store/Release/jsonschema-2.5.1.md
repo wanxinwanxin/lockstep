@@ -4,6 +4,10 @@ cycle: 2.5.1
 latest: 2.5.1
 lts: false
 name: jsonschema-2.5.1
+needs:
+  - argparse; python_version == "2.6"
+  - functools32; python_version == "2.7"
+  - repoze-lru; python_version == "2.6"
 product: jsonschema
 registry_source: https://pypi.org/project/jsonschema/2.5.1/
 released:

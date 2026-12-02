@@ -4,6 +4,9 @@ cycle: 3.6.2
 latest: 3.6.2
 lts: false
 name: anyio-3.6.2
+needs:
+  - contextvars; python_version < "3.7"
+  - dataclasses; python_version < "3.7"
 product: anyio
 registry_source: https://pypi.org/project/anyio/3.6.2/
 released:

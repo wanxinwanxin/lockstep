@@ -4,6 +4,10 @@ cycle: "2.13"
 latest: 2.13.5
 lts: false
 name: pydantic-2.13
+needs:
+  - annotated-types>=0.6.0
+  - pydantic-core==2.46.5
+  - typing-inspection>=0.4.2
 product: pydantic
 registry_source: https://pypi.org/project/pydantic/2.13.5/
 released:

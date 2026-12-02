@@ -2,12 +2,18 @@
 type: Step
 action: upgrade
 breaking: []
+bumps: []
 lockstep: false
+major: []
 n: 4
 name: django-on-docker-2020-plan-4
+outside_test: []
+resolver: ok
+resolver_detail: uv resolves this step's whole pin set
 status: todo
 summary: "Upgrade: Django 3.1 → 3.2"
 track: server
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
@@ -40,3 +46,6 @@ Why now:
 Declared compatible:
 - Django 3.2.25 supports PostgreSQL 12 (django-docs).
 - Django 3.2.25 supports Python 3.8 (classifier).
+
+Resolver:
+- uv resolves this step's whole pin set

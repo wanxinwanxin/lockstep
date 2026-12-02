@@ -4,6 +4,10 @@ cycle: 25.12.0
 latest: 25.12.0
 lts: false
 name: black-25.12.0
+needs:
+  - mypy-extensions>=0.4.3
+  - pytokens>=0.3.0
+  - tomli>=1.1.0; python_version < "3.11"
 product: black
 registry_source: https://pypi.org/project/black/25.12.0/
 released:

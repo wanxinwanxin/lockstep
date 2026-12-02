@@ -4,6 +4,10 @@ cycle: 4.25.1
 latest: 4.25.1
 lts: false
 name: jsonschema-4.25.1
+needs:
+  - jsonschema-specifications>=2023.03.6
+  - referencing>=0.28.4
+  - rpds-py>=0.7.1
 product: jsonschema
 registry_source: https://pypi.org/project/jsonschema/4.25.1/
 released:
