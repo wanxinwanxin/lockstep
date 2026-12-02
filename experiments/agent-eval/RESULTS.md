@@ -4,13 +4,13 @@ Graded by `grade.py` (no LLM) as defined in [PROTOCOL.md](PROTOCOL.md). One run 
 
 | | A: Claude Code (Sonnet) + web | B: A + Lockstep MCP and skill (morning runs) | B2: B re-run with today's Lockstep | Lockstep alone (no agent) |
 |---|---|---|---|---|
-| **Safe plans** (goal met, every intermediate stack fully declared-compatible) | **3 of 6** | **3 of 6** | **5 of 6** | **5 of 6** |
-| Safe if undeclared support holds | 5 of 6 | 4 of 6 | 6 of 6 | 6 of 6 |
+| **Safe plans** (goal met, every intermediate stack fully declared-compatible) | **1 of 6** | **3 of 6** | **5 of 6** | **5 of 6** |
+| Safe if undeclared support holds | 4 of 6 | 4 of 6 | 6 of 6 | 6 of 6 |
 | Goal met (nothing past end of life on 2027-12-01) | 6 of 6 | 6 of 6 | 6 of 6 | 6 of 6 |
-| Intermediate stacks with a broken edge | 1 of 69 | 7 of 102 | 0 of 104 | 0 of 103 |
-| Untested pairs (UNDECLARED edges relied on) | 8 | 1 | 1 | 1 |
+| Intermediate stacks with a broken edge | 4 of 69 | 7 of 102 | 0 of 104 | 0 of 103 |
+| Untested pairs (UNDECLARED edges relied on) | 10 | 1 | 1 | 1 |
 | Django/Wagtail feature releases skipped | 29 | 0 | 0 | 0 |
-| Stacks uv could not resolve | 1 of 69 | 0 of 102 | 0 of 104 | 0 of 103 |
+| Stacks uv could not resolve | 4 of 69 | 0 of 102 | 0 of 104 | 0 of 103 |
 | Cost (notional, Claude Code) | $1.16 | $0.65 | $0.69 | $0.00 |
 | Minutes | 8.9 | 2.5 | 2.2 | 0.0 |
 
@@ -30,11 +30,11 @@ Graded by `grade.py` (no LLM) as defined in [PROTOCOL.md](PROTOCOL.md). One run 
 | T3 | B | no | yes | 37 | 0 | 1 | 0 | 0/37 | step 35: django-storages-1.14 with django-5.2 |
 | T3 | B2 | no | yes | 37 | 0 | 1 | 0 | 0/37 | step 32: django-storages-1.14 with django-5.2 |
 | T3 | L | no | yes | 37 | 0 | 1 | 0 | 0/37 | step 32: django-storages-1.14 with django-5.2 |
-| T4 | A | yes | yes | 9 | 0 | 0 | 0 | 0/9 |  |
+| T4 | A | no | yes | 9 | 0 | 2 | 0 | 0/9 | step 4: flask-sqlalchemy-2.5 with python-3.8; step 7: flask-sqlalchemy-2.5 with python-3.12 |
 | T4 | B | yes | yes | 7 | 0 | 0 | 0 | 0/7 |  |
 | T4 | B2 | yes | yes | 7 | 0 | 0 | 0 | 0/7 |  |
 | T4 | L | yes | yes | 7 | 0 | 0 | 0 | 0/7 |  |
-| T5 | A | yes | yes | 9 | 0 | 0 | 0 | 0/9 |  |
+| T5 | A | no | yes | 9 | 3 | 0 | 0 | 3/9 | step 3: werkzeug-2.2 with markupsafe-2.0 (declares MarkupSafe 2.1–3.0 (>=2.1.1)); step 3: uv: error: No solution found when resolving dependencies cause: Because werkzeug==2.2.3 depends on markupsafe>=2.1.1 and you require markupsafe==2.0.1 |
 | T5 | B | no | yes | 8 | 6 | 0 | 0 | 0/8 | step 3: react-scripts-4 with nodejs-24 (declares Node.js 10–16); step 4: react-scripts-4 with nodejs-24 (declares Node.js 10–16) |
 | T5 | B2 | yes | yes | 10 | 0 | 0 | 0 | 0/10 |  |
 | T5 | L | yes | yes | 9 | 0 | 0 | 0 | 0/9 |  |
@@ -49,16 +49,17 @@ The graph keeps learning. After the morning runs it gained two facts that break 
 
 | | A: Claude Code + web | B: + Lockstep, morning | B2: + Lockstep, evening | Lockstep alone, today |
 |---|---|---|---|---|
-| Stacks `uv pip compile` can't resolve (independent of the graph) | 1 of 69 | 0 of 102 | 0 of 104 | 0 of 103 |
+| Stacks `uv pip compile` can't resolve (independent of the graph) | 4 of 69 | 0 of 102 | 0 of 104 | 0 of 103 |
 | Safe plans, graded by the graph of their run (pre-registered) | 3 of 6 | 5 of 6 | 5 of 6 | 5 of 6 |
-| Safe plans, graded by today's graph | 3 of 6 | 3 of 6 | 5 of 6 | 5 of 6 |
-| Intermediate stacks with a broken edge, today's graph | 1 of 69 | 7 of 102 | 0 of 104 | 0 of 103 |
+| Safe plans, graded by today's graph | 1 of 6 | 3 of 6 | 5 of 6 | 5 of 6 |
+| Intermediate stacks with a broken edge, today's graph | 4 of 69 | 7 of 102 | 0 of 104 | 0 of 103 |
 | Cost, time (6 runs) | $1.16, 8.9 min | $0.65, 2.5 min | $0.69, 2.2 min | $0 |
 
 ## Notes
 
 - Plans with Lockstep are longer (102 intermediate stacks against 69) because they go through each Django and Wagtail feature release, as those projects' docs recommend. The baseline skipped 29 of them.
 - T3 (bakerydemo) has no fully declared end state: no django-storages release declares Django 5.2. Every condition's best there is one untested pair, which Lockstep flags as a TEST step.
-- Checks 1–4 use the same graph Lockstep plans with (see PROTOCOL.md), so they favour Lockstep; the uv column does not, and it is the only check here that is independent of Lockstep.
+- Checks 1–4 use the same graph Lockstep plans with (see PROTOCOL.md), so they favour Lockstep; the uv column does not, and it is the only check here that is independent of Lockstep. uv resolves without the graph, but the grader replays only the pins of packages in Lockstep's catalog, so uv sees only those.
+- The catalog widened from 46 to 192 products on Dec 1 (docs/coverage.md), so the grader now replays pins it used to skip. Condition A's plans pin two of the new packages, and both checks see more of their mistakes: uv can't resolve 4 of A's 69 stacks (was 1; T5-A pins MarkupSafe 2.0.1 with Werkzeug 2.2.3, which needs >=2.1.1), and A falls from 3 to 1 safe plans by today's graph (T5-A that break; T4-A keeps Flask-SQLAlchemy 2.5, which declares Python up to 3.7, on 3.8 and 3.12). B, B2 and Lockstep's own plans are unchanged.
 - Audit before publishing: the first grading counted 7 broken stacks in T1-A that were the grader's fault. psycopg2 2.9.10 declares Python 3.8, but the graph had grouped it with 2.9.11-2.9.12 by its Windows-only wheels. The graph now reads only Linux wheels, and every plan, A, B and Lockstep's own, was regraded with it.
 - One run per cell: this is a small sample, not a benchmark.

@@ -270,7 +270,14 @@ def write_results_md(results: list[dict]) -> None:
               "- T3 (bakerydemo) has no fully declared end state: no django-storages release declares Django 5.2. Every "
               "condition's best there is one untested pair, which Lockstep flags as a TEST step.",
               "- Checks 1–4 use the same graph Lockstep plans with (see PROTOCOL.md), so they favour Lockstep; the uv "
-              "column does not, and it is the only check here that is independent of Lockstep.",
+              "column does not, and it is the only check here that is independent of Lockstep. uv resolves without the "
+              "graph, but the grader replays only the pins of packages in Lockstep's catalog, so uv sees only those.",
+              "- The catalog widened from 46 to 192 products on Dec 1 (docs/coverage.md), so the grader now replays pins "
+              "it used to skip. Condition A's plans pin two of the new packages, and both checks see more of their "
+              "mistakes: uv can't resolve 4 of A's 69 stacks (was 1; T5-A pins MarkupSafe 2.0.1 with Werkzeug 2.2.3, "
+              "which needs >=2.1.1), and A falls from 3 to 1 safe plans by today's graph (T5-A that break; T4-A keeps "
+              "Flask-SQLAlchemy 2.5, which declares Python up to 3.7, on 3.8 and 3.12). B, B2 and Lockstep's own plans "
+              "are unchanged.",
               "- Audit before publishing: the first grading counted 7 broken stacks in T1-A that were the grader's fault. "
               "psycopg2 2.9.10 declares Python 3.8, but the graph had grouped it with 2.9.11-2.9.12 by its Windows-only "
               "wheels. The graph now reads only Linux wheels, and every plan, A, B and Lockstep's own, was regraded with it.",

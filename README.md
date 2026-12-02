@@ -38,13 +38,16 @@ amendment committed beforehand ([results, transcripts](experiments/agent-eval/RE
 
 | | Claude Code + web | + Lockstep, morning | + Lockstep, evening re-run |
 |---|---|---|---|
-| Stacks `uv pip compile` can't resolve (independent of Lockstep's graph) | 1 of 69 | 0 of 102 | **0 of 104** |
+| Stacks `uv pip compile` can't resolve (independent of Lockstep's graph) | 4 of 69 | 0 of 102 | **0 of 104** |
 | Django and Wagtail feature releases skipped against their docs | 29 | 0 | **0** |
 | Safe plans, graded by the graph of their run (pre-registered) | 3 of 6 | 5 of 6 | **5 of 6** |
-| Safe plans, graded by today's graph | 3 of 6 | 3 of 6 | **5 of 6** |
+| Safe plans, graded by today's graph | 1 of 6 | 3 of 6 | **5 of 6** |
 | Cost and time, 6 runs | $1.16, 8.9 min | $0.65, 2.5 min | **$0.69, 2.2 min** |
 
-No fully declared plan exists for the sixth project (bakerydemo); the best is one pair flagged TEST.
+No fully declared plan exists for the sixth project (bakerydemo); the best is one pair flagged TEST. The grader replays
+only pins of packages in Lockstep's catalog, so widening it (below) let both checks see more of the plans without
+Lockstep: uv went from 1 to 4 of 69 (MarkupSafe 2.0.1 with Werkzeug 2.2.3), today's graph from 3 to 1 of 6 safe. The
+plans with Lockstep didn't change.
 
 **Coverage.** Lockstep checks **43% of the packages 12 real repos pin (was 13%)**, and 41% (was 14%) on 6 more repos
 that played no part in choosing the catalog; what it can't check is listed, never silently ignored
