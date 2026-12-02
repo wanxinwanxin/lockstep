@@ -260,7 +260,7 @@ def write_results_md(results: list[dict]) -> None:
                   "|---|---|---|---|---|",
                   "| Stacks `uv pip compile` can't resolve (independent of the graph) | "
                   + " | ".join(f"{x['uv_fail']} of {x['uv_checked']}" for x in (agg('A'), agg('B'), agg('B2'), agg('L'))) + " |",
-                  f"| Safe plans, graded by the graph of their run (pre-registered) | {safe(old, 'A')} | {safe(old, 'B')} | {safe(results, 'B2')} | {safe(old, 'L')} |",
+                  f"| Safe plans, graded by the graph of their run (pre-registered) | {safe(old, 'A')} | {safe(old, 'B')} | {safe(old, 'B2')} | {safe(old, 'L')} |",
                   f"| Safe plans, graded by today's graph | {safe(results, 'A')} | {safe(results, 'B')} | {safe(results, 'B2')} | {safe(results, 'L')} |",
                   f"| Intermediate stacks with a broken edge, today's graph | {broken(results, 'A')} | {broken(results, 'B')} | {broken(results, 'B2')} | {broken(results, 'L')} |",
                   "| Cost, time (6 runs) | " + " | ".join(f"${x['cost']:.2f}, {x['minutes']:.1f} min" for x in (agg('A'), agg('B'), agg('B2'))) + " | $0 |"]
@@ -278,6 +278,13 @@ def write_results_md(results: list[dict]) -> None:
               "which needs >=2.1.1), and A falls from 3 to 1 safe plans by today's graph (T5-A that break; T4-A keeps "
               "Flask-SQLAlchemy 2.5, which declares Python up to 3.7, on 3.8 and 3.12). B, B2 and Lockstep's own plans "
               "are unchanged.",
+              "- Dec 2, evening: the graph got stricter. A bare `>=` bound in a package's requirements now counts only "
+              "for the majors released when it was written (Channels 3.0.4's `Django>=2.2` predates Django 4), and four "
+              "breaks checked in the published wheels are curated facts (MarkupSafe 2.1, Python 3.10, Jinja2 3.1 and "
+              "itsdangerous 2.1 with older dependents). Regraded with it: B's and B2's T6 plans keep Channels 3.0 through "
+              "Django 4.0-5.0, now 4 undeclared pairs each, so B falls from 3 to 2 and B2 from 5 to 4 safe plans by "
+              "today's graph; A stays at 1, Lockstep's own plans at 5 of 6 (94 stacks, down from 103, as adjacent library "
+              "bumps now share a deploy). The uv row is unchanged.",
               "- Audit before publishing: the first grading counted 7 broken stacks in T1-A that were the grader's fault. "
               "psycopg2 2.9.10 declares Python 3.8, but the graph had grouped it with 2.9.11-2.9.12 by its Windows-only "
               "wheels. The graph now reads only Linux wheels, and every plan, A, B and Lockstep's own, was regraded with it.",
