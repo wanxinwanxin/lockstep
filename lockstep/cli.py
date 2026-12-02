@@ -182,8 +182,14 @@ def cmd_why(args) -> None:
 
 
 def cmd_plan(args) -> None:
+    def progress(text: str) -> None:  # one line on a terminal, overwritten as it goes; nothing when piped
+        if sys.stderr.isatty():
+            sys.stderr.write(f"\r\033[K  {text}…")
+            sys.stderr.flush()
     res = api.plan(args.stack, _date(args.until), args.target, args.save, args.store, jump=args.jump,
-                   check=False if args.no_check else None)
+                   check=False if args.no_check else None, progress=progress)
+    if sys.stderr.isatty():
+        sys.stderr.write("\r\033[K")
     if args.json:
         return _print_json(res)
     print(bold(f"Plan for {res['stack']}") + dim(f"  goal: {res['goal']}"))

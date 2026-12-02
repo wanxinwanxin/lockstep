@@ -201,7 +201,8 @@ def check_notes(p, checks: dict) -> list[str]:
 
 
 def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | None = None,
-         save: bool = False, store: Path | str = STORE_DIR, jump: bool = False, check: bool | None = None) -> dict:
+         save: bool = False, store: Path | str = STORE_DIR, jump: bool = False, check: bool | None = None,
+         progress=None) -> dict:
     """Plan, then check each step against the project's own pins (see lockstep/pins.py; needs uv and PyPI).
     check=None means on, unless LOCKSTEP_CHECK=0 (the test suite runs offline)."""
     import os
@@ -216,8 +217,13 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         tdict = dict(parse_target(t) for t in (targets or []))
     with G.open_store(store, read_only=not save) as conn:
         st = load_stack(conn, stack)
+        if progress:
+            progress(f"planning {len(st.components)} components")
         p = plan_object(conn, st, until, tdict, jump)
-        checks = check_plan(conn, p, st, resolver=check, metadata=check) if p.steps else {"steps": {}, "notes": [], "outside": []}
+        if progress:
+            progress(f"planned {len(p.steps)} steps")
+        checks = check_plan(conn, p, st, resolver=check, metadata=check, progress=progress) if p.steps else \
+            {"steps": {}, "notes": [], "outside": []}
         saved = _save_plan(conn, p, checks) if save and p.steps else None
     empty = {"bumps": [], "conflicts": [], "outside_test": [], "unchecked": [],
              "resolver": {"status": "unchecked", "detail": "", "conflict": [], "left_out": []}}

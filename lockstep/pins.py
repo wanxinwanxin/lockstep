@@ -10,6 +10,7 @@ Needs the network (PyPI) and uv (a dependency: `pip install -e .` installs it). 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -154,8 +155,27 @@ _NET = re.compile(r"Failed to fetch|error sending request|dns error|Could not co
 
 
 def resolve(uv: str, lines: list[str], python: str, skip: set[str]) -> dict:
-    """uv pip compile the lines (minus skip). Packages whose metadata can only come from a build that fails today
-    (an old sdist) are left out and listed; anything else that fails is a real conflict."""
+    """uv pip compile the lines (minus skip), cached on disk by the exact pin set and Python: a pinned set resolves the
+    same way until a pin's release is yanked, so a re-run of the same plan is instant."""
+    key = hashlib.sha256(json.dumps([sorted(lines), python, sorted(skip), PLATFORM]).encode()).hexdigest()[:32]
+    path = CACHE.parent / "resolve" / f"{key}.json"
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        pass
+    res = _resolve(uv, lines, python, skip)
+    if res["status"] in ("ok", "blocked"):  # never cache "couldn't run"
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(res))
+        except OSError:
+            pass
+    return res
+
+
+def _resolve(uv: str, lines: list[str], python: str, skip: set[str]) -> dict:
+    """Packages whose metadata can only come from a build that fails today (an old sdist) are left out and listed;
+    anything else that fails is a real conflict."""
     left_out = []
     for _ in range(6):
         use = [x for x in lines if _norm(Requirement(x).name) not in skip]
@@ -188,7 +208,7 @@ def resolve(uv: str, lines: list[str], python: str, skip: set[str]) -> dict:
 # A plan, step by step
 # --------------------------------------------------------------------------
 
-def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True) -> dict:
+def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, progress=None) -> dict:
     """Per step: bumps of outside pins, how outside pins stand with what moves, and the resolver's verdict."""
     index = product_index()
     raw_states = [dict(plan.start)]
@@ -291,8 +311,16 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True) 
         if base["status"] == "unchecked":  # the resolver can't run at all: don't wait on it once per step
             results = [base] * len(states)
         else:
+            done = [0]
+
+            def one(x):
+                r = resolve(uv, x[0], x[1], skip)
+                done[0] += 1
+                if progress:
+                    progress(f"checking each step against your pins: {done[0]} of {len(step_lines) - 1}")
+                return r
             with ThreadPoolExecutor(max_workers=8) as pool:
-                results = [base] + list(pool.map(lambda x: resolve(uv, x[0], x[1], skip), step_lines[1:]))
+                results = [base] + list(pool.map(one, step_lines[1:]))
         if skip:
             out["notes"].append(f"uv can't read {', '.join(sorted(skip))}'s requirements without building it from "
                                 "source, and that build fails today (an old source release), so the resolver leaves it "
