@@ -27,6 +27,7 @@ from __future__ import annotations
 import datetime as dt
 import heapq
 import itertools
+import re
 import time
 from dataclasses import dataclass, field
 
@@ -120,6 +121,7 @@ class Step:
     breaking: list[dict] = field(default_factory=list)  # {release, note, source}: breaking releases this step crosses
     unverified: list[str] = field(default_factory=list)  # products this step moves from a version outside the graph
     unchecked: list[str] = field(default_factory=list)  # products left outside the graph whose partners this step moves
+    major: list[dict] = field(default_factory=list)  # {release, from, majors}: new major versions with no breaking.yml entry
 
 
 @dataclass
@@ -513,6 +515,18 @@ class Planner:
         if self.stepwise(p):
             return later[:1]
         return later
+
+    def majors_crossed(self, a: str, b: str) -> list[int]:
+        """Major versions a library move crosses that breaking.yml says nothing about. A new major may break the API
+        (semver), so the step is flagged TEST. Not for runtimes, databases and OS releases (their own release lines),
+        nor calendar versions (certifi 2019: a year, not a promise about the API)."""
+        if a not in self.sub.releases or self.kind(self.product(b)) in ("os", "runtime", "database"):
+            return []
+        lo, hi = (re.match(r"\d+", self.rel(x)["cycle"]) for x in (a, b))
+        if not lo or not hi or int(hi.group(0)) >= 1990:
+            return []
+        covered = {int(re.match(r"\d+", self.rel(r)["cycle"]).group(0)) for r in self.breaks(a, b)}
+        return [m for m in range(int(lo.group(0)) + 1, int(hi.group(0)) + 1) if m not in covered]
 
     def breaks(self, a: str, b: str) -> list[str]:
         """Breaking releases crossed by moving a -> b (same product): those after a, up to and including b."""
@@ -1001,7 +1015,7 @@ class Planner:
             if s.unverified:
                 a, b = s.moves[0]
                 plan.notes.append(f"{self.title(a)} is older than the graph covers, so step {s.n} moves it to {self.title(b)}: "
-                                  "that step is UNVERIFIED (test it by hand). Every later step is checked.")
+                                  "that step is UNVERIFIED (test it by hand).")
         breaking = [s for s in plan.steps if s.breaking]
         if breaking:
             names = list(dict.fromkeys(self.title(x["release"]) for s in breaking for x in s.breaking))
@@ -1009,6 +1023,12 @@ class Planner:
             plan.notes.append(f"{which} breaking releases ({', '.join(names)}). The packages declare those versions "
                               "compatible, but your code may have to change: follow the linked migration notes and test "
                               f"{'that step' if len(breaking) == 1 else 'those steps'}.")
+        major = [s for s in plan.steps if s.major]
+        if major:
+            names = list(dict.fromkeys(self.title(x["release"]) for s in major for x in s.major))
+            which = f"Step {major[0].n} crosses" if len(major) == 1 else f"Steps {', '.join(str(s.n) for s in major)} cross"
+            plan.notes.append(f"{which} major versions with no migration notes in the graph ({', '.join(names)}): flagged "
+                              "TEST; read their changelogs.")
         untested = [s for s in plan.steps if s.untested]
         if untested:
             pairs = sorted({f"{self.exact(a)} with {self.title(b)}" for s in untested for a, b in s.untested})
@@ -1138,6 +1158,15 @@ class Planner:
                                     "may have to change; test this step.")
                     step.because.append({"release": r, "reason": f"breaking release: {rr['breaking']}",
                                          "source": rr["breaking_source"]})
+            # New major versions with no migration notes in the graph: semver says the API may change
+            for a, b in step.moves:
+                majors = self.majors_crossed(a, b)
+                if majors:
+                    step.major.append({"release": b, "from": a, "majors": majors})
+                    which = (f"is a new major version" if len(majors) == 1 and self.rel(b)["cycle"].split(".")[0] == str(majors[0])
+                             else f"crosses major version{'s' if len(majors) > 1 else ''} {', '.join(map(str, majors))}")
+                    step.why.append(f"Major version: {self.title(a)} → {self.title(b)} {which}, and the graph has no "
+                                    "migration notes for it: read the changelog and test this step.")
             # Partners of a component left outside the graph: how they run with it isn't checked
             moved_products = {self.product(b) for _, b in step.moves}
             for p, cycle in sorted(self.excluded.items()):

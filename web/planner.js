@@ -167,6 +167,18 @@ export class Planner {
   }
 
   rel(n) { return this.sub.releases[n]; }
+
+  majorsCrossed(a, b) {
+    // Major versions a library move crosses that breaking.yml says nothing about: semver says the API may change.
+    // Not for runtimes, databases and OS releases, nor calendar versions (certifi 2019).
+    if (!(a in this.sub.releases) || ["os", "runtime", "database"].includes(this.kindOf(this.product(b)))) return [];
+    const lo = /^\d+/.exec(this.rel(a).cycle), hi = /^\d+/.exec(this.rel(b).cycle);
+    if (!lo || !hi || parseInt(hi[0], 10) >= 1990) return [];
+    const covered = new Set(this.breaks(a, b).map((r) => parseInt(/^\d+/.exec(this.rel(r).cycle)[0], 10)));
+    const out = [];
+    for (let m = parseInt(lo[0], 10) + 1; m <= parseInt(hi[0], 10); m++) if (!covered.has(m)) out.push(m);
+    return out;
+  }
   product(n) { return this.sub.releases[n].product; }
   pairOk(a, b) {
     const k = a + "|" + b;
@@ -836,7 +848,7 @@ export class Planner {
       }
       const label = this.osProduct && track.has(this.osProduct) || track.has("python") ? "server" : track.has("nodejs") ? "frontend build" : [...track].sort().join(", ");
       for (const [action, moved, nPrimary, next] of chain) {
-        steps.push({ n: steps.length + 1, action, moves: moved, track: label, nPrimary, why: [], safe: [], because: [], untested: [], breaking: [] });
+        steps.push({ n: steps.length + 1, action, moves: moved, track: label, nPrimary, why: [], safe: [], because: [], untested: [], breaking: [], major: [] });
         state = next;
         states.push({ ...state });
       }
@@ -856,6 +868,13 @@ export class Planner {
       plan.notes.push(`${which} breaking releases (${names.join(", ")}). The packages declare those versions ` +
                       "compatible, but your code may have to change: follow the linked migration notes and test " +
                       `${breaking.length === 1 ? "that step" : "those steps"}.`);
+    }
+    const major = plan.steps.filter((s) => s.major.length);
+    if (major.length) {
+      const names = unique(major.flatMap((s) => s.major.map((x) => this.title(x.release))));
+      const which = major.length === 1 ? `Step ${major[0].n} crosses` : `Steps ${major.map((s) => s.n).join(", ")} cross`;
+      plan.notes.push(`${which} major versions with no migration notes in the graph (${names.join(", ")}): flagged ` +
+                      "TEST; read their changelogs.");
     }
     const untested = plan.steps.filter((s) => s.untested.length);
     if (untested.length) {
@@ -944,6 +963,17 @@ export class Planner {
           step.breaking.push({ release: r, note: rr.breaking, source: rr.breaking_source });
           step.why.push(`Breaking release: ${rr.breaking}. The packages declare it compatible, but your code may have to change; test this step.`);
           step.because.push({ release: r, reason: `breaking release: ${rr.breaking}`, source: rr.breaking_source });
+        }
+      }
+      // New major versions with no migration notes in the graph: semver says the API may change
+      for (const [a, b] of step.moves) {
+        const majors = this.majorsCrossed(a, b);
+        if (majors.length) {
+          step.major.push({ release: b, from: a, majors });
+          const which = majors.length === 1 && this.rel(b).cycle.split(".")[0] === String(majors[0]) ? "is a new major version"
+            : `crosses major version${majors.length > 1 ? "s" : ""} ${majors.join(", ")}`;
+          step.why.push(`Major version: ${this.title(a)} → ${this.title(b)} ${which}, and the graph has no ` +
+                        "migration notes for it: read the changelog and test this step.");
         }
       }
       // Declared compatible now: every constraint touching a moved release holds in the new state
