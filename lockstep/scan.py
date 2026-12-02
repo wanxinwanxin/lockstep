@@ -182,7 +182,12 @@ class Findings:
         self.locked: dict[str, tuple[str, str]] = {}      # name -> (version, lock file)
         self.other_images: set[str] = set()
         self.unparsed: list[str] = []
+        # every direct dependency a manifest declares, for coverage: (ecosystem, name) -> has a version or range
+        self.declared: dict[tuple[str, str], bool] = {}
         self._noted: set = set()
+
+    def declare(self, eco: str, name: str, versioned: bool) -> None:
+        self.declared[(eco, name)] = self.declared.get((eco, name), False) or versioned
 
     def note_once(self, key, text: str) -> None:
         if key not in self._noted:
@@ -247,6 +252,7 @@ def _norm(name: str) -> str:
 
 def _from_specifier(f: Findings, name: str, spec: SpecifierSet, where: str) -> None:
     """Record a PyPI product from a version specifier: an exact pin, a pinned line, a range, or nothing."""
+    f.declare("pypi", name, bool(str(spec)))
     if name not in f.index or f.index[name]["ecosystem"] != "pypi":
         f.unknown.add(name)
         return
@@ -530,6 +536,7 @@ def parse_package_json(f: Findings, path: str, text: str) -> None:
         return
     for section in ("dependencies", "devDependencies"):
         for name, spec in (doc.get(section) or {}).items():
+            f.declare("npm", name, isinstance(spec, str) and bool(re.search(r"\d", spec)) and not spec.startswith(("http", "git", "file:")))
             if name not in f.index:
                 f.unknown.add(name)
             elif f.index[name]["ecosystem"] == "npm" and isinstance(spec, str):
@@ -674,6 +681,9 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
             notes.append(f"{product} comes from the OS packages ({where}), but the OS release is unknown; set its "
                          "version in lockstep.yml")
     if override:
+        for product in override.get("exclude") or []:
+            comps.pop(product, None)
+            unknown.pop(product, None)
         for product, value in (override.get("components") or {}).items():
             if isinstance(value, dict):
                 comps[product] = Component(str(value["cycle"]), value.get("provided_by", "self"))
@@ -687,5 +697,7 @@ def scan_project(target: str | Path, name: str | None = None) -> Stack:
     for product in list(unknown):
         if product in comps:  # a lockstep.yml override set a covered version
             del unknown[product]
-    return Stack(name=name or override and override.get("name") or default_name, components=comps,
-                 description=f"scanned from {source}", source=source, notes=notes, unknown=unknown)
+    st = Stack(name=name or override and override.get("name") or default_name, components=comps,
+               description=f"scanned from {source}", source=source, notes=notes, unknown=unknown)
+    st.declared = f.declared  # not saved; used by scripts/coverage.py
+    return st

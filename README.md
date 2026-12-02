@@ -46,6 +46,10 @@ amendment committed beforehand ([results, transcripts](experiments/agent-eval/RE
 
 No fully declared plan exists for the sixth project (bakerydemo); the best is one pair flagged TEST.
 
+**Coverage.** Lockstep checks **43% of the packages 12 real repos pin (was 13%)**, and 41% (was 14%) on 6 more repos
+that played no part in choosing the catalog; what it can't check is listed, never silently ignored
+([coverage](docs/coverage.md)).
+
 [![The DRF 3.15.1 bridge as Lockstep draws it: the step moves DRF to 3.15.1, which runs with Python 3.8 and Django 3.2; DRF 3.12 and DRF 3.15.2 are ruled out](docs/img/bridge-graph.png)](https://wanxinwanxin.github.io/lockstep/?step=5)
 
 *Step 5 of the example plan, drawn from the graph. DRF 3.15.1 is the bridge: it runs with Django 3.2 and with the next
@@ -92,7 +96,7 @@ public sources, each carrying its evidence and source URL; a "why is this blocke
 
   | Node | What it is |
   |---|---|
-  | `Product` | Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django and 38 PyPI/npm packages (Flask, FastAPI, pydantic, SQLAlchemy, NumPy, pandas, scikit-learn, Celery, DRF, Wagtail, mysqlclient, webpack, Vite, Next.js, Jest, …) |
+  | `Product` | 192 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 184 PyPI/npm packages picked by rule from what real apps pin ([coverage](docs/coverage.md)). The browser explorer loads the 46 core ones |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -186,6 +190,7 @@ stack of each example plan is declared compatible, and browser/Python planner pa
 - [How Lockstep plans](docs/planner.md): step flags, the example plan in full, the search, evidence levels
 - [Proof by installing](proof/RESULTS.md) and the [agent eval](experiments/agent-eval/RESULTS.md) (protocol, results,
   transcripts)
+- [Coverage](docs/coverage.md): how much of what real repos pin Lockstep can check, and how the catalog was widened
 - [Try it on other repos](docs/try-other-repos.md), [Lockstep for coding agents](docs/agents.md),
   [Cypher worth trying](docs/cypher.md)
 
