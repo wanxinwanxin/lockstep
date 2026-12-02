@@ -118,6 +118,7 @@ await sleep(1500);
 
 // 2. The CLI: status and why
 mark("cli");
+await waitSpeech();  // the title card stays while its narration finishes; the terminal never sits empty
 await page.goto(`${base}/video/scenes/term.html`);
 const g = JSON.parse(fs.readFileSync(path.join(root, "video", "scenes", "data.json"))).graph;  // the whole store
 await say(`Lockstep is a <em>Relate</em> graph: ${g.products} products, ${g.releases.toLocaleString("en-US")} releases and ${g.compat.toLocaleString("en-US")} compatibility edges, from public sources.`,
@@ -129,7 +130,7 @@ await page.evaluate(() => window.clearTerm());
 await say("Why can't it move straight to Django 5.2? The answer is a path through the graph.",
           "Why can't it move straight to Django five point two? The answer is a path through the graph.");
 await page.evaluate(() => window.playCli(1));
-await sleep(3000);
+await sleep(2600);  // time to read the why answer
 
 // 3. The explorer: Relate WebAssembly in the tab
 mark("explorer");
@@ -137,7 +138,6 @@ await page.goto(`${base}/web/`);
 await page.evaluate(() => { document.documentElement.style.zoom = "1.1"; });
 await say("The explorer runs Relate itself, in the browser tab.");
 await page.waitForFunction(() => /ready/.test(document.querySelector("#engine-dot").className), null, { timeout: 90000 });
-await sleep(600);
 // Find steps by what they do, not by number
 const colOf = (text) => page.evaluate((t) =>
   [...document.querySelectorAll(".chart .hdr")].find((h) => (h.getAttribute("title") || "").includes(t))?.dataset.col, text);
@@ -145,8 +145,8 @@ const nSteps = await page.evaluate(() => document.querySelectorAll(".chart .hdr"
 const bridgeCol = await colOf("→ 3.15.1");
 const lastOsCol = await colOf("Ubuntu 22.04 → 24.04");
 await scrollTo(".chart-wrap", 10);
-await say(`The plan: ${nSteps} deploys. In every column, each pair of releases is declared compatible by the packages.`,
-          `The plan: ${nSteps} deploys. In each column, every pair is declared compatible.`);
+await say(`The plan: ${nSteps} deploys. Every pair of releases a step changes is declared compatible by the packages, or flagged.`,
+          `The plan: ${nSteps} deploys. Every pair a step changes is declared compatible, or flagged.`);
 await sleep(1500);
 await waitSpeech();
 await clickSel(`.chart .hdr[data-col="${bridgeCol}"]`);
@@ -170,14 +170,15 @@ mark("lockstep");
 await waitSpeech();
 await caption("");
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
-await sleep(500);
+await sleep(300);
 await clickSel('#stack-tabs button:has-text("dashboard-2022")');
-await sleep(600);
+// the narration starts as the example opens and the cursor heads for the step, so the scene change isn't silent
+await say("A real lockstep: Ubuntu 24.04 moves Node.js from 12 to 18 at once, and no react-scripts release runs on both.",
+          "A real lockstep: Ubuntu twenty four oh four moves Node from twelve to eighteen at once, and no react scripts release runs on both.");
+await sleep(400);
 const lockCol = await colOf("in lockstep");
 await scrollTo(".chart-wrap", 10);
 await clickSel(`.chart .hdr[data-col="${lockCol}"]`);
-await say("A real lockstep: Ubuntu 24.04 moves Node.js from 12 to 18 at once, and no react-scripts release runs on both.",
-          "A real lockstep: Ubuntu twenty four oh four moves Node from twelve to eighteen at once, and no react scripts release runs on both.");
 await sleep(2500);
 
 // 5. The agent
@@ -186,25 +187,26 @@ await waitSpeech();
 await page.goto(`${base}/video/scenes/term.html`);
 await say("For coding agents: MCP tools and a Claude Code skill. A real session, replayed:",
           "For coding agents: M C P tools and a skill. A real session, replayed.");
-await page.evaluate(() => window.playAgent());
-await say("Claude plans, sees step 1 is a breaking Pillow release, checks the code for removed names, then does step 1 and marks it done.",
-          "Claude plans, sees that step one is a breaking Pillow release, checks the code for the removed names, then does step one, and marks it done.");
+const replay = page.evaluate(() => window.playAgent());  // the session plays on while the narration describes it
+await say("Claude plans, sees step 1 crosses a breaking Pillow release, checks the code, then does the step and marks it done.",
+          "Claude plans, sees that step one crosses a breaking Pillow release, checks the code, then does the step and marks it done.");
+await replay;
 await sleep(1500);
 
 // 6. Proof by installing
 mark("proof");
 await waitSpeech();
 await page.goto(`${base}/video/scenes/card.html?mode=proof`);
-await say("Proof by installing: CI deploys every planned stack of two real repos and runs it. All 51 run, and what broke along the way is now in the graph.",
-          "Proof by installing: C I deploys every planned stack of two real repos, and runs it. All fifty one run, and what broke along the way is now in the graph.");
+await say("Proof by installing: CI deploys every planned stack of two real repos. All 51 install and run; bakerydemo's own old code breaks at three steps, now flagged.",
+          "Proof by installing: C I deploys every planned stack of two real repos. All fifty one install and run.");
 await sleep(3000);
 
 // 7. The agent eval
 mark("eval");
 await waitSpeech();
 await page.goto(`${base}/video/scenes/card.html?mode=eval`);
-await say("In an agent eval, the check that doesn't use Lockstep's graph failed 4 of 69 stacks without Lockstep, none with it.",
-          "In an agent eval, the check that doesn't use Lockstep's graph failed four of sixty nine stacks without Lockstep, and none with it.");
+await say("In an agent eval, <code>uv pip compile</code> failed 4 of 69 stacks planned without Lockstep, none with it.",
+          "In an agent eval, uv failed four of sixty nine stacks planned without Lockstep, and none with it.");
 await sleep(3000);
 
 // 8. The store

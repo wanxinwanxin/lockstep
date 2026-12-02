@@ -112,7 +112,7 @@
     document.getElementById("proof").hidden = false;
     fetch("/proof/latest.json").then((r) => r.json()).then((p) => {
       document.getElementById("prepos").innerHTML = p.repos.map((r) =>
-        `<div class="repo">${r.repo.split("@")[0]}</div><div class="big"><b>${r.deployed} of ${r.stacks}</b> planned stacks run</div>`).join("");
+        `<div class="repo">${r.repo.split("@")[0]}</div><div class="big"><b>${r.deployed} of ${r.stacks}</b> planned stacks run${r.app ? `<span style="font-size:0.5em;font-weight:400;color:#9aa4b2"> as fresh sites from its Wagtail template</span>` : ""}</div>`).join("");
     });
   }
   window.reveal = (id) => document.getElementById(id).classList.add("on");

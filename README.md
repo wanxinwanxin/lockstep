@@ -6,7 +6,7 @@ Relate's launch demo has a coding agent find what is stale in your dependencies.
 **in what order can you upgrade, so that every deploy in between still works?** Dependabot and the pip/npm resolvers
 pick an end state; Lockstep plans the path, and the graph explains each step.
 
-| [![Demo video, 1 min 56 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=5) |
+| [![Demo video, 1 min 48 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=5) |
 |---|---|
 
 > **Judge in 60 seconds**
@@ -31,8 +31,8 @@ versions. The hard part is the **order**, and the releases to pass through:
 - webpack 4 breaks on Node.js 17+ (its `engines` field doesn't say so; the webpack issue tracker does).
 
 A coding agent usually discovers these one failed `pip install` at a time. Lockstep answers up front: the fewest
-deploys in which every intermediate stack is declared compatible, each step explained by the graph edges that force
-it. "Requires", "compatible with", "ships", "next release" and "replaced by" are edges between release nodes from
+deploys in which every pair of releases a step changes is declared compatible by the packages, or the step is flagged,
+each step explained by the graph edges that force it. "Requires", "compatible with", "ships", "next release" and "replaced by" are edges between release nodes from
 public sources, each carrying its evidence and source URL; a "why is this blocked?" answer is a path through them.
 
 ### What a plan tells you
