@@ -10,7 +10,8 @@
   binary from github.com/relatedb/relate/releases. The `lockstep` server needs only `pip install -e .`.
 
 `lockstep_plan` checks each step against the project's own pins (needs the network; pass `check: false` to skip): it
-returns `bumps` (pins outside the graph a moved release needs, to raise in the same deploy), `outside_test`,
+returns `edits` (the exact requirement lines each step changes, such as `django==4.2.30, sqlparse>=0.3.1`),
+`bumps` (pins outside the graph a moved release needs, to raise in the same deploy), `outside_test`,
 `unchecked_pins`, and `resolver` (`uv pip compile` on the whole pin set: `ok`, `blocked` with the conflicting pin, or
 `unchecked`). See [How Lockstep plans](planner.md#checked-against-your-own-pins).
 

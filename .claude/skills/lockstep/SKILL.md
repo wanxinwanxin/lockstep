@@ -32,7 +32,8 @@ checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `wh
    if `resolver.status` is `blocked`, the step won't install as planned: fix the pin it names first, and tell the
    person. `unchecked_pins` lists pins nothing could check at that step: say so rather than calling the step safe.
 4. **Execute one step at a time**: change only that step's versions (requirements, package.json, Dockerfile, CI
-   images), run the tests, then `lockstep_mark_done(stack, n)`. Do not bump other components "while you are at it":
+   images), run the tests, then `lockstep_mark_done(stack, n)`. A step's `edits` are the exact Python requirement
+   lines it changes (`django==4.2.30`, `sqlparse>=0.3.1`); a `remove x` edit drops that line. Do not bump other components "while you are at it":
    the order is what keeps every intermediate stack compatible.
 5. If someone asks "why not jump straight to X?", call `lockstep_why(stack, "django=5.2")` and quote the blocking
    edges and their sources.

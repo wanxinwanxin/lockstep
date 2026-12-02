@@ -57,6 +57,9 @@ than the graph). Each step is also checked against **your own pin file**, two wa
   step's Python. A step it can't resolve is **BLOCKED** and names the pin in the way; offline, steps say they weren't
   checked.
 
+Each step also gives the exact requirement lines to change (`pin: django==4.2.30, sqlparse>=0.3.1`), the same lines
+the resolver checked, so a person or an agent applies it as one deploy.
+
 Examples and definitions: [How Lockstep plans](docs/planner.md#step-flags).
 
 ### Evidence

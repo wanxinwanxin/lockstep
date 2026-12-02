@@ -38,6 +38,10 @@ checks each step against the project's whole pin file, as the scanner read it (`
    step's Python. A step it can't resolve is **BLOCKED** and names the pin in the way. A package whose metadata can
    only come from a build that fails today (an old source release) is left out and named in a note.
 
+Each step also prints the requirement lines it changes (`pin:`, and `edits` in the JSON and MCP): the newest patch
+of each release line it moves to, plus any pin it raises. They are the lines the resolver checked, so a person or an
+agent can paste them as one deploy. They are built even when the checks don't run.
+
 Without uv or the network, or with `--no-check`, the steps say these checks didn't run; nothing is reported as checked
 that wasn't. The committed example plans carry their results (`lockstep build --plans`), so the explorer shows them
 per step. Mock judge 2's own repo, `justdjango/django-ecommerce@260952e753` (2020), is the case that motivated this:
@@ -45,11 +49,14 @@ per step. Mock judge 2's own repo, `justdjango/django-ecommerce@260952e753` (202
 ```
 $ lockstep plan je --until 2027-12-01                      (trimmed)
   8. Upgrade: django-allauth 0.39 → 0.54
+      pin: django-allauth==0.54.0
   9. Upgrade: Django 2.2 → 3.0  BREAKING: test it
+      pin: django==3.0.14
       not checked: django-countries 5.3 says nothing about which Django versions it supports
       not checked: django-crispy-forms 1.7 says nothing about which Django versions it supports
   …
   18. Upgrade: Django 4.1 → 4.2
+      pin: django==4.2.30, sqlparse>=0.3.1
       also: sqlparse 0.2.4 → >=0.3.1, which Django 4.2 requires
   …
   note: Resolver check (uv pip compile, independent of the graph): every step's whole pin set resolves for Linux and
