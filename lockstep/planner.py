@@ -1278,6 +1278,20 @@ class Planner:
                 step.because.append({"release": b, "reason": f"{self.title(a)} does not declare {self.title(b)}; untested",
                                      "source": u.get("source") or ""})
             if not step.why:
+                # The search keeps undeclared pairs to the ones the end state needs; say which one this move avoids
+                for a, _ in step.moves:
+                    blocker = self._first_conflict_later(a, i, states, ok=self.declared_ok)
+                    if blocker:
+                        j, other, req = blocker
+                        who, whom = (a, other) if req.get("a") == a else (other, a)
+                        step.why.append(
+                            f"Must happen before step {j + 1}: {self.exact(who)} does not declare {self.title(whom)} "
+                            f"(declares {req['spec']}; evidence: {req['evidence']}). Its requirements allow that pair, but the "
+                            "plan avoids undeclared pairs where it can.")
+                        step.because.append({"release": other, "reason": f"{self.title(who)} does not declare "
+                                             f"{self.title(whom)}", "source": req.get("source") or ""})
+                        break
+            if not step.why:
                 step.why.append("Keeps the later steps compatible.")
             step.why = list(dict.fromkeys(step.why))
             step.safe = list(dict.fromkeys(step.safe))
@@ -1335,12 +1349,13 @@ class Planner:
             bits.append(f"{self.title(a)} cannot run next to the new releases")
         return "Lockstep: " + "; ".join(dict.fromkeys(bits)) + " — so both change in one deploy."
 
-    def _first_conflict_later(self, a: str, i: int, states: list[dict]):
-        """If release `a` had stayed, which later step would have broken an edge?
+    def _first_conflict_later(self, a: str, i: int, states: list[dict], ok=None):
+        """If release `a` had stayed, which later step would have broken an edge (ok, default pair_ok)?
 
         states[k] is the stack after k steps; step j (0-based) turns states[j] into states[j+1].
         Returns (j, other release, requirement row) for the first such later step.
         """
+        ok = ok or self.pair_ok
         p = self.product(a)
         for j in range(i + 1, len(states) - 1):
             st = dict(states[j + 1])
@@ -1349,11 +1364,11 @@ class Planner:
             st[p] = a
             for q, req in self.sub.requires.get(a, {}).items():
                 other = st.get(q)
-                if other and not self.pair_ok(a, other):
+                if other and not ok(a, other):
                     return j, other, req
             for q, other in st.items():
                 req = self.sub.requires.get(other, {}).get(p)
-                if req and not self.pair_ok(other, a):
+                if req and not ok(other, a):
                     return j, other, req
         return None
 

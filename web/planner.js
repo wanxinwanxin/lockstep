@@ -1031,6 +1031,20 @@ export class Planner {
         step.why.push(`Test this step: ${this.exact(a)} does not declare ${this.title(b)} (it declares ${u.declared}), but its requirements allow it. No declared plan reaches the goal.`);
         step.because.push({ release: b, reason: `${this.title(a)} does not declare ${this.title(b)}; untested`, source: u.source || "" });
       }
+      if (!step.why.length) {
+        // The search keeps undeclared pairs to the ones the end state needs; say which one this move avoids
+        for (const [a] of step.moves) {
+          const blocker = this.firstConflictLater(a, i, states, (x, y) => this.declaredOk(x, y));
+          if (!blocker) continue;
+          const [j, other, req] = blocker;
+          const [who, whom] = req.a === a ? [a, other] : [other, a];
+          step.why.push(`Must happen before step ${j + 1}: ${this.exact(who)} does not declare ${this.title(whom)} ` +
+                        `(declares ${req.spec}; evidence: ${req.evidence}). Its requirements allow that pair, but the ` +
+                        "plan avoids undeclared pairs where it can.");
+          step.because.push({ release: other, reason: `${this.title(who)} does not declare ${this.title(whom)}`, source: req.source || "" });
+          break;
+        }
+      }
       if (!step.why.length) step.why.push("Keeps the later steps compatible.");
       step.why = unique(step.why);
       step.safe = unique(step.safe);
@@ -1087,7 +1101,7 @@ export class Planner {
     return "Lockstep: " + unique(bits).join("; ") + " — so both change in one deploy.";
   }
 
-  firstConflictLater(a, i, states) {
+  firstConflictLater(a, i, states, ok = (x, y) => this.pairOk(x, y)) {
     const p = this.product(a);
     for (let j = i + 1; j < states.length - 1; j++) {
       const st = { ...states[j + 1] };
@@ -1095,11 +1109,11 @@ export class Planner {
       st[p] = a;
       for (const [q, req] of Object.entries(this.sub.requires[a] || {})) {
         const other = st[q];
-        if (other && !this.pairOk(a, other)) return [j, other, req];
+        if (other && !ok(a, other)) return [j, other, req];
       }
       for (const other of Object.values(st)) {
         const req = (this.sub.requires[other] || {})[p];
-        if (req && !this.pairOk(other, a)) return [j, other, req];
+        if (req && !ok(other, a)) return [j, other, req];
       }
     }
     return null;
