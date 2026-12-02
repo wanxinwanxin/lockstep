@@ -16,14 +16,19 @@ pick an end state; Lockstep plans the path, and the graph explains each step.
 >    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01 -v`. No keys, no network.
 > 3. **The checklist:** [For judges](#for-judges), mapping each judging criterion to evidence.
 
-**Proof by installing.** CI deploys every intermediate stack of the plan for a real 2020 repo,
-[testdrivenio/django-on-docker](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1), each in its own
-job on its own Python and PostgreSQL. It installs the pins, runs Django's checks and migrations, and serves two pages:
-**13 of 13 stacks deploy and run** ([results](proof/RESULTS.md),
-[run](https://github.com/wanxinwanxin/lockstep/actions/runs/46764935384)). The naive upgrade, the end state in one
-deploy, doesn't even install. The first run found the one step the graph got wrong: psycopg2 2.9 breaks Django 3.0,
-which neither package declares ([Django #32856](https://code.djangoproject.com/ticket/32856)). That is now a curated
-fact, and the plan moves Django first.
+**Proof by installing.** CI deploys every intermediate stack of Lockstep's plans for two real repos and runs it, each
+in its own job on the official `python:<version>` image and a `postgres:<version>` service ([results](proof/RESULTS.md)):
+
+- [testdrivenio/django-on-docker](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020): **13 of 13
+  stacks deploy and run** (the planned pins, Django's checks, migrations, two pages). The first run found a break the
+  graph didn't know: psycopg2 2.9 breaks Django 3.0, which neither package declares
+  ([Django #32856](https://code.djangoproject.com/ticket/32856)). It is now a curated fact.
+- [wagtail/bakerydemo](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021): **38 of 38**, each in a fresh
+  site from that Wagtail's own template. The 2021 app's own code, unchanged, runs through step 12 and then breaks where
+  the plan now says BREAKING: Django 4.0 (`url()`), Wagtail 5.0 (`wagtail.core`), Wagtail 6.0 (ModelAdmin), three
+  flags this proof added.
+
+The naive upgrade, the end state in one deploy, doesn't install for either repo.
 
 **Agent eval.** Claude Code (Sonnet) planned the upgrade of 6 old projects (5 real 2020–21 repos) with and without
 Lockstep's MCP server and skill; a script with no LLM checked every intermediate stack
@@ -157,7 +162,7 @@ stack of each example plan is declared compatible, and browser/Python planner pa
   `relate -d data/store`, or with `relate.connect("data/store")` in Python.
 - `data/raw/`: the cited extracts of every public API response the graph is built from, with retrieval timestamps.
 - `data/curated/`: cited facts the registries get wrong (node-sass's real Node.js matrix, webpack 4's and react-scripts
-  3–4's Node.js 16 ceiling, NumPy 2's ABI break, psycopg2 2.9 with Django 3.0), and `breaking.yml`: 14 releases that
+  3–4's Node.js 16 ceiling, NumPy 2's ABI break, psycopg2 2.9 with Django 3.0), and `breaking.yml`: 18 releases that
   change an API, each with its migration notes.
 - `data/catalog.yml`: which products the graph covers.
 - `examples/`: the four example stacks. `priya-shop` (a 2020 VM) and `dashboard-2022` (a 2022 VM, with the lockstep

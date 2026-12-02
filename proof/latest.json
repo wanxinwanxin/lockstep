@@ -1,13 +1,34 @@
 {
- "repo": "testdrivenio/django-on-docker@19554beaf1",
- "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46764935384",
- "deployed": 13,
- "stacks": 13,
- "naive": "fails to install: Django 5.2 needs Python 3.10+",
- "first_run": {
-  "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46763491955",
-  "deployed": 12,
-  "stacks": 13,
-  "found": "psycopg2 2.9 breaks Django 3.0 (Django ticket #32856), which neither package declares"
- }
+ "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46775461716",
+ "repos": [
+  {
+   "stack": "django-on-docker-2020",
+   "repo": "testdrivenio/django-on-docker@19554beaf1",
+   "deployed": 13,
+   "stacks": 13,
+   "naive": "fails to install: install: ERROR: Ignored the following versions that require a different python version: 5.",
+   "first_run": {
+    "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46763491955",
+    "deployed": 12,
+    "stacks": 13,
+    "found": "psycopg2 2.9 breaks Django 3.0 (Django ticket #32856), which neither package declares; now a curated fact"
+   }
+  },
+  {
+   "stack": "bakerydemo-2021",
+   "repo": "wagtail/bakerydemo@7803f451d2",
+   "deployed": 38,
+   "stacks": 38,
+   "naive": "fails to install: install: ERROR: Ignored the following versions that require a different python version: 4.",
+   "app": {
+    "runs_unchanged": 13,
+    "of": 38,
+    "first_failure": {
+     "step": "13",
+     "label": "step 13: Django 3.2 \u2192 4.0",
+     "detail": "check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/site-packages/django/conf/urls/__init__.py) "
+    }
+   }
+  }
+ ]
 }

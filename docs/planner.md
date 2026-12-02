@@ -11,7 +11,7 @@ enough:
 
 - **LOCKSTEP:** no order of single upgrades works, so the step moves several components in one deploy, and says why.
 - **BREAKING:** the step crosses a release that changes an API ([`data/curated/breaking.yml`](../data/curated/breaking.yml):
-  NumPy 2.0, pydantic 2, SQLAlchemy 2.0, pandas 2.0, Pillow 10, Celery 5, Flask 3, Channels 4, Wagtail 3, Python
+  Django 4.0 and 5.0, NumPy 2.0, pydantic 2, SQLAlchemy 2.0, pandas 2.0, Pillow 10, Celery 5, Flask 3, Channels 4, Wagtail 3, 5 and 6, Python
   3.12, Express 5, webpack 5, Create React App 5, ESLint 9), with its migration notes. Your code may have to change.
 - **TEST:** the step relies on support the package's requirements allow but its classifiers never declared.
 - **UNVERIFIED:** the step moves a version older than the graph covers into the graph; every later step is checked.
@@ -84,7 +84,7 @@ django-5.2 on stack priya-shop: blocked
    **TEST**, and the plan says which pair to test, or which package to replace.
 7. Versions are checked against what packages declare, but a declared-compatible upgrade can still break your code. A
    step that crosses a **breaking release** (`data/curated/breaking.yml`: NumPy 2.0, pydantic 2, SQLAlchemy 2.0, pandas
-   2.0, Pillow 10, Celery 5, Flask 3, Channels 4, Wagtail 3, Python 3.12, Express 5, webpack 5, CRA 5, ESLint 9) is
+   2.0, Pillow 10, Celery 5, Flask 3, Channels 4, Django 4.0 and 5.0, Wagtail 3, 5 and 6, Python 3.12, Express 5, webpack 5, CRA 5, ESLint 9) is
    flagged BREAKING with the migration notes, and costs more, so the planner crosses one only when the goal needs it
    (a FastAPI app keeps pydantic 1.10 when it can).
 8. A version older than the graph covers (FastAPI 0.54) is never dropped: the plan's first step moves it to the

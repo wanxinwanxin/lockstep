@@ -12,7 +12,7 @@ passed() { result pass "$1"; echo "PASS: $1"; if [ "$EXPECT" = fail ]; then echo
 # The planned pins, in a fresh venv on this container's Python (python:<PY>, as the 2020-21 repos deployed on)
 py=/tmp/step-venv/bin/python
 new_venv() { rm -rf /tmp/step-venv && python3 -m venv /tmp/step-venv && $py -m pip install -q --disable-pip-version-check "$@"; }
-log=$(new_venv $PINS 2>&1) || fail "install: $(echo "$log" | grep -m3 -iE 'error|requires|conflict')"
+log=$(new_venv $PINS 2>&1) || fail "install: $( (echo "$log" | grep -m2 -E 'No matching distribution|Could not find a version|ResolutionImpossible|conflict') || echo "$log" | grep -m2 -i error)"
 get_pages() {  # GET each path with Django's test client; all must answer 200
   PAGES="$*" $py manage.py shell -c "
 import os, sys
