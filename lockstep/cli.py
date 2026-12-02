@@ -77,7 +77,7 @@ def cmd_build(args) -> None:
                 blocked = [n for n, c in checks["steps"].items() if c["resolver"]["status"] == "blocked"]
                 unrun = [n for n, c in checks["steps"].items() if c["resolver"]["status"] == "unchecked"]
                 print(f"  plan for {st.name}: {len(plan.steps)} steps (goal date {until.isoformat()}); resolver: "
-                      + (f"blocked at {blocked}" if blocked else f"not run at {unrun}" if unrun else "every step resolves"))
+                      + (f"blocked at {blocked}" if blocked else f"not run at {unrun}" if unrun else "uv finds versions at every step"))
 
 
 def cmd_stacks(args) -> None:
@@ -224,7 +224,7 @@ def cmd_plan(args) -> None:
             for w in s["safe"]:
                 print(f"      {dim('declared:')} {w}")
             if r.get("status") == "ok":
-                print(f"      {dim('resolver:')} uv resolves this step's whole pin set"
+                print(f"      {dim('resolver:')} uv finds a version for every pin (nothing installed or imported)"
                       + (f" (left out: {', '.join(r['left_out'])})" if r.get("left_out") else ""))
             elif r.get("status") in ("unchecked", "skipped") and r.get("detail"):
                 print(f"      {dim('resolver:')} not run: {r['detail']}")

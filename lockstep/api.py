@@ -127,7 +127,8 @@ def _resolver_text(r: dict) -> str:
     if r["status"] == "blocked":
         return f"BLOCKED: uv can't resolve this step ({', '.join(r['conflict'])}): {r['detail']}"
     if r["status"] == "ok":
-        return "uv resolves this step's whole pin set" + (f" (left out: {', '.join(r['left_out'])})" if r["left_out"] else "")
+        return ("uv finds a version for every pin (resolution only: nothing installed or imported)"
+                + (f" (left out: {', '.join(r['left_out'])})" if r["left_out"] else ""))
     if r["status"] == "skipped":
         return f"not run: {r['detail']}"
     return f"not checked by the resolver: {r['detail']}"
@@ -219,8 +220,10 @@ def check_notes(p, checks: dict) -> list[str]:
         notes.append(f"BLOCKED: uv can't resolve step{'s' if len(blocked) > 1 else ''} {', '.join(map(str, blocked))} "
                      "with your other pins; each says which pin is in the way.")
     elif statuses and all(x == "ok" for x in statuses):
-        notes.append(f"Resolver check (uv pip compile, independent of the graph): every "
-                     + ("step's" if not skipped else "Python step's") + " whole pin set resolves for Linux and its Python.")
+        notes.append("Resolver check (uv pip compile, independent of the graph): at every "
+                     + ("step" if not skipped else "Python step") + ", uv finds a version for each pin, for Linux and "
+                     "the step's Python. That rules out conflicting pins only: nothing was installed or imported. "
+                     f"To install and import each step: lockstep verify {p.stack}")
     elif statuses and all(steps[s.n]["resolver"]["detail"] == "no Python packages" for s in p.steps if s.n in steps):
         pass  # a Node.js app: the resolver check is for Python pins
     elif statuses:
