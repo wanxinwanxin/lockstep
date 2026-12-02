@@ -6,7 +6,13 @@
 - `lockstep`: the domain tools `lockstep_scan`, `lockstep_status`, `lockstep_why`, `lockstep_plan`, `lockstep_steps`,
   `lockstep_mark_done` and `lockstep_cypher`.
 - `relate`: Relate's own MCP server (`relate serve --mcp stdio --database data/store --read-only`) for raw Cypher.
-  It needs the `relate` CLI.
+  It needs the `relate` CLI: `curl -sSfL https://relatedb.ai/install.sh | bash` (installs to `~/.local/bin`), or a
+  binary from github.com/relatedb/relate/releases. The `lockstep` server needs only `pip install -e .`.
+
+`lockstep_plan` checks each step against the project's own pins (needs the network; pass `check: false` to skip): it
+returns `bumps` (pins outside the graph a moved release needs, to raise in the same deploy), `outside_test`,
+`unchecked_pins`, and `resolver` (`uv pip compile` on the whole pin set: `ok`, `blocked` with the conflicting pin, or
+`unchecked`). See [How Lockstep plans](planner.md#checked-against-your-own-pins).
 
 The skill in [`.claude/skills/lockstep/SKILL.md`](../.claude/skills/lockstep/SKILL.md) tells the agent when to reach for
 Lockstep: before any runtime, framework, database or OS upgrade. It also says how to work: scan, plan, then one step at

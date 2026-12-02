@@ -19,8 +19,11 @@ for st in plan["steps"]:
     extra = next((w for w in st["why"] if w.startswith("Why not")), None) or next((w for w in st["why"] if "stepping stone" in w), None)
     cell = first if not extra or strip(extra) == first else f"{first}. {strip(extra)}"
     summ = st["summary"].replace("Upgrade: ", "").replace("Upgrade the OS: ", "**OS:** ").replace("Replace: ", "Replace ")
-    rows.append(f"| {st['n']} | {summ} | {cell} |")
-table = ("| # | Step | Why now (first reason; `lockstep plan -v` shows them all) |\n|---|---|---|\n" + "\n".join(rows) + "\n\n")
+    flags = [f for f, on in (("LOCKSTEP", st["lockstep"]), ("BREAKING", st["breaking"]), ("TEST: undeclared pair", st["untested"]),
+                             ("TEST: major version", st["major"]), ("BLOCKED", st["resolver"]["status"] == "blocked")) if on]
+    rows.append(f"| {st['n']} | {summ} | {', '.join(flags)} | {cell} |")
+table = ("| # | Step | Flags | Why now (first reason; `lockstep plan -v` shows them all) |\n|---|---|---|---|\n"
+         + "\n".join(rows) + "\n\n")
 readme = (ROOT / "docs" / "planner.md").read_text()
 start = readme.index("| # | Step | Why now")
 end = readme.index("## How the planner works")
