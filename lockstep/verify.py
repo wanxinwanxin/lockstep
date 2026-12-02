@@ -1,0 +1,290 @@
+"""Install and import every step of a plan, each in a throwaway virtualenv made by uv.
+
+The resolver check (pins.py) only shows that a step's pins can be resolved together. This one installs the step's whole
+pin set and imports the top-level modules of every pinned package, which is what fails when an old Flask meets a
+Werkzeug that removed `url_quote`. An import failure between two releases the graph covers becomes a fact in the graph:
+a FAILS_WITH edge carrying the error and its traceback, in place of the COMPATIBLE_WITH (or UNDECLARED) edge that let the
+planner pick the pair. The plan is then made again around it, and checked again.
+
+It installs real packages, so it takes minutes, not seconds: it is its own command (`lockstep verify`), not part of the
+30 s plan budget. It runs on this machine's platform; a package that can't be installed (no wheel, a source build that
+fails) is reported as such, and a step whose Python uv can't provide is not checked.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import platform
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from packaging.requirements import InvalidRequirement, Requirement
+
+from . import graph as G
+from .pins import find_uv
+
+# Imported inside each step's venv: the top-level modules of each named distribution, one at a time
+IMPORT_SCRIPT = r'''
+import importlib, importlib.metadata as md, json, os, sys, traceback
+names = json.loads(sys.argv[1])
+owner = {}
+for d in md.distributions():  # packages_distributions() is Python 3.10+
+    dname = d.metadata["Name"]
+    tops = (d.read_text("top_level.txt") or "").split()
+    if not tops:
+        tops = {str(f).split("/")[0][:-3] if str(f).split("/")[0].endswith(".py") else str(f).split("/")[0]
+                for f in (d.files or []) if "/" in str(f) or str(f).endswith(".py")}  # no str.removesuffix before 3.9
+    for top in tops:
+        owner.setdefault(top, dname)
+if any(n.lower() == "django" for n in names):
+    # Django apps read settings when imported: give them a minimal project
+    sys.path.insert(0, sys.argv[2])
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "lockstep_verify_settings")
+    try:
+        import django
+        django.setup()
+    except Exception:
+        pass
+SKIP = {"tests", "test", "testing", "docs", "examples", "benchmarks", "scripts", "conftest", "setup"}
+out = {"owner": owner, "dists": {},
+       "versions": {d.metadata["Name"].lower().replace("_", "-").replace(".", "-"): d.version for d in md.distributions()}}
+for name in names:
+    try:
+        dist = md.distribution(name)
+    except md.PackageNotFoundError:
+        out["dists"][name] = {"missing": True}
+        continue
+    mods = []
+    top = dist.read_text("top_level.txt")
+    if top:
+        mods = [m.strip() for m in top.split() if m.strip()]
+    else:
+        for f in dist.files or []:
+            parts = str(f).split("/")
+            if parts[0].endswith((".dist-info", ".egg-info", ".data", ".pth")) or parts[0] in ("..", "bin"):
+                continue
+            m = parts[0][:-3] if len(parts) == 1 and parts[0].endswith(".py") else (parts[0] if len(parts) > 1 else None)
+            if m and m not in mods:
+                mods.append(m)
+    mods = [m for m in mods if m.isidentifier() and not m.startswith("_") and m not in SKIP]
+    res = {"version": dist.version, "modules": mods, "failed": []}
+    for m in mods:
+        try:
+            importlib.import_module(m)
+        except BaseException as e:
+            res["failed"].append({"module": m, "kind": type(e).__name__, "error": f"{type(e).__name__}: {e}"[:400],
+                                  "traceback": traceback.format_exc()[-3000:]})
+    out["dists"][name] = res
+print("@@JSON@@" + json.dumps(out))
+'''
+
+DJANGO_SETTINGS = """SECRET_KEY = "lockstep-verify"
+INSTALLED_APPS = ["django.contrib.contenttypes", "django.contrib.auth"]
+DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
+USE_TZ = True
+"""
+# A source build that fails on one of these failed because of the step's Python, not this machine (pg_config, a compiler)
+PYTHON_CAUSES = ("No module named 'distutils'", "No module named 'imp'", "No module named 'asynchat'",
+                 "No module named 'asyncore'", "module 'collections' has no attribute", "SafeConfigParser",
+                 "cannot import name 'html5lib'", "'_PyLong_AsByteArray'", "Py_UNICODE")
+# Not a version problem: the module wants a configured app, a server or credentials
+INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
+                "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
+
+
+def _norm(name: str) -> str:
+    return name.lower().replace("_", "-").replace(".", "-")
+
+
+def _names(lines: list[str]) -> list[str]:
+    out = []
+    for line in lines:
+        try:
+            out.append(Requirement(line).name)
+        except InvalidRequirement:
+            continue
+    return out
+
+
+def _run(cmd: list[str], timeout: float, **kw) -> tuple[int, str, str]:
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kw)
+        return res.returncode, res.stdout, res.stderr
+    except subprocess.TimeoutExpired:
+        return 124, "", f"timed out after {timeout:.0f} s"
+    except OSError as exc:
+        return 127, "", str(exc)
+
+
+def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, timeout: float = 240) -> dict:
+    """Make a venv with `python`, install `lines`, import every pinned package. Returns
+    {status: ok | fails | install-failed | unchecked, detail, failures: [...], imported: n}."""
+    names = _names(lines)
+    if not names:
+        return {"status": "unchecked", "detail": "no Python packages"}
+    venv = work / f"venv-{label}"
+    shutil.rmtree(venv, ignore_errors=True)
+    code, _, err = _run([uv, "venv", "--quiet", "--python", python, str(venv)], 180)
+    if code != 0:
+        why = "no build of it for this platform" if "No interpreter found" in err or "found for Python" in err \
+            else err.strip().splitlines()[-1][:160] if err.strip() else "unknown error"
+        return {"status": "unchecked", "detail": f"uv can't provide Python {python} here ({why})"}
+    py = str(venv / "bin" / "python")
+    req = work / f"requirements-{label}.txt"
+    req.write_text("\n".join(lines) + "\n")
+    t0 = time.monotonic()
+    code, _, err = _run([uv, "pip", "install", "--quiet", "--python", py, "-r", str(req)], timeout)
+    if code != 0:
+        m = re.search(r"Failed to (?:build|download|prepare distributions?)[^`]*`([^`]+)`", err)
+        pkg, ver = (m.group(1).split("==") + [""])[:2] if m else (None, None)
+        cause = next((c for c in PYTHON_CAUSES if c in err), None)
+        tail = [x.strip() for x in err.strip().splitlines() if x.strip()][-4:]
+        return {"status": "install-failed", "package": _norm(pkg) if pkg else None, "version": ver,
+                "python_cause": cause, "detail": (f"{pkg} {ver} doesn't build: " if pkg else "") + (
+                    f"{cause} (gone in this Python)" if cause else " / ".join(tail)[-400:]),
+                "seconds": time.monotonic() - t0}
+    settings = work / "settings"
+    settings.mkdir(exist_ok=True)
+    (settings / "lockstep_verify_settings.py").write_text(DJANGO_SETTINGS)
+    code, out, err = _run([py, "-c", IMPORT_SCRIPT, json.dumps(names), str(settings)], 120, cwd=str(work))
+    if "@@JSON@@" not in out:
+        return {"status": "unchecked", "detail": f"the import check itself failed: {(err or out).strip()[-300:]}"}
+    data = json.loads(out.split("@@JSON@@", 1)[1])
+    failures, imported, inconclusive = [], 0, []
+    for name, res in data["dists"].items():
+        if res.get("missing"):
+            continue
+        imported += len(res["modules"]) - len(res["failed"])
+        for f in res["failed"]:
+            if f["kind"] in INCONCLUSIVE:
+                inconclusive.append(f"{name} ({f['module']}): {f['error'][:120]}")
+                continue
+            importer = _importer(f, data["owner"]) or _norm(name)  # import flask_wtf can fail in Flask's code
+            failures.append({"package": importer, "imported": _norm(name), "version": res["version"], **f,
+                             "provider": _provider(f, data["owner"], importer)})
+    return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported,
+            "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0}
+
+
+def _provider(f: dict, owner: dict, importer: str) -> str | None:
+    """Which distribution (or "python") the failing import reached for: the module named in the error."""
+    err = f["error"]
+    m = re.search(r"cannot import name '[^']+' from '([\w.]+)'", err) or re.search(r"No module named '([\w.]+)'", err) \
+        or re.search(r"module '([\w.]+)' has no attribute", err)
+    if not m:
+        return None
+    top = m.group(1).split(".")[0]
+    dist = owner.get(top)
+    if dist:
+        return None if _norm(dist) == _norm(importer) else _norm(dist)
+    return "python"  # the standard library: collections.Mapping, distutils, imp
+
+
+def _importer(f: dict, owner: dict) -> str | None:
+    """The distribution whose code made the failing import: the last site-packages frame of the traceback."""
+    frames = re.findall(r'File "[^"]*site-packages/([\w.]+)[/"]', f["traceback"])
+    for top in reversed(frames):
+        top = top.removesuffix(".py")
+        if top in owner:
+            return _norm(owner[top])
+    return None
+
+
+FAILS_WITH = """
+MATCH (a:Release {name: $a}), (b:Release {name: $b})
+OPTIONAL MATCH (a)-[c:COMPATIBLE_WITH]->(b)
+DELETE c
+WITH a, b
+OPTIONAL MATCH (a)-[u:UNDECLARED]->(b)
+DELETE u
+WITH DISTINCT a, b
+MERGE (a)-[f:FAILS_WITH]->(b)
+SET f.evidence = 'import check', f.error = $error, f.traceback = $traceback, f.checked = $checked,
+    f.python = $python, f.platform = $platform
+"""
+
+
+def record(conn, a: str, b: str, failure: dict, python: str) -> None:
+    conn.execute(FAILS_WITH, {"a": a, "b": b, "error": failure["error"], "traceback": failure["traceback"][-1500:],
+                              "checked": dt.date.today().isoformat(), "python": python,
+                              "platform": f"{platform.system()} {platform.machine()}"})
+
+
+def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: int = 3, budget: float = 900,
+           progress=None) -> dict:
+    """Plan, install and import each step; record failures between releases in the graph and plan again."""
+    from . import api
+    uv = find_uv()
+    if not uv:
+        return {"stack": stack, "error": "uv not found (pip install uv)"}
+    t0 = time.monotonic()
+    history = []
+    work = Path(tempfile.mkdtemp(prefix="lockstep-verify-"))
+    try:
+        for rnd in range(1, rounds + 1):
+            res = api.plan(stack, until, store=store, check=True, checks_out=True)
+            checks = res.pop("_checks")
+            states = checks.get("states") or [{}]
+            steps = [{"n": 0, "summary": "the stack as it is", "lines": checks.get("start_lines") or [],
+                      "python": checks.get("start_python"), "state": states[0]}]
+            for i, s in enumerate(res["steps"], 1):
+                c = checks["steps"].get(s["n"], {})
+                steps.append({"n": s["n"], "summary": s["summary"], "lines": c.get("lines") or [],
+                              "python": c.get("python"), "state": states[i] if i < len(states) else {}})
+            recorded, rows = [], []
+            last_key, last_row = None, None
+            for st in steps:
+                if time.monotonic() - t0 > budget:
+                    rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked",
+                                 "detail": f"the {budget:.0f} s budget ran out"})
+                    continue
+                if progress:
+                    progress(f"round {rnd}: installing and importing step {st['n']} of {len(steps) - 1}")
+                if not st["python"]:
+                    rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked",
+                                 "detail": "the stack has no Python version"})
+                    continue
+                key = (tuple(st["lines"]), st["python"])
+                if key == last_key:  # an npm, database or OS-only step: the same Python install as the step before
+                    rows.append({**last_row, "n": st["n"], "summary": st["summary"], "same_as": last_row["n"],
+                                 "failures": [{**f, "facts": []} for f in last_row.get("failures", [])]})
+                    continue
+                r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}")
+                r.update({"n": st["n"], "summary": st["summary"], "python": st["python"]})
+                rows.append(r)
+                last_key, last_row = key, r
+                if r["status"] == "install-failed" and r.get("python_cause") and st["n"] != 0:
+                    a, b = st["state"].get(r.get("package") or ""), st["state"].get("python")
+                    if a and b:
+                        with G.open_store(store) as conn:
+                            fail = {"error": f"{r['package']} {r['version']} doesn't build on Python {st['python']}: "
+                                             f"{r['python_cause']}", "traceback": ""}
+                            record(conn, a, b, fail, st["python"])
+                        r["facts"] = [f"{a} FAILS_WITH {b}"]
+                        recorded.append((a, b))
+                for f in r.get("failures", []):
+                    f["facts"] = []
+                    if st["n"] == 0:
+                        continue  # it runs today (or so the project says): nothing to learn about the plan
+                    a = st["state"].get(f["package"])
+                    b = st["state"].get(f["provider"]) if f.get("provider") else None
+                    if a and b:
+                        with G.open_store(store) as conn:
+                            linked = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(:Product {name: $p}) "
+                                                  "RETURN count(*) AS n", {"a": a, "p": f["provider"]})[0]["n"]
+                            if linked:
+                                record(conn, a, b, f, st["python"])
+                                f["facts"].append(f"{a} FAILS_WITH {b}")
+                                recorded.append((a, b))
+            history.append({"round": rnd, "plan_steps": len(res["steps"]), "rows": rows, "recorded": recorded,
+                            "notes": res["notes"], "problems": res["problems"]})
+            if not recorded:
+                break
+        return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0,
+                "platform": f"{platform.system()} {platform.machine()}"}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)

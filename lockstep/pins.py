@@ -329,6 +329,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         if base["status"] == "blocked":
             out["notes"].append(f"Your pins as they are don't resolve today: {base['detail']}")
     out["start"] = results[0]
+    out["start_lines"], out["start_python"] = step_lines[0]
+    out["states"] = states  # {product: release} before and after each step (lockstep verify)
 
     # 3. Each outside pin against what a step moves, from the pin's own metadata
     resolved0 = results[0].get("resolved", {})
@@ -386,6 +388,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         prev = {_req_name(x): x for x in step_lines[i - 1][0]}
         now = {_req_name(x): x for x in step_lines[i][0]}
         out["steps"][s.n] = {
+            "lines": step_lines[i][0], "python": step_lines[i][1],  # the whole pin set after the step (lockstep verify)
             # the requirement lines this step changes, to paste into the project's pin file
             "edits": [x for n, x in now.items() if prev.get(n) != x] + [f"remove {n}" for n in prev if n not in now]
                      # npm packages a step moves, as package.json takes them

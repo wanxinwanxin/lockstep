@@ -265,6 +265,52 @@ def _shape(text: str) -> str:
     return re.sub(r"(: )?\d+(\.\d+)* is newer than it says$|, not \d+(\.\d+)*$", "", text)
 
 
+def cmd_verify(args) -> None:
+    from .verify import verify
+
+    def progress(text: str) -> None:
+        if sys.stderr.isatty():
+            sys.stderr.write(f"\r\033[K  {text}…")
+            sys.stderr.flush()
+    res = verify(args.stack, _date(args.until), args.store, rounds=args.rounds, budget=args.budget, progress=progress)
+    if sys.stderr.isatty():
+        sys.stderr.write("\r\033[K")
+    if args.json:
+        return _print_json(res)
+    if res.get("error"):
+        print(red(res["error"]))
+        raise SystemExit(2)
+    print(bold(f"Verify {res['stack']}") + dim(f"  each step installed in a throwaway venv (uv) and its packages imported, "
+                                              f"on {res['platform']}"))
+    for rnd in res["rounds"]:
+        if len(res["rounds"]) > 1:
+            print(cyan(f"\n  round {rnd['round']}: a {rnd['plan_steps']}-step plan"))
+        for r in rnd["rows"]:
+            head = f"  {'now' if r['n'] == 0 else str(r['n']) + '.':>4} {r['summary']}" + (
+                dim(f"  (same Python install as step {r['same_as']})") if r.get("same_as") is not None else "")
+            st = r["status"]
+            if st == "ok":
+                print(f"{head}  " + green(f"imports: {r['imported']} modules") + dim(f"  ({r.get('seconds', 0):.0f} s)"))
+            elif st == "fails":
+                print(f"{head}  " + red("FAILS TO IMPORT"))
+                for f in r["failures"]:
+                    print(f"        {red('import')} {f['module']} ({f['package']} {f['version']}): {f['error']}")
+                    for fact in f.get("facts", []):
+                        print(f"        {yellow('recorded in the graph:')} {fact} (the plan is made again around it)")
+            elif st == "install-failed":
+                print(f"{head}  " + red("DOESN'T INSTALL") + f"  {r['detail'][:300]}")
+                for fact in r.get("facts", []):
+                    print(f"        {yellow('recorded in the graph:')} {fact} (the plan is made again around it)")
+            else:
+                print(f"{head}  " + dim(f"not checked: {r['detail']}"))
+            for x in r.get("inconclusive", [])[:3]:
+                print(dim(f"        inconclusive: {x}"))
+    last = res["rounds"][-1]
+    bad = [r for r in last["rows"] if r["status"] in ("fails", "install-failed") and r["n"] != 0]
+    print(("\n  " + red(f"{len(bad)} step(s) fail") if bad else "\n  " + green("every checked step installs and imports"))
+          + dim(f"  ({res['seconds']:.0f} s)"))
+
+
 def cmd_steps(args) -> None:
     rows = api.steps(args.stack, args.store)
     if args.json:
@@ -377,6 +423,14 @@ def main(argv: list[str] | None = None) -> None:
                    help="skip checking each step against your own pins (PyPI metadata and uv pip compile; needs the network)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_plan)
+
+    p = sub.add_parser("verify", help="install and import each step of the plan in a throwaway venv (uv); minutes")
+    p.add_argument("stack")
+    p.add_argument("--until", help="goal date for the plan (default: one year from today)")
+    p.add_argument("--rounds", type=int, default=3, help="re-plan and re-check after recording failures (default 3)")
+    p.add_argument("--budget", type=float, default=900, metavar="SECONDS", help="time for all installs (default 900)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_verify)
 
     p = sub.add_parser("steps", help="the saved plan and its progress")
     p.add_argument("stack")

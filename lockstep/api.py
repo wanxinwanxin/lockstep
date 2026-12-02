@@ -249,7 +249,7 @@ def check_notes(p, checks: dict) -> list[str]:
 
 def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | None = None,
          save: bool = False, store: Path | str = STORE_DIR, jump: bool = False, check: bool | None = None,
-         progress=None, budget: float | None = None) -> dict:
+         progress=None, budget: float | None = None, checks_out: bool = False) -> dict:
     """Plan, then check each step against the project's own pins (see lockstep/pins.py; needs uv and PyPI).
     check=None means on, unless LOCKSTEP_CHECK=0 (the test suite runs offline)."""
     import os
@@ -274,7 +274,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         saved = _save_plan(conn, p, checks) if save and p.steps else None
     empty = {"edits": [], "bumps": [], "conflicts": [], "outside_test": [], "unchecked": [],
              "resolver": {"status": "unchecked", "detail": "", "conflict": [], "left_out": []}}
-    return {
+    out = {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
         "problems": p.problems, "notes": p.notes + (check_notes(p, checks) if p.steps else []), "saved_as": saved,
         "set_aside": getattr(p, "set_aside", []), "dev": getattr(p, "dev", []),
@@ -290,6 +290,9 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
                    "unchecked_pins": checks["steps"].get(s.n, empty)["unchecked"],
                    "resolver": checks["steps"].get(s.n, empty)["resolver"]} for s in p.steps],
     }
+    if checks_out:
+        out["_checks"] = checks
+    return out
 
 
 def traps(store: Path | str = STORE_DIR) -> list[dict]:
