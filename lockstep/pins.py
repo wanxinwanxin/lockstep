@@ -190,6 +190,11 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True) 
         RETURN r.name AS name, r.product AS product, r.cycle AS cycle, r.latest AS latest, r.needs AS needs""",
                                            {"names": names})}
     states = [{rels[r]["product"]: r for r in st.values() if r in rels} for st in raw_states]
+    # which releases make a statement about which products (a REQUIRES edge), for components in the graph that
+    # plug into what a step moves but say nothing about it (django-crispy-forms 1.7 and Django)
+    says = {(r["r"], r["p"]) for r in G.rows(conn, """
+        MATCH (r:Release)-[:REQUIRES]->(p:Product) WHERE r.name IN $names RETURN r.name AS r, p.name AS p""",
+                                              {"names": names})}
     moved = [sorted(p for p in after if before.get(p) != after[p]) for before, after in zip(states, states[1:])]
 
     pypi_products = {p for p, v in index.items() if v.get("ecosystem") == "pypi"}
@@ -310,6 +315,12 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True) 
                     test.append({"pin": pin, "product": p, "text": f"{pin} {text}", "source": meta["source"]})
                 elif verdict == "silent":
                     silent.append(f"{pin} {text}")
+            # components in the graph that plug into p (the catalog says they constrain it) but whose release here
+            # declares nothing about it: no edge to check, so say so
+            for q, rq in sorted(st.items()):
+                if q != p and p in (index.get(q, {}).get("requires") or []) and (rq, p) not in says \
+                        and p in ("python", "django", "flask", "wagtail"):
+                    silent.append(f"{_title(rq, rels)} says nothing about which {index[p]['title']} versions it supports")
         status, detail, conflict = r["status"], r.get("detail", ""), []
         if status == "blocked":
             mine = set(moved[i - 1]) | {b["package"] for b in bumps.get(i, [])}
