@@ -66,6 +66,7 @@ class GraphData:
         self.compat: list[dict] = []
         self.replaced_by: list[dict] = []
         self.undeclared: list[dict] = []
+        self.fails: list[dict] = []  # pairs installed together that failed to import (data/curated/import-checks.yml)
 
     def release_name(self, product: str, cycle: str) -> str:
         return f"{product}-{cycle}"
@@ -432,12 +433,14 @@ def build_graph_data() -> GraphData:
 
     # Curated breaks that metadata doesn't declare (NumPy 2's ABI; psycopg2 2.9 with Django < 3.1): older release
     # lines of the dependants get the older releases only. Lines whose own metadata already caps it keep that evidence.
-    curated = {}
+    curated = []  # a list: one product can have several breaks (Python 3.10's collections, Python 3.12's six)
     for path in sorted(CURATED_DIR.glob("*.yml")):
         doc = yaml.safe_load(path.read_text())
-        if "product" in doc:
-            curated[doc["product"]] = doc
-    for cur in curated.values():
+        if doc and "product" in doc:
+            curated.append(doc)
+    # the Node.js matrices and replacements: one document per product
+    by_product = {doc["product"]: doc for doc in curated if "compat" in doc or "replaced_by" in doc}
+    for cur in curated:
         target = cur["product"]
         if not cur.get("first_supporting") or target not in g.products:
             continue
@@ -502,7 +505,7 @@ def build_graph_data() -> GraphData:
 
     # npm engines -> Node.js (curated matrices override the engines field)
     for name, cycles in npm.items():
-        cur = curated.get(name)
+        cur = by_product.get(name)
         for cyc, c in cycles.items():
             a = g.releases[g.release_name(name, cyc)]
             ok_cycles = []
@@ -521,7 +524,7 @@ def build_graph_data() -> GraphData:
                     ok_cycles.append(node["cycle"])
                     _add_compat(g, a, node, evidence, c["source"])
             _add_requires(g, a, "nodejs", f"Node.js {c.get('engines_node') or 'any'} (engines)", evidence, c["source"])
-    for name, cur in curated.items():
+    for name, cur in by_product.items():
         rb = cur.get("replaced_by")
         if rb:
             g.replaced_by.append({"from": name, "to": rb["product"], "note": rb["note"], "source": rb["source"]})
@@ -539,6 +542,18 @@ def build_graph_data() -> GraphData:
         rel["body"] = ", ".join(bits) + "."
         if rel.get("breaking"):
             rel["body"] += f" Breaking release: {rel['breaking']} ({rel['breaking_source']})."
+    # Pairs that were installed together and failed to import (scripts/import_matrix.py, lockstep verify): whatever
+    # the metadata says, the graph keeps a FAILS_WITH edge with the error in place of the edge that allowed them
+    checks = CURATED_DIR / "import-checks.yml"
+    if checks.exists():
+        for fact in (yaml.safe_load(checks.read_text()) or {}).get("facts") or []:
+            a, b = fact["from"], fact["to"]
+            if a not in g.releases or b not in g.releases:
+                continue
+            g.compat = [e for e in g.compat if not (e["from"] == a and e["to"] == b)]
+            g.undeclared = [u for u in g.undeclared if not (u["from"] == a and u["to"] == b)]
+            g.fails.append({"from": a, "to": b, "error": fact["error"], "checked": str(fact.get("checked", "")),
+                            "python": str(fact.get("python", "")), "source": "data/curated/import-checks.yml"})
     return g
 
 
@@ -584,6 +599,11 @@ LOAD_STATEMENTS = [
         UNWIND $rows AS row
         MATCH (a:Release {name: row.from}), (b:Release {name: row.to})
         CREATE (a)-[:UNDECLARED {declared: row.declared, source: row.source}]->(b)"""),
+    ("fails", """
+        UNWIND $rows AS row
+        MATCH (a:Release {name: row.from}), (b:Release {name: row.to})
+        CREATE (a)-[:FAILS_WITH {evidence: 'import check', error: row.error, checked: row.checked, python: row.python,
+                                 source: row.source}]->(b)"""),
     ("replaced_by", """
         UNWIND $rows AS row
         MATCH (a:Product {name: row.from}), (b:Product {name: row.to})
@@ -611,6 +631,7 @@ def load_into(conn, g: GraphData) -> dict[str, int]:
         "compat": g.compat,
         "replaced_by": g.replaced_by,
         "undeclared": g.undeclared,
+        "fails": g.fails,
     }
     counts = {}
     for key, stmt in LOAD_STATEMENTS:

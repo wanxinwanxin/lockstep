@@ -1,0 +1,10 @@
+# Seen by `lockstep verify` (flask-vuejs-template, Python 3.12): `import flask_restplus` fails with
+# "No module named 'six.moves'" under six 1.11. Python 3.12 dropped the find_module() fallback that six's meta-path
+# importer used before 1.16.0 ported it (six's changelog: "Port _SixMetaPathImporter to Python 3.10").
+product: python
+source: https://docs.python.org/3/whatsnew/3.12.html#importlib
+evidence: changelog
+breaks_at: "3.12"
+reason: Python 3.12 removed the find_module() fallback that six's six.moves importer relies on before 1.16.0
+first_supporting:
+  six: {version: "1.16.0", source: "https://github.com/benjaminp/six/blob/main/CHANGES"}
