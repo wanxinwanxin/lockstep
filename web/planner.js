@@ -7,6 +7,9 @@ const LOCKSTEP_COST = 10.0; // high: a lockstep move only when no safe order of 
 const UNDECLARED_COST = 5.0; // per pair relying on an UNDECLARED edge, in relaxed mode
 const BATCH_MIN_TRACK = 25; // the faster search may batch library upgrades on tracks this big (a pip-compiled app)
 const BATCH_COST = 0.5; // per library beyond the first in a batch deploy
+// The exact search gives up after EXACT_MS, but only past EXACT_FLOOR states (see lockstep/planner.py)
+const EXACT_FLOOR = 8000;
+const EXACT_MS = 4000;
 const PLAN_MS = 120000; // wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
 const BREAKING_COST = 2.0; // crossing a breaking release (data/curated/breaking.yml): only when the goal needs it
 // A* budgets: an exact search for the fewest deploys, then a weighted one (f = g + w*h) when it runs out
@@ -715,6 +718,7 @@ export class Planner {
   }
 
   aStar(start, track, maxStates, weight, maxWork) {
+    const exactDeadline = Date.now() + EXACT_MS;
     let counter = 0;
     const k0 = keyOf(start);
     const heap = new Heap();
@@ -737,7 +741,8 @@ export class Planner {
         }
         return [chain.reverse(), explored];
       }
-      if (explored > maxStates || work > maxWork || (explored % 256 === 0 && Date.now() > this.deadline)) break;
+      if (explored > maxStates || work > maxWork || (explored % 256 === 0 && (Date.now() > this.deadline ||
+          (weight === 1.0 && explored > EXACT_FLOOR && Date.now() > exactDeadline)))) break;
       for (const [action, moved, next, cost, nPrimary] of this.moves(state, track)) {
         work++;
         const nk = keyOf(next), ng = gc + cost;

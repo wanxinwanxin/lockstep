@@ -52,6 +52,11 @@ FAST_WEIGHTS = (3.0, 8.0)  # tried in turn: closer to the shortest plan first, t
 LOCKSTEP_COST = 10.0  # high: a lockstep move only when no safe order of single moves exists
 BATCH_MIN_TRACK = 25  # the faster search may batch library upgrades on tracks this big (a pip-compiled app)
 BATCH_COST = 0.5  # per library beyond the first in a batch deploy
+# The exact search gives up after EXACT_SECONDS, but only past EXACT_FLOOR states: every exact search that succeeds on
+# the examples needs fewer (bakerydemo: 7,123), so their plans don't depend on the machine; a search that would run
+# out of budget anyway (a stack with django-allauth's 57 release lines) hands over to the faster one sooner
+EXACT_FLOOR = 8000
+EXACT_SECONDS = 4.0
 PLAN_SECONDS = 120  # wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
 
 
@@ -162,6 +167,7 @@ class Planner:
         self.risk_scale = 1.0
         self.prune = False
         self.deadline = float("inf")
+        self._undeclared_memo: dict = {}
         self.need_undeclared = False
         self.target: dict[str, str] = {}
         # Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
@@ -261,15 +267,22 @@ class Planner:
     def declared_ok(self, a: str, b: str) -> bool:
         return (a, b) in self.sub.compat or (a, b) in self.observed
 
-    def undeclared_pairs(self, state: dict[str, str]) -> set[tuple[str, str]]:
-        """Pairs in a state that only an UNDECLARED edge allows."""
-        out = set()
-        for p, a in state.items():
-            for q in self.sub.requires.get(a, {}):
-                b = state.get(q)
-                if b is not None and not self.declared_ok(a, b) and (a, b) in self.sub.undeclared:
-                    out.add((a, b))
-        return out
+    def undeclared_pairs(self, state: dict[str, str]) -> frozenset[tuple[str, str]]:
+        """Pairs in a state that only an UNDECLARED edge allows (memoized per state: the search asks often)."""
+        key = frozenset(state.items())
+        hit = self._undeclared_memo.get(key)
+        if hit is None:
+            out = set()
+            for p, a in state.items():
+                for q in self.sub.requires.get(a, {}):
+                    b = state.get(q)
+                    if b is not None and not self.declared_ok(a, b) and (a, b) in self.sub.undeclared:
+                        out.add((a, b))
+            hit = frozenset(out)
+            if len(self._undeclared_memo) > 300_000:
+                self._undeclared_memo.clear()
+            self._undeclared_memo[key] = hit
+        return hit
 
     def broken_edges(self, state: dict[str, str], touched: set[str] | None = None) -> list[tuple[str, str]]:
         """(release, other) pairs whose REQUIRES edge is not met. Only edges touching `touched` if given."""
@@ -570,29 +583,47 @@ class Planner:
         return all(self._fits(state, p, state[p]) for p in touched if p in state)
 
     def _candidates(self, state: dict[str, str], p: str, a: str) -> list[str]:
-        """A few useful targets for bumping p: the newest release that fits now, and the newest overall."""
+        """A few useful targets for bumping p: the newest release that fits now, and the newest overall.
+
+        Memoized within one search on what they depend on: p's release, its partners' releases, and (in the faster
+        search) where the stepwise targets stand."""
+        plist = self._partner_list.get(p)
+        if plist is None:
+            plist = self._partner_list[p] = tuple(sorted(q for q in self.partners.get(p, ()) if q != p))
+        key = (p, a, tuple(state.get(q) for q in plist),
+               tuple(state.get(q) for q in self._target_keys) if self.prune else None)
+        hit = self._cand_memo.get(key)
+        if hit is None:
+            hit = self._cand_memo[key] = tuple(self._candidates_uncached(state, p, a))
+        return list(hit)
+
+    def _candidates_uncached(self, state: dict[str, str], p: str, a: str) -> list[str]:
         later = self._later(p, a)
         if not later:
             return []
         if self.stepwise(p):
             return later  # just the next release line
         picks = []
-        fitting = [b for b in later if self._fits(state, p, b)]
-        if self.prune and fitting:
-            # the faster search looks one step ahead: prefer a release that also runs with the next stepping stone of
-            # a stepwise target it depends on (Django 4.0), so the library doesn't overshoot and block that step
-            ahead = [b for b in fitting if self._runs_with_next(state, p, b)]
-            if ahead:
-                picks.append(ahead[-1])
-        if fitting:
-            if fitting[-1] not in picks:
-                picks.append(fitting[-1])
-            if fitting[0] not in picks:
-                picks.append(fitting[0])
+        # Scan from each end only as far as needed (django-allauth has 57 release lines): the same picks as filtering
+        # every later release, in the same order
+        fits = lambda b: self._fits(state, p, b)
+        newest_fit = next((b for b in reversed(later) if fits(b)), None)
+        if newest_fit is not None:
+            if self.prune:
+                # the faster search looks one step ahead: prefer a release that also runs with the next stepping stone
+                # of a stepwise target it depends on (Django 4.0), so the library doesn't overshoot and block that step
+                ahead = next((b for b in reversed(later) if fits(b) and self._runs_with_next(state, p, b)), None)
+                if ahead is not None:
+                    picks.append(ahead)
+            if newest_fit not in picks:
+                picks.append(newest_fit)
+            oldest_fit = next(b for b in later if fits(b))
+            if oldest_fit not in picks:
+                picks.append(oldest_fit)
             # the newest that fits without crossing a breaking release
-            calm = [b for b in fitting if not self.breaks(a, b)]
-            if calm and calm[-1] not in picks:
-                picks.append(calm[-1])
+            calm = next((b for b in reversed(later) if not self.breaks(a, b) and fits(b)), None)
+            if calm is not None and calm not in picks:
+                picks.append(calm)
         if later[-1] not in picks:
             picks.append(later[-1])
         # The smallest jump that meets the goal date (matters for runtimes and databases)
@@ -844,6 +875,8 @@ class Planner:
         # way, so it still prefers a few more deploys over a riskier one
         self.risk_scale = weight
         self.prune = weight > 1.0
+        self._cand_memo: dict = {}  # target, rules and weight are fixed for this search
+        self._target_keys = tuple(sorted(self.target or {}))
         try:
             return self._a_star(start, track, max_states, weight, max_work)
         finally:
@@ -851,6 +884,7 @@ class Planner:
             self.prune = False
 
     def _a_star(self, start: dict[str, str], track: set[str], max_states: int, weight: float, max_work: int):
+        exact_deadline = time.monotonic() + EXACT_SECONDS
         key = lambda s: tuple(sorted(s.items()))
         counter = itertools.count()
         k0 = key(start)
@@ -873,7 +907,9 @@ class Planner:
                     k = prev
                 chain.reverse()
                 return chain, explored
-            if explored > max_states or work > max_work or (explored % 256 == 0 and time.monotonic() > self.deadline):
+            if explored > max_states or work > max_work or (explored % 256 == 0 and (
+                    time.monotonic() > self.deadline or (weight == 1.0 and explored > EXACT_FLOOR and
+                                                         time.monotonic() > exact_deadline))):
                 break
             for action, moved, new, cost, n_primary in self.moves(state, track):
                 work += 1
