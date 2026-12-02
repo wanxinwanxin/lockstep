@@ -12,7 +12,7 @@ pick an end state; Lockstep plans the path, and the graph explains each step.
 > **Judge in 60 seconds**
 > 1. **Nothing to install:** open the live explorer, **https://wanxinwanxin.github.io/lockstep/**. Relate runs in your
 >    tab (WebAssembly). Click step **5**, see the graph behind it, then **Ask the graph**.
-> 2. **Clone and run:** `git clone https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .`
+> 2. **Clone and run:** `git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .`
 >    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01 -v`. No keys. Planning needs no network; online, each
 >    step is also checked against your pins with PyPI metadata and uv.
 > 3. **The checklist:** [For judges](#for-judges), mapping each judging criterion to evidence.
@@ -136,7 +136,7 @@ offline. Online, `lockstep plan` also checks each step against your own pins (Py
 installed with the package); offline, or with `--no-check`, it says those checks didn't run.
 
 ```bash
-git clone https://github.com/wanxinwanxin/lockstep && cd lockstep
+git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep   # 94 MB; the full history is 167 MB
 python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Relate's Python package)
 
 .venv/bin/lockstep stacks                                # four example stacks are in the store

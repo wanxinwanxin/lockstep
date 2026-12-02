@@ -85,6 +85,18 @@ django-5.2 on stack priya-shop: blocked
   ✗ djangorestframework-3.12 declares Django 2.2, 3.0, 3.1  [classifier]
 ```
 
+### When a plan struggles
+
+The exact search hands over to a faster weighted one when it runs out of budget, and says so. On a big Django app the
+interleaving of many plugins' moves with each Django stepping stone can outgrow both; rather than end in the last
+resort (undeclared support anywhere, with every Django step flagged TEST), [`lockstep/aside.py`](../lockstep/aside.py)
+plans the core (OS, runtimes, databases, frameworks, and the libraries not tied to the framework), adds the plugins
+back one at a time with a quick trial search, and sets aside the ones that don't fit. The rest is one plan; each
+set-aside plugin gets a `TEST (set aside)` note naming the release that runs with the plan's end state, and the resolver
+still checks its pin as written. On wger 2.0 (22 components): 26 deploys with 1 TEST step and 4 of its 8 Django plugins
+set aside, instead of 14 deploys with every Django step TEST. It doesn't rescue every stack: PostHog 1.10 and taiga-back
+6.0 (70 and 30 components) still run out of budget and say so. The browser planner keeps the last-resort message.
+
 ## The plan for priya-shop
 
 `lockstep plan priya-shop --until 2027-12-01` (goal: nothing past end of life before 2027-12-01, no deprecated packages):
