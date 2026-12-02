@@ -145,6 +145,15 @@ def _add_npm_product(g: GraphData, name: str) -> dict[str, dict]:
         })
         rel.update({"latest": c["latest"], "deprecated": c.get("deprecated"), "registry_source": c["source"]})
         by_cycle[c["cycle"]] = c
+    # endoflife.date may track minor lines (Vue 2.7) where npm's are majors (2): a major ends with its newest minor line
+    for cyc in by_cycle:
+        rel = g.releases[g.release_name(name, cyc)]
+        minors = [r for r in g.releases_of(name) if r["cycle"].startswith(cyc + ".") and r["cycle"] not in by_cycle]
+        if rel.get("eol") is None and minors:
+            last = max(minors, key=lambda r: _v(r["cycle"]))
+            for k in ("eol", "eol_source", "lts"):
+                if last.get(k) is not None:
+                    rel[k] = last[k]
     # endoflife.date may list lines npm does not have (or the reverse): keep the npm ones
     for rname in [r["name"] for r in g.releases_of(name)]:
         if g.releases[rname]["cycle"] not in by_cycle:

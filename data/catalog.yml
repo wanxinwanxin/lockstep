@@ -1414,7 +1414,8 @@ npm:
     requires: [nodejs]
     explorer: false
   vue:
-    title: "vue"
+    title: "Vue"
+    eol: vue
     since: "2"
     requires: [nodejs]
     explorer: false
