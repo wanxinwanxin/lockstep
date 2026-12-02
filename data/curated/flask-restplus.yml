@@ -1,0 +1,7 @@
+# flask-restplus stopped at 0.13.0 (2019); its maintainers continued it as flask-restx, a drop-in fork.
+# Checked by import: flask-restplus 0.12.1 runs `from werkzeug import cached_property`, which Werkzeug 1.0 removed.
+product: flask-restplus
+replaced_by:
+  product: flask-restx
+  note: "flask-restplus is unmaintained since 0.13 (2019); flask-restx is its maintained, drop-in fork (import flask_restx)."
+  source: https://github.com/python-restx/flask-restx

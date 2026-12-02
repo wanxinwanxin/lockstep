@@ -256,6 +256,16 @@ pypi:
     since: "0.1"
     explorer: false
     requires: [python, flask, jsonschema, werkzeug]
+  flask-restplus:
+    title: "flask-restplus"
+    since: "0.10"
+    explorer: false
+    requires: [python, flask, werkzeug, six]
+  flask-script:
+    title: "Flask-Script"
+    since: "2.0"
+    explorer: false
+    requires: [python, flask]
   isort:
     title: "isort"
     since: "4"

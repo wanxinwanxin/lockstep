@@ -1,0 +1,47 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "2.0.5",
+   "django_classifiers": [],
+   "first": "2.0.3",
+   "latest": "2.0.5",
+   "latest_released": "2014-05-16",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.3"
+   ],
+   "released": "2014-05-01",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-script/2.0.5/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0.6",
+   "django_classifiers": [],
+   "first": "2.0.6",
+   "latest": "2.0.6",
+   "latest_released": "2017-09-06",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.4",
+    "3.5"
+   ],
+   "released": "2017-09-06",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-script/2.0.6/",
+   "wheel_tags": []
+  }
+ ],
+ "major_first": {
+  "0": "2010-07-09",
+  "1": "2014-05-01",
+  "2": "2014-05-01"
+ },
+ "page": "https://pypi.org/project/flask-script/",
+ "retrieved": "2026-12-02T20:33:27+00:00",
+ "source": "https://pypi.org/pypi/flask-script/json"
+}
