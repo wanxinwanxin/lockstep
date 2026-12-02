@@ -57,7 +57,10 @@ BATCH_COST = 0.5  # per library beyond the first in a batch deploy
 # out of budget anyway (a stack with django-allauth's 57 release lines) hands over to the faster one sooner
 EXACT_FLOOR = 8000
 EXACT_SECONDS = 4.0
-PLAN_SECONDS = 120  # wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
+EXACT_MAX_SECONDS = 12.0  # and after this whatever the floor (CTFd: 380 states/s); bakerydemo's needs 2.7 s
+FAST_SECONDS = 5.0
+LAST_RESORT_SECONDS = 6.0  # kept back from the budget, so the last-resort search always gets to run  # each faster (weighted) attempt hands over after this; the plans it finds take well under a second
+PLAN_SECONDS = 30   # the whole plan, set-aside included (lockstep plan --budget); past it, the best plan found so far  # wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
 
 
 def _v(s: str) -> Version:
@@ -143,6 +146,7 @@ class Plan:
     # set when the full search ran out of budget, or the plan came from the last resort (undeclared support anywhere):
     # api.plan_object then tries setting a few components aside (lockstep/aside.py)
     struggled: bool = False
+    out_of_time: bool = False  # the whole plan's time budget ran out during a search
 
 
 class Planner:
@@ -170,6 +174,7 @@ class Planner:
         self.risk_scale = 1.0
         self.prune = False
         self.deadline = float("inf")
+        self.out_of_time = False  # the whole plan's budget ran out during a search
         self._undeclared_memo: dict = {}
         self.fast_states = FAST_STATES
         self.last_resort = True
@@ -889,7 +894,8 @@ class Planner:
             self.prune = False
 
     def _a_star(self, start: dict[str, str], track: set[str], max_states: int, weight: float, max_work: int):
-        exact_deadline = time.monotonic() + EXACT_SECONDS
+        exact_deadline = time.monotonic() + (EXACT_SECONDS if weight == 1.0 else FAST_SECONDS)
+        exact_ceiling = time.monotonic() + EXACT_MAX_SECONDS
         key = lambda s: tuple(sorted(s.items()))
         counter = itertools.count()
         k0 = key(start)
@@ -914,7 +920,11 @@ class Planner:
                 return chain, explored
             if explored > max_states or work > max_work or (explored % 256 == 0 and (
                     time.monotonic() > self.deadline or (weight == 1.0 and explored > EXACT_FLOOR and
-                                                         time.monotonic() > exact_deadline))):
+                                                         time.monotonic() > exact_deadline)
+                    or (weight == 1.0 and time.monotonic() > exact_ceiling)
+                    or (weight != 1.0 and time.monotonic() > exact_deadline))):
+                if time.monotonic() > self.deadline:
+                    self.out_of_time = True
                 break
             for action, moved, new, cost, n_primary in self.moves(state, track):
                 work += 1
@@ -997,6 +1007,7 @@ class Planner:
                 continue
             chain = None
             strict_goal = None
+            strict_spent = False  # the strict searches had an end state and ran out of budget
             for relaxed in (False, True):
                 if relaxed and not self.sub.undeclared:
                     break
@@ -1015,11 +1026,16 @@ class Planner:
                     need |= self._bridge_gaps(state, track, {p: r for p, r in goal.items() if self.anchored(p)})
                     allowed_options = [need, None] if need and self.last_resort else [need] if need else [None]
                 aim = {p: r for p, r in goal.items() if self.anchored(p)}
+                full_deadline = self.deadline
                 for i, allowed in enumerate(allowed_options):
                     self._allow_undeclared(allowed)
+                    # keep time back for the last resort, so a cut-short plan is still a plan (wger in 30 s)
+                    self.deadline = full_deadline - LAST_RESORT_SECONDS if i < len(allowed_options) - 1 else full_deadline
                     # Aim the lifecycle components at the chosen end state: the exact search first; if it runs
                     # out of budget, weighted ones; then an open (untargeted) weighted search.
-                    attempts = [(aim, max_states, 1.0, MAX_SUCCESSORS)] if i == 0 else []
+                    # after strict searches that ran out of budget, the relaxed exact search would too (flask-realworld:
+                    # 16 s for nothing); the faster one finds the plan
+                    attempts = [(aim, max_states, 1.0, MAX_SUCCESSORS)] if i == 0 and not strict_spent else []
                     attempts += [(aim, self.fast_states, w, FAST_SUCCESSORS) for w in FAST_WEIGHTS]
                     attempts += [({}, self.fast_states, FAST_WEIGHTS[-1], FAST_SUCCESSORS)]
                     for target, n_states, weight, work in attempts:
@@ -1033,11 +1049,13 @@ class Planner:
                         open_relaxed = open_relaxed or (allowed is None and len(allowed_options) > 1)
                         break
                 self._allow_undeclared(None)
+                self.deadline = full_deadline
                 self.target = {}
                 self.need_undeclared = False
                 if chain is not None:
                     used_relaxed = used_relaxed or relaxed
                     break
+                strict_spent = strict_spent or not relaxed
             if chain is None:
                 if strict_goal is not None or goal is not None:
                     budget_failed = True
@@ -1056,6 +1074,7 @@ class Planner:
         plan = Plan(self.stack.name, self.until, self.targets, true_start,
                     state if not problems else None, steps, problems, explored, notes=list(self.notes))
         plan.struggled = open_relaxed or budget_failed
+        plan.out_of_time = self.out_of_time
         self.relaxed = used_relaxed  # explain with the rules the plan was found under
         self._explain(plan, states)
         if approximate:
@@ -1348,7 +1367,7 @@ class Planner:
 
 
 def make_plan(conn, stack: Stack, until: dt.date, targets: dict[str, str] | None = None,
-              step_releases: bool = True) -> Plan:
+              step_releases: bool = True, seconds: float = PLAN_SECONDS) -> Plan:
     products = list(stack.components) + list(getattr(stack, "unknown", {}))
     sub = Subgraph.load(conn, products)
-    return Planner(sub, stack, until, targets, step_releases=step_releases).search()
+    return Planner(sub, stack, until, targets, step_releases=step_releases).search(seconds=seconds)

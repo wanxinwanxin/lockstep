@@ -187,7 +187,7 @@ def cmd_plan(args) -> None:
             sys.stderr.write(f"\r\033[K  {text}…")
             sys.stderr.flush()
     res = api.plan(args.stack, _date(args.until), args.target, args.save, args.store, jump=args.jump,
-                   check=False if args.no_check else None, progress=progress)
+                   check=False if args.no_check else None, progress=progress, budget=args.budget)
     if sys.stderr.isatty():
         sys.stderr.write("\r\033[K")
     if args.json:
@@ -367,6 +367,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--jump", action="store_true",
                    help="allow skipping release lines that Django's and Wagtail's docs say to go through one at a time")
     p.add_argument("-v", "--verbose", action="store_true", help="show what the packages declare at each step")
+    p.add_argument("--budget", type=float, metavar="SECONDS",
+                   help="time for planning, setting plugins aside included (default 30); past it, the best plan so far")
     p.add_argument("--no-check", action="store_true",
                    help="skip checking each step against your own pins (PyPI metadata and uv pip compile; needs the network)")
     p.add_argument("--json", action="store_true")

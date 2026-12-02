@@ -10,7 +10,10 @@ const BATCH_COST = 0.5; // per library beyond the first in a batch deploy
 // The exact search gives up after EXACT_MS, but only past EXACT_FLOOR states (see lockstep/planner.py)
 const EXACT_FLOOR = 8000;
 const EXACT_MS = 4000;
-const PLAN_MS = 120000; // wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
+const EXACT_MAX_MS = 12000; // and after this whatever the floor
+const FAST_MS = 5000;
+const LAST_RESORT_MS = 6000; // kept back from the budget, so the last-resort search always gets to run // each faster (weighted) attempt hands over after this
+const PLAN_MS = 30000; // the whole plan; past it, the best plan found so far (small stacks finish long before it)
 const BREAKING_COST = 2.0; // crossing a breaking release (data/curated/breaking.yml): only when the goal needs it
 // A* budgets: an exact search for the fewest deploys, then a weighted one (f = g + w*h) when it runs out
 // Budgets count expanded states and generated successors (the real work); bakerydemo needs 16k and 165k.
@@ -718,7 +721,8 @@ export class Planner {
   }
 
   aStar(start, track, maxStates, weight, maxWork) {
-    const exactDeadline = Date.now() + EXACT_MS;
+    const exactDeadline = Date.now() + (weight === 1.0 ? EXACT_MS : FAST_MS);
+    const exactCeiling = Date.now() + EXACT_MAX_MS;
     let counter = 0;
     const k0 = keyOf(start);
     const heap = new Heap();
@@ -742,7 +746,9 @@ export class Planner {
         return [chain.reverse(), explored];
       }
       if (explored > maxStates || work > maxWork || (explored % 256 === 0 && (Date.now() > this.deadline ||
-          (weight === 1.0 && explored > EXACT_FLOOR && Date.now() > exactDeadline)))) break;
+          (weight === 1.0 && explored > EXACT_FLOOR && Date.now() > exactDeadline) ||
+          (weight === 1.0 && Date.now() > exactCeiling) ||
+          (weight !== 1.0 && Date.now() > exactDeadline)))) break;
       for (const [action, moved, next, cost, nPrimary] of this.moves(state, track)) {
         work++;
         const nk = keyOf(next), ng = gc + cost;
@@ -806,6 +812,7 @@ export class Planner {
     for (const track of this.tracks()) {
       if (!this.unmet(state, track).length) continue;
       let chain = null, strictGoal = null, lastGoal = null;
+      let strictSpent = false; // the strict searches had an end state and ran out of budget
       for (const relaxed of [false, true]) {
         if (relaxed && !this.sub.undeclared.size) break;
         this.relaxed = relaxed;
@@ -823,11 +830,15 @@ export class Planner {
           allowedOptions = need.size ? [need, null] : [null];
         }
         const aim = Object.fromEntries(Object.entries(goal).filter(([p]) => this.anchored(p)));
+        const fullDeadline = this.deadline;
         for (let i = 0; i < allowedOptions.length; i++) {
           this.allowUndeclared(allowedOptions[i]);
+          // keep time back for the last resort, so a cut-short plan is still a plan
+          this.deadline = i < allowedOptions.length - 1 ? fullDeadline - LAST_RESORT_MS : fullDeadline;
           // Aim the lifecycle components at the chosen end state: the exact search first; if it runs
           // out of budget, weighted ones; then an open (untargeted) weighted search.
-          const attempts = i === 0 ? [[aim, maxStates, 1.0, MAX_SUCCESSORS]] : [];
+          // after strict searches that ran out of budget, the relaxed exact search would too: the faster one plans
+          const attempts = i === 0 && !strictSpent ? [[aim, maxStates, 1.0, MAX_SUCCESSORS]] : [];
           for (const w of FAST_WEIGHTS) attempts.push([aim, FAST_STATES, w, FAST_SUCCESSORS]);
           attempts.push([{}, FAST_STATES, FAST_WEIGHTS[FAST_WEIGHTS.length - 1], FAST_SUCCESSORS]);
           for (const [target, nStates, weight, work] of attempts) {
@@ -840,9 +851,11 @@ export class Planner {
           if (chain) { openRelaxed = openRelaxed || (allowedOptions[i] === null && allowedOptions.length > 1); break; }
         }
         this.allowUndeclared(null);
+        this.deadline = fullDeadline;
         this.target = {};
         this.needUndeclared = false;
         if (chain) { usedRelaxed = usedRelaxed || relaxed; break; }
+        strictSpent = strictSpent || !relaxed;
       }
       if (!chain) {
         if (strictGoal || lastGoal) {

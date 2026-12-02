@@ -166,12 +166,29 @@ def _save_plan(conn, plan, checks: dict | None = None) -> str:
     return name
 
 
-def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jump: bool = False):
-    from .planner import make_plan
-    p = make_plan(conn, stack, until, targets, step_releases=not jump)
+def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jump: bool = False,
+                budget: float | None = None):
+    """Plan within a time budget (default 30 s, the set-aside fallback included). Past it: the best plan found so far,
+    a note saying which part was cut short, and the command for a longer search."""
+    import time
+
+    from .planner import PLAN_SECONDS, make_plan
+    budget = float(budget or PLAN_SECONDS)
+    t0 = time.monotonic()
+    p = make_plan(conn, stack, until, targets, step_releases=not jump, seconds=budget)
+    cut = ["the search for an order of deploys"] if p.out_of_time else []
     if p.struggled:  # out of budget, or the last resort: try setting a few plugins aside (lockstep/aside.py)
         from .aside import plan_with_set_aside
-        p = plan_with_set_aside(conn, stack, until, targets, not jump, p)
+        better = plan_with_set_aside(conn, stack, until, targets, not jump, p, deadline=t0 + budget)
+        if getattr(p, "aside_cut", False):
+            cut.append("setting plugins aside")
+        elif better is not p and better.out_of_time:
+            cut.append("planning the rest once plugins were set aside")
+        p = better
+    if cut:
+        what = cut[0] + " was" if len(cut) == 1 else ", ".join(cut[:-1]) + " and " + cut[-1] + " were"
+        p.notes.append(f"Planning stopped at its {budget:.0f} s budget: {what} cut short, so this is the best plan found "
+                       f"in that time. For a longer search: lockstep plan {stack.name} --budget {max(180, int(budget * 4))}")
     return p
 
 
@@ -206,7 +223,7 @@ def check_notes(p, checks: dict) -> list[str]:
 
 def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | None = None,
          save: bool = False, store: Path | str = STORE_DIR, jump: bool = False, check: bool | None = None,
-         progress=None) -> dict:
+         progress=None, budget: float | None = None) -> dict:
     """Plan, then check each step against the project's own pins (see lockstep/pins.py; needs uv and PyPI).
     check=None means on, unless LOCKSTEP_CHECK=0 (the test suite runs offline)."""
     import os
@@ -223,7 +240,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         st = load_stack(conn, stack)
         if progress:
             progress(f"planning {len(st.components)} components")
-        p = plan_object(conn, st, until, tdict, jump)
+        p = plan_object(conn, st, until, tdict, jump, budget=budget)
         if progress:
             progress(f"planned {len(p.steps)} steps")
         checks = check_plan(conn, p, st, resolver=check, metadata=check, progress=progress) if p.steps else \

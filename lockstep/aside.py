@@ -29,8 +29,10 @@ def _trial(sub: Subgraph, stack: Stack, keep: set[str], until: dt.date, targets:
     return not plan.problems and not plan.struggled
 
 
-def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_releases: bool, plan: Plan) -> Plan:
-    """plan came from the full search and struggled. Return a better plan with a few components set aside, or plan."""
+def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_releases: bool, plan: Plan,
+                        deadline: float = float("inf")) -> Plan:
+    """plan came from the full search and struggled. Return a better plan with a few components set aside, or plan
+    (with plan.aside_cut set when the deadline stopped the trials)."""
     t0 = time.monotonic()
     sub = Subgraph.load(conn, list(stack.components) + list(stack.unknown))
     pl = Planner(sub, stack, until, targets, step_releases=step_releases)
@@ -46,13 +48,20 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
     if not plugins:
         return plan
     core = set(stack.components) - set(plugins)
-    if not _trial(sub, stack, core, until, targets, step_releases):
+    def out_of_time() -> bool:  # room for one more trial and the final plan?
+        if time.monotonic() + QUICK_SECONDS + 10 > deadline:
+            plan.aside_cut = True
+            return True
+        return False
+    if out_of_time() or not _trial(sub, stack, core, until, targets, step_releases):
         return plan  # even without the plugins it doesn't plan quickly: setting them aside won't help
     # Fewest release lines to cross first, so the plugins that need the most interleaving are the ones set aside
     span = lambda p: len(sub.by_product.get(p, [])) - (sub.by_product.get(p, []).index(f"{p}-{stack.components[p].cycle}")
                                                       if f"{p}-{stack.components[p].cycle}" in sub.by_product.get(p, []) else 0)
     kept, aside = set(core), []
     for i, p in enumerate(sorted(plugins, key=lambda p: (span(p), p))):
+        if out_of_time():
+            return plan
         if i < MAX_TRIALS and _trial(sub, stack, kept | {p}, until, targets, step_releases):
             kept.add(p)
         else:
@@ -61,7 +70,8 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
         return plan
     rest = Stack(name=stack.name, components={p: c for p, c in stack.components.items() if p in kept},
                  description=stack.description, source=stack.source, unknown=dict(stack.unknown), pins=dict(stack.pins))
-    better = Planner(sub, rest, until, targets, step_releases=step_releases).search()
+    better = Planner(sub, rest, until, targets, step_releases=step_releases).search(
+        seconds=max(5.0, deadline - time.monotonic()))
     if better.problems or better.struggled:
         return plan
     better.set_aside = sorted(aside)

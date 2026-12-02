@@ -104,6 +104,7 @@ TOOLS = [
                 "targets": {"type": "array", "items": {"type": "string"}, "description": "Extra targets like ['django=5.2']"},
                 "save": {"type": "boolean", "description": "Store the plan in the graph as Step nodes (default false)"},
                 "jump": {"type": "boolean", "description": "Allow skipping release lines that Django and Wagtail docs say to upgrade through one at a time (default false)"},
+                "budget": {"type": "number", "description": "Seconds for planning (default 30); past it, the best plan found so far and a note saying what was cut short"},
                 "check": {"type": "boolean", "description": "Check each step against the project's own pins with PyPI metadata and uv (default true; needs the network)"},
             },
             "required": ["stack"],
@@ -154,7 +155,8 @@ def call_tool(name: str, args: dict, store: str):
         return api.why(args["stack"], args["target"], store)
     if name == "lockstep_plan":
         return api.plan(args["stack"], _date(args.get("until")), args.get("targets"), bool(args.get("save")), store,
-                        jump=bool(args.get("jump")), check=False if args.get("check") is False else None)
+                        jump=bool(args.get("jump")), check=False if args.get("check") is False else None,
+                        budget=args.get("budget"))
     if name == "lockstep_steps":
         return api.steps(args["stack"], store)
     if name == "lockstep_mark_done":
