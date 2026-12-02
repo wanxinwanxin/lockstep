@@ -209,6 +209,8 @@ def cmd_plan(args) -> None:
                + (red("  TEST: pins outside the graph") if s.get("outside_test") else "")
                + (red("  BREAKING: test it") if s.get("breaking") else "") + (red("  UNVERIFIED") if s.get("unverified") else ""))
         print(f"  {bold(str(s['n']) + '.')} {s['summary']}{tag}")
+        if s.get("edits"):
+            print(f"      {green('pin:')} {', '.join(s['edits'])}")
         for b in s.get("bumps", []):
             print(f"      {yellow('also:')} {b['text']}")
         for w in s["why"]:
@@ -279,6 +281,8 @@ def cmd_steps(args) -> None:
                + (red("  TEST: pins outside the graph") if r.get("outside_test") else "")
                + (red("  BREAKING") if r.get("breaking") else "") + (red("  UNVERIFIED") if r.get("unverified") else ""))
         print(f"  {r['n']:>2}. {mark}  {r['summary']}{tag}")
+        if r.get("edits") and r["status"] != "done":
+            print(f"            {green('pin:')} {', '.join(r['edits'])}")
 
 
 def cmd_done(args) -> None:

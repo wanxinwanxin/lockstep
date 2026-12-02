@@ -230,7 +230,7 @@ UNWIND $steps AS st
 CREATE (plan)-[:HAS_STEP {n: st.n}]->(step:Step {name: $name + '-' + toString(st.n), n: st.n,
         action: st.action, summary: st.summary, why: st.why, status: 'todo', body: st.body,
         track: st.track, lockstep: st.lockstep, untested: st.untested, breaking: st.breaking,
-        unverified: st.unverified, major: st.major, bumps: st.bumps, outside_test: st.outside_test,
+        unverified: st.unverified, major: st.major, edits: st.edits, bumps: st.bumps, outside_test: st.outside_test,
         unchecked_pins: st.unchecked_pins, resolver: st.resolver, resolver_detail: st.resolver_detail})
 WITH step, st
 UNWIND st.moves AS mv
@@ -265,7 +265,7 @@ WITH plan, step, collect(DISTINCT f.name) AS from_releases, collect(DISTINCT t.n
 RETURN plan.name AS plan, plan.goal AS goal, step.n AS n, step.action AS action, step.summary AS summary,
        step.why AS why, step.status AS status, step.track AS track, step.breaking AS breaking,
        step.unverified AS unverified, step.untested AS untested, step.lockstep AS lockstep, step.major AS major,
-       step.bumps AS bumps, step.outside_test AS outside_test, step.unchecked_pins AS unchecked_pins,
+       step.edits AS edits, step.bumps AS bumps, step.outside_test AS outside_test, step.unchecked_pins AS unchecked_pins,
        step.resolver AS resolver, step.resolver_detail AS resolver_detail, from_releases, to_releases
 ORDER BY n
 """

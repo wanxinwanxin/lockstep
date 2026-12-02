@@ -137,7 +137,8 @@ def _save_plan(conn, plan, checks: dict | None = None) -> str:
     for s in plan.steps:
         c = checks["steps"].get(s.n) or {}
         r = c.get("resolver") or {"status": "unchecked", "detail": "not run", "conflict": [], "left_out": []}
-        body = "\n".join(["Why now:"] + [f"- {w}" for w in s.why] + ["", "Declared compatible:"] + [f"- {w}" for w in s.safe]
+        body = "\n".join((["Pin:"] + [f"- {x}" for x in c["edits"]] + [""] if c.get("edits") else [])
+                         + ["Why now:"] + [f"- {w}" for w in s.why] + ["", "Declared compatible:"] + [f"- {w}" for w in s.safe]
                          + (["", "Raises pins outside the graph:"] + [f"- {b['text']}" for b in c["bumps"]] if c.get("bumps") else [])
                          + (["", "Test (pins outside the graph):"] + [f"- {t['text']}" for t in c["outside_test"]] if c.get("outside_test") else [])
                          + (["", "Not checked (pins outside the graph):"] + [f"- {u}" for u in c["unchecked"]] if c.get("unchecked") else [])
@@ -147,6 +148,7 @@ def _save_plan(conn, plan, checks: dict | None = None) -> str:
                       "breaking": [f"{b['release']}: {b['note']} ({b['source']})" for b in s.breaking],
                       "unverified": bool(s.unverified or s.unchecked),
                       "major": [x["release"] for x in s.major],
+                      "edits": c.get("edits", []),
                       "bumps": [b["text"] for b in c.get("bumps", [])],
                       "outside_test": [t["text"] for t in c.get("outside_test", [])],
                       "unchecked_pins": c.get("unchecked", []),
@@ -246,7 +248,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         checks = check_plan(conn, p, st, resolver=check, metadata=check, progress=progress) if p.steps else \
             {"steps": {}, "notes": [], "outside": []}
         saved = _save_plan(conn, p, checks) if save and p.steps else None
-    empty = {"bumps": [], "conflicts": [], "outside_test": [], "unchecked": [],
+    empty = {"edits": [], "bumps": [], "conflicts": [], "outside_test": [], "unchecked": [],
              "resolver": {"status": "unchecked", "detail": "", "conflict": [], "left_out": []}}
     return {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
@@ -257,6 +259,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
                    "breaking": s.breaking, "unverified": s.unverified + s.unchecked, "major": s.major,
                    "moves": [{"from": a, "to": b} for a, b in s.moves], "why": s.why, "safe": s.safe,
                    "because": s.because,
+                   "edits": checks["steps"].get(s.n, empty).get("edits", []),
                    "bumps": checks["steps"].get(s.n, empty)["bumps"],
                    "conflicts": checks["steps"].get(s.n, empty)["conflicts"],
                    "outside_test": checks["steps"].get(s.n, empty)["outside_test"],

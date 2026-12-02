@@ -282,6 +282,9 @@ def test_outside_pin_is_raised_where_the_graph_needs_it(tmp_path, scratch_store)
     assert [(b["package"], b["from"], b["to"]) for b in checks["steps"][step.n]["bumps"]] == [("sqlparse", "0.2.4", ">=0.3.1")]
     assert not any(c["bumps"] for n, c in checks["steps"].items() if n != step.n)
     assert all(c["resolver"]["status"] == "unchecked" for c in checks["steps"].values())  # never "checked" when it didn't run
+    # the step's pin edits: the new Django and the raised outside pin, nothing else
+    edits = checks["steps"][step.n]["edits"]
+    assert edits[0].startswith("django==4.2.") and edits[1:] == ["sqlparse>=0.3.1"]
 
 
 def test_a_step_uv_cannot_resolve_is_blocked_and_names_the_pin(tmp_path, scratch_store, monkeypatch):
@@ -436,6 +439,9 @@ def test_save_plan_and_mark_done(scratch_store):
     assert res["saved_as"] == "priya-shop-plan"
     steps = api.steps("priya-shop", store=scratch_store)
     assert [s["n"] for s in steps] == list(range(1, len(res["steps"]) + 1))
+    # each saved step keeps the requirement lines it changes (Pillow 8.4 -> 10.4: pillow==10.4.x)
+    assert [s["edits"] for s in steps] == [s["edits"] for s in res["steps"]]
+    assert steps[0]["edits"][0].startswith("pillow==10.4.")
     with pytest.raises(ValueError):  # step 3 before 1 and 2
         api.done("priya-shop", 3, store=scratch_store)
     done = api.done("priya-shop", 1, store=scratch_store)

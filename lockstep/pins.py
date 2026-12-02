@@ -377,7 +377,11 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             conflict = [m for m in r.get("mentioned", []) if m not in mine] or r.get("mentioned", [])
             if results[0]["status"] == "blocked" and not set(r.get("mentioned", [])) & mine:
                 status, detail, conflict = "unchecked", "your pins don't resolve at the start either (see the notes)", []
+        prev = {_req_name(x): x for x in step_lines[i - 1][0]}
+        now = {_req_name(x): x for x in step_lines[i][0]}
         out["steps"][s.n] = {
+            # the requirement lines this step changes, to paste into the project's pin file
+            "edits": [x for n, x in now.items() if prev.get(n) != x] + [f"remove {n}" for n in prev if n not in now],
             "bumps": bumps.get(i, []),
             "conflicts": conflicts.get(i, []),
             "outside_test": test,
@@ -394,6 +398,13 @@ def _title(r: str, rels: dict) -> str:
         return r
     t = product_index().get(rr["product"], {}).get("title") or rr["product"]
     return f"{t} {rr['cycle']}"
+
+
+def _req_name(line: str) -> str:
+    try:
+        return _norm(Requirement(line).name)
+    except InvalidRequirement:
+        return line
 
 
 def _pin_text(name: str, lines: list[str]) -> str:
