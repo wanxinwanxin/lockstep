@@ -398,10 +398,14 @@ def main(argv: list[str] | None = None) -> None:
         if name not in ("fetch", "export-web"):
             sp.add_argument("--store", default=argparse.SUPPRESS, help="Relate store (same as before the subcommand)")
     args = ap.parse_args(argv)
+    from relate.exceptions import Error as RelateError
     try:
         args.fn(args)
     except (LookupError, ValueError) as exc:
         print(red(f"lockstep: {exc}"), file=sys.stderr)
+        sys.exit(2)
+    except RelateError as exc:  # a Cypher error from Relate: one line, not a traceback
+        print(red(f"lockstep: Relate: {exc}"), file=sys.stderr)
         sys.exit(2)
 
 
