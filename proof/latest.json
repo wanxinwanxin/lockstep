@@ -1,5 +1,5 @@
 {
- "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46795214150",
+ "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46952398951",
  "repos": [
   {
    "stack": "django-on-docker-2020",
@@ -17,15 +17,15 @@
   {
    "stack": "bakerydemo-2021",
    "repo": "wagtail/bakerydemo@7803f451d2",
-   "deployed": 38,
-   "stacks": 38,
+   "deployed": 37,
+   "stacks": 37,
    "naive": "fails to install: install: ERROR: Could not find a version that satisfies the requirement django==5.2.19 (fr",
    "app": {
-    "runs_unchanged": 13,
-    "of": 38,
+    "runs_unchanged": 12,
+    "of": 37,
     "first_failure": {
-     "step": "13",
-     "label": "step 13: Django 3.2 \u2192 4.0",
+     "step": "12",
+     "label": "step 12: Django 3.2 \u2192 4.0",
      "detail": "check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/site-packages/django/conf/urls/__init__.py) "
     }
    }

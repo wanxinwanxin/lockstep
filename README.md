@@ -123,7 +123,7 @@ before Django 4, doesn't declare. Lockstep's own plan for it moves Channels inst
 
   | Node | What it is |
   |---|---|
-  | `Product` | 292 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 284 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,230 releases, 62,395 `COMPATIBLE_WITH` and 28,366 `UNDECLARED` edges (68,713 and 22,069 before a bare `>=` bound counted only for the majors it was written against). The browser explorer loads the 46 core products (795 releases) so it opens in about 4 s (3.5 to 4.7 s measured from GitHub Pages); the CLI and MCP use all of them |
+  | `Product` | 292 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 284 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,230 releases, 62,395 `COMPATIBLE_WITH` and 28,366 `UNDECLARED` edges (68,713 and 22,069 before a bare `>=` bound counted only for the majors it was written against). The browser explorer loads the 46 core products (795 releases) so it opens in about 4 s (median 3.9 s, 3.6 to 5.2 s, five cold loads from GitHub Pages on a quiet machine); the CLI and MCP use all of them |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
