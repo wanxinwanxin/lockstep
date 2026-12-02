@@ -296,9 +296,13 @@ def cmd_verify(args) -> None:
             elif st == "fails":
                 print(f"{head}  " + red("FAILS TO IMPORT"))
                 for f in r["failures"]:
-                    print(f"        {red('import')} {f['module']} ({f['package']} {f['version']}): {f['error']}")
+                    where = f", in {f['package']}'s code" if f.get("imported") and f["package"] != f["imported"] else ""
+                    print(f"        {red('import')} {f['module']} ({f.get('imported') or f['package']} {f['version']}{where}): "
+                          f"{f['error'].split(' (/')[0]}")
                     for fact in f.get("facts", []):
                         print(f"        {yellow('recorded in the graph:')} {fact} (the plan is made again around it)")
+                    if f.get("hint"):
+                        print(f"        {yellow('hint:')} {f['hint']}")
             elif st == "install-failed":
                 print(f"{head}  " + red("DOESN'T INSTALL") + f"  {r['detail'][:300]}")
                 for fact in r.get("facts", []):
@@ -308,8 +312,13 @@ def cmd_verify(args) -> None:
             for x in r.get("inconclusive", [])[:3]:
                 print(dim(f"        inconclusive: {x}"))
     last = res["rounds"][-1]
-    bad = [r for r in last["rows"] if r["status"] in ("fails", "install-failed") and r["n"] != 0]
-    print(("\n  " + red(f"{len(bad)} step(s) fail") if bad else "\n  " + green("every checked step installs and imports"))
+    rows = [r for r in last["rows"] if r["n"] != 0]
+    bad = [r for r in rows if r["status"] in ("fails", "install-failed")]
+    ok = [r for r in rows if r["status"] == "ok"]
+    unchecked = len(rows) - len(bad) - len(ok)
+    summary = (red(f"{len(bad)} of {len(rows)} steps fail") if bad else green(f"{len(ok)} of {len(rows)} steps install and import")
+               if ok else yellow(f"none of the {len(rows)} steps could be checked here"))
+    print("\n  " + summary + (dim(f"; {unchecked} not checked here") if unchecked and (ok or bad) else "")
           + dim(f"  ({res['seconds']:.0f} s)"))
 
 

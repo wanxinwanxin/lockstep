@@ -90,7 +90,10 @@ USE_TZ = True
 # A source build that fails on one of these failed because of the step's Python, not this machine (pg_config, a compiler)
 PYTHON_CAUSES = ("No module named 'distutils'", "No module named 'imp'", "No module named 'asynchat'",
                  "No module named 'asyncore'", "module 'collections' has no attribute", "SafeConfigParser",
-                 "cannot import name 'html5lib'", "'_PyLong_AsByteArray'", "Py_UNICODE")
+                 "cannot import name 'html5lib'", "'_PyLong_AsByteArray'", "Py_UNICODE", "use_2to3 is invalid")
+# ...and these because this machine lacks a system library or a compiler: not a fact about the versions
+MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or directory: 'gcc'", "fatal error:",
+                  "mysql_config", "libpq-fe.h", "Microsoft Visual C++", "Unable to locate a Java", "cargo", "rustc")
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
@@ -142,6 +145,10 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         m = re.search(r"Failed to (?:build|download|prepare distributions?)[^`]*`([^`]+)`", err)
         pkg, ver = (m.group(1).split("==") + [""])[:2] if m else (None, None)
         cause = next((c for c in PYTHON_CAUSES if c in err), None)
+        machine = None if cause else next((c for c in MACHINE_CAUSES if c in err), None)
+        if machine:
+            return {"status": "unchecked", "detail": f"{pkg} {ver} has no wheel here and this machine can't build it "
+                    f"({machine}: a system library or compiler is missing), so this step isn't checked"}
         tail = [x.strip() for x in err.strip().splitlines() if x.strip()][-4:]
         return {"status": "install-failed", "package": _norm(pkg) if pkg else None, "version": ver,
                 "python_cause": cause, "detail": (f"{pkg} {ver} doesn't build: " if pkg else "") + (
@@ -266,8 +273,14 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                             record(conn, a, b, fail, st["python"])
                         r["facts"] = [f"{a} FAILS_WITH {b}"]
                         recorded.append((a, b))
+                pinned = {_norm(x) for x in _names(st["lines"])}
                 for f in r.get("failures", []):
                     f["facts"] = []
+                    prov = f.get("provider")
+                    if prov and prov != "python" and prov not in pinned:
+                        f["hint"] = (f"{prov} isn't one of your pins, so uv installed its newest "
+                                     f"({r.get('versions', {}).get(prov, '?')}): pin a release that still has what "
+                                     f"{f['package']} imports, or move {f['package']}")
                     if st["n"] == 0:
                         continue  # it runs today (or so the project says): nothing to learn about the plan
                     a = st["state"].get(f["package"])
