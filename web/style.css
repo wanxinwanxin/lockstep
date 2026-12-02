@@ -238,3 +238,4 @@ footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 32px; font-size: 12.
 .movechips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0 2px; }
 .mchip { font: 12px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line, #ccc); background: var(--panel); color: var(--ink); cursor: pointer; }
 .mchip.on { background: var(--accent-soft); border-color: var(--accent); }
+.ghint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }

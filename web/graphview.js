@@ -70,6 +70,11 @@ export function drawGraph(el, { nodes, edges, title }) {
   // Scaled to fit, but never below 85%: labels stay readable on a phone, and a wide drawing scrolls inside its box
   const svgEl = el.querySelector("svg");
   if (compact && svgEl) svgEl.style.minWidth = `${Math.round(width * 0.85)}px`;
+  // say so when the drawing is wider than the screen: it scrolls inside its box, and the right side is easy to miss
+  const hint = el.previousElementSibling && el.previousElementSibling.classList.contains("ghint") ? el.previousElementSibling : null;
+  const wide = el.scrollWidth > el.clientWidth + 4;
+  if (wide && !hint) el.insertAdjacentHTML("beforebegin", `<div class="ghint">The drawing is wider than the screen: scroll it sideways →</div>`);
+  if (!wide && hint) hint.remove();
 }
 
 export const LEGEND = `<div class="glegend">
