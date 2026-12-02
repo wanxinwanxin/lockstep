@@ -34,9 +34,11 @@ checks each step against the project's whole pin file, as the scanner read it (`
    same rules the graph is built with, against what the step moves: TEST when it doesn't declare the new version,
    *not checked* when it says nothing (a "Framework :: Django" package with no Django versions). Components in the graph
    that declare nothing about a framework they plug into are listed the same way.
-3. **An independent resolver.** `uv pip compile` resolves the whole pin set with the step applied, for Linux and the
-   step's Python. A step it can't resolve is **BLOCKED** and names the pin in the way. A package whose metadata can
-   only come from a build that fails today (an old source release) is left out and named in a note.
+3. **An independent resolver.** `uv pip compile` looks for a version of every pin with the step applied, for Linux and
+   the step's Python. A step it can't resolve is **BLOCKED** and names the pin in the way. A package whose metadata can
+   only come from a build that fails today (an old source release) is left out and named in a note. Resolving is not
+   installing: a pin set uv resolves can still fail to import (Flask 2.0 with Werkzeug 3), which is what
+   [`lockstep verify`](#installed-and-imported-lockstep-verify) checks.
 
 Each step also prints the requirement lines it changes (`pin:`, and `edits` in the JSON and MCP): the newest patch
 of each release line it moves to, plus any pin it raises. They are the lines the resolver checked, so a person or an
@@ -59,8 +61,8 @@ $ lockstep plan je --until 2027-12-01                      (trimmed)
       pin: django==4.2.30, sqlparse>=0.3.1
       also: sqlparse 0.2.4 → >=0.3.1, which Django 4.2 requires
   …
-  note: Resolver check (uv pip compile, independent of the graph): every step's whole pin set resolves for Linux and
-        its Python.
+  note: Resolver check (uv pip compile, independent of the graph): at every step, uv finds a version for each pin,
+        for Linux and the step's Python. That rules out conflicting pins only: nothing was installed or imported.
 ```
 
 Before, the plan went Django 4.1 → 4.2 with `sqlparse==0.2.4` still pinned, which pip rejects, and said every later
@@ -91,6 +93,51 @@ django-5.2 on stack priya-shop: blocked
   and moving to it would break:
   ✗ djangorestframework-3.12 declares Django 2.2, 3.0, 3.1  [classifier]
 ```
+
+### Installed and imported: lockstep verify
+
+`lockstep verify <stack>` (MCP `lockstep_verify`) installs each step's whole pin set in a throwaway virtualenv made by
+uv, for that step's Python, and imports every pinned package's top-level modules
+([`lockstep/verify.py`](../lockstep/verify.py)). It takes minutes, not seconds, so it is its own command rather than
+part of the 30 s plan budget. For each step it reports:
+
+- **imports**: every module imported;
+- **FAILS TO IMPORT**: the module, the error and the traceback. When the failure is between two releases the graph covers
+  (the package whose code made the import, and the one it reached into), it becomes a `FAILS_WITH` edge carrying the
+  error and traceback, in place of the edge that let the planner pick the pair, and the plan is made again around it
+  (up to 3 rounds);
+- **DOESN'T INSTALL**: the package that won't build; a fact too when the build failed because of the step's Python
+  (`distutils` or `imp` gone), not this machine (a missing compiler or `pg_config`);
+- **not checked**: when uv has no build of the step's Python for this platform (3.6 and 3.7 on ARM64), or a package has
+  no wheel here and this machine can't build it (no `pg_config`, no compiler). Not a failure, and never a fact.
+
+On `testdrivenio/flask-on-docker@957eb97a1c` (2020), on an ARM64 Linux VM:
+
+```
+$ lockstep scan testdrivenio/flask-on-docker@957eb97a1c --save && lockstep verify flask-on-docker
+   now the stack as it is  not checked: psycopg2-binary 2.8.4 has no wheel here and this machine can't build it (pg_config…)
+    1. Upgrade the OS: Debian 10 → 11  (same Python install as step 0)  not checked: …
+    2. Upgrade the OS: Debian 11 → 12  (same Python install as step 0)  not checked: …
+    3. Upgrade: Gunicorn 20.0.4 → 23.0, psycopg2-binary 2.8.4 → 2.9.10  FAILS TO IMPORT
+        import flask (flask 1.1.1): ImportError: cannot import name 'escape' from 'jinja2'
+        hint: jinja2 isn't one of your pins, so uv installed its newest (3.1.6): pin a release that still has what flask
+              imports, or move flask
+    4. Upgrade: Flask-SQLAlchemy 2.4 → 3.1 — in lockstep with Flask 1.1 → 2.3  imports: 4 modules  (8 s)
+    5. Upgrade: Python 3.8 → 3.12  imports: 4 modules  (12 s)
+    6. Upgrade: PostgreSQL 12 → 16  (same Python install as step 5)  imports: 4 modules  (12 s)
+
+  1 of 6 steps fail; 2 not checked here  (44 s)
+```
+
+The repo pins Flask 1.1.1 but not Jinja2, so any fresh install today gets Jinja2 3.1, which no longer exports `escape`:
+the app breaks before any upgrade (the start couldn't be checked here, but step 3 is the same Flask). The plan's own
+Flask step (4) fixes it.
+
+The same machinery, run over the Flask ecosystem, made the curated import facts: `scripts/import_matrix.py` installs every
+Flask extension's release lines with the Flask and Werkzeug lines the graph allows, and for each failure reads the
+provider's wheels to find every release line that no longer has the name (`safe_str_cmp` is gone from Werkzeug 2.1 on,
+`url_quote` from 3.0, `Markup` from Jinja2 3.1). Each pair goes into `data/curated/import-checks.yml`, and the build
+turns it into a `FAILS_WITH` edge.
 
 ### Time budget
 
