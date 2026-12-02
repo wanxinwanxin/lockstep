@@ -27,9 +27,19 @@ REL_TYPES = ["RELEASE_OF", "NEXT", "SHIPS", "REQUIRES", "COMPATIBLE_WITH", "UNDE
 def export_web(store: Path, out: Path) -> Path:
     data = {"generated": dt.date.today().isoformat(), "nodes": {}, "rels": {}}
     with G.open_store(store, read_only=True) as conn:
+        core = {name for name, spec in product_index().items() if spec.get("explorer") is not False}
+        # a stack is shown when the explorer's core graph covers it: the Flask starter, a CI proof target whose pins
+        # bring in Werkzeug, Jinja2, alembic and more, stays in the CLI's store (keeps the first load small)
+        uses = {}
+        for r in G.rows(conn, "MATCH (s:Stack)-[:USES]->(r:Release) RETURN s.name AS s, r.product AS p"):
+            uses.setdefault(r["s"], set()).add(r["p"])
+        stacks = {s for s, ps in uses.items() if ps <= core}
         used = {r["p"] for r in G.rows(conn, """
-            MATCH (r:Release) WHERE (r)<-[:USES]-(:Stack) OR (r)<-[:MOVES]-(:Step) RETURN DISTINCT r.product AS p""")}
-        keep = {name for name, spec in product_index().items() if spec.get("explorer") is not False} | used
+            MATCH (s:Stack)-[:USES]->(r:Release) WHERE s.name IN $stacks RETURN DISTINCT r.product AS p
+            UNION
+            MATCH (s:Stack)<-[:FOR]-(:Plan)-[:HAS_STEP]->(:Step)-[:MOVES]->(r:Release) WHERE s.name IN $stacks
+            RETURN DISTINCT r.product AS p""", {"stacks": sorted(stacks)})}
+        keep = core | used
         # the whole store's size, so the explorer can say what it loads (the core) against what the CLI uses (all)
         full = G.rows(conn, """MATCH (p:Product) WITH count(p) AS products MATCH (r:Release)
                                WITH products, count(r) AS releases RETURN products, releases""")[0]
@@ -40,6 +50,10 @@ def export_web(store: Path, out: Path) -> Path:
             nodes = [api._clean(r["p"]) for r in rows]
             if label == "Product":
                 nodes = [n for n in nodes if n["name"] in keep]
+            elif label == "Stack":
+                nodes = [n for n in nodes if n["name"] in stacks]
+            elif label in ("Plan", "Step"):
+                nodes = [n for n in nodes if any(n["name"].startswith(s + "-plan") for s in stacks)]
             elif label == "Release":
                 nodes = [n for n in nodes if n.get("product") in keep]
             names |= {n["name"] for n in nodes}
