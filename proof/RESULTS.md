@@ -1,6 +1,6 @@
 # Plan proof: every planned stack, deployed and run
 
-Run: https://github.com/wanxinwanxin/lockstep/actions/runs/46775461716 (workflow
+Run: https://github.com/wanxinwanxin/lockstep/actions/runs/46795214150 (workflow
 [`plan-proof.yml`](../.github/workflows/plan-proof.yml), re-run on every push that touches the planner or data).
 
 | Repo | Planned stacks that deploy and run | The naive upgrade (end state in one deploy) |
@@ -79,7 +79,7 @@ The 2021 app's own code, unchanged, runs on 13 of 38; first failure at step 13: 
 | 35 | step 35: Wagtail 7.2 → 7.3 | 3.10 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.3.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.2.19, Wagtail 7.3.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
 | 36 | step 36: Wagtail 7.3 → 7.4 | 3.10 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.4.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.2.19, Wagtail 7.4.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
 | 37 | step 37: Python 3.10 → 3.12 | 3.12 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.4.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.2.19, Wagtail 7.4.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| naive | naive: the end state in one deploy, on Python 3.7 | 3.7 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.4.4 whitenoise==6.12.0` | fail | ✅ fail: install: ERROR: Ignored the following versions that require a different python version: 4.0 Requires-Python >=3.8; 4.0.1 Requires-Python >=3 |    |
+| naive | naive: the end state in one deploy, on Python 3.7 | 3.7 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.4.4 whitenoise==6.12.0` | fail | ✅ fail: install: ERROR: Could not find a version that satisfies the requirement django==5.2.19 (from versions: 1.1.3, 1.1.4, 1.2, 1.2.1, 1.2.2, 1.2. |    |
 
 ## Details: django-on-docker-2020
 
@@ -100,5 +100,4 @@ The 2021 app's own code, unchanged, runs on 13 of 38; first failure at step 13: 
 | 10 | step 10: PostgreSQL 12 → 16 | 3.12 | 16 | `django==5.0.14 gunicorn==23.0.0 psycopg2-binary==2.9.10` | pass | ✅ pass: Python 3.12.16, Django 5.0.14, gunicorn 23.0.0, psycopg2 2.9.10  |
 | 11 | step 11: Django 5.0 → 5.1 | 3.12 | 16 | `django==5.1.15 gunicorn==23.0.0 psycopg2-binary==2.9.10` | pass | ✅ pass: Python 3.12.16, Django 5.1.15, gunicorn 23.0.0, psycopg2 2.9.10  |
 | 12 | step 12: Django 5.1 → 5.2 | 3.12 | 16 | `django==5.2.19 gunicorn==23.0.0 psycopg2-binary==2.9.10` | pass | ✅ pass: Python 3.12.16, Django 5.2.19, gunicorn 23.0.0, psycopg2 2.9.10  |
-| naive | naive: the end state in one deploy, on Python 3.8 | 3.8 | 16 | `django==5.2.19 gunicorn==23.0.0 psycopg2-binary==2.9.10` | fail | ✅ fail: install: ERROR: Ignored the following versions that require a different python version: 5.0 Requires-Python >=3.10; 5.0.1 Requires-Python >= |
-
+| naive | naive: the end state in one deploy, on Python 3.8 | 3.8 | 16 | `django==5.2.19 gunicorn==23.0.0 psycopg2-binary==2.9.10` | fail | ✅ fail: install: ERROR: Could not find a version that satisfies the requirement django==5.2.19 (from versions: 1.1.3, 1.1.4, 1.2, 1.2.1, 1.2.2, 1.2. |

@@ -1,12 +1,12 @@
 {
- "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46775461716",
+ "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46795214150",
  "repos": [
   {
    "stack": "django-on-docker-2020",
    "repo": "testdrivenio/django-on-docker@19554beaf1",
    "deployed": 13,
    "stacks": 13,
-   "naive": "fails to install: install: ERROR: Ignored the following versions that require a different python version: 5.",
+   "naive": "fails to install: install: ERROR: Could not find a version that satisfies the requirement django==5.2.19 (fr",
    "first_run": {
     "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46763491955",
     "deployed": 12,
@@ -19,7 +19,7 @@
    "repo": "wagtail/bakerydemo@7803f451d2",
    "deployed": 38,
    "stacks": 38,
-   "naive": "fails to install: install: ERROR: Ignored the following versions that require a different python version: 4.",
+   "naive": "fails to install: install: ERROR: Could not find a version that satisfies the requirement django==5.2.19 (fr",
    "app": {
     "runs_unchanged": 13,
     "of": 38,
