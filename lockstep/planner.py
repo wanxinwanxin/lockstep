@@ -50,7 +50,7 @@ FAST_STATES = 20_000
 FAST_SUCCESSORS = 150_000
 FAST_WEIGHTS = (3.0, 8.0)  # tried in turn: closer to the shortest plan first, then greedier
 LOCKSTEP_COST = 10.0  # high: a lockstep move only when no safe order of single moves exists
-BATCH_MIN_TRACK = 25  # the faster search may batch library upgrades on tracks this big (a pip-compiled app)
+BATCH_MIN_TRACK = 15  # the faster search may batch library upgrades on tracks this big (CTFd: 17 components)
 BATCH_COST = 0.5  # per library beyond the first in a batch deploy
 # The exact search gives up after EXACT_SECONDS, but only past EXACT_FLOOR states: every exact search that succeeds on
 # the examples needs fewer (bakerydemo: 7,123), so their plans don't depend on the machine; a search that would run
@@ -1085,6 +1085,8 @@ class Planner:
                             break
                         if weight == 1.0 and self.too_slow:
                             self.fast_slices = 2  # knboard: 350 states/s; the greedier search needs about 6,000
+                        elif weight != 1.0:
+                            self.fast_slices = 1  # the doubled slice is for that one search only
                     self.fast_slices = 1
                     if chain is not None:
                         open_relaxed = open_relaxed or (allowed is None and len(allowed_options) > 1)

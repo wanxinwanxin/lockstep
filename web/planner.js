@@ -5,7 +5,7 @@
 const OS_PRODUCTS = ["ubuntu", "debian"];
 const LOCKSTEP_COST = 10.0; // high: a lockstep move only when no safe order of single moves exists
 const UNDECLARED_COST = 5.0; // per pair relying on an UNDECLARED edge, in relaxed mode
-const BATCH_MIN_TRACK = 25; // the faster search may batch library upgrades on tracks this big (a pip-compiled app)
+const BATCH_MIN_TRACK = 15; // the faster search may batch library upgrades on tracks this big (CTFd: 17 components)
 const BATCH_COST = 0.5; // per library beyond the first in a batch deploy
 // The exact search gives up after EXACT_MS, but only past EXACT_FLOOR states (see lockstep/planner.py)
 const EXACT_FLOOR = 8000;
@@ -897,6 +897,7 @@ export class Planner {
             explored += n;
             if (chain) { approximate = approximate || weight !== 1.0; break; }
             if (weight === 1.0 && this.tooSlow) this.fastSlices = 2;
+            else if (weight !== 1.0) this.fastSlices = 1; // the doubled slice is for that one search only
           }
           this.fastSlices = 1;
           if (chain) { openRelaxed = openRelaxed || (allowedOptions[i] === null && allowedOptions.length > 1); break; }
