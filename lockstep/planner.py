@@ -1110,11 +1110,12 @@ class Planner:
                 steps.append(Step(len(steps) + 1, action, moved, track=label, n_primary=n_primary))
                 state = new
                 states.append(dict(state))
+        self.relaxed = used_relaxed  # explain with the rules the plan was found under
+        steps, states = self._merge(steps, states)
         plan = Plan(self.stack.name, self.until, self.targets, true_start,
                     state if not problems else None, steps, problems, explored, notes=list(self.notes))
         plan.struggled = open_relaxed or budget_failed
         plan.out_of_time = self.out_of_time
-        self.relaxed = used_relaxed  # explain with the rules the plan was found under
         self._explain(plan, states)
         if approximate:
             plan.notes.append("The shortest-plan search ran out of budget on this stack, so this plan comes from a faster "
@@ -1148,6 +1149,39 @@ class Planner:
                               f"no release declares: {'; '.join(pairs)}. Test {'it' if len(untested) == 1 else 'them'}, "
                               "or replace the package.")
         return plan
+
+    def _plain(self, s: Step, before: dict[str, str], after: dict[str, str]) -> bool:
+        """A step that only upgrades libraries or tools: no OS, runtime, database or framework, no lockstep, no breaking
+        release, no new undeclared pair."""
+        if s.action != "upgrade" or s.unverified or s.n_primary < len(s.moves):
+            return False
+        for a, b in s.moves:
+            p = self.product(b)
+            if p in OS_PRODUCTS or self.kind(p) not in ("library", "tool") or self.breaks(a, b):
+                return False
+        return not (self.undeclared_pairs(after) - self.undeclared_pairs(before))
+
+    def _merge(self, steps: list[Step], states: list[dict]) -> tuple[list[Step], list[dict]]:
+        """Fewer deploys: adjacent plain steps (above) on the same track that touch different products become one.
+
+        The merged deploy ends in the stack the second step ended in, which the plan checks anyway (the graph, and uv on
+        the whole pin set), so merging adds no stack the plan didn't check; it only skips the one in between."""
+        out: list[Step] = []
+        out_states = [states[0]]
+        last_plain = False
+        for i, s in enumerate(steps):
+            plain = self._plain(s, states[i], states[i + 1])
+            if out and plain and last_plain and out[-1].track == s.track and \
+                    not ({self.product(b) for _, b in out[-1].moves} & {self.product(b) for _, b in s.moves}):
+                out[-1].moves = out[-1].moves + s.moves
+                out[-1].n_primary = len(out[-1].moves)
+                out_states[-1] = states[i + 1]
+                continue
+            s.n = len(out) + 1
+            out.append(s)
+            out_states.append(states[i + 1])
+            last_plain = plain
+        return out, out_states
 
     def _track_label(self, track: set[str]) -> str:
         if self.os_product in track or "python" in track:

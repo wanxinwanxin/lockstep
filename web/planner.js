@@ -199,6 +199,39 @@ export class Planner {
     return this.allowedUndeclared === null || this.allowedUndeclared.has(this.product(a) + "|" + this.product(b));
   }
   declaredOk(a, b) { const k = a + "|" + b; return this.sub.compat.has(k) || this.observed.has(k); }
+  plainStep(s, before, after) {
+    // Only libraries or tools: no OS, runtime, database or framework, no lockstep, no breaking release, no new undeclared pair
+    if (s.action !== "upgrade" || (s.unverified && s.unverified.length) || s.nPrimary < s.moves.length) return false;
+    for (const [a, b] of s.moves) {
+      const p = this.product(b);
+      if (OS_PRODUCTS.includes(p) || !["library", "tool"].includes(this.kindOf(p)) || this.breaks(a, b).length) return false;
+    }
+    const was = this.undeclaredPairs(before);
+    return ![...this.undeclaredPairs(after).keys()].some((k) => !was.has(k));
+  }
+  mergeSteps(steps, states) {
+    // Fewer deploys: adjacent plain steps on the same track touching different products become one (see lockstep/planner.py)
+    const out = [], outStates = [states[0]];
+    let lastPlain = false;
+    steps.forEach((s, i) => {
+      const plain = this.plainStep(s, states[i], states[i + 1]);
+      const prev = out[out.length - 1];
+      if (prev && plain && lastPlain && prev.track === s.track) {
+        const used = new Set(prev.moves.map(([, b]) => this.product(b)));
+        if (!s.moves.some(([, b]) => used.has(this.product(b)))) {
+          prev.moves = prev.moves.concat(s.moves);
+          prev.nPrimary = prev.moves.length;
+          outStates[outStates.length - 1] = states[i + 1];
+          return;
+        }
+      }
+      s.n = out.length + 1;
+      out.push(s);
+      outStates.push(states[i + 1]);
+      lastPlain = plain;
+    });
+    return [out, outStates];
+  }
   undeclaredPairs(state) {
     // Pairs in a state that only an UNDECLARED edge allows, as [a, b] sorted like Python tuples
     const out = new Map();
@@ -814,8 +847,9 @@ export class Planner {
   search(maxStates = EXACT_STATES) {
     this.deadline = Date.now() + PLAN_MS;
     let state = { ...this.start };
-    const states = [{ ...state }];
-    const steps = [], problems = [];
+    let states = [{ ...state }];
+    let steps = [];
+    const problems = [];
     let explored = 0;
     let usedRelaxed = false;
     let approximate = false;
@@ -888,9 +922,10 @@ export class Planner {
         states.push({ ...state });
       }
     }
+    this.relaxed = usedRelaxed; // explain with the rules the plan was found under
+    [steps, states] = this.mergeSteps(steps, states);
     const plan = { stack: this.stack.name, until: this.until, targets: this.targets, start: { ...this.start },
                    end: problems.length ? null : state, steps, problems, explored, states, notes: [...this.notes] };
-    this.relaxed = usedRelaxed; // explain with the rules the plan was found under
     this.explain(plan, states);
     if (approximate) {
       plan.notes.push("The shortest-plan search ran out of budget on this stack, so this plan comes from a faster " +
