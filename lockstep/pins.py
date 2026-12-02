@@ -281,6 +281,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True) 
         results = [{"status": "unchecked", "detail": "resolver check skipped (--no-check)"}] * len(states)
     elif not uv:
         results = [{"status": "unchecked", "detail": "uv not found (pip install uv)"}] * len(states)
+    elif not any(lines for lines, _ in step_lines):
+        results = [{"status": "unchecked", "detail": "no Python packages"}] * len(states)  # a Node.js app: nothing to resolve
     elif step_lines[0][1] is None:
         results = [{"status": "unchecked", "detail": "the stack has no Python version"}] * len(states)
     else:

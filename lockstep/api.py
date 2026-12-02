@@ -183,6 +183,8 @@ def check_notes(p, checks: dict) -> list[str]:
     elif statuses and all(x == "ok" for x in statuses):
         notes.append(f"Resolver check (uv pip compile, independent of the graph): every step's whole pin set resolves "
                      f"for Linux and its Python.")
+    elif statuses and all(steps[s.n]["resolver"]["detail"] == "no Python packages" for s in p.steps if s.n in steps):
+        pass  # a Node.js app: the resolver check is for Python pins
     elif statuses:
         reasons = sorted({steps[s.n]["resolver"]["detail"] for s in p.steps
                           if s.n in steps and steps[s.n]["resolver"]["status"] == "unchecked"})
