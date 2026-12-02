@@ -43,7 +43,12 @@ cut short at the budget, and says so), and PostHog's 75 pins run out of the plan
 | `taigaio/taiga-back@6.0.0` | 35.3 s | 2 | cut short at the budget, says so; no order found (out of budget) |
 | `PostHog/posthog@1.10.0` | 37.5 s | 3 | cut short at the budget, says so; no order found (out of budget) |
 
-Coverage across these and six more repos: [How much of what real repos pin can Lockstep check?](coverage.md)
+Coverage, measured on 12 real repos and 6 it wasn't tuned on (several of them above):
+[How much of what real repos pin can Lockstep check?](coverage.md)
+
+Scanning a repo you know, leave out what you don't want planned with `--exclude a,b` or a `lockstep.yml` (`exclude:`,
+`components:`, `name:`; see the README's "Tuning a scan"), and run `lockstep check <repo>` to install and import each
+step as well.
 
 What the scanner can't use, it names in one line instead of guessing: a range or an unpinned package (a committed
 `poetry.lock`, `Pipfile.lock`, `package-lock.json` or `yarn.lock` settles it), an image or a base OS outside the

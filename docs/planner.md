@@ -108,30 +108,54 @@ part of the 30 s plan budget. For each step it reports:
   (up to 3 rounds);
 - **DOESN'T INSTALL**: the package that won't build; a fact too when the build failed because of the step's Python
   (`distutils` or `imp` gone), not this machine (a missing compiler or `pg_config`);
-- **not checked**: when uv has no build of the step's Python for this platform (3.6 and 3.7 on ARM64), or a package has
-  no wheel here and this machine can't build it (no `pg_config`, no compiler). Not a failure, and never a fact.
+- **not checked**: when uv has no build of the step's Python for this platform (3.6 and 3.7 on ARM64). Not a failure,
+  and never a fact;
+- **left out, can't be built here**: a package with no wheel for this machine that the machine can't build (no
+  `pg_config`, no compiler) is named and left out, and the rest of the step is still installed and imported;
+- a pin found only in a lock file (perhaps a stale `Pipfile.lock` the app no longer uses) never blocks a step: when it
+  alone conflicts, the step is installed without it, and it is named;
+- a package **outside the graph** that fails to import gets a tested fix: the step is installed again with that package
+  unpinned, and if uv's pick imports, the hint says to raise the pin to it; if not, to replace or remove it first.
 
-On `testdrivenio/flask-on-docker@957eb97a1c` (2020), on an ARM64 Linux VM:
+On `greyli/bluelog` (a 2021 Flask blog, 36 pins), on an ARM64 Linux VM:
 
 ```
-$ lockstep scan testdrivenio/flask-on-docker@957eb97a1c --save && lockstep verify flask-on-docker
-   now the stack as it is  not checked: psycopg2-binary 2.8.4 has no wheel here and this machine can't build it (pg_config…)
-    1. Upgrade the OS: Debian 10 → 11  (same Python install as step 0)  not checked: …
-    2. Upgrade the OS: Debian 11 → 12  (same Python install as step 0)  not checked: …
-    3. Upgrade: Gunicorn 20.0.4 → 23.0, psycopg2-binary 2.8.4 → 2.9.10  FAILS TO IMPORT
-        import flask (flask 1.1.1): ImportError: cannot import name 'escape' from 'jinja2'
-        hint: jinja2 isn't one of your pins, so uv installed its newest (3.1.6): pin a release that still has what flask
-              imports, or move flask
-    4. Upgrade: Flask-SQLAlchemy 2.4 → 3.1 — in lockstep with Flask 1.1 → 2.3  imports: 4 modules  (8 s)
-    5. Upgrade: Python 3.8 → 3.12  imports: 4 modules  (12 s)
-    6. Upgrade: PostgreSQL 12 → 16  (same Python install as step 5)  imports: 4 modules  (12 s)
+$ lockstep verify bluelog
+   now the stack as it is  imports: 35 modules  (11 s)
+        left out, can't be built here (the rest was installed and imported): psycopg2 2.8.4 (pg_config: …)
+    1. Upgrade: alembic 1.4 → 1.14, flake8 3.7 → 7.3, Flask-Login 0.5 → 0.6, Flask-WTF 0.14.3 → 1.2.2, …
+    2. Upgrade: Flask-SQLAlchemy 2.4 → 3.0 — in lockstep with Flask 1.1 → 2.3, click 7.1 → 8.1, …  FAILS TO IMPORT
+        import flask_moment (flask-moment 0.9.0): ImportError: cannot import name 'Markup' from 'jinja2'
+        hint: flask-moment is outside the graph, so the plan doesn't move it. Raise flask-moment==0.9.0 to
+              flask-moment==1.0.6 in this step: installed with the step's other pins, it imports
+    3. Upgrade: Flask-SQLAlchemy 3.0 → 3.1 — in lockstep with SQLAlchemy 1.4 → 2.0.58  FAILS TO IMPORT
+        import flask_moment (flask-moment 0.9.0): … (the same fix)
+    4. Upgrade: Python 3.9 → 3.12  FAILS TO IMPORT
+        import editor (python-editor 1.0.4): ModuleNotFoundError: No module named 'distutils'
+        hint: python-editor is outside the graph, so the plan doesn't move it, and no release of it imports with this
+              step (uv picked 1.0.4): replace or remove python-editor==1.0.4 first, in its own deploy
 
-  1 of 6 steps fail; 2 not checked here  (44 s)
+  3 of 4 steps fail  (27 s)
+```
+
+Every failure here is a package the graph doesn't cover (flask-moment, python-editor), so there is no fact to record
+and no replan; the hints are the fix. When the failing pair is in the graph, the run records it and plans again.
+
+**`lockstep check owner/repo`** does all of it in one command, on a throwaway copy of the store: scan, plan, verify,
+then five lines. On `testdrivenio/flask-on-docker@957eb97a1c`:
+
+```
+  Scan:    7 components in the graph, Python 3.8
+  Plan:    6 deploys (2 BREAKING, 2 TEST, 1 LOCKSTEP)
+  Verify:  3 of 6 steps install and import here, 3 fail (the stack as it is fails the same way today), 0 not checked here
+  Fix:     step 1: flask_sqlalchemy: ImportError: cannot import name 'escape' from 'jinja2' → jinja2 isn't one of your
+           pins, so uv installed its newest (3.1.6): pin a release that still has what flask imports, or move flask
+  Next:    lockstep scan … --save; lockstep plan flask-on-docker -v (every step's reasons); lockstep verify flask-on-docker
 ```
 
 The repo pins Flask 1.1.1 but not Jinja2, so any fresh install today gets Jinja2 3.1, which no longer exports `escape`:
-the app breaks before any upgrade (the start couldn't be checked here, but step 3 is the same Flask). The plan's own
-Flask step (4) fixes it.
+the app breaks before any upgrade, and so do the OS and Gunicorn steps that keep that Flask. The plan's own Flask step
+(4) fixes it.
 
 The same machinery, run over the Flask ecosystem, made the curated import facts: `scripts/import_matrix.py` installs every
 Flask extension's release lines with the Flask and Werkzeug lines the graph allows, and for each failure reads the
@@ -163,6 +187,31 @@ still checks its pin as written. On wger 2.0 (22 components, with `--budget 180`
 8 Django plugins set aside, in 93 s on the store as committed (26 deploys, 1 TEST step and 4 set aside in 105 s on the
 graph before Dec 2's stricter rules), instead of 14 deploys with every Django step TEST. It doesn't rescue every stack: PostHog 1.10 and taiga-back
 6.0 (70 and 30 components) still run out of budget and say so. The browser planner keeps the last-resort message.
+
+**Spine first.** When even that finds no order of deploys in the budget, `plan_spine` plans the spine on its own: the
+OS, runtimes, databases and frameworks, the components older than the graph (which only move in), and every component
+on another track. It then adds the spine's libraries back: those whose release in use declares what it runs on today
+and whose newest declares the spine's end state, as one group (split in halves if the group doesn't fit), then the rest
+one at a time while its 20 s last. What doesn't fit is set aside with the same `TEST (set aside)` note; a library none of
+whose releases declares the end state is set aside without a trial. On 18F/calc (Django 1.11 and Python 3.6, 2019; 18
+components, 27 pins): Django 1.11 → 5.2 and Python 3.6 → 3.12 in 30 deploys, with defusedxml (no release declares
+Python 3.10+) and dj-database-url 0.4 (declares nothing, and 1.0 drops Python 3.6) set aside, in about 50 s; before,
+the 30 s budget ended with no Django or Python path at all.
+
+**Oversized lockstep steps.** A faster search can put many packages in one lockstep step. Each such step of 5 or more
+moves that crosses a breaking release is split: one breaking product is held on its newest line before that release,
+and the constraint solver that picks the end state finds a stack in between that keeps every edge. On greyli/bluelog,
+Flask 1.1 → 2.3 with SQLAlchemy 1.4 → 2.0 and seven more in one deploy became Flask-SQLAlchemy 3.0 with Flask 2.3 on
+SQLAlchemy 1.4, then SQLAlchemy 2.0 with Flask-SQLAlchemy 3.1. The shortest-plan search's own plans are left as they
+are.
+
+**Replace or remove first.** A pin that alone keeps a step from installing is either raised in that step (uv finds a
+release of it that installs) or, when no release does, gets one "Replace or remove X first" deploy before the step;
+the steps after it are checked without it. 18F/calc pins cg-django-uaa 1.3.0, which requires Django < 2.1, and
+django-uswds-forms 1.0.0 (Django < 2): two such deploys, where before every step from Django 2.0 on was BLOCKED (25
+lines). A package in the graph with no release for the line the goal needs (Flask-Script, which Flask 2.0 breaks) is
+planned around the same way. Releases older than the graph move in one UNVERIFIED deploy per ecosystem (calc: 3
+deploys, not 11).
 
 ## The plan for priya-shop
 

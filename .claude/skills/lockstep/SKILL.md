@@ -34,7 +34,10 @@ checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `wh
    Before you change anything, run `lockstep_verify(stack)` (minutes): it installs and imports every step in a
    throwaway venv. `resolver: ok` in the plan only means uv found versions; verify is what shows a step imports.
    A step that fails there is re-planned around (FAILS_WITH); tell the person about any step that still fails or
-   that couldn't be checked (no Python build for that version here).
+   that couldn't be checked (no Python build for that version here). A failure in a package outside the graph comes
+   with a `hint`: raise the pin to the release it names (in that step), or replace or remove the package first.
+   A step whose `action` is `remove` ("Replace or remove X first") has no version moves: it is a code change, its own
+   deploy, before the step that needs X gone. From a shell, `lockstep check <repo>` does scan, plan and verify at once.
 4. **Execute one step at a time**: change only that step's versions (requirements, package.json, Dockerfile, CI
    images), run the tests, then `lockstep_mark_done(stack, n)`. A step's `edits` are the exact Python requirement
    lines it changes (`django==4.2.30`, `sqlparse>=0.3.1`, or `react-scripts@5.0.1` for npm); a `remove x` edit drops
