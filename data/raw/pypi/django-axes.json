@@ -46,7 +46,13 @@
     "3.6"
    ],
    "released": "2018-02-19",
-   "requires_dist": [],
+   "requires_dist": [
+    "pytz",
+    "django-appconf",
+    "django-ipware",
+    "win-inet-pton; python_version < \"3.4\" and sys_platform == \"win32\""
+   ],
+   "requires_from": "wheel METADATA (django_axes-4.1.0-py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-axes/4.1.0/",
    "wheel_tags": [
@@ -70,7 +76,13 @@
     "3.6"
    ],
    "released": "2018-04-14",
-   "requires_dist": [],
+   "requires_dist": [
+    "pytz",
+    "django-appconf",
+    "django-ipware (>=2.0.2)",
+    "win-inet-pton; python_version < \"3.4\" and sys_platform == \"win32\""
+   ],
+   "requires_from": "wheel METADATA (django_axes-4.2.1-py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-axes/4.2.1/",
    "wheel_tags": [
@@ -185,7 +197,12 @@
     "3.8"
    ],
    "released": "2019-05-01",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.11)",
+    "django-appconf (>=1.0.3)",
+    "django-ipware (>=2.0.2)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.0.20-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.0.20/",
    "wheel_tags": [
@@ -210,7 +227,12 @@
     "3.8"
    ],
    "released": "2019-12-29",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.11)",
+    "django-appconf (>=1.0.3)",
+    "django-ipware (>=2.0.2)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.1.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.1.0/",
    "wheel_tags": [
@@ -235,7 +257,12 @@
     "3.8"
    ],
    "released": "2020-01-01",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.11)",
+    "django-appconf (>=1.0.3)",
+    "django-ipware (>=2.0.2)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.2.1-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.2.1/",
    "wheel_tags": [
@@ -260,7 +287,12 @@
     "3.8"
    ],
    "released": "2020-01-08",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.11)",
+    "django-appconf (>=1.0.3)",
+    "django-ipware (>=2.0.2)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.2.2-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.2.2/",
    "wheel_tags": [
@@ -313,7 +345,12 @@
     "3.8"
    ],
    "released": "2020-06-09",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.0)",
+    "django-appconf (>=1.0.3)",
+    "django-ipware (<3,>=2.0.2)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.3.5-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.3.5/",
    "wheel_tags": [
@@ -338,7 +375,12 @@
     "3.8"
    ],
    "released": "2020-07-03",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.0)",
+    "django-appconf (>=1.0.3)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.4.3-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.4.3/",
    "wheel_tags": [
@@ -363,7 +405,12 @@
     "3.8"
    ],
    "released": "2020-08-21",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.0)",
+    "django-appconf (>=1.0.3)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.5.2-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.5.2/",
    "wheel_tags": [
@@ -416,7 +463,11 @@
     "3.8"
    ],
    "released": "2020-09-26",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.0)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.7.1-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.7.1/",
    "wheel_tags": [
@@ -499,7 +550,11 @@
     "3.9"
    ],
    "released": "2020-12-18",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.10.1-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.10.1/",
    "wheel_tags": [
@@ -525,7 +580,11 @@
     "3.9"
    ],
    "released": "2021-01-06",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.11.1-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.11.1/",
    "wheel_tags": [
@@ -609,7 +668,11 @@
     "3.9"
    ],
    "released": "2021-04-06",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.14.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.14.0/",
    "wheel_tags": [
@@ -635,7 +698,11 @@
     "3.9"
    ],
    "released": "2021-05-03",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.15.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.15.0/",
    "wheel_tags": [
@@ -661,7 +728,11 @@
     "3.9"
    ],
    "released": "2021-05-19",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.16.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.16.0/",
    "wheel_tags": [
@@ -716,7 +787,11 @@
     "3.9"
    ],
    "released": "2021-06-09",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.18.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.18.0/",
    "wheel_tags": [
@@ -742,7 +817,11 @@
     "3.9"
    ],
    "released": "2021-06-16",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.19.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.19.0/",
    "wheel_tags": [
@@ -768,7 +847,11 @@
     "3.9"
    ],
    "released": "2021-06-29",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.20.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.20.0/",
    "wheel_tags": [
@@ -823,7 +906,11 @@
     "3.9"
    ],
    "released": "2021-08-31",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<5,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.22.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.22.0/",
    "wheel_tags": [
@@ -907,7 +994,11 @@
     "3.9"
    ],
    "released": "2021-09-19",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<5,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.25.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.25.0/",
    "wheel_tags": [
@@ -933,7 +1024,11 @@
     "3.9"
    ],
    "released": "2021-10-11",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=2.2)",
+    "django-ipware (<5,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.26.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.26.0/",
    "wheel_tags": [
@@ -1019,7 +1114,12 @@
     "3.10"
    ],
    "released": "2022-01-08",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=3.2)",
+    "django-ipware (<5,>=3)",
+    "setuptools"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.30.0-py3-none-any.whl)",
    "requires_python": "~=3.6",
    "source": "https://pypi.org/project/django-axes/5.30.0/",
    "wheel_tags": [
@@ -1044,7 +1144,12 @@
     "3.10"
    ],
    "released": "2022-01-09",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=3.2)",
+    "django-ipware (>=3)",
+    "setuptools"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.31.0-py3-none-any.whl)",
    "requires_python": ">=3.7",
    "source": "https://pypi.org/project/django-axes/5.31.0/",
    "wheel_tags": [
@@ -1156,7 +1261,12 @@
     "3.10"
    ],
    "released": "2022-06-01",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=3.2)",
+    "django-ipware (>=3)",
+    "setuptools"
+   ],
+   "requires_from": "wheel METADATA (django_axes-5.35.0-py3-none-any.whl)",
    "requires_python": ">=3.7",
    "source": "https://pypi.org/project/django-axes/5.35.0/",
    "wheel_tags": [

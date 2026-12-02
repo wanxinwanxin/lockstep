@@ -58,7 +58,12 @@
     "3.8"
    ],
    "released": "2018-08-20",
-   "requires_dist": [],
+   "requires_dist": [
+    "six (>=1.9.0)",
+    "futures (>=3.0) ; python_version == \"2.7\"",
+    "monotonic (>=0.6) ; python_version == \"2.7\""
+   ],
+   "requires_from": "wheel METADATA (tenacity-5.1.5-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/tenacity/5.1.5/",
    "wheel_tags": [

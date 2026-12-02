@@ -41,7 +41,10 @@
     "3.6"
    ],
    "released": "2019-04-11",
-   "requires_dist": [],
+   "requires_dist": [
+    "urllib3 (>=1.21.1)"
+   ],
+   "requires_from": "wheel METADATA (elasticsearch-7.0.5-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/elasticsearch/7.0.5/",
    "wheel_tags": [

@@ -40,7 +40,10 @@
     "3.6"
    ],
    "released": "2018-01-10",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=1.8)"
+   ],
+   "requires_from": "wheel METADATA (django_model_utils-3.1.2-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-model-utils/3.1.2/",
    "wheel_tags": [
@@ -64,7 +67,10 @@
     "3.7"
    ],
    "released": "2019-06-24",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_from": "wheel METADATA (django_model_utils-3.2.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-model-utils/3.2.0/",
    "wheel_tags": [
@@ -89,7 +95,10 @@
     "3.8"
    ],
    "released": "2019-12-11",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=2.0.1)"
+   ],
+   "requires_from": "wheel METADATA (django_model_utils-4.0.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-model-utils/4.0.0/",
    "wheel_tags": [
@@ -172,7 +181,10 @@
     "3.10"
    ],
    "released": "2022-11-16",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_from": "wheel METADATA (django_model_utils-4.3.1-py3-none-any.whl)",
    "requires_python": ">=3.7",
    "source": "https://pypi.org/project/django-model-utils/4.3.1/",
    "wheel_tags": [

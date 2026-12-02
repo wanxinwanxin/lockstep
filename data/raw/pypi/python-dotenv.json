@@ -17,7 +17,10 @@
     "3.5"
    ],
    "released": "2017-09-08",
-   "requires_dist": [],
+   "requires_dist": [
+    "click (>=5.0)"
+   ],
+   "requires_from": "wheel METADATA (python_dotenv-0.7.1-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/python-dotenv/0.7.1/",
    "wheel_tags": [
@@ -92,7 +95,10 @@
     "3.6"
    ],
    "released": "2018-12-05",
-   "requires_dist": [],
+   "requires_dist": [
+    "typing ; python_version < \"3.5\""
+   ],
+   "requires_from": "wheel METADATA (python_dotenv-0.10.2-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/python-dotenv/0.10.2/",
    "wheel_tags": [
@@ -114,7 +120,10 @@
     "3.7"
    ],
    "released": "2019-06-02",
-   "requires_dist": [],
+   "requires_dist": [
+    "typing ; python_version < \"3.5\""
+   ],
+   "requires_from": "wheel METADATA (python_dotenv-0.10.5-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/python-dotenv/0.10.5/",
    "wheel_tags": [

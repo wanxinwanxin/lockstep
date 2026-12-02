@@ -21,7 +21,13 @@
     "3.6"
    ],
    "released": "2017-09-16",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.8)",
+    "funcy (<2.0,>=1.8)",
+    "redis (>=2.9.1)",
+    "six (>=1.4.0)"
+   ],
+   "requires_from": "wheel METADATA (django_cacheops-4.0.7-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-cacheops/4.0.7/",
    "wheel_tags": [
@@ -49,7 +55,13 @@
     "3.6"
    ],
    "released": "2018-09-10",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.8)",
+    "funcy (>=1.8,<2.0)",
+    "redis (>=2.9.1)",
+    "six (>=1.4.0)"
+   ],
+   "requires_from": "wheel METADATA (django_cacheops-4.1-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-cacheops/4.1/",
    "wheel_tags": [
@@ -80,7 +92,13 @@
     "3.7"
    ],
    "released": "2019-09-01",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.8)",
+    "redis (>=2.9.1)",
+    "funcy (<2.0,>=1.8)",
+    "six (>=1.4.0)"
+   ],
+   "requires_from": "wheel METADATA (django_cacheops-4.2-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-cacheops/4.2/",
    "wheel_tags": [
@@ -106,8 +124,14 @@
     "3.8"
    ],
    "released": "2020-05-15",
-   "requires_dist": [],
-   "requires_python": null,
+   "requires_dist": [
+    "django (>=2.1)",
+    "redis (>=2.9.1)",
+    "funcy (<2.0,>=1.8)",
+    "six (>=1.4.0)"
+   ],
+   "requires_from": "wheel METADATA (django_cacheops-5.0.1-py2.py3-none-any.whl)",
+   "requires_python": ">=3.5",
    "source": "https://pypi.org/project/django-cacheops/5.0.1/",
    "wheel_tags": [
     "3.8"
@@ -132,8 +156,14 @@
     "3.8"
    ],
    "released": "2020-10-25",
-   "requires_dist": [],
-   "requires_python": null,
+   "requires_dist": [
+    "django (>=2.1)",
+    "redis (>=3.0.0)",
+    "funcy (<2.0,>=1.8)",
+    "six (>=1.4.0)"
+   ],
+   "requires_from": "wheel METADATA (django_cacheops-5.1-py2.py3-none-any.whl)",
+   "requires_python": ">=3.5",
    "source": "https://pypi.org/project/django-cacheops/5.1/",
    "wheel_tags": [
     "3.8"
@@ -161,8 +191,14 @@
     "3.9"
    ],
    "released": "2021-05-03",
-   "requires_dist": [],
-   "requires_python": null,
+   "requires_dist": [
+    "django (>=2.1)",
+    "redis (>=3.0.0)",
+    "funcy (<2.0,>=1.8)",
+    "six (>=1.4.0)"
+   ],
+   "requires_from": "wheel METADATA (django_cacheops-6.0-py2.py3-none-any.whl)",
+   "requires_python": ">=3.5",
    "source": "https://pypi.org/project/django-cacheops/6.0/",
    "wheel_tags": [
     "3.8"

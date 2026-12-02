@@ -10,7 +10,11 @@
    "line": "0.3",
    "python_classifiers": [],
    "released": "2016-07-21",
-   "requires_dist": [],
+   "requires_dist": [
+    "Flask (>=0.8)",
+    "cachelib"
+   ],
+   "requires_from": "wheel METADATA (Flask_Session-0.3.2-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/flask-session/0.3.2/",
    "wheel_tags": [

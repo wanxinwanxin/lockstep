@@ -244,7 +244,14 @@
     "3.10"
    ],
    "released": "2022-06-06",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=2.2)",
+    "django-otp (>=0.8.0)",
+    "qrcode (<7.99,>=4.0.0)",
+    "django-phonenumber-field (<7,>=1.1.0)",
+    "django-formtools"
+   ],
+   "requires_from": "wheel METADATA (django_two_factor_auth-1.14.0-py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-two-factor-auth/1.14.0/",
    "wheel_tags": [

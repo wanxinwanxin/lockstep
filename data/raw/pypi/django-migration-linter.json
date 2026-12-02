@@ -74,7 +74,11 @@
     "3.7"
    ],
    "released": "2019-05-12",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.11)",
+    "appdirs (==1.4.3)"
+   ],
+   "requires_from": "wheel METADATA (django_migration_linter-1.0.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-migration-linter/1.0.0/",
    "wheel_tags": [

@@ -242,7 +242,10 @@
     "3.9"
    ],
    "released": "2021-04-19",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=1.11)"
+   ],
+   "requires_from": "wheel METADATA (django_taggit-1.4.0-py3-none-any.whl)",
    "requires_python": ">=3.6",
    "source": "https://pypi.org/project/django-taggit/1.4.0/",
    "wheel_tags": [
@@ -297,7 +300,10 @@
     "3.10"
    ],
    "released": "2021-11-16",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_from": "wheel METADATA (django_taggit-2.0.0-py3-none-any.whl)",
    "requires_python": ">=3.6",
    "source": "https://pypi.org/project/django-taggit/2.0.0/",
    "wheel_tags": [
@@ -324,7 +330,10 @@
     "3.10"
    ],
    "released": "2022-01-24",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_from": "wheel METADATA (django_taggit-2.1.0-py3-none-any.whl)",
    "requires_python": ">=3.6",
    "source": "https://pypi.org/project/django-taggit/2.1.0/",
    "wheel_tags": [
@@ -350,7 +359,10 @@
     "3.10"
    ],
    "released": "2022-05-02",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_from": "wheel METADATA (django_taggit-3.0.0-py3-none-any.whl)",
    "requires_python": ">=3.6",
    "source": "https://pypi.org/project/django-taggit/3.0.0/",
    "wheel_tags": [
@@ -408,7 +420,10 @@
     "3.11"
    ],
    "released": "2023-05-04",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=3.2)"
+   ],
+   "requires_from": "wheel METADATA (django_taggit-4.0.0-py3-none-any.whl)",
    "requires_python": ">=3.6",
    "source": "https://pypi.org/project/django-taggit/4.0.0/",
    "wheel_tags": [

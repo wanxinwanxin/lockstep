@@ -95,7 +95,11 @@
     "3.6"
    ],
    "released": "2020-11-03",
-   "requires_dist": [],
+   "requires_dist": [
+    "flask",
+    "brotli"
+   ],
+   "requires_from": "wheel METADATA (Flask_Compress-1.8.0-py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/flask-compress/1.8.0/",
    "wheel_tags": [
@@ -117,7 +121,11 @@
     "3.6"
    ],
    "released": "2021-02-17",
-   "requires_dist": [],
+   "requires_dist": [
+    "flask",
+    "brotli"
+   ],
+   "requires_from": "wheel METADATA (Flask_Compress-1.9.0-py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/flask-compress/1.9.0/",
    "wheel_tags": [

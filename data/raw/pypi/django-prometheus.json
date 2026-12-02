@@ -14,7 +14,10 @@
     "3.5"
    ],
    "released": "2015-07-02",
-   "requires_dist": [],
+   "requires_dist": [
+    "prometheus-client (>=0.0.21)"
+   ],
+   "requires_from": "wheel METADATA (django_prometheus-1.0.15-py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-prometheus/1.0.15/",
    "wheel_tags": [

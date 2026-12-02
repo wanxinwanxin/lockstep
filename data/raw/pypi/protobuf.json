@@ -13,7 +13,11 @@
     "3.4"
    ],
    "released": "2016-07-29",
-   "requires_dist": [],
+   "requires_dist": [
+    "six (>=1.9)",
+    "setuptools"
+   ],
+   "requires_from": "wheel METADATA (protobuf-3.0.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/protobuf/3.0.0/",
    "wheel_tags": [

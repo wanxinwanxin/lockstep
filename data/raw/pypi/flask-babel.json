@@ -10,7 +10,12 @@
    "line": "0.11",
    "python_classifiers": [],
    "released": "2016-05-26",
-   "requires_dist": [],
+   "requires_dist": [
+    "Flask",
+    "Babel (>=2.3)",
+    "Jinja2 (>=2.5)"
+   ],
+   "requires_from": "wheel METADATA (Flask_Babel-0.11.2-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/flask-babel/0.11.2/",
    "wheel_tags": [

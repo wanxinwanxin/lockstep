@@ -32,7 +32,11 @@
     "3.6"
    ],
    "released": "2018-03-01",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.8)",
+    "pytz"
+   ],
+   "requires_from": "wheel METADATA (django_timezone_field-2.1-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-timezone-field/2.1/",
    "wheel_tags": [
@@ -53,7 +57,11 @@
     "3.6"
    ],
    "released": "2018-09-15",
-   "requires_dist": [],
+   "requires_dist": [
+    "django (>=1.8)",
+    "pytz"
+   ],
+   "requires_from": "wheel METADATA (django_timezone_field-3.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-timezone-field/3.0/",
    "wheel_tags": [

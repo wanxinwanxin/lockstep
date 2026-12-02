@@ -15,7 +15,11 @@
     "3.6"
    ],
    "released": "2016-07-28",
-   "requires_dist": [],
+   "requires_dist": [
+    "botocore>=1.3.0,<2.0.0",
+    "futures>=2.2.0,<4.0.0; python_version==\"2.6\" or python_version==\"2.7\""
+   ],
+   "requires_from": "wheel METADATA (s3transfer-0.1.13-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/s3transfer/0.1.13/",
    "wheel_tags": [
@@ -38,7 +42,11 @@
     "3.7"
    ],
    "released": "2019-02-06",
-   "requires_dist": [],
+   "requires_dist": [
+    "botocore>=1.12.36,<2.0.0",
+    "futures>=2.2.0,<4.0.0; python_version==\"2.6\" or python_version==\"2.7\""
+   ],
+   "requires_from": "wheel METADATA (s3transfer-0.2.1-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/s3transfer/0.2.1/",
    "wheel_tags": [
@@ -60,7 +68,11 @@
     "3.7"
    ],
    "released": "2020-01-10",
-   "requires_dist": [],
+   "requires_dist": [
+    "botocore (<2.0a.0,>=1.12.36)",
+    "futures (<4.0.0,>=2.2.0) ; python_version==\"2.7\""
+   ],
+   "requires_from": "wheel METADATA (s3transfer-0.3.6-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/s3transfer/0.3.6/",
    "wheel_tags": [
@@ -81,7 +93,11 @@
     "3.8"
    ],
    "released": "2021-04-13",
-   "requires_dist": [],
+   "requires_dist": [
+    "botocore (<2.0a.0,>=1.12.36)",
+    "futures (<4.0.0,>=2.2.0) ; python_version==\"2.7\""
+   ],
+   "requires_from": "wheel METADATA (s3transfer-0.3.7-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/s3transfer/0.3.7/",
    "wheel_tags": [
@@ -102,7 +118,11 @@
     "3.8"
    ],
    "released": "2021-04-19",
-   "requires_dist": [],
+   "requires_dist": [
+    "botocore (<2.0a.0,>=1.12.36)",
+    "futures (<4.0.0,>=2.2.0) ; python_version==\"2.7\""
+   ],
+   "requires_from": "wheel METADATA (s3transfer-0.4.2-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/s3transfer/0.4.2/",
    "wheel_tags": [

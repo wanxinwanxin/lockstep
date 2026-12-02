@@ -39,7 +39,11 @@
     "3.10"
    ],
    "released": "2022-01-24",
-   "requires_dist": [],
+   "requires_dist": [
+    "django-jsonfield-backport (>=1.0.0)",
+    "python-dateutil (>=2.6.0)"
+   ],
+   "requires_from": "wheel METADATA (django_auditlog-1.0.0-py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-auditlog/1.0.0/",
    "wheel_tags": [
@@ -64,7 +68,10 @@
     "3.10"
    ],
    "released": "2022-05-09",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil (>=2.6.0)"
+   ],
+   "requires_from": "wheel METADATA (django_auditlog-2.0.0-py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-auditlog/2.0.0/",
    "wheel_tags": [
@@ -89,7 +96,10 @@
     "3.10"
    ],
    "released": "2022-06-27",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil (>=2.7.0)"
+   ],
+   "requires_from": "wheel METADATA (django_auditlog-2.1.1-py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-auditlog/2.1.1/",
    "wheel_tags": [
@@ -116,7 +126,11 @@
     "3.11"
    ],
    "released": "2022-11-07",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=3.2)",
+    "python-dateutil (>=2.7.0)"
+   ],
+   "requires_from": "wheel METADATA (django_auditlog-2.2.2-py3-none-any.whl)",
    "requires_python": ">=3.7",
    "source": "https://pypi.org/project/django-auditlog/2.2.2/",
    "wheel_tags": [

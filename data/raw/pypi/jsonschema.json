@@ -56,7 +56,10 @@
     "3.5"
    ],
    "released": "2017-02-05",
-   "requires_dist": [],
+   "requires_dist": [
+    "functools32; python_version=='2.7'"
+   ],
+   "requires_from": "wheel METADATA (jsonschema-2.6.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/jsonschema/2.6.0/",
    "wheel_tags": [

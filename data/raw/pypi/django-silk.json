@@ -13,7 +13,17 @@
     "3.5"
    ],
    "released": "2017-03-25",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django",
+    "Jinja2",
+    "Pygments",
+    "autopep8",
+    "python-dateutil",
+    "pytz",
+    "requests",
+    "sqlparse"
+   ],
+   "requires_from": "wheel METADATA (django_silk-1.0.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-silk/1.0.0/",
    "wheel_tags": [
@@ -33,7 +43,18 @@
     "3.5"
    ],
    "released": "2018-01-11",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django",
+    "Jinja2",
+    "Pygments",
+    "autopep8",
+    "gprof2dot (<2017.09.19)",
+    "python-dateutil",
+    "pytz",
+    "requests",
+    "sqlparse"
+   ],
+   "requires_from": "wheel METADATA (django_silk-1.1.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-silk/1.1.0/",
    "wheel_tags": [
@@ -54,7 +75,18 @@
     "3.6"
    ],
    "released": "2018-01-28",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django",
+    "Pygments",
+    "python-dateutil",
+    "requests",
+    "sqlparse",
+    "Jinja2",
+    "autopep8",
+    "pytz",
+    "gprof2dot (<2017.09.19)"
+   ],
+   "requires_from": "wheel METADATA (django_silk-2.0.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-silk/2.0.0/",
    "wheel_tags": [
@@ -81,7 +113,18 @@
     "3.7"
    ],
    "released": "2018-05-15",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=1.11)",
+    "Pygments",
+    "python-dateutil",
+    "requests",
+    "sqlparse",
+    "Jinja2",
+    "autopep8",
+    "pytz",
+    "gprof2dot (>=2017.09.19)"
+   ],
+   "requires_from": "wheel METADATA (django_silk-3.0.4-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-silk/3.0.4/",
    "wheel_tags": [
@@ -213,7 +256,17 @@
     "3.10"
    ],
    "released": "2022-03-05",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=2.2)",
+    "python-dateutil",
+    "requests",
+    "sqlparse",
+    "Jinja2",
+    "autopep8",
+    "pytz",
+    "gprof2dot (>=2017.09.19)"
+   ],
+   "requires_from": "wheel METADATA (django_silk-4.3.0-py3-none-any.whl)",
    "requires_python": ">=3.7",
    "source": "https://pypi.org/project/django-silk/4.3.0/",
    "wheel_tags": [
@@ -275,7 +328,13 @@
     "3.11"
    ],
    "released": "2022-06-27",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=3.2)",
+    "sqlparse",
+    "autopep8",
+    "gprof2dot (>=2017.09.19)"
+   ],
+   "requires_from": "wheel METADATA (django_silk-5.0.3-py3-none-any.whl)",
    "requires_python": ">=3.7",
    "source": "https://pypi.org/project/django-silk/5.0.3/",
    "wheel_tags": [

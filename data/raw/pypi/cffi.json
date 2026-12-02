@@ -16,7 +16,10 @@
     "3.6"
    ],
    "released": "2017-09-16",
-   "requires_dist": [],
+   "requires_dist": [
+    "pycparser"
+   ],
+   "requires_from": "wheel METADATA (cffi-1.11.5-cp27-cp27m-manylinux1_i686.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/cffi/1.11.5/",
    "wheel_tags": [
@@ -44,7 +47,10 @@
     "3.6"
    ],
    "released": "2019-02-13",
-   "requires_dist": [],
+   "requires_dist": [
+    "pycparser"
+   ],
+   "requires_from": "wheel METADATA (cffi-1.12.3-cp27-cp27m-manylinux1_i686.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/cffi/1.12.3/",
    "wheel_tags": [
@@ -71,7 +77,10 @@
     "3.6"
    ],
    "released": "2019-10-15",
-   "requires_dist": [],
+   "requires_dist": [
+    "pycparser"
+   ],
+   "requires_from": "wheel METADATA (cffi-1.13.2-cp27-cp27m-manylinux1_i686.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/cffi/1.13.2/",
    "wheel_tags": [

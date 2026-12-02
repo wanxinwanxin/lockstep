@@ -10,7 +10,12 @@
    "line": "2.1",
    "python_classifiers": [],
    "released": "2017-07-28",
-   "requires_dist": [],
+   "requires_dist": [
+    "Flask (>=0.9)",
+    "Flask-SQLAlchemy (>=1.0)",
+    "alembic (>=0.6)"
+   ],
+   "requires_from": "wheel METADATA (Flask_Migrate-2.1.1-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/flask-migrate/2.1.1/",
    "wheel_tags": [

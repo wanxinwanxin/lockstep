@@ -184,7 +184,11 @@
     "3.8"
    ],
    "released": "2019-12-06",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=1.11.3)",
+    "babel"
+   ],
+   "requires_from": "wheel METADATA (django_phonenumber_field-4.0.0-py3-none-any.whl)",
    "requires_python": ">=3.5",
    "source": "https://pypi.org/project/django-phonenumber-field/4.0.0/",
    "wheel_tags": [

@@ -16,7 +16,11 @@
     "3.5"
    ],
    "released": "2016-10-15",
-   "requires_dist": [],
+   "requires_dist": [
+    "beautifulsoup4",
+    "html5lib"
+   ],
+   "requires_from": "wheel METADATA (django_htmlmin-0.10.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-htmlmin/0.10.0/",
    "wheel_tags": [

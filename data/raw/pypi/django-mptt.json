@@ -19,7 +19,10 @@
     "3.6"
    ],
    "released": "2017-12-09",
-   "requires_dist": [],
+   "requires_dist": [
+    "django-js-asset"
+   ],
+   "requires_from": "wheel METADATA (django_mptt-0.9.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-mptt/0.9.0/",
    "wheel_tags": [

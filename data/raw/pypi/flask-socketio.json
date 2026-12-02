@@ -10,7 +10,11 @@
    "line": "2.9",
    "python_classifiers": [],
    "released": "2017-06-26",
-   "requires_dist": [],
+   "requires_dist": [
+    "Flask (>=0.9)",
+    "python-socketio (>=1.6.1)"
+   ],
+   "requires_from": "wheel METADATA (Flask_SocketIO-2.9.6-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/flask-socketio/2.9.6/",
    "wheel_tags": [

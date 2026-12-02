@@ -15,7 +15,14 @@
     "3.6"
    ],
    "released": "2017-11-22",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<3.0.0",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10",
+    "ordereddict==1.1; python_version==\"2.6\"",
+    "simplejson==3.3.0; python_version==\"2.6\""
+   ],
+   "requires_from": "wheel METADATA (botocore-1.8.50-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.8.50/",
    "wheel_tags": [
@@ -37,7 +44,14 @@
     "3.6"
    ],
    "released": "2018-02-27",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<2.7.0",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10",
+    "ordereddict==1.1; python_version==\"2.6\"",
+    "simplejson==3.3.0; python_version==\"2.6\""
+   ],
+   "requires_from": "wheel METADATA (botocore-1.9.23-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.9.23/",
    "wheel_tags": [
@@ -60,7 +74,15 @@
     "3.7"
    ],
    "released": "2018-04-04",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<2.7.0; python_version==\"2.6\"",
+    "python-dateutil>=2.1,<3.0.0; python_version>=\"2.7\"",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10",
+    "ordereddict==1.1; python_version==\"2.6\"",
+    "simplejson==3.3.0; python_version==\"2.6\""
+   ],
+   "requires_from": "wheel METADATA (botocore-1.10.84-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.10.84/",
    "wheel_tags": [
@@ -83,7 +105,16 @@
     "3.7"
    ],
    "released": "2018-08-25",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<2.7.0; python_version==\"2.6\"",
+    "python-dateutil>=2.1,<3.0.0; python_version>=\"2.7\"",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10",
+    "ordereddict==1.1; python_version==\"2.6\"",
+    "simplejson==3.3.0; python_version==\"2.6\"",
+    "urllib3>=1.20,<1.24"
+   ],
+   "requires_from": "wheel METADATA (botocore-1.11.9-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.11.9/",
    "wheel_tags": [
@@ -106,7 +137,19 @@
     "3.7"
    ],
    "released": "2018-09-07",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<2.7.0; python_version==\"2.6\"",
+    "python-dateutil>=2.1,<3.0.0; python_version>=\"2.7\"",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10,<0.16",
+    "ordereddict==1.1; python_version==\"2.6\"",
+    "simplejson==3.3.0; python_version==\"2.6\"",
+    "urllib3>=1.20,<1.23; python_version==\"3.3\"",
+    "urllib3>=1.20,<1.24; python_version==\"2.6\"",
+    "urllib3>=1.20,<1.26; python_version==\"2.7\"",
+    "urllib3>=1.20,<1.26; python_version>=\"3.4\""
+   ],
+   "requires_from": "wheel METADATA (botocore-1.12.253-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.12.253/",
    "wheel_tags": [
@@ -130,7 +173,19 @@
     "3.8"
    ],
    "released": "2019-10-22",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<2.7.0; python_version==\"2.6\"",
+    "python-dateutil>=2.1,<3.0.0; python_version>=\"2.7\"",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10,<0.16",
+    "ordereddict==1.1; python_version==\"2.6\"",
+    "simplejson==3.3.0; python_version==\"2.6\"",
+    "urllib3>=1.20,<1.23; python_version==\"3.3\"",
+    "urllib3>=1.20,<1.24; python_version==\"2.6\"",
+    "urllib3>=1.20,<1.26; python_version==\"2.7\"",
+    "urllib3>=1.20,<1.26; python_version>=\"3.4\""
+   ],
+   "requires_from": "wheel METADATA (botocore-1.13.50-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.13.50/",
    "wheel_tags": [
@@ -153,7 +208,14 @@
     "3.8"
    ],
    "released": "2020-01-10",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<3.0.0",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10,<0.16",
+    "urllib3>=1.20,<1.25.8; python_version=='3.4'",
+    "urllib3>=1.20,<1.26; python_version!='3.4'"
+   ],
+   "requires_from": "wheel METADATA (botocore-1.14.17-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.14.17/",
    "wheel_tags": [
@@ -176,7 +238,14 @@
     "3.8"
    ],
    "released": "2020-02-14",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<3.0.0",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10,<0.16",
+    "urllib3>=1.20,<1.25.8; python_version=='3.4'",
+    "urllib3>=1.20,<1.26; python_version!='3.4'"
+   ],
+   "requires_from": "wheel METADATA (botocore-1.15.49-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.15.49/",
    "wheel_tags": [
@@ -199,7 +268,14 @@
     "3.8"
    ],
    "released": "2020-04-30",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<3.0.0",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10,<0.16",
+    "urllib3>=1.20,<1.25.8; python_version=='3.4'",
+    "urllib3>=1.20,<1.26; python_version!='3.4'"
+   ],
+   "requires_from": "wheel METADATA (botocore-1.16.26-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.16.26/",
    "wheel_tags": [
@@ -222,7 +298,14 @@
     "3.8"
    ],
    "released": "2020-06-10",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<3.0.0",
+    "jmespath>=0.7.1,<1.0.0",
+    "docutils>=0.10,<0.16",
+    "urllib3>=1.20,<1.25.8; python_version=='3.4'",
+    "urllib3>=1.20,<1.26; python_version!='3.4'"
+   ],
+   "requires_from": "wheel METADATA (botocore-1.17.63-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.17.63/",
    "wheel_tags": [
@@ -245,7 +328,13 @@
     "3.8"
    ],
    "released": "2020-09-17",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<3.0.0",
+    "jmespath>=0.7.1,<1.0.0",
+    "urllib3>=1.20,<1.25.8; python_version=='3.4'",
+    "urllib3>=1.20,<1.26; python_version!='3.4'"
+   ],
+   "requires_from": "wheel METADATA (botocore-1.18.18-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.18.18/",
    "wheel_tags": [
@@ -268,7 +357,13 @@
     "3.8"
    ],
    "released": "2020-10-19",
-   "requires_dist": [],
+   "requires_dist": [
+    "python-dateutil>=2.1,<3.0.0",
+    "jmespath>=0.7.1,<1.0.0",
+    "urllib3>=1.25.4,<1.25.8; python_version=='3.4'",
+    "urllib3>=1.25.4,<1.27; python_version!='3.4'"
+   ],
+   "requires_from": "wheel METADATA (botocore-1.19.63-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/botocore/1.19.63/",
    "wheel_tags": [
@@ -289,7 +384,12 @@
     "3.8"
    ],
    "released": "2021-02-02",
-   "requires_dist": [],
+   "requires_dist": [
+    "jmespath (<1.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)"
+   ],
+   "requires_from": "wheel METADATA (botocore-1.20.112-py2.py3-none-any.whl)",
    "requires_python": ">= 2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*",
    "source": "https://pypi.org/project/botocore/1.20.112/",
    "wheel_tags": [

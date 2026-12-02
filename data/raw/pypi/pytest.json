@@ -15,7 +15,14 @@
     "3.6"
    ],
    "released": "2016-08-19",
-   "requires_dist": [],
+   "requires_dist": [
+    "py (>=1.4.33)",
+    "setuptools",
+    "argparse; python_version==\"2.6\"",
+    "ordereddict; python_version==\"2.6\"",
+    "colorama; sys_platform==\"win32\""
+   ],
+   "requires_from": "wheel METADATA (pytest-3.2.5-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/pytest/3.2.5/",
    "wheel_tags": [

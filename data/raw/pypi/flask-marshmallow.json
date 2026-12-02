@@ -15,7 +15,12 @@
     "3.6"
    ],
    "released": "2017-05-28",
-   "requires_dist": [],
+   "requires_dist": [
+    "Flask",
+    "marshmallow (>=2.0.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_from": "wheel METADATA (flask_marshmallow-0.8.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/flask-marshmallow/0.8.0/",
    "wheel_tags": [

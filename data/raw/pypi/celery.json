@@ -13,7 +13,12 @@
     "3.5"
    ],
    "released": "2016-11-04",
-   "requires_dist": [],
+   "requires_dist": [
+    "billiard (>=3.5.0.2,<3.6.0)",
+    "kombu (<5.0,>=4.0.2)",
+    "pytz (>dev)"
+   ],
+   "requires_from": "wheel METADATA (celery-4.0.2-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/celery/4.0.2/",
    "wheel_tags": [

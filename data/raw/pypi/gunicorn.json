@@ -112,7 +112,10 @@
     "3.9"
    ],
    "released": "2021-03-27",
-   "requires_dist": [],
+   "requires_dist": [
+    "setuptools (>=3.0)"
+   ],
+   "requires_from": "wheel METADATA (gunicorn-20.1.0-py3-none-any.whl)",
    "requires_python": ">=3.5",
    "source": "https://pypi.org/project/gunicorn/20.1.0/",
    "wheel_tags": [

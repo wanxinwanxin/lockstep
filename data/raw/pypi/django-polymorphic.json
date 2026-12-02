@@ -99,7 +99,10 @@
     "3.8"
    ],
    "released": "2020-08-21",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=2.1)"
+   ],
+   "requires_from": "wheel METADATA (django_polymorphic-3.0.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-polymorphic/3.0.0/",
    "wheel_tags": [

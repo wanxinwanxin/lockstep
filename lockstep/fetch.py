@@ -57,6 +57,35 @@ def get_json(url: str, accept: str | None = None):
     return json.loads(_get(url, accept))
 
 
+def wheel_requires(files: list) -> tuple[list[str], str | None, str] | None:
+    """Requires-Dist and Requires-Python from a release's wheel METADATA (PEP 658: PyPI serves it as <wheel>.metadata;
+    else the wheel itself, if small). PyPI's JSON API takes a release's metadata from its first uploaded file, so a
+    release whose sdist went up first (alembic 1.7 to 1.12) shows no requirements there at all. None: no wheel."""
+    wheels = sorted((f for f in files if f.get("packagetype") == "bdist_wheel" and not f.get("yanked")),
+                    key=lambda f: ("none-any" not in f["filename"], "linux" not in f["filename"], f["filename"]))
+    for f in wheels[:3]:
+        text = None
+        try:
+            text = _get(f["url"] + ".metadata", retries=2).decode("utf-8", "replace")
+        except Exception:
+            if f.get("size", 0) < 20_000_000:
+                import io
+                import zipfile
+                try:
+                    z = zipfile.ZipFile(io.BytesIO(_get(f["url"], retries=2)))
+                    meta = next(n for n in z.namelist() if n.endswith(".dist-info/METADATA"))
+                    text = z.read(meta).decode("utf-8", "replace")
+                except Exception:
+                    text = None
+        if text is None:
+            continue
+        head = text.split("\n\n", 1)[0]
+        reqs = [ln.split(":", 1)[1].strip() for ln in head.splitlines() if ln.startswith("Requires-Dist:")]
+        rp = next((ln.split(":", 1)[1].strip() for ln in head.splitlines() if ln.startswith("Requires-Python:")), None)
+        return [r for r in reqs if "extra ==" not in r], rp or None, f["filename"]
+    return None
+
+
 def _now() -> str:
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
@@ -165,7 +194,13 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
             latest_v, latest, files = entries[-1]
             released = min(f["upload_time"] for f in first_files)[:10]
             vurl = f"https://pypi.org/pypi/{package}/{latest}/json"
-            info = get_json(vurl)["info"]
+            vjson = get_json(vurl)
+            info = vjson["info"]
+            from_wheel = None
+            if not info.get("requires_dist"):  # the JSON API reads the first uploaded file: an sdist may say nothing
+                from_wheel = wheel_requires(vjson.get("urls") or [])
+                if from_wheel:
+                    info = {**info, "requires_dist": from_wheel[0], "requires_python": info.get("requires_python") or from_wheel[1]}
             classifiers = info.get("classifiers") or []
             py_classifiers = sorted({m.group(1) for c in classifiers if (m := _PY_CLASSIFIER.match(c))}, key=Version)
             dj_classifiers = sorted({m.group(1) for c in classifiers if (m := _DJ_CLASSIFIER.match(c))}, key=Version)
@@ -188,6 +223,7 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
                 "wheel_tags": wheel_tags,
                 "abi3": abi3,
                 "source": f"https://pypi.org/project/{package}/{latest}/",
+                **({"requires_from": f"wheel METADATA ({from_wheel[2]})"} if from_wheel and from_wheel[0] else {}),
             })
             time.sleep(0.05)
     _write(RAW_DIR / "pypi" / f"{package}.json", {

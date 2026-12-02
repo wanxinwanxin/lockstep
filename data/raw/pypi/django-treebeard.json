@@ -68,7 +68,10 @@
     "3.8"
    ],
    "released": "2021-01-13",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=2.2)"
+   ],
+   "requires_from": "wheel METADATA (django_treebeard-4.4-py3-none-any.whl)",
    "requires_python": ">=3.6",
    "source": "https://pypi.org/project/django-treebeard/4.4/",
    "wheel_tags": [

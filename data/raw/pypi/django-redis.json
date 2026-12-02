@@ -19,7 +19,10 @@
     "3.6"
    ],
    "released": "2017-04-25",
-   "requires_dist": [],
+   "requires_dist": [
+    "redis (>=2.10.0)"
+   ],
+   "requires_from": "wheel METADATA (django_redis-4.8.0-py2.py3-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/django-redis/4.8.0/",
    "wheel_tags": [
@@ -188,7 +191,11 @@
     "3.10"
    ],
    "released": "2021-11-30",
-   "requires_dist": [],
+   "requires_dist": [
+    "Django (>=2.2)",
+    "redis (<4,>=3)"
+   ],
+   "requires_from": "wheel METADATA (django_redis-5.1.0-py3-none-any.whl)",
    "requires_python": ">=3.6",
    "source": "https://pypi.org/project/django-redis/5.1.0/",
    "wheel_tags": [

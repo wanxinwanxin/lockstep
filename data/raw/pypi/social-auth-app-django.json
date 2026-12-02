@@ -10,7 +10,11 @@
    "line": "2.1",
    "python_classifiers": [],
    "released": "2017-12-22",
-   "requires_dist": [],
+   "requires_dist": [
+    "six",
+    "social-auth-core (>=1.2.0)"
+   ],
+   "requires_from": "wheel METADATA (social_auth_app_django-2.1.0-py2-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/social-auth-app-django/2.1.0/",
    "wheel_tags": [
@@ -27,7 +31,11 @@
    "line": "3.0",
    "python_classifiers": [],
    "released": "2018-10-28",
-   "requires_dist": [],
+   "requires_dist": [
+    "six",
+    "social-auth-core (>=1.2.0)"
+   ],
+   "requires_from": "wheel METADATA (social_auth_app_django-3.0.0-py2-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/social-auth-app-django/3.0.0/",
    "wheel_tags": [
@@ -44,7 +52,11 @@
    "line": "3.1",
    "python_classifiers": [],
    "released": "2018-10-31",
-   "requires_dist": [],
+   "requires_dist": [
+    "six",
+    "social-auth-core (>=1.2.0)"
+   ],
+   "requires_from": "wheel METADATA (social_auth_app_django-3.1.0-py2-none-any.whl)",
    "requires_python": null,
    "source": "https://pypi.org/project/social-auth-app-django/3.1.0/",
    "wheel_tags": [
