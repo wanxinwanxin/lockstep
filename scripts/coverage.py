@@ -60,38 +60,46 @@ def main() -> None:
         write_md(data)
 
 
+COLUMNS = [("before", "Dec 1, before"), ("after", "Dec 1, widened"), ("plugins", "Dec 2, + plugins")]
+
+
 def write_md(data: dict) -> None:
-    labels = [k for k in ("before", "after") if k in data]
+    cols = [(k, title) for k, title in COLUMNS if k in data]
     pct = lambda d: f"{d['covered']} of {d['pinned']} ({100 * d['covered'] / d['pinned']:.0f}%)"
     lines = ["# Coverage: how much of what real repos pin can Lockstep check?", "",
              "Measured by [`scripts/coverage.py`](../scripts/coverage.py). A package counts when a repo's manifests",
              "(requirements, pyproject, Pipfile, setup.cfg, package.json) declare it with a version or a range; it is",
              "covered when the scan resolves that version to a release line in the graph. Packages outside the catalog,",
              "and versions older than the graph's lines, are not covered. Transitive pins in pip-compiled requirements",
-             "count too.", "",
-             "| Repo | " + " | ".join(labels) + " |", "|---|" + "---|" * len(labels)]
-    repos = [r["repo"] for r in data[labels[0]]["repos"]]
-    for repo in repos:
+             "count too. Since Dec 2, plans also check pins outside the graph at each step, by their own PyPI metadata",
+             "and with uv (docs/planner.md); covered here means the graph itself plans the package.", "",
+             "| Repo | " + " | ".join(t for _, t in cols) + " |", "|---|" + "---|" * len(cols)]
+    for repo in [r["repo"] for r in data[cols[0][0]]["repos"]]:
         cells = []
-        for lab in labels:
-            r = next(x for x in data[lab]["repos"] if x["repo"] == repo)
+        for k, _ in cols:
+            r = next(x for x in data[k]["repos"] if x["repo"] == repo)
             cells.append(f"{r['covered']} of {r['pinned']}")
         lines.append(f"| `{repo}` | " + " | ".join(cells) + " |")
-    lines.append("| **All 12 repos** | " + " | ".join(f"**{pct(data[lab])}**" for lab in labels) + " |")
-    last = data[labels[-1]]
-    if "holdout-after" in data:
+    lines.append("| **All 12 repos** | " + " | ".join(f"**{pct(data[k])}**" for k, _ in cols) + " |")
+    hcols = [(k, t) for k, t in COLUMNS if f"holdout-{k}" in data]
+    if hcols:
         lines += ["", "## Holdout: repos that played no part in choosing the packages", "",
                   "Rule 1 of the widening used the 12 repos above, so their gain is flattering. These 6 2018–21 repos were",
-                  "picked afterwards and measured with the catalog before and after:", "",
-                  "| Repo | before | after |", "|---|---|---|"]
-        for r in data["holdout-after"]["repos"]:
-            b = next((x for x in data.get("holdout-before", {}).get("repos", []) if x["repo"] == r["repo"]), None)
-            lines.append(f"| `{r['repo']}` | {b['covered'] if b else '?'} of {b['pinned'] if b else '?'} | {r['covered']} of {r['pinned']} |")
-        hb = data.get("holdout-before")
-        lines.append("| **All 6** | " + (f"**{pct(hb)}**" if hb else "?") + f" | **{pct(data['holdout-after'])}** |")
-    lines += ["", "The widening (`scripts/widen_catalog.py`) added packages by rule, not by hand: those pinned in at",
-              "least 2 of these repos, the 100 most-downloaded PyPI packages, common Express and React dependencies, and",
-              "Neo4j's drivers. Every edge still comes from the registries. Still uncovered, most common first:", "",
+                  "picked afterwards and measured with each catalog:", "",
+                  "| Repo | " + " | ".join(t for _, t in hcols) + " |", "|---|" + "---|" * len(hcols)]
+        for repo in [r["repo"] for r in data[f"holdout-{hcols[-1][0]}"]["repos"]]:
+            cells = []
+            for k, _ in hcols:
+                r = next((x for x in data[f"holdout-{k}"]["repos"] if x["repo"] == repo), None)
+                cells.append(f"{r['covered']} of {r['pinned']}" if r else "?")
+            lines.append(f"| `{repo}` | " + " | ".join(cells) + " |")
+        lines.append("| **All 6** | " + " | ".join(f"**{pct(data[f'holdout-{k}'])}**" for k, _ in hcols) + " |")
+    last = data[cols[-1][0]]
+    lines += ["", "The widening (`scripts/widen_catalog.py`) adds packages by rule, not by hand: on Dec 1 those pinned in",
+              "at least 2 of these repos, the 100 most-downloaded PyPI packages, common Express and React dependencies,",
+              "and Neo4j's drivers; on Dec 2 the 100 most-downloaded Django and Flask plugins that existed before 2022",
+              "(their metadata names Django or Flask). Every edge still comes from the registries. Still uncovered, most",
+              "common first:", "",
               ", ".join(f"{t['package']} ({t['repos']})" for t in last["top_uncovered"][:40])]
     (ROOT / "docs" / "coverage.md").write_text("\n".join(lines) + "\n")
 

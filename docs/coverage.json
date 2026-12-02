@@ -1410,5 +1410,711 @@
     "repos": 1
    }
   ]
+ },
+ "plugins": {
+  "repos": [
+   {
+    "repo": "testdrivenio/django-on-docker@19554beaf1",
+    "pinned": 3,
+    "covered": 3
+   },
+   {
+    "repo": "wagtail/bakerydemo@7803f451d2",
+    "pinned": 16,
+    "covered": 9
+   },
+   {
+    "repo": "testdrivenio/flask-on-docker@957eb97a1c",
+    "pinned": 4,
+    "covered": 4
+   },
+   {
+    "repo": "testdrivenio/flask-react-aws@aa77294b5d",
+    "pinned": 31,
+    "covered": 21
+   },
+   {
+    "repo": "testdrivenio/django-celery-project@c8d516ac6e",
+    "pinned": 19,
+    "covered": 13
+   },
+   {
+    "repo": "CTFd/CTFd@2.5.0",
+    "pinned": 62,
+    "covered": 30
+   },
+   {
+    "repo": "Netflix/dispatch@v20200702",
+    "pinned": 49,
+    "covered": 11
+   },
+   {
+    "repo": "PostHog/posthog@1.10.0",
+    "pinned": 170,
+    "covered": 71
+   },
+   {
+    "repo": "sahat/hackathon-starter@6.0.0",
+    "pinned": 67,
+    "covered": 23
+   },
+   {
+    "repo": "wger-project/wger@2.0",
+    "pinned": 33,
+    "covered": 16
+   },
+   {
+    "repo": "nsidnev/fastapi-realworld-example-app@9f1be60d9e",
+    "pinned": 28,
+    "covered": 12
+   },
+   {
+    "repo": "miguelgrinberg/microblog@a975ef6486",
+    "pinned": 53,
+    "covered": 39
+   }
+  ],
+  "pinned": 535,
+  "covered": 252,
+  "top_uncovered": [
+   {
+    "ecosystem": "pypi",
+    "package": "black",
+    "repos": 3
+   },
+   {
+    "ecosystem": "npm",
+    "package": "sass",
+    "repos": 2
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "aws-requests-auth",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "django-cache-url",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "django-dotenv",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "elasticsearch",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "google-cloud-storage",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "uwsgi",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "wagtailfontawesome",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "@testing-library/jest-dom",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "@testing-library/react",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "@testing-library/user-event",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "eslint-config-standard-jsx",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "formik",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "react-modal",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "web-vitals",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "yup",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "pytest-xdist",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "channels-redis",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "coverage",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "django-capture-on-commit-callbacks",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "factory-boy",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "flower",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "pytest-factoryboy",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "@babel/polyfill",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "bootstrap-multimodal",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "codemirror",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "eslint",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "event-source-polyfill",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "howler",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "markdown-it",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "moment-timezone",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "nunjucks",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "optimize-css-assets-webpack-plugin",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "plotly.js-basic-dist",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "remove-strict-webpack-plugin",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "string-replace-loader",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "swagger-js-codegen",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "to-string-loader",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "typeface-lato",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "typeface-raleway",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "uglifyjs-webpack-plugin",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "webpack-fix-style-only-entries",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "webpack-shell-plugin",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "whatwg-fetch",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "bcrypt",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "dataset",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "flask-script",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "gevent",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "marshmallow",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "marshmallow-sqlalchemy",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "mistune",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "netaddr",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "pathlib2",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "pymysql",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "sqlalchemy-utils",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "@mdi/font",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "@openid/appauth",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "@sentry/browser",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "@sentry/integrations",
+    "repos": 1
+   }
+  ]
+ },
+ "holdout-plugins": {
+  "repos": [
+   {
+    "repo": "taigaio/taiga-back@6.0.0",
+    "pinned": 79,
+    "covered": 29
+   },
+   {
+    "repo": "healthchecks/healthchecks@v1.19.0",
+    "pinned": 8,
+    "covered": 5
+   },
+   {
+    "repo": "mdn/django-locallibrary-tutorial@02132ec8ed",
+    "pinned": 6,
+    "covered": 5
+   },
+   {
+    "repo": "gothinkster/flask-realworld-example-app@4b95fb2227",
+    "pinned": 2,
+    "covered": 0
+   },
+   {
+    "repo": "gothinkster/node-express-realworld-example-app@ba04b70c31",
+    "pinned": 20,
+    "covered": 9
+   },
+   {
+    "repo": "testdrivenio/fastapi-tdd-docker@ec51c24ec3",
+    "pinned": 13,
+    "covered": 8
+   }
+  ],
+  "pinned": 128,
+  "covered": 56,
+  "top_uncovered": [
+   {
+    "ecosystem": "pypi",
+    "package": "aggdraw",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "amqp",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "asana",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "backoff",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "billiard",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "bleach",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "cairocffi",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "cairosvg",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "chardet",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "coverage",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "coveralls",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "cssselect",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "cssutils",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "diff-match-patch",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "django-jinja",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "django-pglocks",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "django-picklefield",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "django-sampledatahelper",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "django-sites",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "django-sr",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "djmail",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "docopt",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "easy-thumbnails",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "factory-boy",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "faker",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "fn",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "html5lib",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "kombu",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "markdown",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "monotonic",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "netaddr",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "oauthlib",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "premailer",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "psd-tools",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "py",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "python-magic",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "raven",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "redis",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "requests-oauthlib",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "rudder-sdk-python",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "sampledata",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "serpy",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "sqlparse",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "text-unidecode",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "tinycss",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "toml",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "unidecode",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "vine",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "webcolors",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "webencodings",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "cron-descriptor",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "croniter",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "statsd",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "wheel",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "flask-sqlalchemy",
+    "repos": 1
+   },
+   {
+    "ecosystem": "pypi",
+    "package": "sqlalchemy",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "errorhandler",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "express-jwt",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "jsonwebtoken",
+    "repos": 1
+   },
+   {
+    "ecosystem": "npm",
+    "package": "method-override",
+    "repos": 1
+   }
+  ]
  }
 }
