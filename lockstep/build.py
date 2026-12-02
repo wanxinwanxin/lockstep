@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -225,6 +226,26 @@ def _req_compat(c: dict, target_product: str, target: dict) -> tuple[bool, str, 
     return ok, "requires_dist", " or ".join(str(s) or "any" for s in specs)
 
 
+def _open_spec(c: dict, target_product: str) -> str | None:
+    """c's requirement on target_product when it has no upper bound (MarkupSafe>=0.23, or no version at all), else None."""
+    specs = []
+    for d in c.get("requires_dist") or []:
+        try:
+            req = Requirement(d)
+        except InvalidRequirement:
+            continue
+        if req.name.lower().replace("_", "-") == target_product:
+            if any(s.operator in ("<", "<=", "==", "~=", "===") for s in req.specifier):
+                return None
+            specs.append(str(req.specifier) or "any")
+    return " or ".join(specs) if specs else None
+
+
+def _major(cycle: str) -> int | None:
+    m = re.match(r"\d+", cycle)
+    return int(m.group(0)) if m else None
+
+
 def _node_compat(engines: str | None, node: dict) -> tuple[bool, str]:
     if not engines:
         return True, "no-engines-field"
@@ -368,11 +389,25 @@ def build_graph_data() -> GraphData:
                 if other in ("python", "postgresql", "nodejs") or other not in pypi:
                     continue
                 ok_cycles, evidence, spec_text = [], None, None
+                # A bare lower bound (Jinja2 2.10.1: MarkupSafe>=0.23) vouches for the majors that existed when the
+                # release came out, not for later ones (MarkupSafe 2.1 removed what it imports): those are UNDECLARED
+                then = None
+                if _open_spec(c, other) is not None:
+                    when = c.get("latest_released") or c.get("released")
+                    seen = [_major(b["cycle"]) for b in g.releases_of(other) if when and b.get("released")
+                            and b["released"] <= when]
+                    then = max((m for m in seen if m is not None), default=None)
                 for b in g.releases_of(other):
                     res = _req_compat(c, other, b)
                     if res is None:
                         continue
                     ok, evidence, spec_text = res
+                    mb = _major(b["cycle"])
+                    if ok and evidence == "requires_dist" and then is not None and mb is not None and then < mb < 1990:
+                        g.undeclared.append({"from": a["name"], "to": b["name"], "source": src,
+                                             "declared": f"{index[other]['title']} {spec_text}, written when "
+                                                         f"{then}.x was the newest"})
+                        continue
                     if ok:
                         ok_cycles.append(b["cycle"])
                         _add_compat(g, a, b, evidence, src)
