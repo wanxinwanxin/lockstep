@@ -1,0 +1,79 @@
+{
+ "cycles": [
+  {
+   "cycle": "2",
+   "deprecated": null,
+   "engines_node": ">=6.11.5",
+   "first": "2.0.0",
+   "latest": "2.1.5",
+   "peer": {
+    "webpack": "^4.0.0"
+   },
+   "source": "https://www.npmjs.com/package/webpack-cli/v/2.1.5"
+  },
+  {
+   "cycle": "3",
+   "deprecated": null,
+   "engines_node": ">=6.11.5",
+   "first": "3.0.0",
+   "latest": "3.3.12",
+   "peer": {
+    "webpack": "4.x.x"
+   },
+   "source": "https://www.npmjs.com/package/webpack-cli/v/3.3.12"
+  },
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": ">=10.13.0",
+   "first": "4.0.0",
+   "latest": "4.10.0",
+   "peer": {
+    "webpack": "4.x.x || 5.x.x"
+   },
+   "source": "https://www.npmjs.com/package/webpack-cli/v/4.10.0"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": ">=14.15.0",
+   "first": "5.0.0",
+   "latest": "5.1.4",
+   "peer": {
+    "webpack": "5.x.x"
+   },
+   "source": "https://www.npmjs.com/package/webpack-cli/v/5.1.4"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": ">=18.12.0",
+   "first": "6.0.0",
+   "latest": "6.0.1",
+   "peer": {
+    "webpack": "^5.82.0"
+   },
+   "source": "https://www.npmjs.com/package/webpack-cli/v/6.0.1"
+  },
+  {
+   "cycle": "7",
+   "deprecated": null,
+   "engines_node": ">=20.9.0",
+   "first": "7.0.0",
+   "latest": "7.3.1",
+   "peer": {
+    "@bomb.sh/tab": "^0.0.22",
+    "js-yaml": "^4.0.0 || ^5.0.0",
+    "json5": "^2.2.3",
+    "toml": "^3.0.0 || ^4.0.0 || ^5.0.0",
+    "webpack": "^5.101.0",
+    "webpack-bundle-analyzer": "^4.0.0 || ^5.0.0",
+    "webpack-dev-server": "^5.0.0 || ^6.0.0"
+   },
+   "source": "https://www.npmjs.com/package/webpack-cli/v/7.3.1"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/webpack-cli",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/webpack-cli"
+}

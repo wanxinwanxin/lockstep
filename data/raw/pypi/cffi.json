@@ -1,0 +1,264 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.11",
+   "django_classifiers": [],
+   "first": "1.11.0",
+   "latest": "1.11.5",
+   "line": "1.11",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-09-16",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/cffi/1.11.5/",
+   "wheel_tags": [
+    "cp27",
+    "cp33",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.12",
+   "django_classifiers": [],
+   "first": "1.12.0",
+   "latest": "1.12.3",
+   "line": "1.12",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2019-02-13",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/cffi/1.12.3/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.13",
+   "django_classifiers": [],
+   "first": "1.13.0",
+   "latest": "1.13.2",
+   "line": "1.13",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2019-10-15",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/cffi/1.13.2/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.14",
+   "django_classifiers": [],
+   "first": "1.14.0",
+   "latest": "1.14.6",
+   "line": "1.14",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2020-02-07",
+   "requires_dist": [
+    "pycparser"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/cffi/1.14.6/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.15",
+   "django_classifiers": [],
+   "first": "1.15.0",
+   "latest": "1.15.1",
+   "line": "1.15",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-10-13",
+   "requires_dist": [
+    "pycparser"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/cffi/1.15.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp310",
+    "cp311",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.16",
+   "django_classifiers": [],
+   "first": "1.16.0",
+   "latest": "1.16.0",
+   "line": "1.16",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-09-28",
+   "requires_dist": [
+    "pycparser"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/cffi/1.16.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.17",
+   "django_classifiers": [],
+   "first": "1.17.0",
+   "latest": "1.17.1",
+   "line": "1.17",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-08-06",
+   "requires_dist": [
+    "pycparser"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/cffi/1.17.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.0.0",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-09-08",
+   "requires_dist": [
+    "pycparser; implementation_name != \"PyPy\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/cffi/2.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [],
+   "first": "2.1.0",
+   "latest": "2.1.1",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-07-06",
+   "requires_dist": [
+    "pycparser; implementation_name != \"PyPy\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/cffi/2.1.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/cffi/",
+ "retrieved": "2026-12-02T00:39:24+00:00",
+ "source": "https://pypi.org/pypi/cffi/json"
+}

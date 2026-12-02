@@ -1,0 +1,480 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.1",
+   "django_classifiers": [],
+   "first": "0.1.0",
+   "latest": "0.1.13",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2016-07-28",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/s3transfer/0.1.13/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.2",
+   "django_classifiers": [],
+   "first": "0.2.0",
+   "latest": "0.2.1",
+   "line": "0.2",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-02-06",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/s3transfer/0.2.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.3.6",
+   "django_classifiers": [],
+   "first": "0.3.0",
+   "latest": "0.3.6",
+   "line": "0.3",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-01-10",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/s3transfer/0.3.6/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.3.7",
+   "django_classifiers": [],
+   "first": "0.3.7",
+   "latest": "0.3.7",
+   "line": "0.3",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2021-04-13",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/s3transfer/0.3.7/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.4",
+   "django_classifiers": [],
+   "first": "0.4.0",
+   "latest": "0.4.2",
+   "line": "0.4",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2021-04-19",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/s3transfer/0.4.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.5",
+   "django_classifiers": [],
+   "first": "0.5.0",
+   "latest": "0.5.2",
+   "line": "0.5",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-07-15",
+   "requires_dist": [
+    "botocore (<2.0a.0,>=1.12.36)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/s3transfer/0.5.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.6",
+   "django_classifiers": [],
+   "first": "0.6.0",
+   "latest": "0.6.2",
+   "line": "0.6",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2022-05-31",
+   "requires_dist": [
+    "botocore (<2.0a.0,>=1.12.36)"
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/s3transfer/0.6.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [],
+   "first": "0.7.0",
+   "latest": "0.7.0",
+   "line": "0.7",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-09-26",
+   "requires_dist": [
+    "botocore (<2.0a.0,>=1.12.36)"
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/s3transfer/0.7.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.8",
+   "django_classifiers": [],
+   "first": "0.8.0",
+   "latest": "0.8.2",
+   "line": "0.8",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-27",
+   "requires_dist": [
+    "botocore (<2.0a.0,>=1.33.2)"
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/s3transfer/0.8.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.9",
+   "django_classifiers": [],
+   "first": "0.9.0",
+   "latest": "0.9.0",
+   "line": "0.9",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-12-13",
+   "requires_dist": [
+    "botocore (<2.0a.0,>=1.33.2)"
+   ],
+   "requires_python": ">= 3.8",
+   "source": "https://pypi.org/project/s3transfer/0.9.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.10",
+   "django_classifiers": [],
+   "first": "0.10.0",
+   "latest": "0.10.4",
+   "line": "0.10",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2023-12-21",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.33.2"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/s3transfer/0.10.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.11",
+   "django_classifiers": [],
+   "first": "0.11.0",
+   "latest": "0.11.5",
+   "line": "0.11",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-01-15",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.37.4"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/s3transfer/0.11.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.12",
+   "django_classifiers": [],
+   "first": "0.12.0",
+   "latest": "0.12.0",
+   "line": "0.12",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-04-22",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.37.4"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/s3transfer/0.12.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.13",
+   "django_classifiers": [],
+   "first": "0.13.0",
+   "latest": "0.13.1",
+   "line": "0.13",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-05-22",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.37.4"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/s3transfer/0.13.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.14",
+   "django_classifiers": [],
+   "first": "0.14.0",
+   "latest": "0.14.0",
+   "line": "0.14",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-09-09",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.37.4"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/s3transfer/0.14.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.15",
+   "django_classifiers": [],
+   "first": "0.15.0",
+   "latest": "0.15.0",
+   "line": "0.15",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-20",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.37.4"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/s3transfer/0.15.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.16",
+   "django_classifiers": [],
+   "first": "0.16.0",
+   "latest": "0.16.1",
+   "line": "0.16",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-01",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.37.4"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/s3transfer/0.16.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.17",
+   "django_classifiers": [],
+   "first": "0.17.0",
+   "latest": "0.17.1",
+   "line": "0.17",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-04-29",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.37.4"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/s3transfer/0.17.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.18",
+   "django_classifiers": [],
+   "first": "0.18.0",
+   "latest": "0.18.0",
+   "line": "0.18",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-05-28",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.37.4"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/s3transfer/0.18.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.19",
+   "django_classifiers": [],
+   "first": "0.19.0",
+   "latest": "0.19.3",
+   "line": "0.19",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-16",
+   "requires_dist": [
+    "botocore<2.0a.0,>=1.37.4"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/s3transfer/0.19.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/s3transfer/",
+ "retrieved": "2026-12-02T00:40:38+00:00",
+ "source": "https://pypi.org/pypi/s3transfer/json"
+}

@@ -10,6 +10,48 @@ released:
   __type: date
   value: 2026-02-13
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-18]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-19]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-20]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-21]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-22]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-23]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-24.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-24.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-25]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-26.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-26.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    target: "[[Release/packaging-26.4]]"
   - evidence: classifier
     source: https://pypi.org/project/gunicorn/25.1.0/
     target: "[[Release/python-3.10]]"
@@ -27,6 +69,10 @@ NEXT:
 RELEASE_OF:
   - "[[Product/gunicorn]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/gunicorn/25.1.0/
+    spec: packaging 16–26.4 (any)
+    target: "[[Product/packaging]]"
   - evidence: classifier
     source: https://pypi.org/project/gunicorn/25.1.0/
     spec: Python 3.10–3.13

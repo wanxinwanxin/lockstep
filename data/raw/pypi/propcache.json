@@ -1,0 +1,205 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.0",
+   "django_classifiers": [],
+   "first": "0.0.0",
+   "latest": "0.0.0",
+   "line": "0.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-02",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/propcache/0.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.1",
+   "django_classifiers": [],
+   "first": "0.1.0",
+   "latest": "0.1.0",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-03",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/propcache/0.1.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.2.0",
+   "django_classifiers": [],
+   "first": "0.2.0",
+   "latest": "0.2.0",
+   "line": "0.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-07",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/propcache/0.2.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.2.1",
+   "django_classifiers": [],
+   "first": "0.2.1",
+   "latest": "0.2.1",
+   "line": "0.2",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-12-01",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/propcache/0.2.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.3",
+   "django_classifiers": [],
+   "first": "0.3.0",
+   "latest": "0.3.2",
+   "line": "0.3",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-02-20",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/propcache/0.3.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.4",
+   "django_classifiers": [],
+   "first": "0.4.1",
+   "latest": "0.4.1",
+   "line": "0.4",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-10-08",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/propcache/0.4.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.5",
+   "django_classifiers": [],
+   "first": "0.5.2",
+   "latest": "0.5.4",
+   "line": "0.5",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-05-08",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/propcache/0.5.4/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/propcache/",
+ "retrieved": "2026-12-02T00:43:14+00:00",
+ "source": "https://pypi.org/pypi/propcache/json"
+}

@@ -1,0 +1,40 @@
+{
+ "cycles": [
+  {
+   "cycle": "0",
+   "deprecated": null,
+   "engines_node": ">= 6.9.0",
+   "first": "0.1.0",
+   "latest": "0.12.0",
+   "peer": {
+    "webpack": "^4.4.0 || ^5.0.0"
+   },
+   "source": "https://www.npmjs.com/package/mini-css-extract-plugin/v/0.12.0"
+  },
+  {
+   "cycle": "1",
+   "deprecated": null,
+   "engines_node": ">= 10.13.0",
+   "first": "1.0.0",
+   "latest": "1.6.2",
+   "peer": {
+    "webpack": "^4.4.0 || ^5.0.0"
+   },
+   "source": "https://www.npmjs.com/package/mini-css-extract-plugin/v/1.6.2"
+  },
+  {
+   "cycle": "2",
+   "deprecated": null,
+   "engines_node": ">= 12.13.0",
+   "first": "2.0.0",
+   "latest": "2.10.2",
+   "peer": {
+    "webpack": "^5.0.0"
+   },
+   "source": "https://www.npmjs.com/package/mini-css-extract-plugin/v/2.10.2"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/mini-css-extract-plugin",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/mini-css-extract-plugin"
+}

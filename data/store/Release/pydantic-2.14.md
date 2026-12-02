@@ -28,6 +28,9 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/pydantic/2.14.4/
     target: "[[Release/python-3.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic/2.14.4/
+    target: "[[Release/typing-extensions-4.16]]"
 RELEASE_OF:
   - "[[Product/pydantic]]"
 REQUIRES:
@@ -35,6 +38,10 @@ REQUIRES:
     source: https://pypi.org/project/pydantic/2.14.4/
     spec: Python 3.10–3.15
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic/2.14.4/
+    spec: typing-extensions 4.16 (>=4.16.0)
+    target: "[[Product/typing-extensions]]"
 ---
 
 pydantic 2.14, latest patch 2.14.4, released 2026-10-08.

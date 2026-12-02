@@ -1,0 +1,88 @@
+{
+ "cycles": [
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": ">= 4.0.0",
+   "first": "4.0.0",
+   "latest": "4.1.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/mocha/v/4.1.0"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": ">= 4.0.0",
+   "first": "5.0.0",
+   "latest": "5.2.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/mocha/v/5.2.0"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": ">= 6.0.0",
+   "first": "6.0.0",
+   "latest": "6.2.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/mocha/v/6.2.3"
+  },
+  {
+   "cycle": "7",
+   "deprecated": null,
+   "engines_node": ">= 8.10.0",
+   "first": "7.0.0",
+   "latest": "7.2.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/mocha/v/7.2.0"
+  },
+  {
+   "cycle": "8",
+   "deprecated": null,
+   "engines_node": ">= 10.12.0",
+   "first": "8.0.0",
+   "latest": "8.4.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/mocha/v/8.4.0"
+  },
+  {
+   "cycle": "9",
+   "deprecated": null,
+   "engines_node": ">= 12.0.0",
+   "first": "9.0.0",
+   "latest": "9.2.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/mocha/v/9.2.2"
+  },
+  {
+   "cycle": "10",
+   "deprecated": null,
+   "engines_node": ">= 14.0.0",
+   "first": "10.0.0",
+   "latest": "10.8.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/mocha/v/10.8.2"
+  },
+  {
+   "cycle": "11",
+   "deprecated": null,
+   "engines_node": "^18.18.0 || ^20.9.0 || >=21.1.0",
+   "first": "11.0.0",
+   "latest": "11.8.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/mocha/v/11.8.0"
+  },
+  {
+   "cycle": "12",
+   "deprecated": null,
+   "engines_node": "^20.19.0 || >=22.12.0",
+   "first": "12.0.0",
+   "latest": "12.0.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/mocha/v/12.0.3"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/mocha",
+ "retrieved": "2026-12-02T00:47:32+00:00",
+ "source": "https://registry.npmjs.org/mocha"
+}

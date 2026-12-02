@@ -1,0 +1,117 @@
+---
+type: Release
+cycle: "3"
+latest: 3.4.1
+lts: false
+name: rich-3
+product: rich
+registry_source: https://pypi.org/project/rich/3.4.1/
+released:
+  __type: date
+  value: 2020-06-28
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.18]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.19]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.20]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.21]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/pygments-2.9]]"
+  - evidence: classifier
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.6]]"
+  - evidence: classifier
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/typing-extensions-3.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/typing-extensions-3.7.4.3]]"
+NEXT:
+  - "[[Release/rich-4]]"
+RELEASE_OF:
+  - "[[Product/rich]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    spec: Pygments 2.6–2.21 (<3.0.0,>=2.6.0)
+    target: "[[Product/pygments]]"
+  - evidence: classifier
+    source: https://pypi.org/project/rich/3.4.1/
+    spec: Python 3.6–3.8
+    target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/rich/3.4.1/
+    spec: typing-extensions 3.7.4.3–3.10 (<4.0.0,>=3.7.4)
+    target: "[[Product/typing-extensions]]"
+UNDECLARED:
+  - declared: Python 3.6, 3.7, 3.8
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.6, 3.7, 3.8
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.6, 3.7, 3.8
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.6, 3.7, 3.8
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.6, 3.7, 3.8
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.6, 3.7, 3.8
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.15]]"
+  - declared: Python 3.6, 3.7, 3.8
+    source: https://pypi.org/project/rich/3.4.1/
+    target: "[[Release/python-3.9]]"
+---
+
+rich 3, latest patch 3.4.1, released 2020-06-28.

@@ -1,0 +1,16 @@
+{
+ "cycles": [
+  {
+   "cycle": "0",
+   "deprecated": null,
+   "engines_node": ">= 0.4.0",
+   "first": "0.1.0",
+   "latest": "0.7.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/passport/v/0.7.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/passport",
+ "retrieved": "2026-12-02T00:47:32+00:00",
+ "source": "https://registry.npmjs.org/passport"
+}

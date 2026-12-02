@@ -1,0 +1,496 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.2",
+   "django_classifiers": [],
+   "first": "0.2.5",
+   "latest": "0.2.5",
+   "line": "0.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-06-03",
+   "requires_dist": [
+    "pydantic",
+    "pyyaml (>=5.1.2,<6.0.0)",
+    "tomlkit (>=0.5.5,<0.6.0)",
+    "typing-extensions (>=3.7.4,<4.0.0)",
+    "attrs (>=19.1,<20.0)",
+    "class-doc (==0.2.0b)"
+   ],
+   "requires_python": ">=3.6,<4.0",
+   "source": "https://pypi.org/project/pydantic-settings/0.2.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.99",
+   "django_classifiers": [],
+   "first": "1.99",
+   "latest": "1.99",
+   "line": "1.99",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-04-24",
+   "requires_dist": [
+    "pydantic==v2.0a3",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/pydantic-settings/1.99/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.0.3",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-06-30",
+   "requires_dist": [
+    "pydantic>=2.0.1",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/pydantic-settings/2.0.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [],
+   "first": "2.1.0",
+   "latest": "2.1.0",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-14",
+   "requires_dist": [
+    "pydantic>=2.3.0",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pydantic-settings/2.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [],
+   "first": "2.2.0",
+   "latest": "2.2.1",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-02-16",
+   "requires_dist": [
+    "pydantic>=2.3.0",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pydantic-settings/2.2.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.3",
+   "django_classifiers": [],
+   "first": "2.3.0",
+   "latest": "2.3.4",
+   "line": "2.3",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-06-03",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pydantic-settings/2.3.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.4",
+   "django_classifiers": [],
+   "first": "2.4.0",
+   "latest": "2.4.0",
+   "line": "2.4",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-07-30",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pydantic-settings/2.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.5",
+   "django_classifiers": [],
+   "first": "2.5.0",
+   "latest": "2.5.2",
+   "line": "2.5",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-09-10",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pydantic-settings/2.5.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.6",
+   "django_classifiers": [],
+   "first": "2.6.0",
+   "latest": "2.6.1",
+   "line": "2.6",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-17",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pydantic-settings/2.6.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.7",
+   "django_classifiers": [],
+   "first": "2.7.0",
+   "latest": "2.7.1",
+   "line": "2.7",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-12-13",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pydantic-settings/2.7.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.8",
+   "django_classifiers": [],
+   "first": "2.8.0",
+   "latest": "2.8.1",
+   "line": "2.8",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-02-21",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pydantic-settings/2.8.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.9",
+   "django_classifiers": [],
+   "first": "2.9.0",
+   "latest": "2.9.1",
+   "line": "2.9",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-04-18",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0",
+    "typing-inspection>=0.4.0"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/pydantic-settings/2.9.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.10",
+   "django_classifiers": [],
+   "first": "2.10.0",
+   "latest": "2.10.1",
+   "line": "2.10",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-06-21",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0",
+    "typing-inspection>=0.4.0"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/pydantic-settings/2.10.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.11",
+   "django_classifiers": [],
+   "first": "2.11.0",
+   "latest": "2.11.0",
+   "line": "2.11",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-09-24",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0",
+    "typing-inspection>=0.4.0"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/pydantic-settings/2.11.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.12",
+   "django_classifiers": [],
+   "first": "2.12.0",
+   "latest": "2.12.0",
+   "line": "2.12",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-10",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0",
+    "typing-inspection>=0.4.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/pydantic-settings/2.12.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.13",
+   "django_classifiers": [],
+   "first": "2.13.0",
+   "latest": "2.13.1",
+   "line": "2.13",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-15",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0",
+    "typing-inspection>=0.4.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/pydantic-settings/2.13.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.14",
+   "django_classifiers": [],
+   "first": "2.14.0",
+   "latest": "2.14.2",
+   "line": "2.14",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-04-20",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0",
+    "typing-inspection>=0.4.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/pydantic-settings/2.14.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.15",
+   "django_classifiers": [],
+   "first": "2.15.0",
+   "latest": "2.15.0",
+   "line": "2.15",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-08-07",
+   "requires_dist": [
+    "pydantic>=2.7.0",
+    "python-dotenv>=0.21.0",
+    "typing-inspection>=0.4.0"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/pydantic-settings/2.15.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.16",
+   "django_classifiers": [],
+   "first": "2.16.0",
+   "latest": "2.16.3",
+   "line": "2.16",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-14",
+   "requires_dist": [
+    "typing-extensions>=4.0.0",
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.2.2",
+    "typing-inspection>=0.4.0"
+   ],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/pydantic-settings/2.16.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/pydantic-settings/",
+ "retrieved": "2026-12-02T00:43:27+00:00",
+ "source": "https://pypi.org/pypi/pydantic-settings/json"
+}

@@ -1,0 +1,70 @@
+{
+ "cycles": [
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": ">=6.0.0",
+   "first": "4.0.0",
+   "latest": "4.7.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/nodemailer/v/4.7.0"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": ">=6.0.0",
+   "first": "5.0.0",
+   "latest": "5.1.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/nodemailer/v/5.1.1"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": ">=6.0.0",
+   "first": "6.0.0",
+   "latest": "6.10.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/nodemailer/v/6.10.1"
+  },
+  {
+   "cycle": "7",
+   "deprecated": null,
+   "engines_node": ">=6.0.0",
+   "first": "7.0.0",
+   "latest": "7.0.13",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/nodemailer/v/7.0.13"
+  },
+  {
+   "cycle": "8",
+   "deprecated": null,
+   "engines_node": ">=6.0.0",
+   "first": "8.0.0",
+   "latest": "8.0.11",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/nodemailer/v/8.0.11"
+  },
+  {
+   "cycle": "9",
+   "deprecated": null,
+   "engines_node": ">=6.0.0",
+   "first": "9.0.0",
+   "latest": "9.1.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/nodemailer/v/9.1.1"
+  },
+  {
+   "cycle": "10",
+   "deprecated": null,
+   "engines_node": ">=20.0.0",
+   "first": "10.0.0",
+   "latest": "10.6.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/nodemailer/v/10.6.2"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/nodemailer",
+ "retrieved": "2026-12-02T00:47:32+00:00",
+ "source": "https://registry.npmjs.org/nodemailer"
+}

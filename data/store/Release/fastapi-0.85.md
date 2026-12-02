@@ -40,6 +40,9 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/fastapi/0.85.2/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.85.2/
+    target: "[[Release/starlette-0.20]]"
 NEXT:
   - "[[Release/fastapi-0.86]]"
 RELEASE_OF:
@@ -53,6 +56,10 @@ REQUIRES:
     source: https://pypi.org/project/fastapi/0.85.2/
     spec: Python 3.7–3.10
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.85.2/
+    spec: starlette 0.20 (==0.20.4)
+    target: "[[Product/starlette]]"
 UNDECLARED:
   - declared: Python 3.7, 3.8, 3.9, 3.10
     source: https://pypi.org/project/fastapi/0.85.2/

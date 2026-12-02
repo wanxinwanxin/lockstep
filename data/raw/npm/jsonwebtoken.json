@@ -1,0 +1,25 @@
+{
+ "cycles": [
+  {
+   "cycle": "8",
+   "deprecated": null,
+   "engines_node": ">=4",
+   "first": "8.0.0",
+   "latest": "8.5.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/jsonwebtoken/v/8.5.1"
+  },
+  {
+   "cycle": "9",
+   "deprecated": null,
+   "engines_node": ">=12",
+   "first": "9.0.0",
+   "latest": "9.0.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/jsonwebtoken/v/9.0.3"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/jsonwebtoken",
+ "retrieved": "2026-12-02T00:47:32+00:00",
+ "source": "https://registry.npmjs.org/jsonwebtoken"
+}

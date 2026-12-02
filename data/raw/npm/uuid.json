@@ -1,0 +1,88 @@
+{
+ "cycles": [
+  {
+   "cycle": "3",
+   "deprecated": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
+   "engines_node": null,
+   "first": "3.0.0",
+   "latest": "3.4.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/uuid/v/3.4.0"
+  },
+  {
+   "cycle": "7",
+   "deprecated": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
+   "engines_node": null,
+   "first": "7.0.0",
+   "latest": "7.0.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/uuid/v/7.0.3"
+  },
+  {
+   "cycle": "8",
+   "deprecated": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
+   "engines_node": null,
+   "first": "8.0.0",
+   "latest": "8.3.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/uuid/v/8.3.2"
+  },
+  {
+   "cycle": "9",
+   "deprecated": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
+   "engines_node": null,
+   "first": "9.0.0",
+   "latest": "9.0.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/uuid/v/9.0.1"
+  },
+  {
+   "cycle": "10",
+   "deprecated": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
+   "engines_node": null,
+   "first": "10.0.0",
+   "latest": "10.0.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/uuid/v/10.0.0"
+  },
+  {
+   "cycle": "11",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "11.0.0",
+   "latest": "11.1.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/uuid/v/11.1.1"
+  },
+  {
+   "cycle": "12",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "12.0.0",
+   "latest": "12.0.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/uuid/v/12.0.1"
+  },
+  {
+   "cycle": "13",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "13.0.0",
+   "latest": "13.0.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/uuid/v/13.0.2"
+  },
+  {
+   "cycle": "14",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "14.0.0",
+   "latest": "14.0.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/uuid/v/14.0.3"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/uuid",
+ "retrieved": "2026-12-02T00:47:32+00:00",
+ "source": "https://registry.npmjs.org/uuid"
+}

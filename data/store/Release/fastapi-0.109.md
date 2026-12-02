@@ -85,6 +85,36 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/fastapi/0.109.2/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/starlette-0.36]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/typing-extensions-4.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/typing-extensions-4.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/typing-extensions-4.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/typing-extensions-4.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/typing-extensions-4.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/typing-extensions-4.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/typing-extensions-4.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/typing-extensions-4.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    target: "[[Release/typing-extensions-4.9]]"
 NEXT:
   - "[[Release/fastapi-0.110]]"
 RELEASE_OF:
@@ -98,6 +128,14 @@ REQUIRES:
     source: https://pypi.org/project/fastapi/0.109.2/
     spec: Python 3.8–3.12
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    spec: starlette 0.36 (<0.37.0,>=0.36.3)
+    target: "[[Product/starlette]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.109.2/
+    spec: typing-extensions 4.8–4.16 (>=4.8.0)
+    target: "[[Product/typing-extensions]]"
 UNDECLARED:
   - declared: Python 3.8, 3.9, 3.10, 3.11, 3.12
     source: https://pypi.org/project/fastapi/0.109.2/

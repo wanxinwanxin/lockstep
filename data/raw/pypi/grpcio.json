@@ -1,0 +1,2157 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.8",
+   "django_classifiers": [],
+   "first": "1.8.1",
+   "latest": "1.8.6",
+   "line": "1.8",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-12-15",
+   "requires_dist": [
+    "enum34 (>=1.0.4)",
+    "futures (>=2.2.0)",
+    "protobuf (>=3.5.0.post1)",
+    "six (>=1.5.2)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.8.6/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.9",
+   "django_classifiers": [],
+   "first": "1.9.0",
+   "latest": "1.9.1",
+   "line": "1.9",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-02-02",
+   "requires_dist": [
+    "enum34 (>=1.0.4)",
+    "futures (>=2.2.0)",
+    "protobuf (>=3.5.0.post1)",
+    "six (>=1.5.2)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.9.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.10",
+   "django_classifiers": [],
+   "first": "1.10.0",
+   "latest": "1.10.1",
+   "line": "1.10",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-03-01",
+   "requires_dist": [
+    "enum34 (>=1.0.4)",
+    "futures (>=2.2.0)",
+    "protobuf (>=3.5.0.post1)",
+    "six (>=1.5.2)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.10.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.11",
+   "django_classifiers": [],
+   "first": "1.11.0",
+   "latest": "1.11.1",
+   "line": "1.11",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-04-13",
+   "requires_dist": [
+    "futures (>=2.2.0)",
+    "enum34 (>=1.0.4)",
+    "six (>=1.5.2)",
+    "protobuf (>=3.5.0.post1)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.11.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.12",
+   "django_classifiers": [],
+   "first": "1.12.0",
+   "latest": "1.12.1",
+   "line": "1.12",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-05-15",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0)",
+    "enum34 (>=1.0.4)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.12.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.13",
+   "django_classifiers": [],
+   "first": "1.13.0",
+   "latest": "1.13.0",
+   "line": "1.13",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-06-29",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0)",
+    "enum34 (>=1.0.4)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.13.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.14",
+   "django_classifiers": [],
+   "first": "1.14.0",
+   "latest": "1.14.2",
+   "line": "1.14",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-08-02",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0)",
+    "enum34 (>=1.0.4)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.14.2/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.15",
+   "django_classifiers": [],
+   "first": "1.15.0",
+   "latest": "1.15.0",
+   "line": "1.15",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-09-12",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0)",
+    "enum34 (>=1.0.4)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.15.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.16",
+   "django_classifiers": [],
+   "first": "1.16.0",
+   "latest": "1.16.1",
+   "line": "1.16",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-10-24",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0)",
+    "enum34 (>=1.0.4)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.16.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.17",
+   "django_classifiers": [],
+   "first": "1.17.0",
+   "latest": "1.17.1",
+   "line": "1.17",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-12-05",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0)",
+    "enum34 (>=1.0.4)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.17.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.18",
+   "django_classifiers": [],
+   "first": "1.18.0",
+   "latest": "1.18.0",
+   "line": "1.18",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2019-01-15",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0)",
+    "enum34 (>=1.0.4)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.18.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.19",
+   "django_classifiers": [],
+   "first": "1.19.0",
+   "latest": "1.19.0",
+   "line": "1.19",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2019-02-27",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0)",
+    "enum34 (>=1.0.4)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.19.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.20",
+   "django_classifiers": [],
+   "first": "1.20.0",
+   "latest": "1.20.1",
+   "line": "1.20",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2019-04-16",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0); python_version < \"3.2\"",
+    "enum34 (>=1.0.4); python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.20.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.21",
+   "django_classifiers": [],
+   "first": "1.21.1",
+   "latest": "1.21.1",
+   "line": "1.21",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2019-05-24",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0); python_version < \"3.2\"",
+    "enum34 (>=1.0.4); python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.21.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.22",
+   "django_classifiers": [],
+   "first": "1.22.0",
+   "latest": "1.22.1",
+   "line": "1.22",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2019-07-03",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0); python_version < \"3.2\"",
+    "enum34 (>=1.0.4); python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.22.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.23",
+   "django_classifiers": [],
+   "first": "1.23.0",
+   "latest": "1.23.1",
+   "line": "1.23",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2019-08-16",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0); python_version < \"3.2\"",
+    "enum34 (>=1.0.4); python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.23.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.24",
+   "django_classifiers": [],
+   "first": "1.24.0",
+   "latest": "1.24.3",
+   "line": "1.24",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-09-26",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0); python_version < \"3.2\"",
+    "enum34 (>=1.0.4); python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.24.3/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.25",
+   "django_classifiers": [],
+   "first": "1.25.0",
+   "latest": "1.25.0",
+   "line": "1.25",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-11-06",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0); python_version < \"3.2\"",
+    "enum34 (>=1.0.4); python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.25.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.26",
+   "django_classifiers": [],
+   "first": "1.26.0",
+   "latest": "1.26.0",
+   "line": "1.26",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-12-18",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0); python_version < \"3.2\"",
+    "enum34 (>=1.0.4); python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.26.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.27",
+   "django_classifiers": [],
+   "first": "1.27.1",
+   "latest": "1.27.2",
+   "line": "1.27",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-02-07",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.27.2/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.28",
+   "django_classifiers": [],
+   "first": "1.28.1",
+   "latest": "1.28.1",
+   "line": "1.28",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-04-03",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.28.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.29",
+   "django_classifiers": [],
+   "first": "1.29.0",
+   "latest": "1.29.0",
+   "line": "1.29",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-05-14",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.29.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.30",
+   "django_classifiers": [],
+   "first": "1.30.0",
+   "latest": "1.30.0",
+   "line": "1.30",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-06-23",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.30.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.31",
+   "django_classifiers": [],
+   "first": "1.31.0",
+   "latest": "1.31.0",
+   "line": "1.31",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-08-05",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.31.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.32",
+   "django_classifiers": [],
+   "first": "1.32.0",
+   "latest": "1.32.0",
+   "line": "1.32",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-09-09",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.32.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.33",
+   "django_classifiers": [],
+   "first": "1.33.1",
+   "latest": "1.33.2",
+   "line": "1.33",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-10-21",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.33.2/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.34",
+   "django_classifiers": [],
+   "first": "1.34.0",
+   "latest": "1.34.1",
+   "line": "1.34",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-12-02",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.34.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.35",
+   "django_classifiers": [],
+   "first": "1.35.0",
+   "latest": "1.35.0",
+   "line": "1.35",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-01-20",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.35.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.36",
+   "django_classifiers": [],
+   "first": "1.36.0",
+   "latest": "1.36.1",
+   "line": "1.36",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-02-26",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.36.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.37",
+   "django_classifiers": [],
+   "first": "1.37.0",
+   "latest": "1.37.1",
+   "line": "1.37",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-04-07",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.37.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.38",
+   "django_classifiers": [],
+   "first": "1.38.0",
+   "latest": "1.38.1",
+   "line": "1.38",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-05-20",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.38.1/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.39",
+   "django_classifiers": [],
+   "first": "1.39.0",
+   "latest": "1.39.0",
+   "line": "1.39",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-07-21",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.39.0/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.40",
+   "django_classifiers": [],
+   "first": "1.40.0",
+   "latest": "1.40.0",
+   "line": "1.40",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-09-07",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.40.0/",
+   "wheel_tags": [
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.41",
+   "django_classifiers": [],
+   "first": "1.41.0",
+   "latest": "1.41.1",
+   "line": "1.41",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-09-27",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/grpcio/1.41.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.42",
+   "django_classifiers": [],
+   "first": "1.42.0",
+   "latest": "1.42.0",
+   "line": "1.42",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-11-17",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/grpcio/1.42.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.43",
+   "django_classifiers": [],
+   "first": "1.43.0",
+   "latest": "1.43.0",
+   "line": "1.43",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-12-16",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/grpcio/1.43.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.44",
+   "django_classifiers": [],
+   "first": "1.44.0",
+   "latest": "1.44.0",
+   "line": "1.44",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-02-17",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/grpcio/1.44.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.46",
+   "django_classifiers": [],
+   "first": "1.46.0",
+   "latest": "1.46.5",
+   "line": "1.46",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-05-04",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/grpcio/1.46.5/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.47",
+   "django_classifiers": [],
+   "first": "1.47.0",
+   "latest": "1.47.5",
+   "line": "1.47",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-06-22",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/grpcio/1.47.5/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.48",
+   "django_classifiers": [],
+   "first": "1.48.1",
+   "latest": "1.48.2",
+   "line": "1.48",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-09-01",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/grpcio/1.48.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.49",
+   "django_classifiers": [],
+   "first": "1.49.1",
+   "latest": "1.49.1",
+   "line": "1.49",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-09-22",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.49.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.50",
+   "django_classifiers": [],
+   "first": "1.50.0",
+   "latest": "1.50.0",
+   "line": "1.50",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-10-18",
+   "requires_dist": [
+    "six (>=1.5.2)",
+    "futures (>=2.2.0) ; python_version < \"3.2\"",
+    "enum34 (>=1.0.4) ; python_version < \"3.4\""
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.50.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.51",
+   "django_classifiers": [],
+   "first": "1.51.1",
+   "latest": "1.51.3",
+   "line": "1.51",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-11-29",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.51.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.53",
+   "django_classifiers": [],
+   "first": "1.53.0",
+   "latest": "1.53.2",
+   "line": "1.53",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-03-27",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.53.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.54",
+   "django_classifiers": [],
+   "first": "1.54.0",
+   "latest": "1.54.3",
+   "line": "1.54",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-04-18",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.54.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.55",
+   "django_classifiers": [],
+   "first": "1.55.3",
+   "latest": "1.55.3",
+   "line": "1.55",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-08-01",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.55.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.56",
+   "django_classifiers": [],
+   "first": "1.56.0",
+   "latest": "1.56.2",
+   "line": "1.56",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-06-22",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.56.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.57",
+   "django_classifiers": [],
+   "first": "1.57.0",
+   "latest": "1.57.0",
+   "line": "1.57",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-08-10",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.57.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.58",
+   "django_classifiers": [],
+   "first": "1.58.0",
+   "latest": "1.58.3",
+   "line": "1.58",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-09-07",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.58.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.59",
+   "django_classifiers": [],
+   "first": "1.59.0",
+   "latest": "1.59.5",
+   "line": "1.59",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-09-29",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.59.5/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.60",
+   "django_classifiers": [],
+   "first": "1.60.0",
+   "latest": "1.60.2",
+   "line": "1.60",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-12-07",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.60.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.61",
+   "django_classifiers": [],
+   "first": "1.61.3",
+   "latest": "1.61.3",
+   "line": "1.61",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-08-06",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.61.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.62",
+   "django_classifiers": [],
+   "first": "1.62.0",
+   "latest": "1.62.3",
+   "line": "1.62",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-02-21",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/grpcio/1.62.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.63",
+   "django_classifiers": [],
+   "first": "1.63.0",
+   "latest": "1.63.2",
+   "line": "1.63",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-04-30",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/grpcio/1.63.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.64",
+   "django_classifiers": [],
+   "first": "1.64.0",
+   "latest": "1.64.3",
+   "line": "1.64",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-05-20",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/grpcio/1.64.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.65",
+   "django_classifiers": [],
+   "first": "1.65.1",
+   "latest": "1.65.5",
+   "line": "1.65",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-07-18",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/grpcio/1.65.5/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.66",
+   "django_classifiers": [],
+   "first": "1.66.0",
+   "latest": "1.66.2",
+   "line": "1.66",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-08-22",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/grpcio/1.66.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.67",
+   "django_classifiers": [],
+   "first": "1.67.0",
+   "latest": "1.67.1",
+   "line": "1.67",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-16",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/grpcio/1.67.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.68",
+   "django_classifiers": [],
+   "first": "1.68.0",
+   "latest": "1.68.1",
+   "line": "1.68",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-11-16",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/grpcio/1.68.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.69",
+   "django_classifiers": [],
+   "first": "1.69.0",
+   "latest": "1.69.0",
+   "line": "1.69",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-01-05",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/grpcio/1.69.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.70",
+   "django_classifiers": [],
+   "first": "1.70.0",
+   "latest": "1.70.0",
+   "line": "1.70",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-01-23",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/grpcio/1.70.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.71",
+   "django_classifiers": [],
+   "first": "1.71.0",
+   "latest": "1.71.2",
+   "line": "1.71",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-03-10",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/grpcio/1.71.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.72",
+   "django_classifiers": [],
+   "first": "1.72.1",
+   "latest": "1.72.2",
+   "line": "1.72",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-06-02",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/grpcio/1.72.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.73",
+   "django_classifiers": [],
+   "first": "1.73.0",
+   "latest": "1.73.1",
+   "line": "1.73",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-06-09",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/grpcio/1.73.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.74",
+   "django_classifiers": [],
+   "first": "1.74.0",
+   "latest": "1.74.0",
+   "line": "1.74",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-07-24",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/grpcio/1.74.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.75",
+   "django_classifiers": [],
+   "first": "1.75.0",
+   "latest": "1.75.1",
+   "line": "1.75",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-09-16",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/grpcio/1.75.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.76",
+   "django_classifiers": [],
+   "first": "1.76.0",
+   "latest": "1.76.0",
+   "line": "1.76",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-10-21",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/grpcio/1.76.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.78",
+   "django_classifiers": [],
+   "first": "1.78.0",
+   "latest": "1.78.2",
+   "line": "1.78",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-06",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/grpcio/1.78.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.80",
+   "django_classifiers": [],
+   "first": "1.80.0",
+   "latest": "1.80.1",
+   "line": "1.80",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-03-30",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/grpcio/1.80.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.81",
+   "django_classifiers": [],
+   "first": "1.81.0",
+   "latest": "1.81.2",
+   "line": "1.81",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-01",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/grpcio/1.81.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.82",
+   "django_classifiers": [],
+   "first": "1.82.1",
+   "latest": "1.82.3",
+   "line": "1.82",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-08",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/grpcio/1.82.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.83",
+   "django_classifiers": [],
+   "first": "1.83.0",
+   "latest": "1.83.2",
+   "line": "1.83",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-23",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/grpcio/1.83.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.84",
+   "django_classifiers": [],
+   "first": "1.84.0",
+   "latest": "1.84.2",
+   "line": "1.84",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-09-14",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/grpcio/1.84.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.85",
+   "django_classifiers": [],
+   "first": "1.85.0",
+   "latest": "1.85.4",
+   "line": "1.85",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-26",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/grpcio/1.85.4/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.86",
+   "django_classifiers": [],
+   "first": "1.86.0",
+   "latest": "1.86.0",
+   "line": "1.86",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-11-30",
+   "requires_dist": [
+    "typing-extensions~=4.12"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/grpcio/1.86.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/grpcio/",
+ "retrieved": "2026-12-02T00:47:21+00:00",
+ "source": "https://pypi.org/pypi/grpcio/json"
+}

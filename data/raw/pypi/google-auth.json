@@ -1,0 +1,2674 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.2",
+   "django_classifiers": [],
+   "first": "1.2.0",
+   "latest": "1.2.1",
+   "line": "1.2",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-10-31",
+   "requires_dist": [
+    "cachetools (>=2.0.0)",
+    "pyasn1 (>=0.1.7)",
+    "pyasn1-modules (>=0.0.5)",
+    "rsa (>=3.1.4)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/google-auth/1.2.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3",
+   "django_classifiers": [],
+   "first": "1.3.0",
+   "latest": "1.3.0",
+   "line": "1.3",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-01-09",
+   "requires_dist": [
+    "cachetools (>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (>=3.1.4)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/google-auth/1.3.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4",
+   "django_classifiers": [],
+   "first": "1.4.0",
+   "latest": "1.4.2",
+   "line": "1.4",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-02-09",
+   "requires_dist": [
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (>=3.1.4)",
+    "six (>=1.9.0)",
+    "cachetools (>=2.0.0)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/google-auth/1.4.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.5",
+   "django_classifiers": [],
+   "first": "1.5.0",
+   "latest": "1.5.1",
+   "line": "1.5",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-05-31",
+   "requires_dist": [
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (>=3.1.4)",
+    "six (>=1.9.0)",
+    "cachetools (>=2.0.0)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/google-auth/1.5.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.6",
+   "django_classifiers": [],
+   "first": "1.6.0",
+   "latest": "1.6.3",
+   "line": "1.6",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-11-09",
+   "requires_dist": [
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (>=3.1.4)",
+    "six (>=1.9.0)",
+    "cachetools (>=2.0.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.6.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.7",
+   "django_classifiers": [],
+   "first": "1.7.0",
+   "latest": "1.7.2",
+   "line": "1.7",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-11-05",
+   "requires_dist": [
+    "cachetools (<3.2,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.7.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.8",
+   "django_classifiers": [],
+   "first": "1.8.0",
+   "latest": "1.8.2",
+   "line": "1.8",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-12-09",
+   "requires_dist": [
+    "cachetools (<3.2,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.8.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.9",
+   "django_classifiers": [],
+   "first": "1.9.0",
+   "latest": "1.9.0",
+   "line": "1.9",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-12-16",
+   "requires_dist": [
+    "cachetools (<3.2,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.9.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.10",
+   "django_classifiers": [],
+   "first": "1.10.0",
+   "latest": "1.10.2",
+   "line": "1.10",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-12-18",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.10.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.11",
+   "django_classifiers": [],
+   "first": "1.11.0",
+   "latest": "1.11.3",
+   "line": "1.11",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-01-23",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.11.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.12",
+   "django_classifiers": [],
+   "first": "1.12.0",
+   "latest": "1.12.0",
+   "line": "1.12",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-03-25",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.12.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.13",
+   "django_classifiers": [],
+   "first": "1.13.0",
+   "latest": "1.13.1",
+   "line": "1.13",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-04-02",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.13.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.14",
+   "django_classifiers": [],
+   "first": "1.14.0",
+   "latest": "1.14.3",
+   "line": "1.14",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-04-14",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.14.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.15",
+   "django_classifiers": [],
+   "first": "1.15.0",
+   "latest": "1.15.0",
+   "line": "1.15",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-05-18",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.15.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.16",
+   "django_classifiers": [],
+   "first": "1.16.0",
+   "latest": "1.16.1",
+   "line": "1.16",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-05-28",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<4.1,>=3.1.4)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)"
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.16.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.17",
+   "django_classifiers": [],
+   "first": "1.17.0",
+   "latest": "1.17.2",
+   "line": "1.17",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-06-11",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.1) ; python_version < \"3\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.17.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.18",
+   "django_classifiers": [],
+   "first": "1.18.0",
+   "latest": "1.18.0",
+   "line": "1.18",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-06-18",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.1) ; python_version < \"3\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.18.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.19",
+   "django_classifiers": [],
+   "first": "1.19.0",
+   "latest": "1.19.2",
+   "line": "1.19",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2020-07-13",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.1) ; python_version < \"3\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.19.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.20",
+   "django_classifiers": [],
+   "first": "1.20.0",
+   "latest": "1.20.1",
+   "line": "1.20",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-07-28",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.5\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.5\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.20.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.21",
+   "django_classifiers": [],
+   "first": "1.21.0",
+   "latest": "1.21.3",
+   "line": "1.21",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-08-27",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.5\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.5\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.21.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.22",
+   "django_classifiers": [],
+   "first": "1.22.0",
+   "latest": "1.22.1",
+   "line": "1.22",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-09-28",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.5\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.5\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.22.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.23",
+   "django_classifiers": [],
+   "first": "1.23.0",
+   "latest": "1.23.0",
+   "line": "1.23",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-10-29",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.5\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.5\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/google-auth/1.23.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.24",
+   "django_classifiers": [],
+   "first": "1.24.0",
+   "latest": "1.24.0",
+   "line": "1.24",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-12-11",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.24.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.25",
+   "django_classifiers": [],
+   "first": "1.25.0",
+   "latest": "1.25.0",
+   "line": "1.25",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-02-04",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.25.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.26",
+   "django_classifiers": [],
+   "first": "1.26.0",
+   "latest": "1.26.1",
+   "line": "1.26",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-02-10",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.26.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.27",
+   "django_classifiers": [],
+   "first": "1.27.0",
+   "latest": "1.27.1",
+   "line": "1.27",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-02-17",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.27.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.28",
+   "django_classifiers": [],
+   "first": "1.28.0",
+   "latest": "1.28.1",
+   "line": "1.28",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-03-16",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.28.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.29",
+   "django_classifiers": [],
+   "first": "1.29.0",
+   "latest": "1.29.0",
+   "line": "1.29",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-04-15",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.29.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.30",
+   "django_classifiers": [],
+   "first": "1.30.0",
+   "latest": "1.30.2",
+   "line": "1.30",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-04-26",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.30.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.31",
+   "django_classifiers": [],
+   "first": "1.31.0",
+   "latest": "1.31.0",
+   "line": "1.31",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-06-10",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.31.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.32",
+   "django_classifiers": [],
+   "first": "1.32.0",
+   "latest": "1.32.1",
+   "line": "1.32",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-06-21",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.32.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.33",
+   "django_classifiers": [],
+   "first": "1.33.0",
+   "latest": "1.33.1",
+   "line": "1.33",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-07-14",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.33.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.34",
+   "django_classifiers": [],
+   "first": "1.34.0",
+   "latest": "1.34.0",
+   "line": "1.34",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-07-27",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.34.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.35",
+   "django_classifiers": [],
+   "first": "1.35.0",
+   "latest": "1.35.0",
+   "line": "1.35",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-08-16",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/1.35.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.0.2",
+   "line": "2.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-08-17",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<5,>=3.1.4)",
+    "setuptools (>=40.3.0)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/google-auth/2.0.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [],
+   "first": "2.1.0",
+   "latest": "2.1.0",
+   "line": "2.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-09-14",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<5,>=3.1.4)",
+    "setuptools (>=40.3.0)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/google-auth/2.1.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [],
+   "first": "2.2.0",
+   "latest": "2.2.1",
+   "line": "2.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-09-27",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<5,>=3.1.4)",
+    "setuptools (>=40.3.0)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/google-auth/2.2.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.3",
+   "django_classifiers": [],
+   "first": "2.3.0",
+   "latest": "2.3.3",
+   "line": "2.3",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-10-07",
+   "requires_dist": [
+    "cachetools (<5.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "setuptools (>=40.3.0)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.3.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.4",
+   "django_classifiers": [],
+   "first": "2.4.1",
+   "latest": "2.4.1",
+   "line": "2.4",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-01-24",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.4.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.5",
+   "django_classifiers": [],
+   "first": "2.5.0",
+   "latest": "2.5.0",
+   "line": "2.5",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-01-25",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.5.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.6",
+   "django_classifiers": [],
+   "first": "2.6.0",
+   "latest": "2.6.6",
+   "line": "2.6",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-01-31",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.6.6/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.7",
+   "django_classifiers": [],
+   "first": "2.7.0",
+   "latest": "2.7.0",
+   "line": "2.7",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-06-07",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.7.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.8",
+   "django_classifiers": [],
+   "first": "2.8.0",
+   "latest": "2.8.0",
+   "line": "2.8",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-06-14",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.8.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.9",
+   "django_classifiers": [],
+   "first": "2.9.0",
+   "latest": "2.9.1",
+   "line": "2.9",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-06-29",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.9.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.10",
+   "django_classifiers": [],
+   "first": "2.10.0",
+   "latest": "2.10.0",
+   "line": "2.10",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-05",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.10.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.11",
+   "django_classifiers": [],
+   "first": "2.11.0",
+   "latest": "2.11.1",
+   "line": "2.11",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-19",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.11.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.12",
+   "django_classifiers": [],
+   "first": "2.12.0",
+   "latest": "2.12.0",
+   "line": "2.12",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-09-27",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.12.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.13",
+   "django_classifiers": [],
+   "first": "2.13.0",
+   "latest": "2.13.0",
+   "line": "2.13",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-10-17",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.13.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.14",
+   "django_classifiers": [],
+   "first": "2.14.0",
+   "latest": "2.14.1",
+   "line": "2.14",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-10-31",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.14.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.15",
+   "django_classifiers": [],
+   "first": "2.15.0",
+   "latest": "2.15.0",
+   "line": "2.15",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-12-01",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.15.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.16",
+   "django_classifiers": [],
+   "first": "2.16.0",
+   "latest": "2.16.3",
+   "line": "2.16",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-01-09",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.16.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.17",
+   "django_classifiers": [],
+   "first": "2.17.0",
+   "latest": "2.17.3",
+   "line": "2.17",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-03-28",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.17.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.18",
+   "django_classifiers": [],
+   "first": "2.18.0",
+   "latest": "2.18.1",
+   "line": "2.18",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-05-10",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "six (>=1.9.0)",
+    "urllib3 (<2.0)",
+    "enum34 (>=1.1.10) ; python_version < \"3.4\"",
+    "rsa (<4.6) ; python_version < \"3.6\"",
+    "rsa (<5,>=3.1.4) ; python_version >= \"3.6\""
+   ],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*",
+   "source": "https://pypi.org/project/google-auth/2.18.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.19",
+   "django_classifiers": [],
+   "first": "2.19.0",
+   "latest": "2.19.1",
+   "line": "2.19",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-05-26",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<5,>=3.1.4)",
+    "six (>=1.9.0)",
+    "urllib3 (<2.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/google-auth/2.19.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.20",
+   "django_classifiers": [],
+   "first": "2.20.0",
+   "latest": "2.20.0",
+   "line": "2.20",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-06-13",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<5,>=3.1.4)",
+    "six (>=1.9.0)",
+    "urllib3 (<2.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/google-auth/2.20.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.21",
+   "django_classifiers": [],
+   "first": "2.21.0",
+   "latest": "2.21.0",
+   "line": "2.21",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-06-26",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<5,>=3.1.4)",
+    "six (>=1.9.0)",
+    "urllib3 (<2.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/google-auth/2.21.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.22",
+   "django_classifiers": [],
+   "first": "2.22.0",
+   "latest": "2.22.0",
+   "line": "2.22",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-07-11",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<5,>=3.1.4)",
+    "six (>=1.9.0)",
+    "urllib3 (<2.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/google-auth/2.22.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.23",
+   "django_classifiers": [],
+   "first": "2.23.0",
+   "latest": "2.23.4",
+   "line": "2.23",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-09-11",
+   "requires_dist": [
+    "cachetools (<6.0,>=2.0.0)",
+    "pyasn1-modules (>=0.2.1)",
+    "rsa (<5,>=3.1.4)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.23.4/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.24",
+   "django_classifiers": [],
+   "first": "2.24.0",
+   "latest": "2.24.0",
+   "line": "2.24",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-30",
+   "requires_dist": [
+    "cachetools <6.0,>=2.0.0",
+    "pyasn1-modules >=0.2.1",
+    "rsa <5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.24.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.25",
+   "django_classifiers": [],
+   "first": "2.25.0",
+   "latest": "2.25.2",
+   "line": "2.25",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-12-05",
+   "requires_dist": [
+    "cachetools <6.0,>=2.0.0",
+    "pyasn1-modules >=0.2.1",
+    "rsa <5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.25.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.26",
+   "django_classifiers": [],
+   "first": "2.26.0",
+   "latest": "2.26.2",
+   "line": "2.26",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-01-03",
+   "requires_dist": [
+    "cachetools <6.0,>=2.0.0",
+    "pyasn1-modules >=0.2.1",
+    "rsa <5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.26.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.27",
+   "django_classifiers": [],
+   "first": "2.27.0",
+   "latest": "2.27.0",
+   "line": "2.27",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-01-24",
+   "requires_dist": [
+    "cachetools <6.0,>=2.0.0",
+    "pyasn1-modules >=0.2.1",
+    "rsa <5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.27.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.28",
+   "django_classifiers": [],
+   "first": "2.28.0",
+   "latest": "2.28.2",
+   "line": "2.28",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-02-15",
+   "requires_dist": [
+    "cachetools <6.0,>=2.0.0",
+    "pyasn1-modules >=0.2.1",
+    "rsa <5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.28.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.29",
+   "django_classifiers": [],
+   "first": "2.29.0",
+   "latest": "2.29.0",
+   "line": "2.29",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-03-20",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.29.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.30",
+   "django_classifiers": [],
+   "first": "2.30.0",
+   "latest": "2.30.0",
+   "line": "2.30",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-06-06",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.30.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.31",
+   "django_classifiers": [],
+   "first": "2.31.0",
+   "latest": "2.31.0",
+   "line": "2.31",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-07-01",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.31.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.32",
+   "django_classifiers": [],
+   "first": "2.32.0",
+   "latest": "2.32.0",
+   "line": "2.32",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-07-08",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.32.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.33",
+   "django_classifiers": [],
+   "first": "2.33.0",
+   "latest": "2.33.0",
+   "line": "2.33",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-08-07",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.33.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.34",
+   "django_classifiers": [],
+   "first": "2.34.0",
+   "latest": "2.34.0",
+   "line": "2.34",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-08-18",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.34.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.35",
+   "django_classifiers": [],
+   "first": "2.35.0",
+   "latest": "2.35.0",
+   "line": "2.35",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-09-19",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.35.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.36",
+   "django_classifiers": [],
+   "first": "2.36.0",
+   "latest": "2.36.0",
+   "line": "2.36",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-11-06",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.36.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.37",
+   "django_classifiers": [],
+   "first": "2.37.0",
+   "latest": "2.37.0",
+   "line": "2.37",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-12-11",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.37.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.38",
+   "django_classifiers": [],
+   "first": "2.38.0",
+   "latest": "2.38.0",
+   "line": "2.38",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2025-01-23",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.38.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.39",
+   "django_classifiers": [],
+   "first": "2.39.0",
+   "latest": "2.39.0",
+   "line": "2.39",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-04-14",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.39.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.40",
+   "django_classifiers": [],
+   "first": "2.40.0",
+   "latest": "2.40.3",
+   "line": "2.40",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-05-05",
+   "requires_dist": [
+    "cachetools<6.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.40.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.41",
+   "django_classifiers": [],
+   "first": "2.41.0",
+   "latest": "2.41.1",
+   "line": "2.41",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-09-29",
+   "requires_dist": [
+    "cachetools<7.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.41.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.42",
+   "django_classifiers": [],
+   "first": "2.42.0",
+   "latest": "2.42.1",
+   "line": "2.42",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-10-28",
+   "requires_dist": [
+    "cachetools<7.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.42.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.43",
+   "django_classifiers": [],
+   "first": "2.43.0",
+   "latest": "2.43.0",
+   "line": "2.43",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-11-06",
+   "requires_dist": [
+    "cachetools<7.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.43.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.44",
+   "django_classifiers": [],
+   "first": "2.44.0",
+   "latest": "2.44.0",
+   "line": "2.44",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-15",
+   "requires_dist": [
+    "cachetools<7.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.44.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.45",
+   "django_classifiers": [],
+   "first": "2.45.0",
+   "latest": "2.45.0",
+   "line": "2.45",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-15",
+   "requires_dist": [
+    "cachetools<7.0,>=2.0.0",
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/google-auth/2.45.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.47",
+   "django_classifiers": [],
+   "first": "2.47.0",
+   "latest": "2.47.0",
+   "line": "2.47",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-01-06",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/google-auth/2.47.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.48",
+   "django_classifiers": [],
+   "first": "2.48.0",
+   "latest": "2.48.0",
+   "line": "2.48",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-01-26",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3",
+    "rsa<5,>=3.1.4"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/google-auth/2.48.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.49",
+   "django_classifiers": [],
+   "first": "2.49.0",
+   "latest": "2.49.2",
+   "line": "2.49",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-03-06",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/google-auth/2.49.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.50",
+   "django_classifiers": [],
+   "first": "2.50.0",
+   "latest": "2.50.0",
+   "line": "2.50",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-04-30",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/google-auth/2.50.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.51",
+   "django_classifiers": [],
+   "first": "2.51.0",
+   "latest": "2.51.0",
+   "line": "2.51",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-05-07",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.51.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.52",
+   "django_classifiers": [],
+   "first": "2.52.0",
+   "latest": "2.52.0",
+   "line": "2.52",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-05-07",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.52.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.53",
+   "django_classifiers": [],
+   "first": "2.53.0",
+   "latest": "2.53.0",
+   "line": "2.53",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-05-15",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.53.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.54",
+   "django_classifiers": [],
+   "first": "2.54.0",
+   "latest": "2.54.0",
+   "line": "2.54",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-12",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.54.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.55",
+   "django_classifiers": [],
+   "first": "2.55.0",
+   "latest": "2.55.2",
+   "line": "2.55",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-15",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.55.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.56",
+   "django_classifiers": [],
+   "first": "2.56.0",
+   "latest": "2.56.3",
+   "line": "2.56",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-13",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3; python_version < \"3.14\"",
+    "cryptography>=41.0.5; python_version >= \"3.14\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.56.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.57",
+   "django_classifiers": [],
+   "first": "2.57.0",
+   "latest": "2.57.1",
+   "line": "2.57",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-08-24",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3; python_version < \"3.14\"",
+    "cryptography>=41.0.5; python_version >= \"3.14\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.57.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.58",
+   "django_classifiers": [],
+   "first": "2.58.0",
+   "latest": "2.58.1",
+   "line": "2.58",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-09-09",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3; python_version < \"3.14\"",
+    "cryptography>=41.0.5; python_version >= \"3.14\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.58.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.59",
+   "django_classifiers": [],
+   "first": "2.59.0",
+   "latest": "2.59.1",
+   "line": "2.59",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-09-28",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3; python_version < \"3.14\"",
+    "cryptography>=41.0.5; python_version >= \"3.14\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.59.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.60",
+   "django_classifiers": [],
+   "first": "2.60.0",
+   "latest": "2.60.0",
+   "line": "2.60",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-05",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3; python_version < \"3.14\"",
+    "cryptography>=41.0.5; python_version >= \"3.14\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.60.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.61",
+   "django_classifiers": [],
+   "first": "2.61.0",
+   "latest": "2.61.0",
+   "line": "2.61",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-07",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3; python_version < \"3.14\"",
+    "cryptography>=41.0.5; python_version >= \"3.14\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.61.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.62",
+   "django_classifiers": [],
+   "first": "2.62.0",
+   "latest": "2.62.2",
+   "line": "2.62",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-12",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3; python_version < \"3.14\"",
+    "cryptography>=41.0.5; python_version >= \"3.14\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.62.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.63",
+   "django_classifiers": [],
+   "first": "2.63.0",
+   "latest": "2.63.1",
+   "line": "2.63",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-11-20",
+   "requires_dist": [
+    "pyasn1-modules>=0.2.1",
+    "cryptography>=38.0.3; python_version < \"3.14\"",
+    "cryptography>=41.0.5; python_version >= \"3.14\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/google-auth/2.63.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/google-auth/",
+ "retrieved": "2026-12-02T00:44:39+00:00",
+ "source": "https://pypi.org/pypi/google-auth/json"
+}

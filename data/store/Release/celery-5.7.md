@@ -10,6 +10,15 @@ released:
   __type: date
   value: 2026-11-05
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.7.0/
+    target: "[[Release/click-8.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.7.0/
+    target: "[[Release/click-8.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.7.0/
+    target: "[[Release/click-8.5]]"
   - evidence: classifier
     source: https://pypi.org/project/celery/5.7.0/
     target: "[[Release/python-3.10]]"
@@ -25,13 +34,24 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/celery/5.7.0/
     target: "[[Release/python-3.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.7.0/
+    target: "[[Release/python-dateutil-2.9]]"
 RELEASE_OF:
   - "[[Product/celery]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.7.0/
+    spec: click 8.3–8.5 (<9.0,>=8.3.1)
+    target: "[[Product/click]]"
   - evidence: classifier
     source: https://pypi.org/project/celery/5.7.0/
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.7.0/
+    spec: python-dateutil 2.9 (==2.9.0.post0)
+    target: "[[Product/python-dateutil]]"
 UNDECLARED:
   - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/celery/5.7.0/

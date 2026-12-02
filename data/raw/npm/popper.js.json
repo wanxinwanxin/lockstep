@@ -1,0 +1,16 @@
+{
+ "cycles": [
+  {
+   "cycle": "1",
+   "deprecated": "You can find the new Popper v2 at @popperjs/core, this package is dedicated to the legacy v1",
+   "engines_node": null,
+   "first": "1.0.0",
+   "latest": "1.16.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/popper.js/v/1.16.1"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/popper.js",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/popper.js"
+}

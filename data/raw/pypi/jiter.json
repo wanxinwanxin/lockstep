@@ -1,0 +1,483 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.1",
+   "django_classifiers": [],
+   "first": "0.1.0",
+   "latest": "0.1.0",
+   "line": "0.1",
+   "python_classifiers": [],
+   "released": "2024-05-16",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/jiter/0.1.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.4",
+   "django_classifiers": [],
+   "first": "0.4.0",
+   "latest": "0.4.2",
+   "line": "0.4",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-05-22",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/jiter/0.4.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.5",
+   "django_classifiers": [],
+   "first": "0.5.0",
+   "latest": "0.5.0",
+   "line": "0.5",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-06-24",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/jiter/0.5.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.6",
+   "django_classifiers": [],
+   "first": "0.6.0",
+   "latest": "0.6.1",
+   "line": "0.6",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-10-07",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/jiter/0.6.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [],
+   "first": "0.7.0",
+   "latest": "0.7.1",
+   "line": "0.7",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-10-31",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/jiter/0.7.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.8",
+   "django_classifiers": [],
+   "first": "0.8.0",
+   "latest": "0.8.2",
+   "line": "0.8",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-11-26",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/jiter/0.8.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.9",
+   "django_classifiers": [],
+   "first": "0.9.0",
+   "latest": "0.9.1",
+   "line": "0.9",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2025-03-10",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/jiter/0.9.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.10",
+   "django_classifiers": [],
+   "first": "0.10.0",
+   "latest": "0.10.0",
+   "line": "0.10",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-05-18",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/jiter/0.10.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.11",
+   "django_classifiers": [],
+   "first": "0.11.0",
+   "latest": "0.11.1",
+   "line": "0.11",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-09-15",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/jiter/0.11.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "graalpy311",
+    "graalpy312"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.12",
+   "django_classifiers": [],
+   "first": "0.12.0",
+   "latest": "0.12.0",
+   "line": "0.12",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-09",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/jiter/0.12.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "graalpy311",
+    "graalpy312"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.13",
+   "django_classifiers": [],
+   "first": "0.13.0",
+   "latest": "0.13.0",
+   "line": "0.13",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-02",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/jiter/0.13.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "graalpy311",
+    "graalpy312"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.14",
+   "django_classifiers": [],
+   "first": "0.14.0",
+   "latest": "0.14.0",
+   "line": "0.14",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-04-10",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/jiter/0.14.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "graalpy311",
+    "graalpy312"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.15",
+   "django_classifiers": [],
+   "first": "0.15.0",
+   "latest": "0.15.0",
+   "line": "0.15",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-05-19",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/jiter/0.15.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "graalpy311",
+    "graalpy312"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.16",
+   "django_classifiers": [],
+   "first": "0.16.0",
+   "latest": "0.16.0",
+   "line": "0.16",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-06-29",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/jiter/0.16.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "graalpy311",
+    "graalpy312"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.17",
+   "django_classifiers": [],
+   "first": "0.17.0",
+   "latest": "0.17.0",
+   "line": "0.17",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-09-12",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/jiter/0.17.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "graalpy311",
+    "graalpy312"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.18",
+   "django_classifiers": [],
+   "first": "0.18.0",
+   "latest": "0.18.0",
+   "line": "0.18",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-23",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/jiter/0.18.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "graalpy311",
+    "graalpy312"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.19",
+   "django_classifiers": [],
+   "first": "0.19.0",
+   "latest": "0.19.0",
+   "line": "0.19",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-11-06",
+   "requires_dist": [],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/jiter/0.19.0/",
+   "wheel_tags": [
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "graalpy312",
+    "graalpy313"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/jiter/",
+ "retrieved": "2026-12-02T00:44:50+00:00",
+ "source": "https://pypi.org/pypi/jiter/json"
+}

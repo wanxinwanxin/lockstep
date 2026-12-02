@@ -40,6 +40,39 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/djangorestframework/3.14.0/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2017]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2018]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2019]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2020.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2020.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2021]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2022]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2023]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2024]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2025]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    target: "[[Release/pytz-2026]]"
 NEXT:
   - "[[Release/djangorestframework-3.15.1]]"
 RELEASE_OF:
@@ -53,6 +86,10 @@ REQUIRES:
     source: https://pypi.org/project/djangorestframework/3.14.0/
     spec: Python 3.6–3.10
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/djangorestframework/3.14.0/
+    spec: pytz 2017–2026 (any)
+    target: "[[Product/pytz]]"
 UNDECLARED:
   - declared: Django 3.0, 3.1, 3.2, 4.0, 4.1
     source: https://pypi.org/project/djangorestframework/3.14.0/

@@ -1,0 +1,258 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "3.0.0",
+   "django_classifiers": [],
+   "first": "3.0.0",
+   "latest": "3.0.0",
+   "line": "3",
+   "python_classifiers": [
+    "3.3",
+    "3.4"
+   ],
+   "released": "2016-07-29",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/protobuf/3.0.0/",
+   "wheel_tags": [
+    "2.7",
+    "cp27",
+    "cp33",
+    "cp34",
+    "cp35",
+    "cp36"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.5.2.post1",
+   "django_classifiers": [],
+   "first": "3.1.0",
+   "latest": "3.5.2.post1",
+   "line": "3",
+   "python_classifiers": [
+    "3.3",
+    "3.4"
+   ],
+   "released": "2016-09-27",
+   "requires_dist": [
+    "six (>=1.9)",
+    "setuptools"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/protobuf/3.5.2.post1/",
+   "wheel_tags": [
+    "cp27",
+    "cp33",
+    "cp34",
+    "cp35",
+    "cp36",
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.9.0",
+   "django_classifiers": [],
+   "first": "3.6.0",
+   "latest": "3.9.0",
+   "line": "3",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-06-13",
+   "requires_dist": [
+    "six (>=1.9)",
+    "setuptools"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/protobuf/3.9.0/",
+   "wheel_tags": [
+    "2.7",
+    "cp27",
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.17.3",
+   "django_classifiers": [],
+   "first": "3.9.1",
+   "latest": "3.17.3",
+   "line": "3",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-08-06",
+   "requires_dist": [
+    "six (>=1.9)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/protobuf/3.17.3/",
+   "wheel_tags": [
+    "cp27",
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.20.3",
+   "django_classifiers": [],
+   "first": "3.18.1",
+   "latest": "3.20.3",
+   "line": "3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-10-05",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/protobuf/3.20.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": true,
+   "cycle": "4",
+   "django_classifiers": [],
+   "first": "4.21.1",
+   "latest": "4.25.9",
+   "line": "4",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-05-27",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/protobuf/4.25.9/",
+   "wheel_tags": [
+    "cp37",
+    "py3"
+   ]
+  },
+  {
+   "abi3": true,
+   "cycle": "5.26.1",
+   "django_classifiers": [],
+   "first": "5.26.0",
+   "latest": "5.26.1",
+   "line": "5",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-03-13",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/protobuf/5.26.1/",
+   "wheel_tags": [
+    "cp37",
+    "py3"
+   ]
+  },
+  {
+   "abi3": true,
+   "cycle": "5.29.6",
+   "django_classifiers": [],
+   "first": "5.27.0",
+   "latest": "5.29.6",
+   "line": "5",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-05-23",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/protobuf/5.29.6/",
+   "wheel_tags": [
+    "cp38",
+    "py3"
+   ]
+  },
+  {
+   "abi3": true,
+   "cycle": "6",
+   "django_classifiers": [],
+   "first": "6.30.0",
+   "latest": "6.33.6",
+   "line": "6",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-03-05",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/protobuf/6.33.6/",
+   "wheel_tags": [
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": true,
+   "cycle": "7",
+   "django_classifiers": [],
+   "first": "7.34.0",
+   "latest": "7.36.2",
+   "line": "7",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-02-27",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/protobuf/7.36.2/",
+   "wheel_tags": [
+    "cp310",
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/protobuf/",
+ "retrieved": "2026-12-02T01:00:33+00:00",
+ "source": "https://pypi.org/pypi/protobuf/json"
+}

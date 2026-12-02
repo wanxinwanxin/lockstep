@@ -1,0 +1,155 @@
+---
+type: Release
+cycle: "1.2"
+latest: 1.2.0
+lts: false
+name: flask-restx-1.2
+product: flask-restx
+registry_source: https://pypi.org/project/flask-restx/1.2.0/
+released:
+  __type: date
+  value: 2023-10-22
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/flask-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/flask-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/flask-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/flask-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/flask-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/flask-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/jsonschema-2.3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/jsonschema-2.5.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/jsonschema-2.6.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/jsonschema-3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/jsonschema-4.17.3]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/python-3.8]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2017]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2018]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2019]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2020.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2020.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2021]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2022]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2023]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2024]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2025]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/pytz-2026]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/werkzeug-0.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/werkzeug-0.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/werkzeug-0.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/werkzeug-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/werkzeug-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/werkzeug-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/werkzeug-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/werkzeug-2.3]]"
+NEXT:
+  - "[[Release/flask-restx-1.3.0]]"
+RELEASE_OF:
+  - "[[Product/flask-restx]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    spec: Flask 1.0–2.3 (!=2.0.0,<3.0.0,>=0.8)
+    target: "[[Product/flask]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    spec: jsonschema 2.3.0–4.17.3 (<=4.17.3)
+    target: "[[Product/jsonschema]]"
+  - evidence: classifier
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    spec: Python 3.8–3.11
+    target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    spec: pytz 2017–2026 (any)
+    target: "[[Product/pytz]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    spec: Werkzeug 0.14–2.3 (!=2.0.0,<3.0.0)
+    target: "[[Product/werkzeug]]"
+UNDECLARED:
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.8, 3.9, 3.10, 3.11
+    source: https://pypi.org/project/flask-restx/1.2.0/
+    target: "[[Release/python-3.15]]"
+---
+
+flask-restx 1.2, latest patch 1.2.0, released 2023-10-22.

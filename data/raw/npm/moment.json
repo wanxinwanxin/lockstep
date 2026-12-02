@@ -1,0 +1,16 @@
+{
+ "cycles": [
+  {
+   "cycle": "2",
+   "deprecated": null,
+   "engines_node": "*",
+   "first": "2.0.0",
+   "latest": "2.31.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/moment/v/2.31.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/moment",
+ "retrieved": "2026-12-02T00:47:30+00:00",
+ "source": "https://registry.npmjs.org/moment"
+}

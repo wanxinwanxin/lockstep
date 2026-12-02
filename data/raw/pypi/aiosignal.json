@@ -1,0 +1,136 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.0.0",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-11-11",
+   "requires_dist": [
+    "frozenlist (>=1.0.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/aiosignal/1.0.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [],
+   "first": "1.1.0",
+   "latest": "1.1.2",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-10-13",
+   "requires_dist": [
+    "frozenlist (>=1.1.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/aiosignal/1.1.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.2",
+   "django_classifiers": [],
+   "first": "1.2.0",
+   "latest": "1.2.0",
+   "line": "1.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-10-16",
+   "requires_dist": [
+    "frozenlist (>=1.1.0)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/aiosignal/1.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3.1",
+   "django_classifiers": [],
+   "first": "1.3.1",
+   "latest": "1.3.1",
+   "line": "1.3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-11-08",
+   "requires_dist": [
+    "frozenlist (>=1.1.0)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/aiosignal/1.3.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.3.2",
+   "django_classifiers": [],
+   "first": "1.3.2",
+   "latest": "1.3.2",
+   "line": "1.3",
+   "python_classifiers": [],
+   "released": "2024-12-13",
+   "requires_dist": [
+    "frozenlist>=1.1.0"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/aiosignal/1.3.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4",
+   "django_classifiers": [],
+   "first": "1.4.0",
+   "latest": "1.4.0",
+   "line": "1.4",
+   "python_classifiers": [],
+   "released": "2025-07-03",
+   "requires_dist": [
+    "frozenlist>=1.1.0",
+    "typing-extensions>=4.2; python_version < \"3.13\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/aiosignal/1.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/aiosignal/",
+ "retrieved": "2026-12-02T00:43:29+00:00",
+ "source": "https://pypi.org/pypi/aiosignal/json"
+}

@@ -1,0 +1,331 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "22.8.0",
+   "django_classifiers": [],
+   "first": "22.1.0",
+   "latest": "22.8.0",
+   "line": "22",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-01-29",
+   "requires_dist": [
+    "click (>=8.0.0)",
+    "platformdirs (>=2)",
+    "pathspec (>=0.9.0)",
+    "mypy-extensions (>=0.4.3)",
+    "tomli (>=1.1.0) ; python_full_version < \"3.11.0a7\"",
+    "typing-extensions (>=3.10.0.0) ; python_version < \"3.10\"",
+    "dataclasses (>=0.6) ; python_version < \"3.7\"",
+    "typed-ast (>=1.4.2) ; python_version < \"3.8\" and implementation_name == \"cpython\""
+   ],
+   "requires_python": ">=3.6.2",
+   "source": "https://pypi.org/project/black/22.8.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "22.12.0",
+   "django_classifiers": [],
+   "first": "22.10.0",
+   "latest": "22.12.0",
+   "line": "22",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-10-06",
+   "requires_dist": [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "pathspec>=0.9.0",
+    "platformdirs>=2",
+    "tomli>=1.1.0; python_full_version < '3.11.0a7'",
+    "typed-ast>=1.4.2; python_version < '3.8' and implementation_name == 'cpython'",
+    "typing-extensions>=3.10.0.0; python_version < '3.10'"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/black/22.12.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "23.3.0",
+   "django_classifiers": [],
+   "first": "23.1.0",
+   "latest": "23.3.0",
+   "line": "23",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-02-01",
+   "requires_dist": [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "packaging>=22.0",
+    "pathspec>=0.9.0",
+    "platformdirs>=2",
+    "tomli>=1.1.0; python_version < '3.11'",
+    "typed-ast>=1.4.2; python_version < '3.8' and implementation_name == 'cpython'",
+    "typing-extensions>=3.10.0.0; python_version < '3.10'"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/black/23.3.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "23.12.1",
+   "django_classifiers": [],
+   "first": "23.7.0",
+   "latest": "23.12.1",
+   "line": "23",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-07-11",
+   "requires_dist": [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "packaging>=22.0",
+    "pathspec>=0.9.0",
+    "platformdirs>=2",
+    "tomli>=1.1.0; python_version < '3.11'",
+    "typing-extensions>=4.0.1; python_version < '3.11'"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/black/23.12.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "24.8.0",
+   "django_classifiers": [],
+   "first": "24.1.0",
+   "latest": "24.8.0",
+   "line": "24",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-01-26",
+   "requires_dist": [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "packaging>=22.0",
+    "pathspec>=0.9.0",
+    "platformdirs>=2",
+    "tomli>=1.1.0; python_version < \"3.11\"",
+    "typing-extensions>=4.0.1; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/black/24.8.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "24.10.0",
+   "django_classifiers": [],
+   "first": "24.10.0",
+   "latest": "24.10.0",
+   "line": "24",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-07",
+   "requires_dist": [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "packaging>=22.0",
+    "pathspec>=0.9.0",
+    "platformdirs>=2",
+    "tomli>=1.1.0; python_version < \"3.11\"",
+    "typing-extensions>=4.0.1; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/black/24.10.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "25.11.0",
+   "django_classifiers": [],
+   "first": "25.1.0",
+   "latest": "25.11.0",
+   "line": "25",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-01-29",
+   "requires_dist": [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "packaging>=22.0",
+    "pathspec>=0.9.0",
+    "platformdirs>=2",
+    "pytokens>=0.3.0",
+    "tomli>=1.1.0; python_version < \"3.11\"",
+    "typing-extensions>=4.0.1; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/black/25.11.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "25.12.0",
+   "django_classifiers": [],
+   "first": "25.12.0",
+   "latest": "25.12.0",
+   "line": "25",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-08",
+   "requires_dist": [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "packaging>=22.0",
+    "pathspec>=0.9.0",
+    "platformdirs>=2",
+    "pytokens>=0.3.0",
+    "tomli>=1.1.0; python_version < \"3.11\"",
+    "typing-extensions>=4.0.1; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/black/25.12.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "26",
+   "django_classifiers": [],
+   "first": "26.1.0",
+   "latest": "26.10.1",
+   "line": "26",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-01-18",
+   "requires_dist": [
+    "click>=8.0.0",
+    "mypy-extensions>=0.4.3",
+    "packaging>=22.0",
+    "pathspec>=1.0.0",
+    "platformdirs>=2",
+    "pytokens~=0.4.0",
+    "tomli>=1.1.0; python_version < \"3.11\"",
+    "typing-extensions>=4.0.1; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/black/26.10.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/black/",
+ "retrieved": "2026-12-02T00:58:25+00:00",
+ "source": "https://pypi.org/pypi/black/json"
+}

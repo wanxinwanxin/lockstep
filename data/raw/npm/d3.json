@@ -1,0 +1,43 @@
+{
+ "cycles": [
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "4.0.0",
+   "latest": "4.13.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/d3/v/4.13.0"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "5.0.0",
+   "latest": "5.16.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/d3/v/5.16.0"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "6.0.0",
+   "latest": "6.7.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/d3/v/6.7.0"
+  },
+  {
+   "cycle": "7",
+   "deprecated": null,
+   "engines_node": ">=12",
+   "first": "7.0.0",
+   "latest": "7.9.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/d3/v/7.9.2"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/d3",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/d3"
+}

@@ -52,6 +52,72 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/fastapi/0.128.8/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.40]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.41]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.42]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.43]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.44]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.45]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.46]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.47]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.48]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.49]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.50]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.51]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/starlette-0.52]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/typing-extensions-4.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/typing-extensions-4.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/typing-extensions-4.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/typing-extensions-4.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/typing-extensions-4.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/typing-extensions-4.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/typing-extensions-4.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/typing-extensions-4.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    target: "[[Release/typing-extensions-4.9]]"
 NEXT:
   - "[[Release/fastapi-0.129]]"
 RELEASE_OF:
@@ -65,6 +131,14 @@ REQUIRES:
     source: https://pypi.org/project/fastapi/0.128.8/
     spec: Python 3.9–3.14
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    spec: starlette 0.40–0.52 (<1.0.0,>=0.40.0)
+    target: "[[Product/starlette]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.128.8/
+    spec: typing-extensions 4.8–4.16 (>=4.8.0)
+    target: "[[Product/typing-extensions]]"
 UNDECLARED:
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/fastapi/0.128.8/

@@ -1,0 +1,53 @@
+{
+ "cycles": [
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "4.0.0",
+   "latest": "4.3.1",
+   "peer": {
+    "react": ">=15"
+   },
+   "source": "https://www.npmjs.com/package/react-router-dom/v/4.3.1"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "5.0.0",
+   "latest": "5.3.4",
+   "peer": {
+    "react": ">=15"
+   },
+   "source": "https://www.npmjs.com/package/react-router-dom/v/5.3.4"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": ">=14.0.0",
+   "first": "6.0.0",
+   "latest": "6.30.6",
+   "peer": {
+    "react": ">=16.8",
+    "react-dom": ">=16.8"
+   },
+   "source": "https://www.npmjs.com/package/react-router-dom/v/6.30.6"
+  },
+  {
+   "cycle": "7",
+   "deprecated": null,
+   "engines_node": ">=20.0.0",
+   "first": "7.0.0",
+   "latest": "7.18.7",
+   "peer": {
+    "react": ">=18",
+    "react-dom": ">=18"
+   },
+   "source": "https://www.npmjs.com/package/react-router-dom/v/7.18.7"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/react-router-dom",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/react-router-dom"
+}

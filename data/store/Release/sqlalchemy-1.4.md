@@ -10,6 +10,96 @@ released:
   __type: date
   value: 2021-03-15
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-0.4.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-0.4.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-0.4.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-3.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-3.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-3.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-3.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/greenlet-3.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-1.0.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-1.1.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-1.7.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-4.13.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-4.8.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-6.11.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-6.7.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-8.5.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-8.7.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-8.9.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: wheel
     source: https://pypi.org/project/sqlalchemy/1.4.54/
     target: "[[Release/python-3.10]]"
@@ -36,6 +126,14 @@ NEXT:
 RELEASE_OF:
   - "[[Product/sqlalchemy]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    spec: greenlet 0.4.9–3.5 (!=0.4.17)
+    target: "[[Product/greenlet]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/sqlalchemy/1.4.54/
+    spec: importlib-metadata 0–10 (any)
+    target: "[[Product/importlib-metadata]]"
   - evidence: wheel
     source: https://pypi.org/project/sqlalchemy/1.4.54/
     spec: Python 3.6–3.12

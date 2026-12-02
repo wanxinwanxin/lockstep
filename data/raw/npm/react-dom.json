@@ -1,0 +1,51 @@
+{
+ "cycles": [
+  {
+   "cycle": "16",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "16.0.0",
+   "latest": "16.14.0",
+   "peer": {
+    "react": "^16.14.0"
+   },
+   "source": "https://www.npmjs.com/package/react-dom/v/16.14.0"
+  },
+  {
+   "cycle": "17",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "17.0.0",
+   "latest": "17.0.2",
+   "peer": {
+    "react": "17.0.2"
+   },
+   "source": "https://www.npmjs.com/package/react-dom/v/17.0.2"
+  },
+  {
+   "cycle": "18",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "18.0.0",
+   "latest": "18.3.1",
+   "peer": {
+    "react": "^18.3.1"
+   },
+   "source": "https://www.npmjs.com/package/react-dom/v/18.3.1"
+  },
+  {
+   "cycle": "19",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "19.0.0",
+   "latest": "19.3.1",
+   "peer": {
+    "react": "^19.3.1"
+   },
+   "source": "https://www.npmjs.com/package/react-dom/v/19.3.1"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/react-dom",
+ "retrieved": "2026-12-02T00:47:30+00:00",
+ "source": "https://registry.npmjs.org/react-dom"
+}

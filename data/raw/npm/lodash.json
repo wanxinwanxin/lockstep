@@ -1,0 +1,16 @@
+{
+ "cycles": [
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "4.0.0",
+   "latest": "4.18.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/lodash/v/4.18.1"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/lodash",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/lodash"
+}

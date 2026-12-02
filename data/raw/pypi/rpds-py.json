@@ -1,0 +1,62 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0",
+   "django_classifiers": [],
+   "first": "0.1.0",
+   "latest": "0.30.0",
+   "line": "0",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2023-03-01",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/rpds-py/0.30.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "pp311"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2026",
+   "django_classifiers": [],
+   "first": "2026.5.1",
+   "latest": "2026.9.1",
+   "line": "2026",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-05-28",
+   "requires_dist": [],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/rpds-py/2026.9.1/",
+   "wheel_tags": [
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "pp311",
+    "pp312"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/rpds-py/",
+ "retrieved": "2026-12-02T00:51:32+00:00",
+ "source": "https://pypi.org/pypi/rpds-py/json"
+}

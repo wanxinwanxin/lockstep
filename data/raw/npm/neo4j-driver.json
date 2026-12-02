@@ -1,0 +1,52 @@
+{
+ "cycles": [
+  {
+   "cycle": "1",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "1.0.0",
+   "latest": "1.7.8",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/neo4j-driver/v/1.7.8"
+  },
+  {
+   "cycle": "3",
+   "deprecated": "Version no longer supported. Upgrade to @latest",
+   "engines_node": null,
+   "first": "3.8.0",
+   "latest": "3.8.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/neo4j-driver/v/3.8.0"
+  },
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "4.0.0",
+   "latest": "4.4.11",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/neo4j-driver/v/4.4.11"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "5.0.0",
+   "latest": "5.28.3",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/neo4j-driver/v/5.28.3"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": ">=18.0.0",
+   "first": "6.0.0",
+   "latest": "6.3.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/neo4j-driver/v/6.3.2"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/neo4j-driver",
+ "retrieved": "2026-12-02T00:47:32+00:00",
+ "source": "https://registry.npmjs.org/neo4j-driver"
+}

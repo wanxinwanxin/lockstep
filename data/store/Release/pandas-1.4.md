@@ -46,6 +46,42 @@ COMPATIBLE_WITH:
   - evidence: wheel
     source: https://pypi.org/project/pandas/1.4.4/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/python-dateutil-2.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/python-dateutil-2.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/python-dateutil-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/python-dateutil-4.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/pytz-2020.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/pytz-2020.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/pytz-2021]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/pytz-2022]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/pytz-2023]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/pytz-2024]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/pytz-2025]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    target: "[[Release/pytz-2026]]"
 NEXT:
   - "[[Release/pandas-1.5]]"
 RELEASE_OF:
@@ -59,6 +95,14 @@ REQUIRES:
     source: https://pypi.org/project/pandas/1.4.4/
     spec: Python 3.8–3.10
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    spec: python-dateutil 2.8–4.0 (>=2.8.1)
+    target: "[[Product/python-dateutil]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/1.4.4/
+    spec: pytz 2020.4–2026 (>=2020.1)
+    target: "[[Product/pytz]]"
 ---
 
 pandas 1.4, latest patch 1.4.4, released 2022-01-22.

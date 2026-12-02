@@ -1,0 +1,134 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.0.3",
+   "django_classifiers": [],
+   "first": "0.0.1",
+   "latest": "0.0.3",
+   "line": "0.0",
+   "python_classifiers": [
+    "3.1",
+    "3.2",
+    "3.3"
+   ],
+   "released": "2013-03-26",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/python-multipart/0.0.3/",
+   "wheel_tags": [
+    "py2"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.0.5",
+   "django_classifiers": [],
+   "first": "0.0.4",
+   "latest": "0.0.5",
+   "line": "0.0",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-05-20",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/python-multipart/0.0.5/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.0.8",
+   "django_classifiers": [],
+   "first": "0.0.6",
+   "latest": "0.0.8",
+   "line": "0.0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-02-27",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/python-multipart/0.0.8/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.0.20",
+   "django_classifiers": [],
+   "first": "0.0.9",
+   "latest": "0.0.20",
+   "line": "0.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-02-10",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/python-multipart/0.0.20/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.0.32",
+   "django_classifiers": [],
+   "first": "0.0.21",
+   "latest": "0.0.32",
+   "line": "0.0",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-17",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/python-multipart/0.0.32/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.0.34",
+   "django_classifiers": [],
+   "first": "0.0.33",
+   "latest": "0.0.34",
+   "line": "0.0",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-31",
+   "requires_dist": [],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/python-multipart/0.0.34/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/python-multipart/",
+ "retrieved": "2026-12-02T00:43:19+00:00",
+ "source": "https://pypi.org/pypi/python-multipart/json"
+}

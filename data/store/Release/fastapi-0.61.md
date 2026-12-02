@@ -68,6 +68,10 @@ REQUIRES:
     source: https://pypi.org/project/fastapi/0.61.2/
     spec: Python 3.6–3.8
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.61.2/
+    spec: starlette none (==0.13.6)
+    target: "[[Product/starlette]]"
 UNDECLARED:
   - declared: Python 3.6, 3.7, 3.8
     source: https://pypi.org/project/fastapi/0.61.2/

@@ -1,0 +1,16 @@
+{
+ "cycles": [
+  {
+   "cycle": "1",
+   "deprecated": null,
+   "engines_node": ">= 0.8.0",
+   "first": "1.0.0",
+   "latest": "1.4.7",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/cookie-parser/v/1.4.7"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/cookie-parser",
+ "retrieved": "2026-12-02T00:47:32+00:00",
+ "source": "https://registry.npmjs.org/cookie-parser"
+}

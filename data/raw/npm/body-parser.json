@@ -1,0 +1,25 @@
+{
+ "cycles": [
+  {
+   "cycle": "1",
+   "deprecated": null,
+   "engines_node": ">= 0.8",
+   "first": "1.0.0",
+   "latest": "1.20.9",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/body-parser/v/1.20.9"
+  },
+  {
+   "cycle": "2",
+   "deprecated": null,
+   "engines_node": ">=18",
+   "first": "2.0.0",
+   "latest": "2.4.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/body-parser/v/2.4.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/body-parser",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/body-parser"
+}

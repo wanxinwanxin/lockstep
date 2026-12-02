@@ -1,0 +1,36 @@
+{
+ "cycles": [
+  {
+   "cycle": "8",
+   "deprecated": "babel-eslint is now @babel/eslint-parser. This package will no longer receive updates.",
+   "engines_node": ">=4",
+   "first": "8.0.0",
+   "latest": "8.2.6",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/babel-eslint/v/8.2.6"
+  },
+  {
+   "cycle": "9",
+   "deprecated": "babel-eslint is now @babel/eslint-parser. This package will no longer receive updates.",
+   "engines_node": ">=6",
+   "first": "9.0.0",
+   "latest": "9.0.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/babel-eslint/v/9.0.0"
+  },
+  {
+   "cycle": "10",
+   "deprecated": "babel-eslint is now @babel/eslint-parser. This package will no longer receive updates.",
+   "engines_node": ">=6",
+   "first": "10.0.0",
+   "latest": "10.1.0",
+   "peer": {
+    "eslint": ">= 4.12.1"
+   },
+   "source": "https://www.npmjs.com/package/babel-eslint/v/10.1.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/babel-eslint",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/babel-eslint"
+}

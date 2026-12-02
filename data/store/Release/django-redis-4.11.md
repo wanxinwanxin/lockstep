@@ -1,0 +1,192 @@
+---
+type: Release
+cycle: "4.11"
+latest: 4.11.0
+lts: false
+name: django-redis-4.11
+product: django-redis
+registry_source: https://pypi.org/project/django-redis/4.11.0/
+released:
+  __type: date
+  value: 2019-12-13
+COMPATIBLE_WITH:
+  - evidence: classifier
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-1.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-2.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-3.0]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.6]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.7]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-3.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-3.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-3.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-3.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-3.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-4.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-4.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-4.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-4.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-4.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-4.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-5.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-5.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-5.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-5.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-6.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-6.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-6.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-6.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-6.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-7.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-7.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-7.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-7.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-7.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-8.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-8.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/redis-8.2]]"
+NEXT:
+  - "[[Release/django-redis-4.12]]"
+RELEASE_OF:
+  - "[[Product/django-redis]]"
+REQUIRES:
+  - evidence: classifier
+    source: https://pypi.org/project/django-redis/4.11.0/
+    spec: Django 1.11, 2.2, 3.0
+    target: "[[Product/django]]"
+  - evidence: classifier
+    source: https://pypi.org/project/django-redis/4.11.0/
+    spec: Python 3.6–3.8
+    target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/4.11.0/
+    spec: redis-py 3.0–8.2 (>=2.10.0)
+    target: "[[Product/redis]]"
+UNDECLARED:
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-3.1]]"
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-3.2]]"
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-4.0]]"
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-4.1]]"
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-4.2]]"
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-5.0]]"
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-5.1]]"
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-5.2]]"
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-6.0]]"
+  - declared: Django 1.11, 2.2, 3.0
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/django-6.1]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.10]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.11]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.12]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.13]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.14]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.15]]"
+  - declared: Python 3.5, 3.6, 3.7, 3.8
+    source: https://pypi.org/project/django-redis/4.11.0/
+    target: "[[Release/python-3.9]]"
+---
+
+django-redis 4.11, latest patch 4.11.0, released 2019-12-13.

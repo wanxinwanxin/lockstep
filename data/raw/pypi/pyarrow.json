@@ -1,0 +1,747 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.9.0.post1",
+   "django_classifiers": [],
+   "first": "0.2.0",
+   "latest": "0.9.0.post1",
+   "line": "0",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-03-16",
+   "requires_dist": [
+    "numpy (>=1.10)",
+    "six (>=1.0.0)",
+    "futures"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/pyarrow/0.9.0.post1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.17.1",
+   "django_classifiers": [],
+   "first": "0.10.0",
+   "latest": "0.17.1",
+   "line": "0",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2018-08-06",
+   "requires_dist": [
+    "numpy (>=1.14)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/pyarrow/0.17.1/",
+   "wheel_tags": [
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.0.1",
+   "line": "1",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-07-24",
+   "requires_dist": [
+    "numpy (>=1.14)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/pyarrow/1.0.1/",
+   "wheel_tags": [
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.0.0",
+   "line": "2",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-10-19",
+   "requires_dist": [
+    "numpy (>=1.14)"
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/pyarrow/2.0.0/",
+   "wheel_tags": [
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3",
+   "django_classifiers": [],
+   "first": "3.0.0",
+   "latest": "3.0.0",
+   "line": "3",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-01-26",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/pyarrow/3.0.0/",
+   "wheel_tags": [
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4",
+   "django_classifiers": [],
+   "first": "4.0.0",
+   "latest": "4.0.1",
+   "line": "4",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-04-26",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/pyarrow/4.0.1/",
+   "wheel_tags": [
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5",
+   "django_classifiers": [],
+   "first": "5.0.0",
+   "latest": "5.0.0",
+   "line": "5",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-07-28",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/pyarrow/5.0.0/",
+   "wheel_tags": [
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6",
+   "django_classifiers": [],
+   "first": "6.0.0",
+   "latest": "6.0.1",
+   "line": "6",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-10-26",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/pyarrow/6.0.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7",
+   "django_classifiers": [],
+   "first": "7.0.0",
+   "latest": "7.0.0",
+   "line": "7",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-02-03",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/pyarrow/7.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "8",
+   "django_classifiers": [],
+   "first": "8.0.0",
+   "latest": "8.0.0",
+   "line": "8",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-05-06",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/pyarrow/8.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "9",
+   "django_classifiers": [],
+   "first": "9.0.0",
+   "latest": "9.0.0",
+   "line": "9",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-08-03",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/pyarrow/9.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "10",
+   "django_classifiers": [],
+   "first": "10.0.0",
+   "latest": "10.0.1",
+   "line": "10",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-10-27",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/pyarrow/10.0.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "11",
+   "django_classifiers": [],
+   "first": "11.0.0",
+   "latest": "11.0.0",
+   "line": "11",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-01-27",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/pyarrow/11.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "12",
+   "django_classifiers": [],
+   "first": "12.0.0",
+   "latest": "12.0.1",
+   "line": "12",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-05-02",
+   "requires_dist": [
+    "numpy (>=1.16.6)"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/pyarrow/12.0.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "13",
+   "django_classifiers": [],
+   "first": "13.0.0",
+   "latest": "13.0.0",
+   "line": "13",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-08-23",
+   "requires_dist": [
+    "numpy >=1.16.6"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pyarrow/13.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "14",
+   "django_classifiers": [],
+   "first": "14.0.0",
+   "latest": "14.0.2",
+   "line": "14",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-01",
+   "requires_dist": [
+    "numpy >=1.16.6"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pyarrow/14.0.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "15",
+   "django_classifiers": [],
+   "first": "15.0.0",
+   "latest": "15.0.2",
+   "line": "15",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-01-21",
+   "requires_dist": [
+    "numpy <2,>=1.16.6"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pyarrow/15.0.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "16",
+   "django_classifiers": [],
+   "first": "16.0.0",
+   "latest": "16.1.0",
+   "line": "16",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-04-20",
+   "requires_dist": [
+    "numpy>=1.16.6"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pyarrow/16.1.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "17",
+   "django_classifiers": [],
+   "first": "17.0.0",
+   "latest": "17.0.0",
+   "line": "17",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-07-16",
+   "requires_dist": [
+    "numpy>=1.16.6"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/pyarrow/17.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "18",
+   "django_classifiers": [],
+   "first": "18.0.0",
+   "latest": "18.1.0",
+   "line": "18",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-10-28",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/pyarrow/18.1.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "19",
+   "django_classifiers": [],
+   "first": "19.0.0",
+   "latest": "19.0.1",
+   "line": "19",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-01-16",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/pyarrow/19.0.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "20",
+   "django_classifiers": [],
+   "first": "20.0.0",
+   "latest": "20.0.0",
+   "line": "20",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-04-27",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/pyarrow/20.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "21",
+   "django_classifiers": [],
+   "first": "21.0.0",
+   "latest": "21.0.0",
+   "line": "21",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-07-18",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/pyarrow/21.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "22",
+   "django_classifiers": [],
+   "first": "22.0.0",
+   "latest": "22.0.0",
+   "line": "22",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-10-24",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/pyarrow/22.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "23",
+   "django_classifiers": [],
+   "first": "23.0.0",
+   "latest": "23.0.1",
+   "line": "23",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-01-18",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/pyarrow/23.0.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "24",
+   "django_classifiers": [],
+   "first": "24.0.0",
+   "latest": "24.0.0",
+   "line": "24",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-04-21",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/pyarrow/24.0.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "25",
+   "django_classifiers": [],
+   "first": "25.0.0",
+   "latest": "25.0.1",
+   "line": "25",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-10",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/pyarrow/25.0.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "26",
+   "django_classifiers": [],
+   "first": "26.0.0",
+   "latest": "26.0.1",
+   "line": "26",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-09",
+   "requires_dist": [],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/pyarrow/26.0.1/",
+   "wheel_tags": [
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/pyarrow/",
+ "retrieved": "2026-12-02T01:02:30+00:00",
+ "source": "https://pypi.org/pypi/pyarrow/json"
+}

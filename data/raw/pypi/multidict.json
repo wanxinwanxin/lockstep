@@ -1,0 +1,281 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "3",
+   "django_classifiers": [],
+   "first": "3.0.0",
+   "latest": "3.3.2",
+   "line": "3",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-06-21",
+   "requires_dist": [],
+   "requires_python": ">=3.4.1",
+   "source": "https://pypi.org/project/multidict/3.3.2/",
+   "wheel_tags": [
+    "cp34",
+    "cp35",
+    "cp36"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.5.2",
+   "django_classifiers": [],
+   "first": "4.0.0",
+   "latest": "4.5.2",
+   "line": "4",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-01-14",
+   "requires_dist": [],
+   "requires_python": ">=3.4.1",
+   "source": "https://pypi.org/project/multidict/4.5.2/",
+   "wheel_tags": [
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.7.6",
+   "django_classifiers": [],
+   "first": "4.6.0",
+   "latest": "4.7.6",
+   "line": "4",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-11-20",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/multidict/4.7.6/",
+   "wheel_tags": [
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5",
+   "django_classifiers": [],
+   "first": "5.0.0",
+   "latest": "5.2.0",
+   "line": "5",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2020-10-12",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/multidict/5.2.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.0.5",
+   "django_classifiers": [],
+   "first": "6.0.0",
+   "latest": "6.0.5",
+   "line": "6",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2022-01-22",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/multidict/6.0.5/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.1.0",
+   "django_classifiers": [],
+   "first": "6.1.0",
+   "latest": "6.1.0",
+   "line": "6",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-09-09",
+   "requires_dist": [
+    "typing-extensions>=4.1.0; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/multidict/6.1.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.7.1",
+   "django_classifiers": [],
+   "first": "6.2.0",
+   "latest": "6.7.1",
+   "line": "6",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-03-17",
+   "requires_dist": [
+    "typing-extensions>=4.1.0; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/multidict/6.7.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6.9.1",
+   "django_classifiers": [],
+   "first": "6.8.0",
+   "latest": "6.9.1",
+   "line": "6",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-09-09",
+   "requires_dist": [
+    "typing-extensions>=4.1.0; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/multidict/6.9.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7.1.0",
+   "django_classifiers": [],
+   "first": "7.0.0",
+   "latest": "7.1.0",
+   "line": "7",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-09-26",
+   "requires_dist": [
+    "typing-extensions>=4.1.0; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/multidict/7.1.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7.2.1",
+   "django_classifiers": [],
+   "first": "7.2.0",
+   "latest": "7.2.1",
+   "line": "7",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-10-24",
+   "requires_dist": [],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/multidict/7.2.1/",
+   "wheel_tags": [
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/multidict/",
+ "retrieved": "2026-12-02T01:01:49+00:00",
+ "source": "https://pypi.org/pypi/multidict/json"
+}

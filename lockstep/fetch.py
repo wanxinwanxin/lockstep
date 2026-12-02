@@ -139,7 +139,8 @@ def fetch_pypi(package: str, since: str, cycle: str = "minor") -> None:
 
     cycles = []
     for key in sorted(by_cycle, key=Version):
-        groups = _split_by_support(package, sorted(by_cycle[key]), django_lines) if cycle == "minor" else [sorted(by_cycle[key])]
+        # minor and major lines alike split where a later patch drops a Python (isort 5.0 ran on 3.6, 5.13 needs 3.8)
+        groups = _split_by_support(package, sorted(by_cycle[key]), django_lines)
         for gi, entries in enumerate(groups):
             first_files = entries[0][2]
             latest_v, latest, files = entries[-1]

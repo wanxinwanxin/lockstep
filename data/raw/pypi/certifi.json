@@ -1,0 +1,267 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "2017",
+   "django_classifiers": [],
+   "first": "2017.1.23",
+   "latest": "2017.11.5",
+   "line": "2017",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-01-23",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/certifi/2017.11.5/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2018",
+   "django_classifiers": [],
+   "first": "2018.1.18",
+   "latest": "2018.11.29",
+   "line": "2018",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-01-18",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/certifi/2018.11.29/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2019",
+   "django_classifiers": [],
+   "first": "2019.3.9",
+   "latest": "2019.11.28",
+   "line": "2019",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-03-09",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/certifi/2019.11.28/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2020",
+   "django_classifiers": [],
+   "first": "2020.4.5",
+   "latest": "2020.12.5",
+   "line": "2020",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-04-05",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/certifi/2020.12.5/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2021",
+   "django_classifiers": [],
+   "first": "2021.5.30",
+   "latest": "2021.10.8",
+   "line": "2021",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-05-30",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/certifi/2021.10.8/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2022",
+   "django_classifiers": [],
+   "first": "2022.5.18.1",
+   "latest": "2022.12.7",
+   "line": "2022",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-05-19",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/certifi/2022.12.7/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2023",
+   "django_classifiers": [],
+   "first": "2023.5.7",
+   "latest": "2023.11.17",
+   "line": "2023",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-05-07",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/certifi/2023.11.17/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2024",
+   "django_classifiers": [],
+   "first": "2024.2.2",
+   "latest": "2024.12.14",
+   "line": "2024",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-02-02",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/certifi/2024.12.14/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2025.4.26",
+   "django_classifiers": [],
+   "first": "2025.1.31",
+   "latest": "2025.4.26",
+   "line": "2025",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-01-31",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/certifi/2025.4.26/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2025.11.12",
+   "django_classifiers": [],
+   "first": "2025.6.15",
+   "latest": "2025.11.12",
+   "line": "2025",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-06-15",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/certifi/2025.11.12/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2026",
+   "django_classifiers": [],
+   "first": "2026.1.4",
+   "latest": "2026.11.20",
+   "line": "2026",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-01-04",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/certifi/2026.11.20/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/certifi/",
+ "retrieved": "2026-12-02T00:59:22+00:00",
+ "source": "https://pypi.org/pypi/certifi/json"
+}

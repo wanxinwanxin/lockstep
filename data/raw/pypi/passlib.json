@@ -1,0 +1,45 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.7",
+   "django_classifiers": [],
+   "first": "1.7.0",
+   "latest": "1.7.4",
+   "line": "1.7",
+   "python_classifiers": [],
+   "released": "2016-11-23",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/passlib/1.7.4/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.9",
+   "django_classifiers": [],
+   "first": "1.9.5",
+   "latest": "1.9.5",
+   "line": "1.9",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-11-23",
+   "requires_dist": [],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/passlib/1.9.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/passlib/",
+ "retrieved": "2026-12-02T00:37:19+00:00",
+ "source": "https://pypi.org/pypi/passlib/json"
+}

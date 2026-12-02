@@ -1,0 +1,90 @@
+---
+type: Release
+cycle: "2.14"
+latest: 2.14.2
+lts: false
+name: pydantic-settings-2.14
+product: pydantic-settings
+registry_source: https://pypi.org/project/pydantic-settings/2.14.2/
+released:
+  __type: date
+  value: 2026-04-20
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/pydantic-2.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/pydantic-2.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/pydantic-2.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/pydantic-2.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/pydantic-2.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/pydantic-2.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/pydantic-2.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/pydantic-2.9]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-3.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-dotenv-0.21]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-dotenv-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-dotenv-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-dotenv-1.2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-dotenv-1.2.4]]"
+NEXT:
+  - "[[Release/pydantic-settings-2.15]]"
+RELEASE_OF:
+  - "[[Product/pydantic-settings]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    spec: pydantic 2.7–2.14 (>=2.7.0)
+    target: "[[Product/pydantic]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    spec: Python 3.10–3.14
+    target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    spec: python-dotenv 0.21–1.2.4 (>=0.21.0)
+    target: "[[Product/python-dotenv]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/pydantic-settings/2.14.2/
+    target: "[[Release/python-3.15]]"
+---
+
+pydantic-settings 2.14, latest patch 2.14.2, released 2026-04-20.

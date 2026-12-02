@@ -1,0 +1,73 @@
+{
+ "cycles": [
+  {
+   "cycle": "1",
+   "deprecated": null,
+   "engines_node": ">= 4.3 < 5.0.0 || >= 5.10",
+   "first": "1.0.0",
+   "latest": "1.1.11",
+   "peer": {
+    "webpack": "^2.0.0 || ^3.0.0 || ^4.0.0"
+   },
+   "source": "https://www.npmjs.com/package/file-loader/v/1.1.11"
+  },
+  {
+   "cycle": "2",
+   "deprecated": null,
+   "engines_node": ">= 6.9.0 < 7.0.0 || >= 8.9.0",
+   "first": "2.0.0",
+   "latest": "2.0.0",
+   "peer": {
+    "webpack": "^2.0.0 || ^3.0.0 || ^4.0.0"
+   },
+   "source": "https://www.npmjs.com/package/file-loader/v/2.0.0"
+  },
+  {
+   "cycle": "3",
+   "deprecated": null,
+   "engines_node": ">= 6.9.0",
+   "first": "3.0.0",
+   "latest": "3.0.1",
+   "peer": {
+    "webpack": "^4.0.0"
+   },
+   "source": "https://www.npmjs.com/package/file-loader/v/3.0.1"
+  },
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": ">= 8.9.0",
+   "first": "4.0.0",
+   "latest": "4.3.0",
+   "peer": {
+    "webpack": "^4.0.0"
+   },
+   "source": "https://www.npmjs.com/package/file-loader/v/4.3.0"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": ">= 10.13.0",
+   "first": "5.0.0",
+   "latest": "5.1.0",
+   "peer": {
+    "webpack": "^4.0.0 || ^5.0.0"
+   },
+   "source": "https://www.npmjs.com/package/file-loader/v/5.1.0"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": ">= 10.13.0",
+   "first": "6.0.0",
+   "latest": "6.2.0",
+   "peer": {
+    "webpack": "^4.0.0 || ^5.0.0"
+   },
+   "source": "https://www.npmjs.com/package/file-loader/v/6.2.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/file-loader",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/file-loader"
+}

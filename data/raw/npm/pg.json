@@ -1,0 +1,27 @@
+{
+ "cycles": [
+  {
+   "cycle": "7",
+   "deprecated": null,
+   "engines_node": ">= 4.5.0",
+   "first": "7.0.0",
+   "latest": "7.18.2",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/pg/v/7.18.2"
+  },
+  {
+   "cycle": "8",
+   "deprecated": null,
+   "engines_node": ">= 16.0.0",
+   "first": "8.0.0",
+   "latest": "8.23.1",
+   "peer": {
+    "pg-native": ">=3.0.1"
+   },
+   "source": "https://www.npmjs.com/package/pg/v/8.23.1"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/pg",
+ "retrieved": "2026-12-02T00:47:32+00:00",
+ "source": "https://registry.npmjs.org/pg"
+}

@@ -1,0 +1,119 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "2020",
+   "django_classifiers": [],
+   "first": "2020.1",
+   "latest": "2020.5",
+   "line": "2020",
+   "python_classifiers": [],
+   "released": "2020-05-19",
+   "requires_dist": [],
+   "requires_python": ">=2",
+   "source": "https://pypi.org/project/tzdata/2020.5/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2021",
+   "django_classifiers": [],
+   "first": "2021.1",
+   "latest": "2021.5",
+   "line": "2021",
+   "python_classifiers": [],
+   "released": "2021-01-26",
+   "requires_dist": [],
+   "requires_python": ">=2",
+   "source": "https://pypi.org/project/tzdata/2021.5/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2022",
+   "django_classifiers": [],
+   "first": "2022.1",
+   "latest": "2022.7",
+   "line": "2022",
+   "python_classifiers": [],
+   "released": "2022-03-18",
+   "requires_dist": [],
+   "requires_python": ">=2",
+   "source": "https://pypi.org/project/tzdata/2022.7/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2023",
+   "django_classifiers": [],
+   "first": "2023.1",
+   "latest": "2023.4",
+   "line": "2023",
+   "python_classifiers": [],
+   "released": "2023-03-24",
+   "requires_dist": [],
+   "requires_python": ">=2",
+   "source": "https://pypi.org/project/tzdata/2023.4/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2024",
+   "django_classifiers": [],
+   "first": "2024.1",
+   "latest": "2024.2",
+   "line": "2024",
+   "python_classifiers": [],
+   "released": "2024-02-11",
+   "requires_dist": [],
+   "requires_python": ">=2",
+   "source": "https://pypi.org/project/tzdata/2024.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2025",
+   "django_classifiers": [],
+   "first": "2025.1",
+   "latest": "2025.3",
+   "line": "2025",
+   "python_classifiers": [],
+   "released": "2025-01-21",
+   "requires_dist": [],
+   "requires_python": ">=2",
+   "source": "https://pypi.org/project/tzdata/2025.3/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2026",
+   "django_classifiers": [],
+   "first": "2026.1",
+   "latest": "2026.6",
+   "line": "2026",
+   "python_classifiers": [],
+   "released": "2026-04-03",
+   "requires_dist": [],
+   "requires_python": ">=2",
+   "source": "https://pypi.org/project/tzdata/2026.6/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/tzdata/",
+ "retrieved": "2026-12-02T01:00:35+00:00",
+ "source": "https://pypi.org/pypi/tzdata/json"
+}

@@ -1,0 +1,274 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.910",
+   "django_classifiers": [],
+   "first": "0.1",
+   "latest": "0.910",
+   "line": "0",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2009-09-09",
+   "requires_dist": [
+    "typing-extensions (>=3.7.4)",
+    "mypy-extensions (<0.5.0,>=0.4.3)",
+    "toml",
+    "typed-ast (<1.5.0,>=1.4.0) ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/mypy/0.910/",
+   "wheel_tags": [
+    "cp35",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.971",
+   "django_classifiers": [],
+   "first": "0.920",
+   "latest": "0.971",
+   "line": "0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-12-15",
+   "requires_dist": [
+    "typing-extensions (>=3.10)",
+    "mypy-extensions (>=0.4.3)",
+    "tomli (>=1.1.0) ; python_version < \"3.11\"",
+    "typed-ast (<2,>=1.4.0) ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/mypy/0.971/",
+   "wheel_tags": [
+    "cp310",
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.991",
+   "django_classifiers": [],
+   "first": "0.981",
+   "latest": "0.991",
+   "line": "0",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-09-26",
+   "requires_dist": [
+    "typing-extensions (>=3.10)",
+    "mypy-extensions (>=0.4.3)",
+    "tomli (>=1.1.0) ; python_version < \"3.11\"",
+    "typed-ast (<2,>=1.4.0) ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/mypy/0.991/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.4.1",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.4.1",
+   "line": "1",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-02-06",
+   "requires_dist": [
+    "typing-extensions (>=4.1.0)",
+    "mypy-extensions (>=1.0.0)",
+    "tomli (>=1.1.0) ; python_version < \"3.11\"",
+    "typed-ast (<2,>=1.4.0) ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/mypy/1.4.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.14.1",
+   "django_classifiers": [],
+   "first": "1.5.0",
+   "latest": "1.14.1",
+   "line": "1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2023-08-10",
+   "requires_dist": [
+    "typing_extensions>=4.6.0",
+    "mypy_extensions>=1.0.0",
+    "tomli>=1.1.0; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/mypy/1.14.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.19.1",
+   "django_classifiers": [],
+   "first": "1.15.0",
+   "latest": "1.19.1",
+   "line": "1",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-02-05",
+   "requires_dist": [
+    "typing_extensions>=4.6.0",
+    "mypy_extensions>=1.0.0",
+    "pathspec>=0.9.0",
+    "tomli>=1.1.0; python_version < \"3.11\"",
+    "librt>=0.6.2; platform_python_implementation != \"PyPy\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/mypy/1.19.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.20.2",
+   "django_classifiers": [],
+   "first": "1.20.0",
+   "latest": "1.20.2",
+   "line": "1",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-03-31",
+   "requires_dist": [
+    "typing_extensions>=4.6.0; python_version < \"3.15\"",
+    "typing_extensions>=4.14.0; python_version >= \"3.15\"",
+    "mypy_extensions>=1.0.0",
+    "pathspec>=1.0.0",
+    "tomli>=1.1.0; python_version < \"3.11\"",
+    "librt>=0.8.0; platform_python_implementation != \"PyPy\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/mypy/1.20.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.4.1",
+   "line": "2",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-05-06",
+   "requires_dist": [
+    "typing_extensions>=4.6.0; python_version < \"3.15\"",
+    "typing_extensions>=4.14.0; python_version >= \"3.15\"",
+    "mypy_extensions>=1.0.0",
+    "pathspec>=1.0.0",
+    "tomli>=1.1.0; python_version < \"3.11\"",
+    "librt>=0.16.0; platform_python_implementation != \"PyPy\"",
+    "ast-serialize<1.0.0,>=0.12.1"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/mypy/2.4.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/mypy/",
+ "retrieved": "2026-12-02T00:59:29+00:00",
+ "source": "https://pypi.org/pypi/mypy/json"
+}

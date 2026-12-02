@@ -1,0 +1,379 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "4",
+   "django_classifiers": [],
+   "first": "4.0",
+   "latest": "4.0.1",
+   "line": "4",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-11-02",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/websockets/4.0.1/",
+   "wheel_tags": [
+    "cp34",
+    "cp35",
+    "cp36"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "5",
+   "django_classifiers": [],
+   "first": "5.0",
+   "latest": "5.0.1",
+   "line": "5",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-05-22",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/websockets/5.0.1/",
+   "wheel_tags": [
+    "cp34",
+    "cp35",
+    "cp36"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "6",
+   "django_classifiers": [],
+   "first": "6.0",
+   "latest": "6.0",
+   "line": "6",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-07-16",
+   "requires_dist": [],
+   "requires_python": ">=3.4",
+   "source": "https://pypi.org/project/websockets/6.0/",
+   "wheel_tags": [
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "7",
+   "django_classifiers": [],
+   "first": "7.0",
+   "latest": "7.0",
+   "line": "7",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-11-01",
+   "requires_dist": [],
+   "requires_python": ">=3.4",
+   "source": "https://pypi.org/project/websockets/7.0/",
+   "wheel_tags": [
+    "cp34",
+    "cp35",
+    "cp36",
+    "cp37"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "8",
+   "django_classifiers": [],
+   "first": "8.0",
+   "latest": "8.1",
+   "line": "8",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-07-07",
+   "requires_dist": [],
+   "requires_python": ">=3.6.1",
+   "source": "https://pypi.org/project/websockets/8.1/",
+   "wheel_tags": [
+    "cp36",
+    "cp37",
+    "cp38"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "9",
+   "django_classifiers": [],
+   "first": "9.0",
+   "latest": "9.1",
+   "line": "9",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-05-01",
+   "requires_dist": [],
+   "requires_python": ">=3.6.1",
+   "source": "https://pypi.org/project/websockets/9.1/",
+   "wheel_tags": [
+    "cp36",
+    "cp37",
+    "cp38",
+    "cp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "10",
+   "django_classifiers": [],
+   "first": "10.0",
+   "latest": "10.4",
+   "line": "10",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2021-09-09",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/websockets/10.4/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39",
+    "pp37",
+    "pp38",
+    "pp39"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "11",
+   "django_classifiers": [],
+   "first": "11.0",
+   "latest": "11.0.3",
+   "line": "11",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-04-02",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/websockets/11.0.3/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp37",
+    "cp38",
+    "cp39",
+    "pp37",
+    "pp38",
+    "pp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "12",
+   "django_classifiers": [],
+   "first": "12.0",
+   "latest": "12.0",
+   "line": "12",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-10-21",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/websockets/12.0/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp38",
+    "cp39",
+    "pp310",
+    "pp38",
+    "pp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "13",
+   "django_classifiers": [],
+   "first": "13.0",
+   "latest": "13.1",
+   "line": "13",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-08-20",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/websockets/13.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp38",
+    "cp39",
+    "pp310",
+    "pp38",
+    "pp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "14",
+   "django_classifiers": [],
+   "first": "14.0",
+   "latest": "14.2",
+   "line": "14",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-11-09",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/websockets/14.2/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39",
+    "pp310",
+    "pp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "15",
+   "django_classifiers": [],
+   "first": "15.0",
+   "latest": "15.0.1",
+   "line": "15",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-02-16",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/websockets/15.0.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp39",
+    "pp310",
+    "pp39",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "16",
+   "django_classifiers": [],
+   "first": "16.0",
+   "latest": "16.1.1",
+   "line": "16",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-01-10",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/websockets/16.1.1/",
+   "wheel_tags": [
+    "cp310",
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "pp311",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "17",
+   "django_classifiers": [],
+   "first": "17.0",
+   "latest": "17.4",
+   "line": "17",
+   "python_classifiers": [
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-07-29",
+   "requires_dist": [],
+   "requires_python": ">=3.11",
+   "source": "https://pypi.org/project/websockets/17.4/",
+   "wheel_tags": [
+    "cp311",
+    "cp312",
+    "cp313",
+    "cp314",
+    "cp315",
+    "pp311",
+    "pp312",
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/websockets/",
+ "retrieved": "2026-12-02T01:02:11+00:00",
+ "source": "https://pypi.org/pypi/websockets/json"
+}

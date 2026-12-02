@@ -1,0 +1,487 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "3.6",
+   "django_classifiers": [],
+   "first": "3.6.2",
+   "latest": "3.6.6",
+   "line": "3.6",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-09-17",
+   "requires_dist": [
+    "typing (>=3.6.2)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/typing-extensions/3.6.6/",
+   "wheel_tags": [
+    "py2",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.7.2",
+   "django_classifiers": [],
+   "first": "3.7.2",
+   "latest": "3.7.2",
+   "line": "3.7",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2019-01-12",
+   "requires_dist": [
+    "typing (>=3.6.2)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/typing-extensions/3.7.2/",
+   "wheel_tags": [
+    "py2",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.7.4.3",
+   "django_classifiers": [],
+   "first": "3.7.4",
+   "latest": "3.7.4.3",
+   "line": "3.7",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2019-06-19",
+   "requires_dist": [
+    "typing (>=3.7.4) ; python_version < \"3.5\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/typing-extensions/3.7.4.3/",
+   "wheel_tags": [
+    "py2",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.10",
+   "django_classifiers": [],
+   "first": "3.10.0.0",
+   "latest": "3.10.0.2",
+   "line": "3.10",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-05-01",
+   "requires_dist": [
+    "typing (>=3.7.4) ; python_version < \"3.5\""
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/typing-extensions/3.10.0.2/",
+   "wheel_tags": [
+    "py2",
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.0",
+   "django_classifiers": [],
+   "first": "4.0.0",
+   "latest": "4.0.1",
+   "line": "4.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-11-14",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/typing-extensions/4.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.1",
+   "django_classifiers": [],
+   "first": "4.1.0",
+   "latest": "4.1.1",
+   "line": "4.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-02-12",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/typing-extensions/4.1.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.2",
+   "django_classifiers": [],
+   "first": "4.2.0",
+   "latest": "4.2.0",
+   "line": "4.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-04-17",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/typing-extensions/4.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.3",
+   "django_classifiers": [],
+   "first": "4.3.0",
+   "latest": "4.3.0",
+   "line": "4.3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-07-01",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/typing-extensions/4.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.4",
+   "django_classifiers": [],
+   "first": "4.4.0",
+   "latest": "4.4.0",
+   "line": "4.4",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-10-06",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/typing-extensions/4.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.5",
+   "django_classifiers": [],
+   "first": "4.5.0",
+   "latest": "4.5.0",
+   "line": "4.5",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-02-15",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/typing-extensions/4.5.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.6",
+   "django_classifiers": [],
+   "first": "4.6.0",
+   "latest": "4.6.3",
+   "line": "4.6",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-05-23",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/typing-extensions/4.6.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.7",
+   "django_classifiers": [],
+   "first": "4.7.0",
+   "latest": "4.7.1",
+   "line": "4.7",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-06-28",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/typing-extensions/4.7.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.8",
+   "django_classifiers": [],
+   "first": "4.8.0",
+   "latest": "4.8.0",
+   "line": "4.8",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-09-18",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/typing-extensions/4.8.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.9",
+   "django_classifiers": [],
+   "first": "4.9.0",
+   "latest": "4.9.0",
+   "line": "4.9",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-12-10",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/typing-extensions/4.9.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.10",
+   "django_classifiers": [],
+   "first": "4.10.0",
+   "latest": "4.10.0",
+   "line": "4.10",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-02-25",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/typing-extensions/4.10.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.11",
+   "django_classifiers": [],
+   "first": "4.11.0",
+   "latest": "4.11.0",
+   "line": "4.11",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2024-04-05",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/typing-extensions/4.11.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.12",
+   "django_classifiers": [],
+   "first": "4.12.0",
+   "latest": "4.12.2",
+   "line": "4.12",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-05-24",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/typing-extensions/4.12.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.13",
+   "django_classifiers": [],
+   "first": "4.13.0",
+   "latest": "4.13.2",
+   "line": "4.13",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-03-26",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/typing-extensions/4.13.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.14",
+   "django_classifiers": [],
+   "first": "4.14.0",
+   "latest": "4.14.1",
+   "line": "4.14",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-06-02",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/typing-extensions/4.14.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.15",
+   "django_classifiers": [],
+   "first": "4.15.0",
+   "latest": "4.15.0",
+   "line": "4.15",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-08-25",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/typing-extensions/4.15.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.16",
+   "django_classifiers": [],
+   "first": "4.16.0",
+   "latest": "4.16.0",
+   "line": "4.16",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-07-02",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/typing-extensions/4.16.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/typing-extensions/",
+ "retrieved": "2026-12-02T00:38:12+00:00",
+ "source": "https://pypi.org/pypi/typing-extensions/json"
+}

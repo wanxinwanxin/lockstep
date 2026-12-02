@@ -12,6 +12,9 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/anyio-3.7.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
     target: "[[Release/pydantic-1.10.24]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.104.1/
@@ -82,11 +85,45 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/fastapi/0.104.1/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/starlette-0.27]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/typing-extensions-4.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/typing-extensions-4.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/typing-extensions-4.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/typing-extensions-4.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/typing-extensions-4.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/typing-extensions-4.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/typing-extensions-4.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/typing-extensions-4.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    target: "[[Release/typing-extensions-4.9]]"
 NEXT:
   - "[[Release/fastapi-0.105]]"
 RELEASE_OF:
   - "[[Product/fastapi]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    spec: anyio 3.7.1 (<4.0.0,>=3.7.1)
+    target: "[[Product/anyio]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.104.1/
     spec: pydantic 1.7–2.14 (!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4)
@@ -95,6 +132,14 @@ REQUIRES:
     source: https://pypi.org/project/fastapi/0.104.1/
     spec: Python 3.8–3.11
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    spec: starlette 0.27 (<0.28.0,>=0.27.0)
+    target: "[[Product/starlette]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.104.1/
+    spec: typing-extensions 4.8–4.16 (>=4.8.0)
+    target: "[[Product/typing-extensions]]"
 UNDECLARED:
   - declared: Python 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/fastapi/0.104.1/

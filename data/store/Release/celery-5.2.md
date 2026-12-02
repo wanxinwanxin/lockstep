@@ -10,6 +10,69 @@ released:
   __type: date
   value: 2021-11-08
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/click-8.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/click-8.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/click-8.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/click-8.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/click-8.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/click-8.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-1.7.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-4.13.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-4.8.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-6.11.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-6.7.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-8.5.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-8.7.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-8.9.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-9.0.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/importlib-metadata-9.1.0]]"
   - evidence: classifier
     source: https://pypi.org/project/celery/5.2.7/
     target: "[[Release/python-3.10]]"
@@ -22,15 +85,45 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/celery/5.2.7/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/pytz-2021]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/pytz-2022]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/pytz-2023]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/pytz-2024]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/pytz-2025]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    target: "[[Release/pytz-2026]]"
 NEXT:
   - "[[Release/celery-5.3]]"
 RELEASE_OF:
   - "[[Product/celery]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    spec: click 8.0–8.5 (<9.0,>=8.0.3)
+    target: "[[Product/click]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    spec: importlib-metadata 1.7.0–10 (>=1.4.0)
+    target: "[[Product/importlib-metadata]]"
   - evidence: classifier
     source: https://pypi.org/project/celery/5.2.7/
     spec: Python 3.7–3.10
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.2.7/
+    spec: pytz 2021–2026 (>=2021.3)
+    target: "[[Product/pytz]]"
 UNDECLARED:
   - declared: Python 3.7, 3.8, 3.9, 3.10
     source: https://pypi.org/project/celery/5.2.7/

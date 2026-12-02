@@ -25,6 +25,21 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/pydantic/2.11.10/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic/2.11.10/
+    target: "[[Release/typing-extensions-4.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic/2.11.10/
+    target: "[[Release/typing-extensions-4.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic/2.11.10/
+    target: "[[Release/typing-extensions-4.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic/2.11.10/
+    target: "[[Release/typing-extensions-4.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic/2.11.10/
+    target: "[[Release/typing-extensions-4.16]]"
 NEXT:
   - "[[Release/pydantic-2.12]]"
 RELEASE_OF:
@@ -34,6 +49,10 @@ REQUIRES:
     source: https://pypi.org/project/pydantic/2.11.10/
     spec: Python 3.9–3.13
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pydantic/2.11.10/
+    spec: typing-extensions 4.12–4.16 (>=4.12.2)
+    target: "[[Product/typing-extensions]]"
 UNDECLARED:
   - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13
     source: https://pypi.org/project/pydantic/2.11.10/

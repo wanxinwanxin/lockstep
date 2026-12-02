@@ -23,6 +23,141 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/wagtail/8.0.1/
     target: "[[Release/django-6.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-23.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-23.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-23.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-24.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-24.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-24.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-25.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-25.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-26.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/django-filter-26.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/djangorestframework-3.18]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-10.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-10.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-10.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-10.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-10.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-11.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-11.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-11.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-11.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-12.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-12.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-12.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-12.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-13.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-9.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-9.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-9.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-9.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pillow-9.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/pydantic-2.9]]"
   - evidence: classifier
     source: https://pypi.org/project/wagtail/8.0.1/
     target: "[[Release/python-3.10]]"
@@ -38,6 +173,54 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/wagtail/8.0.1/
     target: "[[Release/python-3.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.20]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.21]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.22]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.23]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.24]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.25]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.26]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.27]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.28]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.29]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.30]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.31]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.32.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.32.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.33]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    target: "[[Release/requests-2.34]]"
 NEXT:
   - "[[Release/wagtail-8.1]]"
 RELEASE_OF:
@@ -47,10 +230,30 @@ REQUIRES:
     source: https://pypi.org/project/wagtail/8.0.1/
     spec: Django 5.2, 6.0, 6.1
     target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    spec: django-filter 23.3–26.2 (>=23.3)
+    target: "[[Product/django-filter]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    spec: Django REST framework 3.18 (<4.0,>=3.18.0)
+    target: "[[Product/djangorestframework]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    spec: Pillow 9.1–13.0 (>=9.1.0)
+    target: "[[Product/pillow]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    spec: pydantic 2.0–2.14 (<3,>=2)
+    target: "[[Product/pydantic]]"
   - evidence: classifier
     source: https://pypi.org/project/wagtail/8.0.1/
     spec: Python 3.10–3.14
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/wagtail/8.0.1/
+    spec: Requests 2.20–2.34 (<3.0,>=2.11.1)
+    target: "[[Product/requests]]"
 UNDECLARED:
   - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
     source: https://pypi.org/project/wagtail/8.0.1/

@@ -186,6 +186,504 @@ pypi:
     title: Matplotlib
     since: "3.0"
     requires: [python, numpy]
+  # Added for coverage by scripts/widen_catalog.py (see its docstring for how they were picked).
+  # explorer: false keeps them out of the browser explorer's graph; the CLI, MCP and scanner use them.
+  flask-sqlalchemy:
+    title: "Flask-SQLAlchemy"
+    since: "2.3"
+    explorer: false
+    requires: [python, flask, sqlalchemy]
+  pyjwt:
+    title: "PyJWT"
+    since: "1.5"
+    explorer: false
+    requires: [python, typing-extensions]
+  six:
+    title: "six"
+    since: "1.11"
+    explorer: false
+    requires: [python]
+  black:
+    title: "black"
+    since: "22"
+    explorer: false
+    cycle: "major"
+    requires: [python, click, packaging, pathspec, platformdirs, typing-extensions]
+  pytest:
+    title: "pytest"
+    since: "3"
+    explorer: false
+    cycle: "major"
+    requires: [python, iniconfig, packaging, pluggy, pygments]
+  pytest-cov:
+    title: "pytest-cov"
+    since: "2.5"
+    explorer: false
+    requires: [python, pluggy, pytest]
+  werkzeug:
+    title: "Werkzeug"
+    since: "0.14"
+    explorer: false
+    requires: [python, markupsafe]
+  boto3:
+    title: "boto3"
+    since: "1.5"
+    explorer: false
+    requires: [python, botocore, jmespath, s3transfer]
+  dj-database-url:
+    title: "dj-database-url"
+    since: "0.4"
+    explorer: false
+    requires: [python, django]
+  django-redis:
+    title: "django-redis"
+    since: "4.8"
+    explorer: false
+    requires: [python, django, redis, typing-extensions]
+  elasticsearch:
+    title: "elasticsearch"
+    since: "6"
+    explorer: false
+    cycle: "major"
+    requires: [python, anyio, python-dateutil, sniffio, typing-extensions]
+  flake8:
+    title: "flake8"
+    since: "3.5"
+    explorer: false
+    requires: [python]
+  flask-restx:
+    title: "flask-restx"
+    since: "0.1"
+    explorer: false
+    requires: [python, flask, jsonschema, werkzeug]
+  isort:
+    title: "isort"
+    since: "4"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  flask-migrate:
+    title: "Flask-Migrate"
+    since: "2.1"
+    explorer: false
+    requires: [python, alembic, flask, flask-sqlalchemy]
+  itsdangerous:
+    title: "itsdangerous"
+    since: "0.24"
+    explorer: false
+    requires: [python]
+  passlib:
+    title: "passlib"
+    since: "1.7"
+    explorer: false
+    requires: [python]
+  python-dotenv:
+    title: "python-dotenv"
+    since: "0.7"
+    explorer: false
+    requires: [python]
+  attrs:
+    title: "attrs"
+    since: "17"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  certifi:
+    title: "certifi"
+    since: "2017"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  click:
+    title: "click"
+    since: "6.7"
+    explorer: false
+    requires: [python]
+  defusedxml:
+    title: "defusedxml"
+    since: "0.5"
+    explorer: false
+    requires: [python]
+  django-extensions:
+    title: "django-extensions"
+    since: "1.9"
+    explorer: false
+    requires: [python, django]
+  idna:
+    title: "idna"
+    since: "2.6"
+    explorer: false
+    requires: [python]
+  jinja2:
+    title: "Jinja2"
+    since: "2.10"
+    explorer: false
+    requires: [python, markupsafe]
+  markupsafe:
+    title: "MarkupSafe"
+    since: "1.0"
+    explorer: false
+    requires: [python]
+  mypy:
+    title: "mypy"
+    since: "0"
+    explorer: false
+    cycle: "major"
+    requires: [python, pathspec, typing-extensions]
+  packaging:
+    title: "packaging"
+    since: "16"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  pygments:
+    title: "Pygments"
+    since: "2.2"
+    explorer: false
+    requires: [python]
+  pytz:
+    title: "pytz"
+    since: "2017"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  typing-extensions:
+    title: "typing-extensions"
+    since: "3.6"
+    explorer: false
+    requires: [python]
+  urllib3:
+    title: "urllib3"
+    since: "1.22"
+    explorer: false
+    requires: [python]
+  setuptools:
+    title: "setuptools"
+    since: "38"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  alembic:
+    title: "alembic"
+    since: "0.9"
+    explorer: false
+    requires: [python, sqlalchemy, typing-extensions]
+  charset-normalizer:
+    title: "charset-normalizer"
+    since: "0.1"
+    explorer: false
+    requires: [python]
+  cryptography:
+    title: "cryptography"
+    since: "2"
+    explorer: false
+    cycle: "major"
+    requires: [python, cffi, typing-extensions]
+  pyyaml:
+    title: "PyYAML"
+    since: "3.12"
+    explorer: false
+    requires: [python]
+  pluggy:
+    title: "pluggy"
+    since: "0.6"
+    explorer: false
+    requires: [python]
+  cffi:
+    title: "cffi"
+    since: "1.11"
+    explorer: false
+    requires: [python, pycparser]
+  python-dateutil:
+    title: "python-dateutil"
+    since: "2.6"
+    explorer: false
+    requires: [python, tzdata]
+  pycparser:
+    title: "pycparser"
+    since: "2.18"
+    explorer: false
+    requires: [python]
+  anyio:
+    title: "anyio"
+    since: "1"
+    explorer: false
+    cycle: "major"
+    requires: [python, idna, typing-extensions]
+  h11:
+    title: "h11"
+    since: "0.7"
+    explorer: false
+    requires: [python]
+  iniconfig:
+    title: "iniconfig"
+    since: "1.0"
+    explorer: false
+    requires: [python]
+  botocore:
+    title: "botocore"
+    since: "1.8"
+    explorer: false
+    requires: [python, jmespath, python-dateutil, urllib3]
+  httpx:
+    title: "httpx"
+    since: "0.6"
+    explorer: false
+    requires: [python, anyio, certifi, httpcore, idna]
+  httpcore:
+    title: "httpcore"
+    since: "0.0"
+    explorer: false
+    requires: [python, certifi, h11]
+  protobuf:
+    title: "protobuf"
+    since: "3"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  s3transfer:
+    title: "s3transfer"
+    since: "0.1"
+    explorer: false
+    requires: [python, botocore]
+  opentelemetry-api:
+    title: "opentelemetry-api"
+    since: "1.0"
+    explorer: false
+    requires: [python, typing-extensions]
+  tzdata:
+    title: "tzdata"
+    since: "1"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  starlette:
+    title: "starlette"
+    since: "0.1"
+    explorer: false
+    requires: [python, anyio, typing-extensions]
+  jsonschema:
+    title: "jsonschema"
+    since: "2"
+    explorer: false
+    cycle: "major"
+    requires: [python, attrs]
+  platformdirs:
+    title: "platformdirs"
+    since: "2"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  pathspec:
+    title: "pathspec"
+    since: "0.5"
+    explorer: false
+    requires: [python]
+  filelock:
+    title: "filelock"
+    since: "2"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  jmespath:
+    title: "jmespath"
+    since: "0.9"
+    explorer: false
+    requires: [python]
+  markdown-it-py:
+    title: "markdown-it-py"
+    since: "0.1"
+    explorer: false
+    requires: [python, mdurl]
+  pip:
+    title: "pip"
+    since: "9"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  tomlkit:
+    title: "tomlkit"
+    since: "0.1"
+    explorer: false
+    requires: [python]
+  rich:
+    title: "rich"
+    since: "0"
+    explorer: false
+    cycle: "major"
+    requires: [python, markdown-it-py, pygments]
+  fsspec:
+    title: "fsspec"
+    since: "0"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  mdurl:
+    title: "mdurl"
+    since: "0.0"
+    explorer: false
+    requires: [python]
+  multidict:
+    title: "multidict"
+    since: "3"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  aiobotocore:
+    title: "aiobotocore"
+    since: "0"
+    explorer: false
+    cycle: "major"
+    requires: [python, aiohttp, botocore, jmespath, multidict, python-dateutil, typing-extensions, wrapt]
+  yarl:
+    title: "yarl"
+    since: "0.17"
+    explorer: false
+    requires: [python, idna, multidict]
+  aiohttp:
+    title: "aiohttp"
+    since: "2.3"
+    explorer: false
+    requires: [python, aiosignal, attrs, frozenlist, multidict, typing-extensions, yarl]
+  websockets:
+    title: "websockets"
+    since: "4"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  python-multipart:
+    title: "python-multipart"
+    since: "0.0"
+    explorer: false
+    requires: [python]
+  frozenlist:
+    title: "frozenlist"
+    since: "1.0"
+    explorer: false
+    requires: [python]
+  sniffio:
+    title: "sniffio"
+    since: "0.0"
+    explorer: false
+    requires: [python]
+  pydantic-settings:
+    title: "pydantic-settings"
+    since: "0.2"
+    explorer: false
+    requires: [python, pydantic, python-dotenv, typing-extensions]
+  aiosignal:
+    title: "aiosignal"
+    since: "1.0"
+    explorer: false
+    requires: [python, frozenlist, typing-extensions]
+  googleapis-common-protos:
+    title: "googleapis-common-protos"
+    since: "1.5"
+    explorer: false
+    requires: [python, protobuf]
+  tqdm:
+    title: "tqdm"
+    since: "4.19"
+    explorer: false
+    requires: [python]
+  pyasn1:
+    title: "pyasn1"
+    since: "0.4"
+    explorer: false
+    requires: [python]
+  wrapt:
+    title: "wrapt"
+    since: "1.10"
+    explorer: false
+    requires: [python]
+  google-auth:
+    title: "google-auth"
+    since: "1.2"
+    explorer: false
+    requires: [python, cryptography, pyasn1-modules]
+  lxml:
+    title: "lxml"
+    since: "4.1"
+    explorer: false
+    requires: [python]
+  trove-classifiers:
+    title: "trove-classifiers"
+    since: "2020"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  tenacity:
+    title: "tenacity"
+    since: "4"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  pyarrow:
+    title: "pyarrow"
+    since: "0"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  greenlet:
+    title: "greenlet"
+    since: "0.4"
+    explorer: false
+    requires: [python]
+  regex:
+    title: "regex"
+    since: "2017"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  pyparsing:
+    title: "pyparsing"
+    since: "2.2"
+    explorer: false
+    requires: [python]
+  psutil:
+    title: "psutil"
+    since: "5.4"
+    explorer: false
+    requires: [python]
+  pyasn1-modules:
+    title: "pyasn1-modules"
+    since: "0.2"
+    explorer: false
+    requires: [python, pyasn1]
+  zipp:
+    title: "zipp"
+    since: "0"
+    explorer: false
+    cycle: "major"
+    requires: [python]
+  openai:
+    title: "openai"
+    since: "0"
+    explorer: false
+    cycle: "major"
+    requires: [python, anyio, pydantic, sniffio, typing-extensions]
+  grpcio-status:
+    title: "grpcio-status"
+    since: "1.16"
+    explorer: false
+    requires: [python, googleapis-common-protos, grpcio, protobuf]
+  importlib-metadata:
+    title: "importlib-metadata"
+    since: "0"
+    explorer: false
+    cycle: "major"
+    requires: [python, zipp]
+  grpcio:
+    title: "grpcio"
+    since: "1.8"
+    explorer: false
+    requires: [python, typing-extensions]
+  neo4j:
+    title: "neo4j"
+    since: "1"
+    explorer: false
+    cycle: "major"
+    requires: [python, pytz]
 
 npm:
   webpack:
@@ -235,3 +733,270 @@ npm:
     title: Express
     since: "4"
     requires: [nodejs]
+  # Added for coverage by scripts/widen_catalog.py (see its docstring for how they were picked).
+  # explorer: false keeps them out of the browser explorer's graph; the CLI, MCP and scanner use them.
+  bootstrap:
+    title: "bootstrap"
+    since: "3"
+    requires: [nodejs]
+    explorer: false
+  jquery:
+    title: "jquery"
+    since: "3"
+    requires: [nodejs]
+    explorer: false
+  axios:
+    title: "axios"
+    since: "0"
+    requires: [nodejs]
+    explorer: false
+  sass-loader:
+    title: "sass-loader"
+    since: "6"
+    requires: [nodejs]
+    explorer: false
+  moment:
+    title: "moment"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  prop-types:
+    title: "prop-types"
+    since: "15"
+    requires: [nodejs]
+    explorer: false
+  react:
+    title: "react"
+    since: "16"
+    requires: [nodejs]
+    explorer: false
+  react-dom:
+    title: "react-dom"
+    since: "16"
+    requires: [nodejs]
+    explorer: false
+  "@babel/core":
+    title: "@babel/core"
+    since: "7"
+    requires: [nodejs]
+    explorer: false
+  "@babel/preset-env":
+    title: "@babel/preset-env"
+    since: "7"
+    requires: [nodejs]
+    explorer: false
+  "@fortawesome/fontawesome-free":
+    title: "@fortawesome/fontawesome-free"
+    since: "5"
+    requires: [nodejs]
+    explorer: false
+  babel-loader:
+    title: "babel-loader"
+    since: "7"
+    requires: [nodejs]
+    explorer: false
+  css-loader:
+    title: "css-loader"
+    since: "0"
+    requires: [nodejs]
+    explorer: false
+  file-loader:
+    title: "file-loader"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  mini-css-extract-plugin:
+    title: "mini-css-extract-plugin"
+    since: "0"
+    requires: [nodejs]
+    explorer: false
+  "popper.js":
+    title: "popper.js"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  webpack-cli:
+    title: "webpack-cli"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  babel-eslint:
+    title: "babel-eslint"
+    since: "8"
+    requires: [nodejs]
+    explorer: false
+  eslint-config-prettier:
+    title: "eslint-config-prettier"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  eslint-plugin-prettier:
+    title: "eslint-plugin-prettier"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  yarn:
+    title: "yarn"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  "chart.js":
+    title: "chart.js"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  d3:
+    title: "d3"
+    since: "4"
+    requires: [nodejs]
+    explorer: false
+  cors:
+    title: "cors"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  body-parser:
+    title: "body-parser"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  dotenv:
+    title: "dotenv"
+    since: "4"
+    requires: [nodejs]
+    explorer: false
+  mongoose:
+    title: "mongoose"
+    since: "4"
+    requires: [nodejs]
+    explorer: false
+  lodash:
+    title: "lodash"
+    since: "4"
+    requires: [nodejs]
+    explorer: false
+  nodemon:
+    title: "nodemon"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  webpack-dev-server:
+    title: "webpack-dev-server"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  style-loader:
+    title: "style-loader"
+    since: "0"
+    requires: [nodejs]
+    explorer: false
+  react-router-dom:
+    title: "react-router-dom"
+    since: "4"
+    requires: [nodejs]
+    explorer: false
+  redux:
+    title: "redux"
+    since: "3"
+    requires: [nodejs]
+    explorer: false
+  vue:
+    title: "vue"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  mocha:
+    title: "mocha"
+    since: "4"
+    requires: [nodejs]
+    explorer: false
+  chai:
+    title: "chai"
+    since: "4"
+    requires: [nodejs]
+    explorer: false
+  supertest:
+    title: "supertest"
+    since: "3"
+    requires: [nodejs]
+    explorer: false
+  jsonwebtoken:
+    title: "jsonwebtoken"
+    since: "8"
+    requires: [nodejs]
+    explorer: false
+  bcryptjs:
+    title: "bcryptjs"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  morgan:
+    title: "morgan"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  cookie-parser:
+    title: "cookie-parser"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  express-session:
+    title: "express-session"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  passport:
+    title: "passport"
+    since: "0"
+    requires: [nodejs]
+    explorer: false
+  uuid:
+    title: "uuid"
+    since: "3"
+    requires: [nodejs]
+    explorer: false
+  "socket.io":
+    title: "socket.io"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  nodemailer:
+    title: "nodemailer"
+    since: "4"
+    requires: [nodejs]
+    explorer: false
+  helmet:
+    title: "helmet"
+    since: "3"
+    requires: [nodejs]
+    explorer: false
+  multer:
+    title: "multer"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  pg:
+    title: "pg"
+    since: "7"
+    requires: [nodejs]
+    explorer: false
+  mysql2:
+    title: "mysql2"
+    since: "1"
+    requires: [nodejs]
+    explorer: false
+  ejs:
+    title: "ejs"
+    since: "2"
+    requires: [nodejs]
+    explorer: false
+  pug:
+    title: "pug"
+    since: "0"
+    requires: [nodejs]
+    explorer: false
+  neo4j-driver:
+    title: "neo4j-driver"
+    since: "1"
+    requires: [nodejs]
+    explorer: false

@@ -1,0 +1,27 @@
+{
+ "cycles": [
+  {
+   "cycle": "2",
+   "deprecated": "Vue 2 has reached EOL and is no longer actively maintained. See https://v2.vuejs.org/eol/ for more details.",
+   "engines_node": null,
+   "first": "2.0.0",
+   "latest": "2.7.16",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/vue/v/2.7.16"
+  },
+  {
+   "cycle": "3",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "3.0.0",
+   "latest": "3.5.46",
+   "peer": {
+    "typescript": "*"
+   },
+   "source": "https://www.npmjs.com/package/vue/v/3.5.46"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/vue",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/vue"
+}

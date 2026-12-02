@@ -1,0 +1,25 @@
+{
+ "cycles": [
+  {
+   "cycle": "3",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "3.0.0",
+   "latest": "3.8.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/jquery/v/3.8.0"
+  },
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "4.0.0",
+   "latest": "4.1.0",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/jquery/v/4.1.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/jquery",
+ "retrieved": "2026-12-02T00:47:30+00:00",
+ "source": "https://registry.npmjs.org/jquery"
+}

@@ -235,6 +235,23 @@ def _node_compat(engines: str | None, node: dict) -> tuple[bool, str]:
         return True, "unparsed-engines"
 
 
+INSTALLERS = {"setuptools", "pip", "wheel", "hatchling"}
+
+
+def _on_linux(marker) -> bool:
+    """Does a platform-conditioned requirement apply on a Linux server? (Python-version markers count as yes.)"""
+    text = str(marker)
+    if not any(k in text for k in ("sys_platform", "platform_system", "os_name", "platform_machine")):
+        return True
+    env = {"sys_platform": "linux", "platform_system": "Linux", "os_name": "posix", "platform_machine": "x86_64",
+           "python_version": "3.12", "python_full_version": "3.12.0", "implementation_name": "cpython",
+           "platform_python_implementation": "CPython", "extra": ""}
+    try:
+        return marker.evaluate(env)
+    except Exception:
+        return True
+
+
 def _add_requires(g: GraphData, a: dict, product: str, spec: str, evidence: str, source: str) -> None:
     g.requires.append({"from": a["name"], "to": product, "spec": spec, "evidence": evidence, "source": source})
 
@@ -289,9 +306,29 @@ def build_graph_data() -> GraphData:
     pythons = g.releases_of("python")
     nodes = g.releases_of("nodejs")
 
-    # PyPI constraints
+    # PyPI constraints. Partners: the catalog's `requires`, plus every catalog product the package's own
+    # requires_dist names (so requests checks urllib3 once both are in the catalog)
+    def _wants(name: str, cycles: dict) -> list[str]:
+        wants = list(index[name].get("requires", []))
+        for c in cycles.values():
+            for d in c.get("requires_dist") or []:
+                try:
+                    req = Requirement(d)
+                except InvalidRequirement:
+                    continue
+                if req.marker is not None and "extra" in str(req.marker):
+                    continue
+                if req.marker is not None and not _on_linux(req.marker):
+                    continue  # tzdata; sys_platform == "win32": every deployment here is Linux
+                dep = req.name.lower().replace("_", "-").replace(".", "-")
+                if dep in INSTALLERS:  # packaging artifacts in old install_requires, not runtime partners
+                    continue
+                if dep in pypi and dep != name and dep not in wants:
+                    wants.append(dep)
+        return wants
+
     for name, cycles in pypi.items():
-        wants = index[name].get("requires", [])
+        wants = _wants(name, cycles)
         for cyc, c in cycles.items():
             a = g.releases.get(g.release_name(name, cyc))
             if a is None:

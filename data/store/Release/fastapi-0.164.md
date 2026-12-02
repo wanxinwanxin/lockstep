@@ -12,6 +12,21 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/anyio-4.12.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/anyio-4.16.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/anyio-4.5.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/opentelemetry-api-1.44]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/opentelemetry-api-1.45]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
     target: "[[Release/pydantic-2.10]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.164.0/
@@ -43,11 +58,61 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/fastapi/0.164.0/
     target: "[[Release/python-3.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/starlette-1.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/starlette-1.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/starlette-1.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/starlette-1.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/starlette-1.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/typing-extensions-4.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/typing-extensions-4.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/typing-extensions-4.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/typing-extensions-4.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/typing-extensions-4.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/typing-extensions-4.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/typing-extensions-4.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/typing-extensions-4.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    target: "[[Release/typing-extensions-4.9]]"
 NEXT:
   - "[[Release/fastapi-0.165]]"
 RELEASE_OF:
   - "[[Product/fastapi]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    spec: anyio 4.5.2–4.16.0 (>=4.1.0)
+    target: "[[Product/anyio]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    spec: opentelemetry-api 1.44–1.45 (>=1.44.0)
+    target: "[[Product/opentelemetry-api]]"
   - evidence: requires_dist
     source: https://pypi.org/project/fastapi/0.164.0/
     spec: pydantic 2.9–2.14 (>=2.9.0)
@@ -56,6 +121,14 @@ REQUIRES:
     source: https://pypi.org/project/fastapi/0.164.0/
     spec: Python 3.11–3.15
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    spec: starlette 1.6–1.10 (>=1.6.0)
+    target: "[[Product/starlette]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/fastapi/0.164.0/
+    spec: typing-extensions 4.8–4.16 (>=4.8.0)
+    target: "[[Product/typing-extensions]]"
 ---
 
 FastAPI 0.164, latest patch 0.164.0, released 2026-11-18.

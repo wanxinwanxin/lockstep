@@ -1,0 +1,222 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [],
+   "first": "0.7.0",
+   "latest": "0.7.0",
+   "line": "0.7",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5"
+   ],
+   "released": "2016-11-26",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/h11/0.7.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.8",
+   "django_classifiers": [],
+   "first": "0.8.0",
+   "latest": "0.8.1",
+   "line": "0.8",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5"
+   ],
+   "released": "2018-03-20",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/h11/0.8.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.9",
+   "django_classifiers": [],
+   "first": "0.9.0",
+   "latest": "0.9.0",
+   "line": "0.9",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-05-15",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/h11/0.9.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.10",
+   "django_classifiers": [],
+   "first": "0.10.0",
+   "latest": "0.10.0",
+   "line": "0.10",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-08-13",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/h11/0.10.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.11",
+   "django_classifiers": [],
+   "first": "0.11.0",
+   "latest": "0.11.0",
+   "line": "0.11",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-10-05",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/h11/0.11.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.12",
+   "django_classifiers": [],
+   "first": "0.12.0",
+   "latest": "0.12.0",
+   "line": "0.12",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-01-01",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/h11/0.12.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.13",
+   "django_classifiers": [],
+   "first": "0.13.0",
+   "latest": "0.13.0",
+   "line": "0.13",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2022-01-19",
+   "requires_dist": [
+    "dataclasses ; python_version < \"3.7\"",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/h11/0.13.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.14",
+   "django_classifiers": [],
+   "first": "0.14.0",
+   "latest": "0.14.0",
+   "line": "0.14",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-09-25",
+   "requires_dist": [
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/h11/0.14.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.15",
+   "django_classifiers": [],
+   "first": "0.15.0",
+   "latest": "0.15.0",
+   "line": "0.15",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2025-04-24",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/h11/0.15.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.16",
+   "django_classifiers": [],
+   "first": "0.16.0",
+   "latest": "0.16.0",
+   "line": "0.16",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2025-04-24",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/h11/0.16.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/h11/",
+ "retrieved": "2026-12-02T00:40:00+00:00",
+ "source": "https://pypi.org/pypi/h11/json"
+}

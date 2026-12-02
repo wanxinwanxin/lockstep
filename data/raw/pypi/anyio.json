@@ -1,0 +1,196 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.4.0",
+   "line": "1",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-05-14",
+   "requires_dist": [
+    "async-generator",
+    "idna (>=2.8)",
+    "sniffio (>=1.1)"
+   ],
+   "requires_python": ">=3.5.3",
+   "source": "https://pypi.org/project/anyio/1.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.2.0",
+   "line": "2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-09-11",
+   "requires_dist": [
+    "idna (>=2.8)",
+    "sniffio (>=1.1)",
+    "async-generator ; python_version < \"3.7\"",
+    "dataclasses ; python_version < \"3.7\"",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.6.2",
+   "source": "https://pypi.org/project/anyio/2.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.6.2",
+   "django_classifiers": [],
+   "first": "3.0.0",
+   "latest": "3.6.2",
+   "line": "3",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-04-20",
+   "requires_dist": [
+    "idna (>=2.8)",
+    "sniffio (>=1.1)",
+    "contextvars ; python_version < \"3.7\"",
+    "dataclasses ; python_version < \"3.7\"",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.6.2",
+   "source": "https://pypi.org/project/anyio/3.6.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.7.1",
+   "django_classifiers": [],
+   "first": "3.7.0",
+   "latest": "3.7.1",
+   "line": "3",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-05-27",
+   "requires_dist": [
+    "idna (>=2.8)",
+    "sniffio (>=1.1)",
+    "exceptiongroup ; python_version < \"3.11\"",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/anyio/3.7.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.5.2",
+   "django_classifiers": [],
+   "first": "4.0.0",
+   "latest": "4.5.2",
+   "line": "4",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2023-08-30",
+   "requires_dist": [
+    "idna>=2.8",
+    "sniffio>=1.1",
+    "exceptiongroup>=1.0.2; python_version < \"3.11\"",
+    "typing-extensions>=4.1; python_version < \"3.11\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/anyio/4.5.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.12.1",
+   "django_classifiers": [],
+   "first": "4.6.0",
+   "latest": "4.12.1",
+   "line": "4",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2024-09-21",
+   "requires_dist": [
+    "exceptiongroup>=1.0.2; python_version < \"3.11\"",
+    "idna>=2.8",
+    "typing_extensions>=4.5; python_version < \"3.13\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/anyio/4.12.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4.16.0",
+   "django_classifiers": [],
+   "first": "4.13.0",
+   "latest": "4.16.0",
+   "line": "4",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14",
+    "3.15"
+   ],
+   "released": "2026-03-24",
+   "requires_dist": [
+    "exceptiongroup>=1.0.2; python_version < \"3.11\"",
+    "idna>=2.8",
+    "typing_extensions>=4.16.0; python_version < \"3.15\""
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/anyio/4.16.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/anyio/",
+ "retrieved": "2026-12-02T01:00:20+00:00",
+ "source": "https://pypi.org/pypi/anyio/json"
+}

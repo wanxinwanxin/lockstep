@@ -45,6 +45,57 @@ COMPATIBLE_WITH:
   - evidence: wheel
     source: https://pypi.org/project/pandas/2.0.3/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/python-dateutil-2.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/python-dateutil-2.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/python-dateutil-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/python-dateutil-4.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/pytz-2020.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/pytz-2020.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/pytz-2021]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/pytz-2022]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/pytz-2023]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/pytz-2024]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/pytz-2025]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/pytz-2026]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/tzdata-2022]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/tzdata-2023]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/tzdata-2024]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/tzdata-2025]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    target: "[[Release/tzdata-2026]]"
 NEXT:
   - "[[Release/pandas-2.1]]"
 RELEASE_OF:
@@ -58,6 +109,18 @@ REQUIRES:
     source: https://pypi.org/project/pandas/2.0.3/
     spec: Python 3.8–3.11
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    spec: python-dateutil 2.8–4.0 (>=2.8.2)
+    target: "[[Product/python-dateutil]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    spec: pytz 2020.4–2026 (>=2020.1)
+    target: "[[Product/pytz]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pandas/2.0.3/
+    spec: tzdata 2022–2026 (>=2022.1)
+    target: "[[Product/tzdata]]"
 ---
 
 pandas 2.0, latest patch 2.0.3, released 2023-04-03. Breaking release: pandas 2.0 removed the APIs deprecated in 1.x (https://pandas.pydata.org/docs/whatsnew/v2.0.0.html).

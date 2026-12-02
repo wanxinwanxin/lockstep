@@ -10,6 +10,27 @@ released:
   __type: date
   value: 2025-04-30
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/redis/5.3.1/
+    target: "[[Release/pyjwt-2.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/redis/5.3.1/
+    target: "[[Release/pyjwt-2.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/redis/5.3.1/
+    target: "[[Release/pyjwt-2.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/redis/5.3.1/
+    target: "[[Release/pyjwt-2.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/redis/5.3.1/
+    target: "[[Release/pyjwt-2.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/redis/5.3.1/
+    target: "[[Release/pyjwt-2.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/redis/5.3.1/
+    target: "[[Release/pyjwt-2.9]]"
   - evidence: classifier
     source: https://pypi.org/project/redis/5.3.1/
     target: "[[Release/python-3.10]]"
@@ -30,6 +51,10 @@ NEXT:
 RELEASE_OF:
   - "[[Product/redis]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/redis/5.3.1/
+    spec: PyJWT 2.9–2.15 (>=2.9.0)
+    target: "[[Product/pyjwt]]"
   - evidence: classifier
     source: https://pypi.org/project/redis/5.3.1/
     spec: Python 3.8–3.12

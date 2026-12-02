@@ -1,0 +1,16 @@
+{
+ "cycles": [
+  {
+   "cycle": "2",
+   "deprecated": null,
+   "engines_node": ">= 0.10",
+   "first": "2.0.0",
+   "latest": "2.8.6",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/cors/v/2.8.6"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/cors",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/cors"
+}

@@ -1,0 +1,106 @@
+{
+ "cycles": [
+  {
+   "cycle": "2",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "2.0.0",
+   "latest": "2.10.0",
+   "peer": {
+    "eslint": ">=3.14.1"
+   },
+   "source": "https://www.npmjs.com/package/eslint-config-prettier/v/2.10.0"
+  },
+  {
+   "cycle": "3",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "3.0.0",
+   "latest": "3.6.0",
+   "peer": {
+    "eslint": ">=3.14.1"
+   },
+   "source": "https://www.npmjs.com/package/eslint-config-prettier/v/3.6.0"
+  },
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "4.0.0",
+   "latest": "4.3.0",
+   "peer": {
+    "eslint": ">=3.14.1"
+   },
+   "source": "https://www.npmjs.com/package/eslint-config-prettier/v/4.3.0"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "5.0.0",
+   "latest": "5.1.0",
+   "peer": {
+    "eslint": ">=3.14.1"
+   },
+   "source": "https://www.npmjs.com/package/eslint-config-prettier/v/5.1.0"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "6.0.0",
+   "latest": "6.15.0",
+   "peer": {
+    "eslint": ">=3.14.1"
+   },
+   "source": "https://www.npmjs.com/package/eslint-config-prettier/v/6.15.0"
+  },
+  {
+   "cycle": "7",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "7.0.0",
+   "latest": "7.2.0",
+   "peer": {
+    "eslint": ">=7.0.0"
+   },
+   "source": "https://www.npmjs.com/package/eslint-config-prettier/v/7.2.0"
+  },
+  {
+   "cycle": "8",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "8.0.0",
+   "latest": "8.10.2",
+   "peer": {
+    "eslint": ">=7.0.0"
+   },
+   "source": "https://www.npmjs.com/package/eslint-config-prettier/v/8.10.2"
+  },
+  {
+   "cycle": "9",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "9.0.0",
+   "latest": "9.1.2",
+   "peer": {
+    "eslint": ">=7.0.0"
+   },
+   "source": "https://www.npmjs.com/package/eslint-config-prettier/v/9.1.2"
+  },
+  {
+   "cycle": "10",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "10.0.0",
+   "latest": "10.1.9",
+   "peer": {
+    "eslint": ">=7.0.0"
+   },
+   "source": "https://www.npmjs.com/package/eslint-config-prettier/v/10.1.9"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/eslint-config-prettier",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/eslint-config-prettier"
+}

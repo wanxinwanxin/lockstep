@@ -1,0 +1,471 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.0",
+   "django_classifiers": [],
+   "first": "0.0.1",
+   "latest": "0.0.3",
+   "line": "0.0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-04-04",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.0.3/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.1",
+   "django_classifiers": [],
+   "first": "0.1.0",
+   "latest": "0.1.1",
+   "line": "0.1",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-04-18",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.1.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.2",
+   "django_classifiers": [],
+   "first": "0.2.0",
+   "latest": "0.2.1",
+   "line": "0.2",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-04-23",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.2.1/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.3",
+   "django_classifiers": [],
+   "first": "0.3.0",
+   "latest": "0.3.0",
+   "line": "0.3",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-05-16",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.3.0/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.4",
+   "django_classifiers": [],
+   "first": "0.4.0",
+   "latest": "0.4.0",
+   "line": "0.4",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-06-06",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.4.0/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "0.5",
+   "django_classifiers": [],
+   "first": "0.5.0",
+   "latest": "0.5.0",
+   "line": "0.5",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-02-27",
+   "requires_dist": [
+    "h11 (<0.10,>=0.8)",
+    "h2 (==3.*)",
+    "sniffio (==1.*)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.5.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.6",
+   "django_classifiers": [],
+   "first": "0.6.0",
+   "latest": "0.6.0",
+   "line": "0.6",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-03-05",
+   "requires_dist": [
+    "h11 (<0.10,>=0.8)",
+    "h2 (==3.*)",
+    "sniffio (==1.*)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.7",
+   "django_classifiers": [],
+   "first": "0.7.0",
+   "latest": "0.7.0",
+   "line": "0.7",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-03-05",
+   "requires_dist": [
+    "h11 (<0.10,>=0.8)",
+    "h2 (==3.*)",
+    "sniffio (==1.*)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.7.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.8",
+   "django_classifiers": [],
+   "first": "0.8.0",
+   "latest": "0.8.4",
+   "line": "0.8",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-04-30",
+   "requires_dist": [
+    "h11 (<0.10,>=0.8)",
+    "h2 (==3.*)",
+    "sniffio (==1.*)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.8.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.9",
+   "django_classifiers": [],
+   "first": "0.9.0",
+   "latest": "0.9.1",
+   "line": "0.9",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-05-21",
+   "requires_dist": [
+    "h11 (<0.10,>=0.8)",
+    "h2 (==3.*)",
+    "sniffio (==1.*)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.9.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.10",
+   "django_classifiers": [],
+   "first": "0.10.0",
+   "latest": "0.10.2",
+   "line": "0.10",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-08-07",
+   "requires_dist": [
+    "h11 (<0.10,>=0.8)",
+    "sniffio (==1.*)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.10.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.11",
+   "django_classifiers": [],
+   "first": "0.11.0",
+   "latest": "0.11.1",
+   "line": "0.11",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-09-22",
+   "requires_dist": [
+    "h11 (<0.10,>=0.8)",
+    "sniffio (==1.*)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.11.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.12",
+   "django_classifiers": [],
+   "first": "0.12.0",
+   "latest": "0.12.3",
+   "line": "0.12",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-10-06",
+   "requires_dist": [
+    "h11 (==0.*)",
+    "sniffio (==1.*)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.12.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.13",
+   "django_classifiers": [],
+   "first": "0.13.0",
+   "latest": "0.13.7",
+   "line": "0.13",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-04-21",
+   "requires_dist": [
+    "h11 (<0.13,>=0.11)",
+    "sniffio (==1.*)",
+    "anyio (==3.*)"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.13.7/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.14",
+   "django_classifiers": [],
+   "first": "0.14.0",
+   "latest": "0.14.7",
+   "line": "0.14",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-11-11",
+   "requires_dist": [
+    "h11 (<0.13,>=0.11)",
+    "sniffio (==1.*)",
+    "anyio (==3.*)",
+    "certifi"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/httpcore/0.14.7/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.15",
+   "django_classifiers": [],
+   "first": "0.15.0",
+   "latest": "0.15.0",
+   "line": "0.15",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-05-17",
+   "requires_dist": [
+    "h11 (<0.13,>=0.11)",
+    "sniffio (==1.*)",
+    "anyio (==3.*)",
+    "certifi"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/httpcore/0.15.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.16",
+   "django_classifiers": [],
+   "first": "0.16.0",
+   "latest": "0.16.3",
+   "line": "0.16",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-11-07",
+   "requires_dist": [
+    "h11 (<0.15,>=0.13)",
+    "sniffio (==1.*)",
+    "anyio (<5.0,>=3.0)",
+    "certifi"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/httpcore/0.16.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.17",
+   "django_classifiers": [],
+   "first": "0.17.0",
+   "latest": "0.17.3",
+   "line": "0.17",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-03-16",
+   "requires_dist": [
+    "h11 (<0.15,>=0.13)",
+    "sniffio (==1.*)",
+    "anyio (<5.0,>=3.0)",
+    "certifi"
+   ],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/httpcore/0.17.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.18",
+   "django_classifiers": [],
+   "first": "0.18.0",
+   "latest": "0.18.0",
+   "line": "0.18",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-09-08",
+   "requires_dist": [
+    "anyio<5.0,>=3.0",
+    "certifi",
+    "h11<0.15,>=0.13",
+    "sniffio==1.*"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/httpcore/0.18.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.0",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.0.9",
+   "line": "1.0",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-10-06",
+   "requires_dist": [
+    "certifi",
+    "h11>=0.16"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/httpcore/1.0.9/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/httpcore/",
+ "retrieved": "2026-12-02T00:40:23+00:00",
+ "source": "https://pypi.org/pypi/httpcore/json"
+}

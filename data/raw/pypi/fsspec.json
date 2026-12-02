@@ -1,0 +1,267 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.6.2",
+   "django_classifiers": [],
+   "first": "0.1.0",
+   "latest": "0.6.2",
+   "line": "0",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2019-01-02",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/fsspec/0.6.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "0.9.0",
+   "django_classifiers": [],
+   "first": "0.6.3",
+   "latest": "0.9.0",
+   "line": "0",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-03-19",
+   "requires_dist": [
+    "importlib-metadata ; python_version < '3.8'"
+   ],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/fsspec/0.9.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2021",
+   "django_classifiers": [],
+   "first": "2021.4.0",
+   "latest": "2021.11.1",
+   "line": "2021",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2021-04-16",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/fsspec/2021.11.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2022.1.0",
+   "django_classifiers": [],
+   "first": "2022.1.0",
+   "latest": "2022.1.0",
+   "line": "2022",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2022-01-11",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/fsspec/2022.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2022.11.0",
+   "django_classifiers": [],
+   "first": "2022.2.0",
+   "latest": "2022.11.0",
+   "line": "2022",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-02-22",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/fsspec/2022.11.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2023.1.0",
+   "django_classifiers": [],
+   "first": "2023.1.0",
+   "latest": "2023.1.0",
+   "line": "2023",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2023-01-19",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/fsspec/2023.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2023.12.2",
+   "django_classifiers": [],
+   "first": "2023.3.0",
+   "latest": "2023.12.2",
+   "line": "2023",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-03-04",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fsspec/2023.12.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2024",
+   "django_classifiers": [],
+   "first": "2024.2.0",
+   "latest": "2024.12.0",
+   "line": "2024",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-02-05",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fsspec/2024.12.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2025.3.0",
+   "django_classifiers": [],
+   "first": "2025.2.0",
+   "latest": "2025.3.0",
+   "line": "2025",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-02-01",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/fsspec/2025.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2025.10.0",
+   "django_classifiers": [],
+   "first": "2025.3.2",
+   "latest": "2025.10.0",
+   "line": "2025",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-03-31",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/fsspec/2025.10.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2025.12.0",
+   "django_classifiers": [],
+   "first": "2025.12.0",
+   "latest": "2025.12.0",
+   "line": "2025",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-03",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fsspec/2025.12.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2026",
+   "django_classifiers": [],
+   "first": "2026.1.0",
+   "latest": "2026.9.0",
+   "line": "2026",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-01-09",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/fsspec/2026.9.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/fsspec/",
+ "retrieved": "2026-12-02T01:01:39+00:00",
+ "source": "https://pypi.org/pypi/fsspec/json"
+}

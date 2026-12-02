@@ -1,0 +1,62 @@
+{
+ "cycles": [
+  {
+   "cycle": "2",
+   "deprecated": null,
+   "engines_node": ">=4.7",
+   "first": "2.2.0",
+   "latest": "2.11.5",
+   "peer": {
+    "webpack": "^2.2.0 || ^3.0.0"
+   },
+   "source": "https://www.npmjs.com/package/webpack-dev-server/v/2.11.5"
+  },
+  {
+   "cycle": "3",
+   "deprecated": null,
+   "engines_node": ">= 6.11.5",
+   "first": "3.0.0",
+   "latest": "3.11.3",
+   "peer": {
+    "webpack": "^4.0.0 || ^5.0.0"
+   },
+   "source": "https://www.npmjs.com/package/webpack-dev-server/v/3.11.3"
+  },
+  {
+   "cycle": "4",
+   "deprecated": null,
+   "engines_node": ">= 12.13.0",
+   "first": "4.0.0",
+   "latest": "4.15.2",
+   "peer": {
+    "webpack": "^4.37.0 || ^5.0.0"
+   },
+   "source": "https://www.npmjs.com/package/webpack-dev-server/v/4.15.2"
+  },
+  {
+   "cycle": "5",
+   "deprecated": null,
+   "engines_node": ">= 18.12.0",
+   "first": "5.0.0",
+   "latest": "5.2.7",
+   "peer": {
+    "webpack": "^5.0.0"
+   },
+   "source": "https://www.npmjs.com/package/webpack-dev-server/v/5.2.7"
+  },
+  {
+   "cycle": "6",
+   "deprecated": null,
+   "engines_node": ">= 22.15.0",
+   "first": "6.0.0",
+   "latest": "6.1.0",
+   "peer": {
+    "webpack": "^5.101.0"
+   },
+   "source": "https://www.npmjs.com/package/webpack-dev-server/v/6.1.0"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/webpack-dev-server",
+ "retrieved": "2026-12-02T00:47:31+00:00",
+ "source": "https://registry.npmjs.org/webpack-dev-server"
+}

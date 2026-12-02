@@ -1,0 +1,860 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "38",
+   "django_classifiers": [],
+   "first": "38.0.0",
+   "latest": "38.7.0",
+   "line": "38",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-11-25",
+   "requires_dist": [],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*",
+   "source": "https://pypi.org/project/setuptools/38.7.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "39",
+   "django_classifiers": [],
+   "first": "39.0.0",
+   "latest": "39.2.0",
+   "line": "39",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-03-17",
+   "requires_dist": [],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*",
+   "source": "https://pypi.org/project/setuptools/39.2.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "40",
+   "django_classifiers": [],
+   "first": "40.0.0",
+   "latest": "40.9.0",
+   "line": "40",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-07-09",
+   "requires_dist": [],
+   "requires_python": ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*",
+   "source": "https://pypi.org/project/setuptools/40.9.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "41",
+   "django_classifiers": [],
+   "first": "41.0.0",
+   "latest": "41.6.0",
+   "line": "41",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-04-05",
+   "requires_dist": [],
+   "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,>=2.7",
+   "source": "https://pypi.org/project/setuptools/41.6.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "42",
+   "django_classifiers": [],
+   "first": "42.0.0",
+   "latest": "42.0.2",
+   "line": "42",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-11-23",
+   "requires_dist": [],
+   "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,>=2.7",
+   "source": "https://pypi.org/project/setuptools/42.0.2/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "43",
+   "django_classifiers": [],
+   "first": "43.0.0",
+   "latest": "43.0.0",
+   "line": "43",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-12-31",
+   "requires_dist": [],
+   "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,>=2.7",
+   "source": "https://pypi.org/project/setuptools/43.0.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "44",
+   "django_classifiers": [],
+   "first": "44.0.0",
+   "latest": "44.1.1",
+   "line": "44",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-01-01",
+   "requires_dist": [],
+   "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,>=2.7",
+   "source": "https://pypi.org/project/setuptools/44.1.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "45",
+   "django_classifiers": [],
+   "first": "45.0.0",
+   "latest": "45.3.0",
+   "line": "45",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-01-12",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/setuptools/45.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "46",
+   "django_classifiers": [],
+   "first": "46.0.0",
+   "latest": "46.4.0",
+   "line": "46",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-03-08",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/setuptools/46.4.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "47",
+   "django_classifiers": [],
+   "first": "47.0.0",
+   "latest": "47.3.2",
+   "line": "47",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-05-28",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/setuptools/47.3.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "48",
+   "django_classifiers": [],
+   "first": "48.0.0",
+   "latest": "48.0.0",
+   "line": "48",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-07-03",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/setuptools/48.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "49",
+   "django_classifiers": [],
+   "first": "49.0.0",
+   "latest": "49.6.0",
+   "line": "49",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-07-03",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/setuptools/49.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "50",
+   "django_classifiers": [],
+   "first": "50.0.0",
+   "latest": "50.3.2",
+   "line": "50",
+   "python_classifiers": [
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9"
+   ],
+   "released": "2020-08-30",
+   "requires_dist": [],
+   "requires_python": ">=3.5",
+   "source": "https://pypi.org/project/setuptools/50.3.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "51",
+   "django_classifiers": [],
+   "first": "51.0.0",
+   "latest": "51.3.3",
+   "line": "51",
+   "python_classifiers": [],
+   "released": "2020-12-07",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/setuptools/51.3.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "52",
+   "django_classifiers": [],
+   "first": "52.0.0",
+   "latest": "52.0.0",
+   "line": "52",
+   "python_classifiers": [],
+   "released": "2021-01-24",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/setuptools/52.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "53",
+   "django_classifiers": [],
+   "first": "53.0.0",
+   "latest": "53.1.0",
+   "line": "53",
+   "python_classifiers": [],
+   "released": "2021-02-01",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/setuptools/53.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "54",
+   "django_classifiers": [],
+   "first": "54.0.0",
+   "latest": "54.2.0",
+   "line": "54",
+   "python_classifiers": [],
+   "released": "2021-02-28",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/setuptools/54.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "56",
+   "django_classifiers": [],
+   "first": "56.0.0",
+   "latest": "56.2.0",
+   "line": "56",
+   "python_classifiers": [],
+   "released": "2021-04-09",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/setuptools/56.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "57",
+   "django_classifiers": [],
+   "first": "57.0.0",
+   "latest": "57.5.0",
+   "line": "57",
+   "python_classifiers": [],
+   "released": "2021-05-23",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/setuptools/57.5.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "58",
+   "django_classifiers": [],
+   "first": "58.0.0",
+   "latest": "58.5.3",
+   "line": "58",
+   "python_classifiers": [],
+   "released": "2021-09-05",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/setuptools/58.5.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "59.6.0",
+   "django_classifiers": [],
+   "first": "59.0.1",
+   "latest": "59.6.0",
+   "line": "59",
+   "python_classifiers": [],
+   "released": "2021-11-14",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/setuptools/59.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "59.8.0",
+   "django_classifiers": [],
+   "first": "59.7.0",
+   "latest": "59.8.0",
+   "line": "59",
+   "python_classifiers": [],
+   "released": "2021-12-18",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/59.8.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "60",
+   "django_classifiers": [],
+   "first": "60.0.0",
+   "latest": "60.10.0",
+   "line": "60",
+   "python_classifiers": [],
+   "released": "2021-12-20",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/60.10.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "61",
+   "django_classifiers": [],
+   "first": "61.0.0",
+   "latest": "61.3.1",
+   "line": "61",
+   "python_classifiers": [],
+   "released": "2022-03-24",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/61.3.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "62",
+   "django_classifiers": [],
+   "first": "62.0.0",
+   "latest": "62.6.0",
+   "line": "62",
+   "python_classifiers": [],
+   "released": "2022-04-04",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/62.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "63",
+   "django_classifiers": [],
+   "first": "63.0.0",
+   "latest": "63.4.3",
+   "line": "63",
+   "python_classifiers": [],
+   "released": "2022-07-03",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/63.4.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "64",
+   "django_classifiers": [],
+   "first": "64.0.0",
+   "latest": "64.0.3",
+   "line": "64",
+   "python_classifiers": [],
+   "released": "2022-08-11",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/64.0.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "65",
+   "django_classifiers": [],
+   "first": "65.0.0",
+   "latest": "65.7.0",
+   "line": "65",
+   "python_classifiers": [],
+   "released": "2022-08-14",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/65.7.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "66",
+   "django_classifiers": [],
+   "first": "66.0.0",
+   "latest": "66.1.1",
+   "line": "66",
+   "python_classifiers": [],
+   "released": "2023-01-16",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/66.1.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "67",
+   "django_classifiers": [],
+   "first": "67.0.0",
+   "latest": "67.8.0",
+   "line": "67",
+   "python_classifiers": [],
+   "released": "2023-01-28",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/67.8.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "68.0.0",
+   "django_classifiers": [],
+   "first": "68.0.0",
+   "latest": "68.0.0",
+   "line": "68",
+   "python_classifiers": [],
+   "released": "2023-06-19",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/setuptools/68.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "68.2.2",
+   "django_classifiers": [],
+   "first": "68.1.0",
+   "latest": "68.2.2",
+   "line": "68",
+   "python_classifiers": [],
+   "released": "2023-08-15",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/setuptools/68.2.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "69",
+   "django_classifiers": [],
+   "first": "69.0.0",
+   "latest": "69.5.1",
+   "line": "69",
+   "python_classifiers": [],
+   "released": "2023-11-20",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/setuptools/69.5.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "70",
+   "django_classifiers": [],
+   "first": "70.0.0",
+   "latest": "70.3.0",
+   "line": "70",
+   "python_classifiers": [],
+   "released": "2024-05-21",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/setuptools/70.3.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "71",
+   "django_classifiers": [],
+   "first": "71.0.0",
+   "latest": "71.1.0",
+   "line": "71",
+   "python_classifiers": [],
+   "released": "2024-07-17",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/setuptools/71.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "72",
+   "django_classifiers": [],
+   "first": "72.1.0",
+   "latest": "72.2.0",
+   "line": "72",
+   "python_classifiers": [],
+   "released": "2024-07-29",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/setuptools/72.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "73",
+   "django_classifiers": [],
+   "first": "73.0.0",
+   "latest": "73.0.1",
+   "line": "73",
+   "python_classifiers": [],
+   "released": "2024-08-19",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/setuptools/73.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "74",
+   "django_classifiers": [],
+   "first": "74.0.0",
+   "latest": "74.1.3",
+   "line": "74",
+   "python_classifiers": [],
+   "released": "2024-08-27",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/setuptools/74.1.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "75.3.4",
+   "django_classifiers": [],
+   "first": "75.0.0",
+   "latest": "75.3.4",
+   "line": "75",
+   "python_classifiers": [],
+   "released": "2024-09-15",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/setuptools/75.3.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "75.9.1",
+   "django_classifiers": [],
+   "first": "75.4.0",
+   "latest": "75.9.1",
+   "line": "75",
+   "python_classifiers": [],
+   "released": "2024-11-11",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/setuptools/75.9.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "76",
+   "django_classifiers": [],
+   "first": "76.0.0",
+   "latest": "76.1.0",
+   "line": "76",
+   "python_classifiers": [],
+   "released": "2025-03-09",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/setuptools/76.1.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "77",
+   "django_classifiers": [],
+   "first": "77.0.1",
+   "latest": "77.0.3",
+   "line": "77",
+   "python_classifiers": [],
+   "released": "2025-03-19",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/setuptools/77.0.3/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "78",
+   "django_classifiers": [],
+   "first": "78.0.1",
+   "latest": "78.1.1",
+   "line": "78",
+   "python_classifiers": [],
+   "released": "2025-03-24",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/setuptools/78.1.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "79",
+   "django_classifiers": [],
+   "first": "79.0.0",
+   "latest": "79.0.1",
+   "line": "79",
+   "python_classifiers": [],
+   "released": "2025-04-20",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/setuptools/79.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "80",
+   "django_classifiers": [],
+   "first": "80.0.0",
+   "latest": "80.10.2",
+   "line": "80",
+   "python_classifiers": [],
+   "released": "2025-04-27",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/setuptools/80.10.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "81",
+   "django_classifiers": [],
+   "first": "81.0.0",
+   "latest": "81.0.0",
+   "line": "81",
+   "python_classifiers": [],
+   "released": "2026-02-06",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/setuptools/81.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "82",
+   "django_classifiers": [],
+   "first": "82.0.0",
+   "latest": "82.0.1",
+   "line": "82",
+   "python_classifiers": [],
+   "released": "2026-02-08",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/setuptools/82.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "83",
+   "django_classifiers": [],
+   "first": "83.0.0",
+   "latest": "83.0.0",
+   "line": "83",
+   "python_classifiers": [],
+   "released": "2026-07-04",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/setuptools/83.0.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "84",
+   "django_classifiers": [],
+   "first": "84.0.0",
+   "latest": "84.2.1",
+   "line": "84",
+   "python_classifiers": [],
+   "released": "2026-08-08",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/setuptools/84.2.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/setuptools/",
+ "retrieved": "2026-12-02T00:59:54+00:00",
+ "source": "https://pypi.org/pypi/setuptools/json"
+}

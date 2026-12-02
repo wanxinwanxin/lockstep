@@ -12,6 +12,12 @@ released:
   __type: date
   value: 2020-09-24
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.0.5/
+    target: "[[Release/click-7.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.0.5/
+    target: "[[Release/click-7.1]]"
   - evidence: classifier
     source: https://pypi.org/project/celery/5.0.5/
     target: "[[Release/python-3.6]]"
@@ -26,6 +32,10 @@ NEXT:
 RELEASE_OF:
   - "[[Product/celery]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/celery/5.0.5/
+    spec: click 7.0–7.1 (<8.0,>=7.0)
+    target: "[[Product/click]]"
   - evidence: classifier
     source: https://pypi.org/project/celery/5.0.5/
     spec: Python 3.6–3.8

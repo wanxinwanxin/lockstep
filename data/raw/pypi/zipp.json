@@ -1,0 +1,139 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0",
+   "django_classifiers": [],
+   "first": "0.1.0",
+   "latest": "0.6.0",
+   "line": "0",
+   "python_classifiers": [],
+   "released": "2018-11-15",
+   "requires_dist": [
+    "more-itertools"
+   ],
+   "requires_python": ">=2.7",
+   "source": "https://pypi.org/project/zipp/0.6.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.2.0",
+   "line": "1",
+   "python_classifiers": [],
+   "released": "2020-01-13",
+   "requires_dist": [
+    "contextlib2 ; python_version < \"3.4\""
+   ],
+   "requires_python": ">=2.7",
+   "source": "https://pypi.org/project/zipp/1.2.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.2.1",
+   "line": "2",
+   "python_classifiers": [],
+   "released": "2020-01-20",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/zipp/2.2.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.6.0",
+   "django_classifiers": [],
+   "first": "3.0.0",
+   "latest": "3.6.0",
+   "line": "3",
+   "python_classifiers": [],
+   "released": "2020-02-17",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/zipp/3.6.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.15.0",
+   "django_classifiers": [],
+   "first": "3.7.0",
+   "latest": "3.15.0",
+   "line": "3",
+   "python_classifiers": [],
+   "released": "2021-12-31",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/zipp/3.15.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.20.2",
+   "django_classifiers": [],
+   "first": "3.16.0",
+   "latest": "3.20.2",
+   "line": "3",
+   "python_classifiers": [],
+   "released": "2023-07-08",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/zipp/3.20.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3.23.1",
+   "django_classifiers": [],
+   "first": "3.21.0",
+   "latest": "3.23.1",
+   "line": "3",
+   "python_classifiers": [],
+   "released": "2024-11-10",
+   "requires_dist": [],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/zipp/3.23.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "4",
+   "django_classifiers": [],
+   "first": "4.1.0",
+   "latest": "4.1.2",
+   "line": "4",
+   "python_classifiers": [],
+   "released": "2026-05-18",
+   "requires_dist": [],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/zipp/4.1.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/zipp/",
+ "retrieved": "2026-12-02T01:02:56+00:00",
+ "source": "https://pypi.org/pypi/zipp/json"
+}

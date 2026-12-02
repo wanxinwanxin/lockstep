@@ -1,0 +1,88 @@
+---
+type: Release
+cycle: "7.1"
+latest: 7.1.0
+lts: false
+name: pytest-cov-7.1
+product: pytest-cov
+registry_source: https://pypi.org/project/pytest-cov/7.1.0/
+released:
+  __type: date
+  value: 2026-03-21
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pluggy-1.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pluggy-1.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pluggy-1.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pluggy-1.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pluggy-1.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pluggy-1.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pytest-7.0.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pytest-7.4.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pytest-8.2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pytest-8.3.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pytest-8.4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/pytest-9]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/python-3.14]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/python-3.9]]"
+RELEASE_OF:
+  - "[[Product/pytest-cov]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    spec: pluggy 1.2–1.7 (>=1.2)
+    target: "[[Product/pluggy]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    spec: pytest 7.0.1–9 (>=7)
+    target: "[[Product/pytest]]"
+  - evidence: classifier
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    spec: Python 3.9–3.14
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/pytest-cov/7.1.0/
+    target: "[[Release/python-3.15]]"
+---
+
+pytest-cov 7.1, latest patch 7.1.0, released 2026-03-21.

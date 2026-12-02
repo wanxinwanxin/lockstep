@@ -1,0 +1,90 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.24",
+   "django_classifiers": [],
+   "first": "0.24",
+   "latest": "0.24",
+   "line": "0.24",
+   "python_classifiers": [],
+   "released": "2014-03-28",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/itsdangerous/0.24/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "1.1",
+   "django_classifiers": [],
+   "first": "1.1.0",
+   "latest": "1.1.0",
+   "line": "1.1",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-10-27",
+   "requires_dist": [],
+   "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*",
+   "source": "https://pypi.org/project/itsdangerous/1.1.0/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.0",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.0.1",
+   "line": "2.0",
+   "python_classifiers": [],
+   "released": "2021-05-11",
+   "requires_dist": [],
+   "requires_python": ">=3.6",
+   "source": "https://pypi.org/project/itsdangerous/2.0.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.1",
+   "django_classifiers": [],
+   "first": "2.1.0",
+   "latest": "2.1.2",
+   "line": "2.1",
+   "python_classifiers": [],
+   "released": "2022-02-18",
+   "requires_dist": [],
+   "requires_python": ">=3.7",
+   "source": "https://pypi.org/project/itsdangerous/2.1.2/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.2",
+   "django_classifiers": [],
+   "first": "2.2.0",
+   "latest": "2.2.0",
+   "line": "2.2",
+   "python_classifiers": [],
+   "released": "2024-04-16",
+   "requires_dist": [],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/itsdangerous/2.2.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/itsdangerous/",
+ "retrieved": "2026-12-02T00:37:18+00:00",
+ "source": "https://pypi.org/pypi/itsdangerous/json"
+}

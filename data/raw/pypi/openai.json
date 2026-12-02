@@ -1,0 +1,217 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0",
+   "django_classifiers": [],
+   "first": "0.0.2",
+   "latest": "0.28.1",
+   "line": "0",
+   "python_classifiers": [],
+   "released": "2020-02-18",
+   "requires_dist": [
+    "requests >=2.20",
+    "tqdm",
+    "aiohttp",
+    "typing-extensions ; python_version < \"3.8\""
+   ],
+   "requires_python": ">=3.7.1",
+   "source": "https://pypi.org/project/openai/0.28.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.53.1",
+   "django_classifiers": [],
+   "first": "1.0.0",
+   "latest": "1.53.1",
+   "line": "1",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-06",
+   "requires_dist": [
+    "anyio<5,>=3.5.0",
+    "cached-property; python_version < \"3.8\"",
+    "distro<2,>=1.7.0",
+    "httpx<1,>=0.23.0",
+    "jiter<1,>=0.4.0",
+    "pydantic<3,>=1.9.0",
+    "sniffio",
+    "tqdm>4",
+    "typing-extensions<5,>=4.11"
+   ],
+   "requires_python": ">=3.7.1",
+   "source": "https://pypi.org/project/openai/1.53.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.109.1",
+   "django_classifiers": [],
+   "first": "1.54.0",
+   "latest": "1.109.1",
+   "line": "1",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-11-04",
+   "requires_dist": [
+    "anyio<5,>=3.5.0",
+    "distro<2,>=1.7.0",
+    "httpx<1,>=0.23.0",
+    "jiter<1,>=0.4.0",
+    "pydantic<3,>=1.9.0",
+    "sniffio",
+    "tqdm>4",
+    "typing-extensions<5,>=4.11"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/openai/1.109.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.7.1",
+   "django_classifiers": [],
+   "first": "2.0.0",
+   "latest": "2.7.1",
+   "line": "2",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-09-30",
+   "requires_dist": [
+    "anyio<5,>=3.5.0",
+    "distro<2,>=1.7.0",
+    "httpx<1,>=0.23.0",
+    "jiter<1,>=0.10.0",
+    "pydantic<3,>=1.9.0",
+    "sniffio",
+    "tqdm>4",
+    "typing-extensions<5,>=4.11"
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/openai/2.7.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.48.0",
+   "django_classifiers": [],
+   "first": "2.7.2",
+   "latest": "2.48.0",
+   "line": "2",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-10",
+   "requires_dist": [
+    "anyio<5,>=3.5.0",
+    "distro<2,>=1.7.0",
+    "httpx<1,>=0.23.0",
+    "jiter<1,>=0.10.0",
+    "pydantic<3,>=1.9.0",
+    "sniffio",
+    "tqdm>4",
+    "typing-extensions<5,>=4.14"
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/openai/2.48.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "2.54.0",
+   "django_classifiers": [],
+   "first": "2.49.0",
+   "latest": "2.54.0",
+   "line": "2",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-07-27",
+   "requires_dist": [
+    "anyio<5,>=3.5.0",
+    "distro<2,>=1.7.0",
+    "httpx<1,>=0.23.0",
+    "jiter<1,>=0.10.0",
+    "pydantic<3,>=1.9.0",
+    "sniffio",
+    "tqdm>4",
+    "typing-extensions<5,>=4.14"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/openai/2.54.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "3",
+   "django_classifiers": [],
+   "first": "3.0.0",
+   "latest": "3.62.0",
+   "line": "3",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-08-12",
+   "requires_dist": [
+    "anyio<5,>=4.10.0",
+    "httpx2<3,>=2.12.0",
+    "jiter<1,>=0.16.0",
+    "pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13",
+    "sniffio",
+    "typing-extensions<5,>=4.14"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/openai/3.62.0/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/openai/",
+ "retrieved": "2026-12-02T01:03:44+00:00",
+ "source": "https://pypi.org/pypi/openai/json"
+}

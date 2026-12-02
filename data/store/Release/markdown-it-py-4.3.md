@@ -1,0 +1,51 @@
+---
+type: Release
+cycle: "4.3"
+latest: 4.3.0
+lts: false
+name: markdown-it-py-4.3
+product: markdown-it-py
+registry_source: https://pypi.org/project/markdown-it-py/4.3.0/
+released:
+  __type: date
+  value: 2026-11-10
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    target: "[[Release/mdurl-0.1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    target: "[[Release/mdurl-0.1.2]]"
+  - evidence: classifier
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    target: "[[Release/python-3.14]]"
+RELEASE_OF:
+  - "[[Product/markdown-it-py]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    spec: mdurl 0.1.0–0.1.2 (~=0.1)
+    target: "[[Product/mdurl]]"
+  - evidence: classifier
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    spec: Python 3.10–3.14
+    target: "[[Product/python]]"
+UNDECLARED:
+  - declared: Python 3.10, 3.11, 3.12, 3.13, 3.14
+    source: https://pypi.org/project/markdown-it-py/4.3.0/
+    target: "[[Release/python-3.15]]"
+---
+
+markdown-it-py 4.3, latest patch 4.3.0, released 2026-11-10.

@@ -1,0 +1,16 @@
+{
+ "cycles": [
+  {
+   "cycle": "15",
+   "deprecated": null,
+   "engines_node": null,
+   "first": "15.5.0",
+   "latest": "15.8.1",
+   "peer": {},
+   "source": "https://www.npmjs.com/package/prop-types/v/15.8.1"
+  }
+ ],
+ "page": "https://www.npmjs.com/package/prop-types",
+ "retrieved": "2026-12-02T00:47:30+00:00",
+ "source": "https://registry.npmjs.org/prop-types"
+}

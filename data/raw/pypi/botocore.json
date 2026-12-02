@@ -1,0 +1,936 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "1.8",
+   "django_classifiers": [],
+   "first": "1.8.0",
+   "latest": "1.8.50",
+   "line": "1.8",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-11-22",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.8.50/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.9",
+   "django_classifiers": [],
+   "first": "1.9.0",
+   "latest": "1.9.23",
+   "line": "1.9",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-02-27",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.9.23/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.10",
+   "django_classifiers": [],
+   "first": "1.10.0",
+   "latest": "1.10.84",
+   "line": "1.10",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-04-04",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.10.84/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.11",
+   "django_classifiers": [],
+   "first": "1.11.0",
+   "latest": "1.11.9",
+   "line": "1.11",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-08-25",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.11.9/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.12",
+   "django_classifiers": [],
+   "first": "1.12.0",
+   "latest": "1.12.253",
+   "line": "1.12",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7"
+   ],
+   "released": "2018-09-07",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.12.253/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.13",
+   "django_classifiers": [],
+   "first": "1.13.0",
+   "latest": "1.13.50",
+   "line": "1.13",
+   "python_classifiers": [
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2019-10-22",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.13.50/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.14",
+   "django_classifiers": [],
+   "first": "1.14.0",
+   "latest": "1.14.17",
+   "line": "1.14",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-01-10",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.14.17/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.15",
+   "django_classifiers": [],
+   "first": "1.15.0",
+   "latest": "1.15.49",
+   "line": "1.15",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-02-14",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.15.49/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.16",
+   "django_classifiers": [],
+   "first": "1.16.0",
+   "latest": "1.16.26",
+   "line": "1.16",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-04-30",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.16.26/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.17",
+   "django_classifiers": [],
+   "first": "1.17.0",
+   "latest": "1.17.63",
+   "line": "1.17",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-06-10",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.17.63/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.18",
+   "django_classifiers": [],
+   "first": "1.18.0",
+   "latest": "1.18.18",
+   "line": "1.18",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-09-17",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.18.18/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.19",
+   "django_classifiers": [],
+   "first": "1.19.0",
+   "latest": "1.19.63",
+   "line": "1.19",
+   "python_classifiers": [
+    "3.4",
+    "3.5",
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2020-10-19",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/botocore/1.19.63/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.20",
+   "django_classifiers": [],
+   "first": "1.20.0",
+   "latest": "1.20.112",
+   "line": "1.20",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8"
+   ],
+   "released": "2021-02-02",
+   "requires_dist": [],
+   "requires_python": ">= 2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*",
+   "source": "https://pypi.org/project/botocore/1.20.112/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.21",
+   "django_classifiers": [],
+   "first": "1.21.0",
+   "latest": "1.21.65",
+   "line": "1.21",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-07-15",
+   "requires_dist": [
+    "jmespath (<1.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/botocore/1.21.65/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.22",
+   "django_classifiers": [],
+   "first": "1.22.0",
+   "latest": "1.22.12",
+   "line": "1.22",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-10-20",
+   "requires_dist": [
+    "jmespath (<1.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/botocore/1.22.12/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.23",
+   "django_classifiers": [],
+   "first": "1.23.0",
+   "latest": "1.23.54",
+   "line": "1.23",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2021-11-08",
+   "requires_dist": [
+    "jmespath (<1.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/botocore/1.23.54/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.24",
+   "django_classifiers": [],
+   "first": "1.24.0",
+   "latest": "1.24.46",
+   "line": "1.24",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-02-14",
+   "requires_dist": [
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)",
+    "jmespath (<2.0.0,>=0.7.1)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/botocore/1.24.46/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.25",
+   "django_classifiers": [],
+   "first": "1.25.0",
+   "latest": "1.25.13",
+   "line": "1.25",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-04-25",
+   "requires_dist": [
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)",
+    "jmespath (<2.0.0,>=0.7.1)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/botocore/1.25.13/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.26",
+   "django_classifiers": [],
+   "first": "1.26.0",
+   "latest": "1.26.10",
+   "line": "1.26",
+   "python_classifiers": [
+    "3.6",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10"
+   ],
+   "released": "2022-05-13",
+   "requires_dist": [
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)",
+    "jmespath (<2.0.0,>=0.7.1)"
+   ],
+   "requires_python": ">= 3.6",
+   "source": "https://pypi.org/project/botocore/1.26.10/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.27",
+   "django_classifiers": [],
+   "first": "1.27.0",
+   "latest": "1.27.96",
+   "line": "1.27",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-05-31",
+   "requires_dist": [
+    "jmespath (<2.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)"
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/botocore/1.27.96/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.28",
+   "django_classifiers": [],
+   "first": "1.28.0",
+   "latest": "1.28.5",
+   "line": "1.28",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-10-25",
+   "requires_dist": [
+    "jmespath (<2.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)"
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/botocore/1.28.5/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.29",
+   "django_classifiers": [],
+   "first": "1.29.0",
+   "latest": "1.29.165",
+   "line": "1.29",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2022-11-01",
+   "requires_dist": [
+    "jmespath (<2.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)"
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/botocore/1.29.165/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.30",
+   "django_classifiers": [],
+   "first": "1.30.0",
+   "latest": "1.30.1",
+   "line": "1.30",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11"
+   ],
+   "released": "2023-07-03",
+   "requires_dist": [
+    "jmespath (<2.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4)"
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/botocore/1.30.1/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.31",
+   "django_classifiers": [],
+   "first": "1.31.0",
+   "latest": "1.31.85",
+   "line": "1.31",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-07-06",
+   "requires_dist": [
+    "jmespath (<2.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4) ; python_version < \"3.10\"",
+    "urllib3 (<2.1,>=1.25.4) ; python_version >= \"3.10\""
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/botocore/1.31.85/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.32",
+   "django_classifiers": [],
+   "first": "1.32.0",
+   "latest": "1.32.7",
+   "line": "1.32",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-14",
+   "requires_dist": [
+    "jmespath (<2.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4) ; python_version < \"3.10\"",
+    "urllib3 (<2.1,>=1.25.4) ; python_version >= \"3.10\""
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/botocore/1.32.7/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.33",
+   "django_classifiers": [],
+   "first": "1.33.0",
+   "latest": "1.33.13",
+   "line": "1.33",
+   "python_classifiers": [
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-11-27",
+   "requires_dist": [
+    "jmespath (<2.0.0,>=0.7.1)",
+    "python-dateutil (<3.0.0,>=2.1)",
+    "urllib3 (<1.27,>=1.25.4) ; python_version < \"3.10\"",
+    "urllib3 (<2.1,>=1.25.4) ; python_version >= \"3.10\""
+   ],
+   "requires_python": ">= 3.7",
+   "source": "https://pypi.org/project/botocore/1.33.13/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.34",
+   "django_classifiers": [],
+   "first": "1.34.0",
+   "latest": "1.34.162",
+   "line": "1.34",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12"
+   ],
+   "released": "2023-12-13",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3<1.27,>=1.25.4; python_version < \"3.10\"",
+    "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/botocore/1.34.162/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.35",
+   "django_classifiers": [],
+   "first": "1.35.0",
+   "latest": "1.35.99",
+   "line": "1.35",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2024-08-16",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3<1.27,>=1.25.4; python_version < \"3.10\"",
+    "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/botocore/1.35.99/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.36",
+   "django_classifiers": [],
+   "first": "1.36.0",
+   "latest": "1.36.26",
+   "line": "1.36",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-01-15",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3<1.27,>=1.25.4; python_version < \"3.10\"",
+    "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/botocore/1.36.26/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.37",
+   "django_classifiers": [],
+   "first": "1.37.0",
+   "latest": "1.37.38",
+   "line": "1.37",
+   "python_classifiers": [
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-02-24",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3<1.27,>=1.25.4; python_version < \"3.10\"",
+    "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\""
+   ],
+   "requires_python": ">=3.8",
+   "source": "https://pypi.org/project/botocore/1.37.38/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.38",
+   "django_classifiers": [],
+   "first": "1.38.0",
+   "latest": "1.38.46",
+   "line": "1.38",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "released": "2025-04-22",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3<1.27,>=1.25.4; python_version < \"3.10\"",
+    "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/botocore/1.38.46/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.39",
+   "django_classifiers": [],
+   "first": "1.39.0",
+   "latest": "1.39.17",
+   "line": "1.39",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-06-30",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3<1.27,>=1.25.4; python_version < \"3.10\"",
+    "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/botocore/1.39.17/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.40",
+   "django_classifiers": [],
+   "first": "1.40.0",
+   "latest": "1.40.76",
+   "line": "1.40",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-07-31",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3<1.27,>=1.25.4; python_version < \"3.10\"",
+    "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/botocore/1.40.76/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.41",
+   "django_classifiers": [],
+   "first": "1.41.0",
+   "latest": "1.41.6",
+   "line": "1.41",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-11-19",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3<1.27,>=1.25.4; python_version < \"3.10\"",
+    "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/botocore/1.41.6/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.42",
+   "django_classifiers": [],
+   "first": "1.42.1",
+   "latest": "1.42.97",
+   "line": "1.42",
+   "python_classifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2025-12-02",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3<1.27,>=1.25.4; python_version < \"3.10\"",
+    "urllib3!=2.2.0,<3,>=1.25.4; python_version >= \"3.10\""
+   ],
+   "requires_python": ">=3.9",
+   "source": "https://pypi.org/project/botocore/1.42.97/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.43",
+   "django_classifiers": [],
+   "first": "1.43.0",
+   "latest": "1.43.127",
+   "line": "1.43",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-04-29",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3!=2.2.0,<3,>=1.25.4"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/botocore/1.43.127/",
+   "wheel_tags": [
+    "py3"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "1.44",
+   "django_classifiers": [],
+   "first": "1.44.0",
+   "latest": "1.44.17",
+   "line": "1.44",
+   "python_classifiers": [
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13",
+    "3.14"
+   ],
+   "released": "2026-11-10",
+   "requires_dist": [
+    "jmespath<2.0.0,>=0.7.1",
+    "python-dateutil<3.0.0,>=2.1",
+    "urllib3!=2.2.0,<3,>=1.25.4"
+   ],
+   "requires_python": ">=3.10",
+   "source": "https://pypi.org/project/botocore/1.44.17/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "page": "https://pypi.org/project/botocore/",
+ "retrieved": "2026-12-02T00:40:11+00:00",
+ "source": "https://pypi.org/pypi/botocore/json"
+}

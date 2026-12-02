@@ -10,6 +10,42 @@ released:
   __type: date
   value: 2021-05-11
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/click-7.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/click-8.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/click-8.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/click-8.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/click-8.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/click-8.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/click-8.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/itsdangerous-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/itsdangerous-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/itsdangerous-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/jinja2-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/jinja2-3.1]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask/2.0.3/
     target: "[[Release/python-3.10]]"
@@ -40,15 +76,49 @@ COMPATIBLE_WITH:
   - evidence: requires_python
     source: https://pypi.org/project/flask/2.0.3/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/werkzeug-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/werkzeug-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/werkzeug-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/werkzeug-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/werkzeug-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    target: "[[Release/werkzeug-3.1]]"
 NEXT:
   - "[[Release/flask-2.1]]"
 RELEASE_OF:
   - "[[Product/flask]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    spec: click 7.1–8.5 (>=7.1.2)
+    target: "[[Product/click]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    spec: itsdangerous 2.0–2.2 (>=2.0)
+    target: "[[Product/itsdangerous]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    spec: Jinja2 3.0–3.1 (>=3.0)
+    target: "[[Product/jinja2]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask/2.0.3/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask/2.0.3/
+    spec: Werkzeug 2.0–3.1 (>=2.0)
+    target: "[[Product/werkzeug]]"
 ---
 
 Flask 2.0, latest patch 2.0.3, released 2021-05-11.

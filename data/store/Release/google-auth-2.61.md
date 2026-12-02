@@ -1,0 +1,101 @@
+---
+type: Release
+cycle: "2.61"
+latest: 2.61.0
+lts: false
+name: google-auth-2.61
+product: google-auth
+registry_source: https://pypi.org/project/google-auth/2.61.0/
+released:
+  __type: date
+  value: 2026-10-07
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-38]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-39]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-40]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-41]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-42]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-43]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-44]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-45]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-46]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-47]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-48]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-49]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-50]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/cryptography-51]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/pyasn1-modules-0.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/pyasn1-modules-0.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/pyasn1-modules-0.4]]"
+  - evidence: classifier
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/python-3.10]]"
+  - evidence: classifier
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/python-3.11]]"
+  - evidence: classifier
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/python-3.12]]"
+  - evidence: classifier
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/python-3.13]]"
+  - evidence: classifier
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/python-3.14]]"
+  - evidence: classifier
+    source: https://pypi.org/project/google-auth/2.61.0/
+    target: "[[Release/python-3.15]]"
+NEXT:
+  - "[[Release/google-auth-2.62]]"
+RELEASE_OF:
+  - "[[Product/google-auth]]"
+REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    spec: cryptography 38–51 (>=38.0.3 or >=41.0.5)
+    target: "[[Product/cryptography]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/google-auth/2.61.0/
+    spec: pyasn1-modules 0.2–0.4 (>=0.2.1)
+    target: "[[Product/pyasn1-modules]]"
+  - evidence: classifier
+    source: https://pypi.org/project/google-auth/2.61.0/
+    spec: Python 3.10–3.15
+    target: "[[Product/python]]"
+---
+
+google-auth 2.61, latest patch 2.61.0, released 2026-10-07.

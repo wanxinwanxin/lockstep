@@ -4,6 +4,10 @@ The browser runs Relate compiled to WebAssembly in memory, so it cannot open
 the markdown vault directly. This dumps every node and relationship with its
 properties; web/app.js loads them back with UNWIND ... CREATE and then runs
 the same Cypher the CLI runs.
+
+To keep the explorer's cold load short, it gets the core graph: every product except those the catalog marks
+`explorer: false` (the long tail added for coverage), unless a saved stack or plan uses them. The CLI, MCP server and
+scanner always use the whole store.
 """
 from __future__ import annotations
 
@@ -13,6 +17,7 @@ from pathlib import Path
 
 from . import api
 from . import graph as G
+from .catalog import product_index
 
 LABELS = ["Product", "Release", "Stack", "Plan", "Step"]
 REL_TYPES = ["RELEASE_OF", "NEXT", "SHIPS", "REQUIRES", "COMPATIBLE_WITH", "UNDECLARED", "REPLACED_BY", "USES",
@@ -22,15 +27,27 @@ REL_TYPES = ["RELEASE_OF", "NEXT", "SHIPS", "REQUIRES", "COMPATIBLE_WITH", "UNDE
 def export_web(store: Path, out: Path) -> Path:
     data = {"generated": dt.date.today().isoformat(), "nodes": {}, "rels": {}}
     with G.open_store(store, read_only=True) as conn:
+        used = {r["p"] for r in G.rows(conn, """
+            MATCH (r:Release) WHERE (r)<-[:USES]-(:Stack) OR (r)<-[:MOVES]-(:Step) RETURN DISTINCT r.product AS p""")}
+        keep = {name for name, spec in product_index().items() if spec.get("explorer") is not False} | used
+        names = set()
         for label in LABELS:
             rows = G.rows(conn, f"MATCH (n:{label}) RETURN properties(n) AS p ORDER BY n.name")
-            data["nodes"][label] = [api._clean(r["p"]) for r in rows]
+            nodes = [api._clean(r["p"]) for r in rows]
+            if label == "Product":
+                nodes = [n for n in nodes if n["name"] in keep]
+            elif label == "Release":
+                nodes = [n for n in nodes if n.get("product") in keep]
+            names |= {n["name"] for n in nodes}
+            data["nodes"][label] = nodes
         for rtype in REL_TYPES:
             rows = G.rows(conn, f"""
                 MATCH (a)-[r:{rtype}]->(b)
                 RETURN labels(a)[0] AS al, a.name AS a, labels(b)[0] AS bl, b.name AS b, properties(r) AS p""")
             groups: dict[str, list] = {}
             for r in rows:
+                if r["a"] not in names or r["b"] not in names:
+                    continue
                 key = f"{r['al']}>{r['bl']}"
                 item = {"a": r["a"], "b": r["b"]}
                 if r["p"]:

@@ -49,7 +49,9 @@ def scratch_store(tmp_path) -> Path:
 def test_graph_facts(store):
     with G.open_store(store, read_only=True) as conn:
         req = G.rows(conn, "MATCH (:Release {name: 'django-5.2'})-[r:REQUIRES]->(p:Product) RETURN p.name AS p")
-        assert {r["p"] for r in req} == {"python", "postgresql", "mysql", "mariadb"}
+        # the runtime and databases from the Django docs; not tzdata, which Django requires on Windows only
+        products = {r["p"] for r in req}
+        assert {"python", "postgresql", "mysql", "mariadb"} <= products and "tzdata" not in products
         ships = G.rows(conn, "MATCH (:Release {name: 'ubuntu-22.04'})-[:SHIPS]->(r) RETURN r.name AS r ORDER BY r")
         assert [r["r"] for r in ships] == ["mariadb-10.6", "mysql-8.0", "nodejs-12", "postgresql-14", "python-3.10"]
         # "Django supports MySQL 8.0.11 and higher" covers the whole 8.0 line
@@ -72,7 +74,16 @@ def test_patch_level_bridge(store):
 
 def test_traps_are_adjacent_and_real(store):
     traps = api.traps(store)
-    assert [(t["product"], t["from"], t["to"], t["library"]) for t in traps] == [("nodejs", "17", "18", "node-sass")]
+    found = {(t["product"], t["from"], t["to"], t["library"]) for t in traps}
+    # node-sass across Node.js 17 -> 18; boto3 pins one botocore minor at a time; Celery 5.1 needs click<8, 5.2 click>=8
+    assert {("nodejs", "17", "18", "node-sass"), ("botocore", "1.21", "1.22", "boto3"), ("click", "7.1", "8.0", "celery")} <= found
+    with G.open_store(store, read_only=True) as conn:
+        for product, a, b, lib in found:
+            rows = G.rows(conn, """
+                MATCH (x:Release {product: $p, cycle: $a})-[:NEXT]->(y:Release {product: $p, cycle: $b})
+                OPTIONAL MATCH (x)<-[:COMPATIBLE_WITH]-(r:Release {product: $lib})-[:COMPATIBLE_WITH]->(y)
+                RETURN count(r) AS bridges""", {"p": product, "a": a, "b": b, "lib": lib})
+            assert rows and rows[0]["bridges"] == 0, (product, a, b, lib)
 
 
 def test_resolve_cycle():
