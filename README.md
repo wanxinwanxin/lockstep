@@ -168,8 +168,8 @@ cp -r data/store /tmp/lockstep-store && export LOCKSTEP_STORE=/tmp/lockstep-stor
 .venv/bin/lockstep done dod 1        # after step 1 is deployed and tested
 ```
 
-Scanning GitHub uses its API (60 requests an hour without a token; set `GITHUB_TOKEN` for more). Seven more real 2020–21
-repos, scanned and planned cold (PostHog's 75 pins run out of the planning budget, and the plan says so):
+Scanning GitHub uses its API (60 requests an hour without a token; set `GITHUB_TOKEN` for more). Nine more real repos, scanned
+and planned cold (PostHog's 75 pins run out of the planning budget, and the plan says so):
 [results](docs/try-other-repos.md).
 
 **In the browser:** https://wanxinwanxin.github.io/lockstep/ (or `python3 -m http.server -d web 8000`). Relate's

@@ -95,11 +95,14 @@ django-5.2 on stack priya-shop: blocked
 ### Time budget
 
 A plan gets 30 s (`lockstep plan --budget SECONDS`; MCP `budget`), the set-aside fallback below included. Inside it the
-exact search hands over to the faster one after 4 s once past 8,000 states, and after 12 s in any case; each faster
-attempt gets 5 s; after strict searches that ran out of budget the relaxed exact search is skipped; and 6 s are kept back
-so the last-resort search always runs. Past the budget, `lockstep plan` returns the best plan found so far, says which
+exact search hands over to the faster one after 4 s once past 8,000 states, or with fewer than 2,000 (too slow to
+finish: the faster searches then get 10 s each instead of 5), and after 12 s in any case. The server track (OS, Python,
+databases, frameworks) is searched before the frontend. On tracks of 15 or more components the faster search may batch
+library upgrades into one deploy. After strict searches that ran out of budget the relaxed exact search is skipped, and
+relaxed planning first allows only the undeclared pairs the end state needs; 6 s are kept back so the last-resort
+search always runs. Past the budget, `lockstep plan` returns the best plan found so far, says which
 part was cut short, and gives the command for a longer search (wger 2.0: the last-resort plan in 30 s, the set-aside
-plan with `--budget 180`). The CI-proven example plans finish long before any of these limits and are unchanged.
+plan with `--budget 180`). The CI-proven example plans finish long before any of these limits.
 
 ### When a plan struggles
 
@@ -109,8 +112,9 @@ resort (undeclared support anywhere, with every Django step flagged TEST), [`loc
 plans the core (OS, runtimes, databases, frameworks, and the libraries not tied to the framework), adds the plugins
 back one at a time with a quick trial search, and sets aside the ones that don't fit. The rest is one plan; each
 set-aside plugin gets a `TEST (set aside)` note naming the release that runs with the plan's end state, and the resolver
-still checks its pin as written. On wger 2.0 (22 components): 26 deploys with 1 TEST step and 4 of its 8 Django plugins
-set aside, instead of 14 deploys with every Django step TEST. It doesn't rescue every stack: PostHog 1.10 and taiga-back
+still checks its pin as written. On wger 2.0 (22 components, with `--budget 180`): 20 deploys with 2 TEST steps and 2 of its
+8 Django plugins set aside, in 93 s on the store as committed (26 deploys, 1 TEST step and 4 set aside in 105 s on the
+graph before Dec 2's stricter rules), instead of 14 deploys with every Django step TEST. It doesn't rescue every stack: PostHog 1.10 and taiga-back
 6.0 (70 and 30 components) still run out of budget and say so. The browser planner keeps the last-resort message.
 
 ## The plan for priya-shop
