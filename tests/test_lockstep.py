@@ -342,6 +342,24 @@ def test_scan_keeps_every_pin_and_infers_python(tmp_path, scratch_store):
     assert st.pins["sqlparse"] == "sqlparse==0.2.4" and st.pins["django-allauth"] == "django-allauth==0.39.1"
 
 
+def test_set_aside_plugins_get_their_own_test_notes(store, monkeypatch):
+    """When the full search struggles (wger with its Django plugins), the plugins that don't fit a quick trial are set
+    aside and the rest is planned as one: each set-aside plugin gets a TEST note naming the release that fits the end
+    state, instead of every Django step being flagged TEST. Here the trial is stubbed to reject one plugin."""
+    from lockstep import aside
+    monkeypatch.setattr(aside, "_trial", lambda sub, st, keep, *a: "djangorestframework" not in keep)
+    with G.open_store(store, read_only=True) as conn:
+        st = api.load_stack(conn, "priya-shop")
+        first = api.plan_object(conn, st, UNTIL, {})
+        first.struggled = True
+        plan = aside.plan_with_set_aside(conn, st, UNTIL, {}, True, first)
+    assert plan.set_aside == ["djangorestframework"] and not plan.problems
+    assert not any(b.startswith("djangorestframework-") for s in plan.steps for _, b in s.moves)
+    note = next(n for n in plan.notes if n.startswith("TEST (set aside): Django REST framework 3.12"))
+    assert "doesn't declare Django 5.2" in note and "runs with Django REST framework" in note
+    assert plan.notes[0].startswith("Set aside so the rest could be planned as one")
+
+
 def test_dashboard_needs_a_real_lockstep(store):
     """Ubuntu 22.04 -> 24.04 moves the OS's Node.js 12 -> 18 in one deploy. react-scripts 4 builds on Node.js 16 at most
     (webpack 4), react-scripts 5 needs 14+: no release runs on both, so react-scripts rides along with the OS."""

@@ -140,6 +140,9 @@ class Plan:
     problems: list[str] = field(default_factory=list)
     explored: int = 0
     notes: list[str] = field(default_factory=list)
+    # set when the full search ran out of budget, or the plan came from the last resort (undeclared support anywhere):
+    # api.plan_object then tries setting a few components aside (lockstep/aside.py)
+    struggled: bool = False
 
 
 class Planner:
@@ -168,6 +171,8 @@ class Planner:
         self.prune = False
         self.deadline = float("inf")
         self._undeclared_memo: dict = {}
+        self.fast_states = FAST_STATES
+        self.last_resort = True
         self.need_undeclared = False
         self.target: dict[str, str] = {}
         # Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
@@ -957,8 +962,12 @@ class Planner:
             self.allowed_undeclared = allowed
             self._fits_memo.clear()
 
-    def search(self, max_states: int = EXACT_STATES) -> Plan:
-        self.deadline = time.monotonic() + PLAN_SECONDS
+    def search(self, max_states: int = EXACT_STATES, seconds: float = PLAN_SECONDS, fast_states: int = FAST_STATES,
+               last_resort: bool = True) -> Plan:
+        """seconds, fast_states and last_resort=False make a quick trial (used to pick components to set aside)."""
+        self.deadline = time.monotonic() + seconds
+        self.fast_states = fast_states
+        self.last_resort = last_resort
         return self._search(max_states)
 
     def _search(self, max_states: int) -> Plan:
@@ -982,6 +991,7 @@ class Planner:
         used_relaxed = False
         approximate = False
         open_relaxed = False  # the plan came from the last resort: undeclared support anywhere
+        budget_failed = False
         for track in self.tracks():
             if not self.unmet(state, track):
                 continue
@@ -1003,15 +1013,15 @@ class Planner:
                 if self.need_undeclared:
                     need = {(self.product(a), self.product(b)) for a, b in self.undeclared_pairs(goal)}
                     need |= self._bridge_gaps(state, track, {p: r for p, r in goal.items() if self.anchored(p)})
-                    allowed_options = [need, None] if need else [None]
+                    allowed_options = [need, None] if need and self.last_resort else [need] if need else [None]
                 aim = {p: r for p, r in goal.items() if self.anchored(p)}
                 for i, allowed in enumerate(allowed_options):
                     self._allow_undeclared(allowed)
                     # Aim the lifecycle components at the chosen end state: the exact search first; if it runs
                     # out of budget, weighted ones; then an open (untargeted) weighted search.
                     attempts = [(aim, max_states, 1.0, MAX_SUCCESSORS)] if i == 0 else []
-                    attempts += [(aim, FAST_STATES, w, FAST_SUCCESSORS) for w in FAST_WEIGHTS]
-                    attempts += [({}, FAST_STATES, FAST_WEIGHTS[-1], FAST_SUCCESSORS)]
+                    attempts += [(aim, self.fast_states, w, FAST_SUCCESSORS) for w in FAST_WEIGHTS]
+                    attempts += [({}, self.fast_states, FAST_WEIGHTS[-1], FAST_SUCCESSORS)]
                     for target, n_states, weight, work in attempts:
                         self.target = target
                         chain, n = self._search_track(state, track, n_states, weight, work)
@@ -1030,6 +1040,7 @@ class Planner:
                     break
             if chain is None:
                 if strict_goal is not None or goal is not None:
+                    budget_failed = True
                     problems.append(f"A compatible end state exists for these {len(track)} components, but the search ran "
                                     f"out of budget before finding an order of deploys: {', '.join(sorted(track))}. Plan "
                                     "fewer at a time: a lockstep.yml can `exclude:` pins you don't need planned, such as "
@@ -1044,6 +1055,7 @@ class Planner:
                 states.append(dict(state))
         plan = Plan(self.stack.name, self.until, self.targets, true_start,
                     state if not problems else None, steps, problems, explored, notes=list(self.notes))
+        plan.struggled = open_relaxed or budget_failed
         self.relaxed = used_relaxed  # explain with the rules the plan was found under
         self._explain(plan, states)
         if approximate:

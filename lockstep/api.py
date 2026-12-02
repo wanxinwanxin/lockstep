@@ -168,7 +168,11 @@ def _save_plan(conn, plan, checks: dict | None = None) -> str:
 
 def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jump: bool = False):
     from .planner import make_plan
-    return make_plan(conn, stack, until, targets, step_releases=not jump)
+    p = make_plan(conn, stack, until, targets, step_releases=not jump)
+    if p.struggled:  # out of budget, or the last resort: try setting a few plugins aside (lockstep/aside.py)
+        from .aside import plan_with_set_aside
+        p = plan_with_set_aside(conn, stack, until, targets, not jump, p)
+    return p
 
 
 def check_notes(p, checks: dict) -> list[str]:
@@ -230,6 +234,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
     return {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
         "problems": p.problems, "notes": p.notes + (check_notes(p, checks) if p.steps else []), "saved_as": saved,
+        "set_aside": getattr(p, "set_aside", []),
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
                    "breaking": s.breaking, "unverified": s.unverified + s.unchecked, "major": s.major,

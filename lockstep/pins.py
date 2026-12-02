@@ -287,9 +287,9 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                 continue
             unmoved = states[0].get(p) == r
             lines[p] = pins[p] if unmoved and p in pins else f"{p}=={rels[r]['latest']}"
-        for p in stack.unknown:
+        for p in list(stack.unknown) + list(stack.components):
             if p not in st and p in pins:
-                lines[p] = pins[p]  # still outside the graph: as the project pins it
+                lines[p] = pins[p]  # outside the graph, or set aside by the plan: as the project pins it
         py = rels[st["python"]]["cycle"] if st.get("python") in rels else None
         step_lines.append((sorted(lines.values(), key=str.lower), py))
     online = (resolver or metadata) and pypi_reachable()
