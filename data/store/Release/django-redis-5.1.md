@@ -34,6 +34,24 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-redis/5.1.0/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/5.1.0/
+    target: "[[Release/redis-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/5.1.0/
+    target: "[[Release/redis-3.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/5.1.0/
+    target: "[[Release/redis-3.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/5.1.0/
+    target: "[[Release/redis-3.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/5.1.0/
+    target: "[[Release/redis-3.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/5.1.0/
+    target: "[[Release/redis-3.5]]"
 NEXT:
   - "[[Release/django-redis-5.2]]"
 RELEASE_OF:
@@ -47,6 +65,10 @@ REQUIRES:
     source: https://pypi.org/project/django-redis/5.1.0/
     spec: Python 3.6–3.10
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-redis/5.1.0/
+    spec: redis-py 3.0–3.5 (<4,>=3)
+    target: "[[Product/redis]]"
 UNDECLARED:
   - declared: Django 2.2, 3.1, 3.2
     source: https://pypi.org/project/django-redis/5.1.0/

@@ -4,6 +4,8 @@ cycle: "3.1"
 latest: 3.1.3
 lts: false
 name: django-nested-admin-3.1
+needs:
+  - python-monkey-business>=1.0.0
 product: django-nested-admin
 registry_source: https://pypi.org/project/django-nested-admin/3.1.3/
 released:

@@ -10,18 +10,42 @@ released:
   __type: date
   value: 2017-12-14
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/boto3/1.5.36/
+    target: "[[Release/botocore-1.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/boto3/1.5.36/
+    target: "[[Release/jmespath-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/boto3/1.5.36/
+    target: "[[Release/jmespath-0.9]]"
   - evidence: classifier
     source: https://pypi.org/project/boto3/1.5.36/
     target: "[[Release/python-3.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/boto3/1.5.36/
+    target: "[[Release/s3transfer-0.1]]"
 NEXT:
   - "[[Release/boto3-1.6]]"
 RELEASE_OF:
   - "[[Product/boto3]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/boto3/1.5.36/
+    spec: botocore 1.8 (<1.9.0,>=1.8.50)
+    target: "[[Product/botocore]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/boto3/1.5.36/
+    spec: jmespath 0.9–0.10 (<1.0.0,>=0.7.1)
+    target: "[[Product/jmespath]]"
   - evidence: classifier
     source: https://pypi.org/project/boto3/1.5.36/
     spec: Python 3.6
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/boto3/1.5.36/
+    spec: s3transfer 0.1 (<0.2.0,>=0.1.10)
+    target: "[[Product/s3transfer]]"
 UNDECLARED:
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/boto3/1.5.36/

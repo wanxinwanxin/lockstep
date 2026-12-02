@@ -30,14 +30,14 @@ resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: |-
-  Upgrade: Flask-SQLAlchemy 2.5 → 3.0 — in lockstep with Flask 1.1 → 2.2, click 7.1 → 8.1, itsdangerous 1.1 → 2.1, Jinja2 2.11 → 3.1, Werkzeug 0.16 → 2.2, MarkupSafe 1.1 → 2.1
+  Upgrade: Flask-SQLAlchemy 2.5 → 3.0 — in lockstep with Flask 1.1 → 2.2, click 7.1 → 8.1, itsdangerous 1.1 → 2.1, Jinja2 2.11 → 3.1, Werkzeug 1.0 → 2.2, MarkupSafe 1.1 → 2.1
 track: server
 unchecked_pins:
   - flask-misaka 1.0.0 is a Flask package that doesn't say which versions it supports
 untested: false
 unverified: false
 why: |-
-  Why not Flask-SQLAlchemy 3.1.1: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.15; evidence: requires_python). Lockstep: Flask-SQLAlchemy 3.0.5 does not support Flask 1.1 (declares Flask 2.2–2.3 (>=2.2.5); requires_dist) — so both change in one deploy. Lockstep: click 7.1 cannot run next to the new releases — so both change in one deploy. Lockstep: itsdangerous 1.1 cannot run next to the new releases — so both change in one deploy. Lockstep: Jinja2 2.11 cannot run next to the new releases — so both change in one deploy. Lockstep: Werkzeug 0.16 cannot run next to the new releases — so both change in one deploy. Lockstep: MarkupSafe 1.1 cannot run next to the new releases — so both change in one deploy. Breaking release: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name). The packages declare it compatible, but your code may have to change; test this step. Breaking release: MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports. The packages declare it compatible, but your code may have to change; test this step. Major version: Flask-SQLAlchemy 2.5 → Flask-SQLAlchemy 3.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: click 7.1 → click 8.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: itsdangerous 1.1 → itsdangerous 2.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: Jinja2 2.11 → Jinja2 3.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: Werkzeug 0.16 → Werkzeug 2.2 crosses major versions 1, 2, and the graph has no migration notes for it: read the changelog and test this step.
+  Why not Flask-SQLAlchemy 3.1.1: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.15; evidence: requires_python). Lockstep: Flask-SQLAlchemy 3.0.5 does not support Flask 1.1 (declares Flask 2.2–2.3 (>=2.2.5); requires_dist) — so both change in one deploy. Lockstep: click 7.1 cannot run next to the new releases — so both change in one deploy. Lockstep: itsdangerous 1.1 cannot run next to the new releases — so both change in one deploy. Lockstep: Jinja2 2.11 cannot run next to the new releases — so both change in one deploy. Lockstep: Werkzeug 1.0 cannot run next to the new releases — so both change in one deploy. Lockstep: MarkupSafe 1.1 cannot run next to the new releases — so both change in one deploy. Breaking release: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name). The packages declare it compatible, but your code may have to change; test this step. Breaking release: MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports. The packages declare it compatible, but your code may have to change; test this step. Major version: Flask-SQLAlchemy 2.5 → Flask-SQLAlchemy 3.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: click 7.1 → click 8.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: itsdangerous 1.1 → itsdangerous 2.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: Jinja2 2.11 → Jinja2 3.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: Werkzeug 1.0 → Werkzeug 2.2 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
   - reason: |-
       Lockstep: click 7.1 cannot run next to the new releases — so both change in one deploy.
@@ -71,9 +71,9 @@ BECAUSE:
     source: https://markupsafe.palletsprojects.com/en/stable/changes/#version-2-1-0
     target: "[[Release/markupsafe-2.1]]"
   - reason: |-
-      Lockstep: Werkzeug 0.16 cannot run next to the new releases — so both change in one deploy.
+      Lockstep: Werkzeug 1.0 cannot run next to the new releases — so both change in one deploy.
     source: ""
-    target: "[[Release/werkzeug-0.16]]"
+    target: "[[Release/werkzeug-1.0]]"
 FROM:
   - "[[Release/click-7.1]]"
   - "[[Release/flask-1.1]]"
@@ -81,7 +81,7 @@ FROM:
   - "[[Release/itsdangerous-1.1]]"
   - "[[Release/jinja2-2.11]]"
   - "[[Release/markupsafe-1.1]]"
-  - "[[Release/werkzeug-0.16]]"
+  - "[[Release/werkzeug-1.0]]"
 MOVES:
   - from: click-7.1
     lockstep: true
@@ -101,7 +101,7 @@ MOVES:
   - from: markupsafe-1.1
     lockstep: true
     target: "[[Release/markupsafe-2.1]]"
-  - from: werkzeug-0.16
+  - from: werkzeug-1.0
     lockstep: true
     target: "[[Release/werkzeug-2.2]]"
 THEN:
@@ -123,7 +123,7 @@ Why now:
 - Lockstep: click 7.1 cannot run next to the new releases — so both change in one deploy.
 - Lockstep: itsdangerous 1.1 cannot run next to the new releases — so both change in one deploy.
 - Lockstep: Jinja2 2.11 cannot run next to the new releases — so both change in one deploy.
-- Lockstep: Werkzeug 0.16 cannot run next to the new releases — so both change in one deploy.
+- Lockstep: Werkzeug 1.0 cannot run next to the new releases — so both change in one deploy.
 - Lockstep: MarkupSafe 1.1 cannot run next to the new releases — so both change in one deploy.
 - Breaking release: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name). The packages declare it compatible, but your code may have to change; test this step.
 - Breaking release: MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports. The packages declare it compatible, but your code may have to change; test this step.
@@ -131,7 +131,7 @@ Why now:
 - Major version: click 7.1 → click 8.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 - Major version: itsdangerous 1.1 → itsdangerous 2.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 - Major version: Jinja2 2.11 → Jinja2 3.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
-- Major version: Werkzeug 0.16 → Werkzeug 2.2 crosses major versions 1, 2, and the graph has no migration notes for it: read the changelog and test this step.
+- Major version: Werkzeug 1.0 → Werkzeug 2.2 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 
 Declared compatible:
 - Flask-SQLAlchemy 3.0.5 supports Flask 2.2 (requires_dist).

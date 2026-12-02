@@ -34,6 +34,15 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-auditlog/2.2.2/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-auditlog/2.2.2/
+    target: "[[Release/python-dateutil-2.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-auditlog/2.2.2/
+    target: "[[Release/python-dateutil-2.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-auditlog/2.2.2/
+    target: "[[Release/python-dateutil-2.9]]"
 NEXT:
   - "[[Release/django-auditlog-2.3]]"
 RELEASE_OF:
@@ -47,6 +56,10 @@ REQUIRES:
     source: https://pypi.org/project/django-auditlog/2.2.2/
     spec: Python 3.7–3.11
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-auditlog/2.2.2/
+    spec: python-dateutil 2.7–2.9 (>=2.7.0)
+    target: "[[Product/python-dateutil]]"
 UNDECLARED:
   - declared: Django 3.2, 4.0, 4.1
     source: https://pypi.org/project/django-auditlog/2.2.2/
@@ -78,6 +91,12 @@ UNDECLARED:
   - declared: Python 3.7, 3.8, 3.9, 3.10, 3.11
     source: https://pypi.org/project/django-auditlog/2.2.2/
     target: "[[Release/python-3.15]]"
+  - declared: python-dateutil >=2.7.0, written when 2.x was the newest
+    source: https://pypi.org/project/django-auditlog/2.2.2/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.7.0, written when 2.x was the newest
+    source: https://pypi.org/project/django-auditlog/2.2.2/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 django-auditlog 2.2, latest patch 2.2.2, released 2022-11-07.

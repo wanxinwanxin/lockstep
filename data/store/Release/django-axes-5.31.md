@@ -16,6 +16,18 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.31.0/
     target: "[[Release/django-4.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-3.0.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-3.0.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-3.0.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-4.0]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.31.0/
     target: "[[Release/python-3.10]]"
@@ -37,6 +49,10 @@ REQUIRES:
     source: https://pypi.org/project/django-axes/5.31.0/
     spec: Django 3.2, 4.0
     target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.31.0/
+    spec: django-ipware 3.0.0–4.0 (>=3)
+    target: "[[Product/django-ipware]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.31.0/
     spec: Python 3.7–3.10
@@ -63,6 +79,24 @@ UNDECLARED:
   - declared: Django 3.2, 4.0
     source: https://pypi.org/project/django-axes/5.31.0/
     target: "[[Release/django-6.1]]"
+  - declared: django-ipware >=3, written when 4.x was the newest
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-5.0.0]]"
+  - declared: django-ipware >=3, written when 4.x was the newest
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-5.0.2]]"
+  - declared: django-ipware >=3, written when 4.x was the newest
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-6.0]]"
+  - declared: django-ipware >=3, written when 4.x was the newest
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-7.0]]"
+  - declared: django-ipware >=3, written when 4.x was the newest
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-8.0]]"
+  - declared: django-ipware >=3, written when 4.x was the newest
+    source: https://pypi.org/project/django-axes/5.31.0/
+    target: "[[Release/django-ipware-9.0]]"
   - declared: Python 3.7, 3.8, 3.9, 3.10
     source: https://pypi.org/project/django-axes/5.31.0/
     target: "[[Release/python-3.11]]"

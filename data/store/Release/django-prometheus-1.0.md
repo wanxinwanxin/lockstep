@@ -4,6 +4,8 @@ cycle: "1.0"
 latest: 1.0.15
 lts: false
 name: django-prometheus-1.0
+needs:
+  - prometheus-client>=0.0.21
 product: django-prometheus
 registry_source: https://pypi.org/project/django-prometheus/1.0.15/
 released:

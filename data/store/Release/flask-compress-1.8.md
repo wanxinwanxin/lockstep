@@ -10,6 +10,12 @@ released:
   __type: date
   value: 2020-11-03
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.8.0/
+    target: "[[Release/flask-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.8.0/
+    target: "[[Release/flask-1.1]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-compress/1.8.0/
     target: "[[Release/python-3.6]]"
@@ -18,11 +24,33 @@ NEXT:
 RELEASE_OF:
   - "[[Product/flask-compress]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.8.0/
+    spec: Flask 1.0–1.1 (any)
+    target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-compress/1.8.0/
     spec: Python 3.6
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-compress/1.8.0/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-compress/1.8.0/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-compress/1.8.0/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-compress/1.8.0/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-compress/1.8.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask any, written when 1.x was the newest
+    source: https://pypi.org/project/flask-compress/1.8.0/
+    target: "[[Release/flask-3.1]]"
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/flask-compress/1.8.0/
     target: "[[Release/python-3.10]]"

@@ -4,6 +4,8 @@ cycle: "1.1"
 latest: 1.1.3
 lts: false
 name: django-oauth-toolkit-1.1
+needs:
+  - oauthlib>=2.0.3
 product: django-oauth-toolkit
 registry_source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
 released:
@@ -19,6 +21,54 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
     target: "[[Release/python-3.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.20]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.21]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.22]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.23]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.24]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.25]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.26]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.27]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.28]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.29]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.30]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.31]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.32.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.32.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.33]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    target: "[[Release/requests-2.34]]"
 NEXT:
   - "[[Release/django-oauth-toolkit-1.2]]"
 RELEASE_OF:
@@ -32,6 +82,10 @@ REQUIRES:
     source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
     spec: Python 3.6
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-oauth-toolkit/1.1.3/
+    spec: Requests 2.20–2.34 (>=2.13.0)
+    target: "[[Product/requests]]"
 UNDECLARED:
   - declared: Django 1.11, 2.0
     source: https://pypi.org/project/django-oauth-toolkit/1.1.3/

@@ -4,6 +4,8 @@ cycle: 5.0.3
 latest: 5.0.3
 lts: false
 name: django-silk-5.0.3
+needs:
+  - gprof2dot>=2017.09.19
 product: django-silk
 registry_source: https://pypi.org/project/django-silk/5.0.3/
 released:

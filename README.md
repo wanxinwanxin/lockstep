@@ -128,7 +128,7 @@ before Django 4, doesn't declare. Lockstep's own plan for it moves Channels inst
 
   | Node | What it is |
   |---|---|
-  | `Product` | 294 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 286 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,236 releases, 62,321 `COMPATIBLE_WITH`, 28,398 `UNDECLARED` and 86 `FAILS_WITH` edges (68,713 and 22,069 before a requirement with no upper bound counted only for the majors that had shipped when it was written; `FAILS_WITH` pairs failed to import when installed together). The browser explorer loads the 46 core products (795 releases) so it opens in about 4 s (median 3.9 s, 3.6 to 5.2 s, five cold loads from GitHub Pages on a quiet machine); the CLI and MCP use all of them |
+  | `Product` | 294 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 286 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,236 releases, 64,095 `COMPATIBLE_WITH`, 29,201 `UNDECLARED` and 86 `FAILS_WITH` edges (68,713 and 22,069 before a requirement with no upper bound counted only for the majors that had shipped when it was written; `FAILS_WITH` pairs failed to import when installed together). Requirements come from PyPI's JSON API, or, for the 178 release lines where it shows none because an sdist was uploaded first (alembic 1.4–1.12), from the wheel's own METADATA. The browser explorer loads the 46 core products (795 releases) so it opens in about 4 s (median 3.9 s, 3.6 to 5.2 s, five cold loads from GitHub Pages on a quiet machine); the CLI and MCP use all of them |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -230,7 +230,7 @@ server just fails to start and Lockstep's still works. The skill in
 how: plan, one step at a time, lockstep steps in one deploy, flagged steps tested. Setup for other projects and a real
 Claude Code run: [Lockstep for coding agents](docs/agents.md). Queries to try: [Cypher worth trying](docs/cypher.md).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (45 tests, offline, about 7 minutes; they include a check that every
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (45 tests, offline, about 10 minutes; they include a check that every
 intermediate stack of each example plan is declared compatible, the pin checks with a stand-in resolver, and
 browser/Python planner parity if Node.js is installed).
 **Rebuild from the public sources:** `.venv/bin/lockstep fetch && .venv/bin/lockstep build --plans --until 2027-12-01`

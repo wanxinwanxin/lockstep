@@ -22,6 +22,39 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-constance/3.0.0/
     target: "[[Release/django-4.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-2.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-2.1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-3.0.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-3.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-3.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-3.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    target: "[[Release/django-picklefield-3.4]]"
   - evidence: classifier
     source: https://pypi.org/project/django-constance/3.0.0/
     target: "[[Release/python-3.10]]"
@@ -46,6 +79,10 @@ REQUIRES:
     source: https://pypi.org/project/django-constance/3.0.0/
     spec: Django 3.2, 4.0, 4.1, 4.2
     target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-constance/3.0.0/
+    spec: django-picklefield 1.0–3.4 (any)
+    target: "[[Product/django-picklefield]]"
   - evidence: classifier
     source: https://pypi.org/project/django-constance/3.0.0/
     spec: Python 3.7–3.11

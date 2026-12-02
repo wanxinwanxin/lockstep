@@ -4,6 +4,10 @@ cycle: 3.2.5
 latest: 3.2.5
 lts: false
 name: pytest-3.2.5
+needs:
+  - argparse; python_version == "2.6"
+  - ordereddict; python_version == "2.6"
+  - py>=1.4.33
 product: pytest
 registry_source: https://pypi.org/project/pytest/3.2.5/
 released:

@@ -4,6 +4,8 @@ cycle: "1.0"
 latest: 1.0.0
 lts: false
 name: django-migration-linter-1.0
+needs:
+  - appdirs==1.4.3
 product: django-migration-linter
 registry_source: https://pypi.org/project/django-migration-linter/1.0.0/
 released:

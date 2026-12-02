@@ -4,23 +4,144 @@ cycle: "0.13"
 latest: 0.13.0
 lts: false
 name: flask-restplus-0.13
+needs:
+  - aniso8601>=0.82
+  - enum34; python_version < "3.4"
 product: flask-restplus
 registry_source: https://pypi.org/project/flask-restplus/0.13.0/
 released:
   __type: date
   value: 2019-08-12
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/flask-1.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/flask-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/jsonschema-2.3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/jsonschema-2.5.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/jsonschema-2.6.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/jsonschema-3]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-restplus/0.13.0/
     target: "[[Release/python-3.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2017]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2018]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2019]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2020.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2020.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2021]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2022]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2023]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2024]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2025]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/pytz-2026]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/six-1.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/six-1.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/six-1.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/six-1.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/six-1.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/six-1.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/six-1.17]]"
 RELEASE_OF:
   - "[[Product/flask-restplus]]"
 REQUIRES:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    spec: Flask 1.0–1.1 (>=0.8)
+    target: "[[Product/flask]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    spec: jsonschema 2.3.0–3 (any)
+    target: "[[Product/jsonschema]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-restplus/0.13.0/
     spec: Python 3.6
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    spec: pytz 2017–2026 (any)
+    target: "[[Product/pytz]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    spec: six 1.11–1.17 (>=1.3.0)
+    target: "[[Product/six]]"
 UNDECLARED:
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/flask-2.0]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/flask-2.1]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/flask-2.2]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/flask-2.3]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/flask-3.0]]"
+  - declared: Flask >=0.8, written when 1.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/flask-3.1]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/jsonschema-4.17.3]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/jsonschema-4.23.0]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/jsonschema-4.25.1]]"
+  - declared: jsonschema any, written when 3.x was the newest
+    source: https://pypi.org/project/flask-restplus/0.13.0/
+    target: "[[Release/jsonschema-4.26.0]]"
   - declared: Python 3.4, 3.5, 3.6
     source: https://pypi.org/project/flask-restplus/0.13.0/
     target: "[[Release/python-3.10]]"

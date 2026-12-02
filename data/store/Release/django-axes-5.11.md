@@ -19,6 +19,15 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.11.1/
     target: "[[Release/django-3.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.11.1/
+    target: "[[Release/django-ipware-3.0.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.11.1/
+    target: "[[Release/django-ipware-3.0.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.11.1/
+    target: "[[Release/django-ipware-3.0.7]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.11.1/
     target: "[[Release/python-3.6]]"
@@ -40,6 +49,10 @@ REQUIRES:
     source: https://pypi.org/project/django-axes/5.11.1/
     spec: Django 2.2, 3.0, 3.1
     target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.11.1/
+    spec: django-ipware 3.0.0–3.0.7 (<4,>=3)
+    target: "[[Product/django-ipware]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.11.1/
     spec: Python 3.6–3.9

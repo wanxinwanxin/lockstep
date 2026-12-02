@@ -4,6 +4,8 @@ cycle: "3.2"
 latest: 3.2.4
 lts: false
 name: django-nested-admin-3.2
+needs:
+  - python-monkey-business>=1.0.0
 product: django-nested-admin
 registry_source: https://pypi.org/project/django-nested-admin/3.2.4/
 released:
@@ -28,6 +30,27 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-nested-admin/3.2.4/
     target: "[[Release/python-3.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-nested-admin/3.2.4/
+    target: "[[Release/six-1.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-nested-admin/3.2.4/
+    target: "[[Release/six-1.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-nested-admin/3.2.4/
+    target: "[[Release/six-1.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-nested-admin/3.2.4/
+    target: "[[Release/six-1.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-nested-admin/3.2.4/
+    target: "[[Release/six-1.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-nested-admin/3.2.4/
+    target: "[[Release/six-1.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-nested-admin/3.2.4/
+    target: "[[Release/six-1.17]]"
 NEXT:
   - "[[Release/django-nested-admin-3.3]]"
 RELEASE_OF:
@@ -41,6 +64,10 @@ REQUIRES:
     source: https://pypi.org/project/django-nested-admin/3.2.4/
     spec: Python 3.6–3.7
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-nested-admin/3.2.4/
+    spec: six 1.11–1.17 (any)
+    target: "[[Product/six]]"
 UNDECLARED:
   - declared: Django 1.8, 1.11, 2.0, 2.1, 2.2
     source: https://pypi.org/project/django-nested-admin/3.2.4/

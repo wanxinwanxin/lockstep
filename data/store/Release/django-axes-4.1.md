@@ -16,9 +16,75 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-axes/4.1.0/
     target: "[[Release/django-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-appconf-1.0.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-appconf-1.0.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-appconf-1.0.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-appconf-1.0.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-appconf-1.0.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-appconf-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-appconf-1.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-1.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-2.1]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/4.1.0/
     target: "[[Release/python-3.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2017]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2018]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2019]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2020.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2020.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2021]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2022]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2023]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2024]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2025]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/pytz-2026]]"
 NEXT:
   - "[[Release/django-axes-4.2]]"
 RELEASE_OF:
@@ -28,10 +94,22 @@ REQUIRES:
     source: https://pypi.org/project/django-axes/4.1.0/
     spec: Django 1.11, 2.0
     target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    spec: django-appconf 1.0.2–1.2 (any)
+    target: "[[Product/django-appconf]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    spec: django-ipware 1.1–2.1 (any)
+    target: "[[Product/django-ipware]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/4.1.0/
     spec: Python 3.6
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/4.1.0/
+    spec: pytz 2017–2026 (any)
+    target: "[[Product/pytz]]"
 UNDECLARED:
   - declared: Django 1.11, 2.0
     source: https://pypi.org/project/django-axes/4.1.0/
@@ -72,6 +150,36 @@ UNDECLARED:
   - declared: Django 1.11, 2.0
     source: https://pypi.org/project/django-axes/4.1.0/
     target: "[[Release/django-6.1]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-3.0.0]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-3.0.2]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-3.0.7]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-4.0]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-5.0.0]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-5.0.2]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-6.0]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-7.0]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-8.0]]"
+  - declared: django-ipware any, written when 2.x was the newest
+    source: https://pypi.org/project/django-axes/4.1.0/
+    target: "[[Release/django-ipware-9.0]]"
   - declared: Python 3.4, 3.5, 3.6
     source: https://pypi.org/project/django-axes/4.1.0/
     target: "[[Release/python-3.10]]"

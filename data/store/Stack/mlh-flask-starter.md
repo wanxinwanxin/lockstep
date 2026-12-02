@@ -3,6 +3,7 @@ type: Stack
 description: |-
   scanned from https://github.com/MLH/mlh-hackathon-flask-starter/tree/94ce6a8fb7: MLH's Flask starter (Flask 1.0, SQLAlchemy, PostgreSQL); no Python pinned, so Python 3.6 as the scan assumes it (psycopg2 2.7.4 runs on nothing newer); CI installs every planned step and serves its home page
 dev: []
+lock_only: []
 name: mlh-flask-starter
 pins:
   - alembic==1.0.6

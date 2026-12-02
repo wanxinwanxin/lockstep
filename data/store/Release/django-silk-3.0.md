@@ -4,6 +4,8 @@ cycle: "3.0"
 latest: 3.0.4
 lts: false
 name: django-silk-3.0
+needs:
+  - gprof2dot>=2017.09.19
 product: django-silk
 registry_source: https://pypi.org/project/django-silk/3.0.4/
 released:
@@ -22,12 +24,174 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-silk/3.0.4/
     target: "[[Release/django-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/jinja2-2.10.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/jinja2-2.10.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/jinja2-2.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.17]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.18]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.19]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.20]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.21]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pygments-2.9]]"
   - evidence: classifier
     source: https://pypi.org/project/django-silk/3.0.4/
     target: "[[Release/python-3.6]]"
   - evidence: classifier
     source: https://pypi.org/project/django-silk/3.0.4/
     target: "[[Release/python-3.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/python-dateutil-2.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/python-dateutil-2.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/python-dateutil-2.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/python-dateutil-2.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2017]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2018]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2019]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2020.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2020.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2021]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2022]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2023]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2024]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2025]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/pytz-2026]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.20]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.21]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.22]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.23]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.24]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.25]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.26]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.27]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.28]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.29]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.30]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.31]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.32.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.32.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.33]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/requests-2.34]]"
 NEXT:
   - "[[Release/django-silk-4.0]]"
 RELEASE_OF:
@@ -37,10 +201,30 @@ REQUIRES:
     source: https://pypi.org/project/django-silk/3.0.4/
     spec: Django 1.11, 2.0, 2.1, 2.2
     target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    spec: Jinja2 2.10.1–2.11 (any)
+    target: "[[Product/jinja2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    spec: Pygments 2.2–2.21 (any)
+    target: "[[Product/pygments]]"
   - evidence: classifier
     source: https://pypi.org/project/django-silk/3.0.4/
     spec: Python 3.6–3.7
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    spec: python-dateutil 2.6–2.9 (any)
+    target: "[[Product/python-dateutil]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    spec: pytz 2017–2026 (any)
+    target: "[[Product/pytz]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-silk/3.0.4/
+    spec: Requests 2.20–2.34 (any)
+    target: "[[Product/requests]]"
 UNDECLARED:
   - declared: Django 1.11, 2.0, 2.1, 2.2
     source: https://pypi.org/project/django-silk/3.0.4/
@@ -75,6 +259,12 @@ UNDECLARED:
   - declared: Django 1.11, 2.0, 2.1, 2.2
     source: https://pypi.org/project/django-silk/3.0.4/
     target: "[[Release/django-6.1]]"
+  - declared: Jinja2 any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/jinja2-3.0]]"
+  - declared: Jinja2 any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/jinja2-3.1]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7
     source: https://pypi.org/project/django-silk/3.0.4/
     target: "[[Release/python-3.10]]"
@@ -99,6 +289,12 @@ UNDECLARED:
   - declared: Python 3.4, 3.5, 3.6, 3.7
     source: https://pypi.org/project/django-silk/3.0.4/
     target: "[[Release/python-3.9]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil any, written when 2.x was the newest
+    source: https://pypi.org/project/django-silk/3.0.4/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 django-silk 3.0, latest patch 3.0.4, released 2018-05-15.

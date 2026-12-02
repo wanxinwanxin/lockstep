@@ -4,6 +4,8 @@ cycle: "3.1"
 latest: 3.1.0
 lts: false
 name: social-auth-app-django-3.1
+needs:
+  - social-auth-core>=1.2.0
 product: social-auth-app-django
 registry_source: https://pypi.org/project/social-auth-app-django/3.1.0/
 released:
@@ -40,6 +42,27 @@ COMPATIBLE_WITH:
   - evidence: requires_python
     source: https://pypi.org/project/social-auth-app-django/3.1.0/
     target: "[[Release/python-3.9]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/social-auth-app-django/3.1.0/
+    target: "[[Release/six-1.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/social-auth-app-django/3.1.0/
+    target: "[[Release/six-1.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/social-auth-app-django/3.1.0/
+    target: "[[Release/six-1.13]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/social-auth-app-django/3.1.0/
+    target: "[[Release/six-1.14]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/social-auth-app-django/3.1.0/
+    target: "[[Release/six-1.15]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/social-auth-app-django/3.1.0/
+    target: "[[Release/six-1.16]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/social-auth-app-django/3.1.0/
+    target: "[[Release/six-1.17]]"
 NEXT:
   - "[[Release/social-auth-app-django-3.3]]"
 RELEASE_OF:
@@ -49,6 +72,10 @@ REQUIRES:
     source: https://pypi.org/project/social-auth-app-django/3.1.0/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/social-auth-app-django/3.1.0/
+    spec: six 1.11–1.17 (any)
+    target: "[[Product/six]]"
 ---
 
 social-auth-app-django 3.1, latest patch 3.1.0, released 2018-10-31.

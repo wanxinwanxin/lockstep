@@ -4,51 +4,75 @@ cycle: "3.0"
 latest: 3.0.3
 lts: false
 name: matplotlib-3.0
+needs:
+  - cycler>=0.10
+  - kiwisolver>=1.0.1
 product: matplotlib
 registry_source: https://pypi.org/project/matplotlib/3.0.3/
 released:
   __type: date
   value: 2018-09-18
 COMPATIBLE_WITH:
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.16]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.17]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.18]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.19]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.20]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.21]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.22]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.23]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.24]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.25]]"
-  - evidence: issue-tracker
-    source: https://github.com/numpy/numpy/issues/26191
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/numpy-1.26]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/pyparsing-2.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/pyparsing-2.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/pyparsing-2.4]]"
   - evidence: wheel
     source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/python-3.6]]"
   - evidence: wheel
     source: https://pypi.org/project/matplotlib/3.0.3/
     target: "[[Release/python-3.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/python-dateutil-2.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/python-dateutil-2.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/python-dateutil-2.8]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/python-dateutil-2.9]]"
 NEXT:
   - "[[Release/matplotlib-3.1]]"
 RELEASE_OF:
@@ -58,10 +82,37 @@ REQUIRES:
     source: https://github.com/matplotlib/matplotlib/issues/26778
     spec: NumPy 1.16–1.26 (built against NumPy 1; Matplotlib 3.8.4 is the first release for NumPy 2.0)
     target: "[[Product/numpy]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    spec: pyparsing 2.2–2.4 (!=2.0.4,!=2.1.2,!=2.1.6,>=2.0.1)
+    target: "[[Product/pyparsing]]"
   - evidence: wheel
     source: https://pypi.org/project/matplotlib/3.0.3/
     spec: Python 3.6–3.7
     target: "[[Product/python]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    spec: python-dateutil 2.6–2.9 (>=2.1)
+    target: "[[Product/python-dateutil]]"
+UNDECLARED:
+  - declared: pyparsing !=2.0.4,!=2.1.2,!=2.1.6,>=2.0.1, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/pyparsing-3.0]]"
+  - declared: pyparsing !=2.0.4,!=2.1.2,!=2.1.6,>=2.0.1, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/pyparsing-3.1]]"
+  - declared: pyparsing !=2.0.4,!=2.1.2,!=2.1.6,>=2.0.1, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/pyparsing-3.2]]"
+  - declared: pyparsing !=2.0.4,!=2.1.2,!=2.1.6,>=2.0.1, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/pyparsing-3.3]]"
+  - declared: python-dateutil >=2.1, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/python-dateutil-3.0]]"
+  - declared: python-dateutil >=2.1, written when 2.x was the newest
+    source: https://pypi.org/project/matplotlib/3.0.3/
+    target: "[[Release/python-dateutil-4.0]]"
 ---
 
 Matplotlib 3.0, latest patch 3.0.3, released 2018-09-18.

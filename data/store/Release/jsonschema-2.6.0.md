@@ -4,6 +4,8 @@ cycle: 2.6.0
 latest: 2.6.0
 lts: false
 name: jsonschema-2.6.0
+needs:
+  - functools32; python_version == "2.7"
 product: jsonschema
 registry_source: https://pypi.org/project/jsonschema/2.6.0/
 released:

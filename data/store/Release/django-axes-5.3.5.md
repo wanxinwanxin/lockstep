@@ -16,6 +16,30 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.3.5/
     target: "[[Release/django-3.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    target: "[[Release/django-appconf-1.0.3]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    target: "[[Release/django-appconf-1.0.4]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    target: "[[Release/django-appconf-1.0.5]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    target: "[[Release/django-appconf-1.0.6]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    target: "[[Release/django-appconf-1.1]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    target: "[[Release/django-appconf-1.2]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    target: "[[Release/django-ipware-2.0]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    target: "[[Release/django-ipware-2.1]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.3.5/
     target: "[[Release/python-3.6]]"
@@ -34,6 +58,14 @@ REQUIRES:
     source: https://pypi.org/project/django-axes/5.3.5/
     spec: Django 2.2, 3.0
     target: "[[Product/django]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    spec: django-appconf 1.0.3–1.2 (>=1.0.3)
+    target: "[[Product/django-appconf]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/django-axes/5.3.5/
+    spec: django-ipware 2.0–2.1 (<3,>=2.0.2)
+    target: "[[Product/django-ipware]]"
   - evidence: classifier
     source: https://pypi.org/project/django-axes/5.3.5/
     spec: Python 3.6–3.8
