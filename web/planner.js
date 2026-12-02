@@ -181,8 +181,12 @@ export class Planner {
     const lo = /^\d+/.exec(this.rel(a).cycle), hi = /^\d+/.exec(this.rel(b).cycle);
     if (!lo || !hi || parseInt(hi[0], 10) >= 1990) return [];
     const covered = new Set(this.breaks(a, b).map((r) => parseInt(/^\d+/.exec(this.rel(r).cycle)[0], 10)));
+    // only majors with releases (django-allauth went from 0.63 to 64.0: it crosses 64 and 65, not 1 to 65)
+    const rs = this.sub.byProduct[this.product(b)] || [];
+    const crossed = rs.includes(b) ? rs.slice(rs.includes(a) ? rs.indexOf(a) + 1 : 0, rs.indexOf(b) + 1) : [b];
+    const exist = new Set(crossed.map((r) => /^\d+/.exec(this.rel(r).cycle)).filter(Boolean).map((m) => parseInt(m[0], 10)));
     const out = [];
-    for (let m = parseInt(lo[0], 10) + 1; m <= parseInt(hi[0], 10); m++) if (!covered.has(m)) out.push(m);
+    for (let m = parseInt(lo[0], 10) + 1; m <= parseInt(hi[0], 10); m++) if (exist.has(m) && !covered.has(m)) out.push(m);
     return out;
   }
   product(n) { return this.sub.releases[n].product; }

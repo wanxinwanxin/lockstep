@@ -549,7 +549,11 @@ class Planner:
         if not lo or not hi or int(hi.group(0)) >= 1990:
             return []
         covered = {int(re.match(r"\d+", self.rel(r)["cycle"]).group(0)) for r in self.breaks(a, b)}
-        return [m for m in range(int(lo.group(0)) + 1, int(hi.group(0)) + 1) if m not in covered]
+        # only majors with releases (django-allauth went from 0.63 to 64.0: it crosses 64 and 65, not 1 to 65)
+        rs = self.sub.by_product.get(self.product(b), [])
+        crossed = rs[rs.index(a) + 1 if a in rs else 0: rs.index(b) + 1] if b in rs else [b]
+        exist = {int(m.group(0)) for m in (re.match(r"\d+", self.rel(r)["cycle"]) for r in crossed) if m}
+        return [m for m in range(int(lo.group(0)) + 1, int(hi.group(0)) + 1) if m in exist and m not in covered]
 
     def breaks(self, a: str, b: str) -> list[str]:
         """Breaking releases crossed by moving a -> b (same product): those after a, up to and including b."""
