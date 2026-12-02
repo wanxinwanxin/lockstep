@@ -119,10 +119,8 @@ await sleep(1500);
 // 2. The CLI: status and why
 mark("cli");
 await page.goto(`${base}/video/scenes/term.html`);
-const g = JSON.parse(fs.readFileSync(path.join(root, "web", "graph.json")));
-const nReleases = g.nodes.Release.length;
-const nCompat = Object.values(g.rels.COMPATIBLE_WITH).reduce((n, list) => n + list.length, 0);
-await say(`Lockstep is a <em>Relate</em> graph: ${nReleases} releases and ${nCompat.toLocaleString("en-US")} compatibility edges, from public sources.`,
+const g = JSON.parse(fs.readFileSync(path.join(root, "video", "scenes", "data.json"))).graph;  // the whole store
+await say(`Lockstep is a <em>Relate</em> graph: ${g.products} products, ${g.releases.toLocaleString("en-US")} releases and ${g.compat.toLocaleString("en-US")} compatibility edges, from public sources.`,
           "Lockstep builds a Relate graph of releases, and the compatibility edges between them, from public sources.");
 await page.evaluate(() => window.playCli(0));
 await sleep(1500);

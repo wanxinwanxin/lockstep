@@ -9,6 +9,11 @@
    "out": "django-5.2 on stack priya-shop: blocked\n  ✗ needs PostgreSQL 14 and higher; you run PostgreSQL 12  [django-docs] https://docs.djangoproject.com/en/5.2/ref/databases/#postgresql-notes\n      your PostgreSQL comes from the OS: Ubuntu 22.04 is the first release that ships PostgreSQL 14 (postgresql-14 14.2-1ubuntu1)\n  ✗ needs Python 3.10–3.14; you run Python 3.8  [classifier] https://pypi.org/project/django/5.2.19/\n      your Python comes from the OS: Ubuntu 22.04 is the first release that ships Python 3.10 (python3-defaults 3.10.4-0ubuntu2)\n  and moving to it would break:\n  ✗ djangorestframework-3.12 declares Django 2.2, 3.0, 3.1  [classifier] https://pypi.org/project/djangorestframework/3.12.4/"
   }
  ],
+ "graph": {
+  "products": 192,
+  "releases": 2554,
+  "compat": 40843
+ },
  "agent": {
   "prompt": "This shop app has not been upgraded since 2020. Get it off end-of-life versions, with a goal date of 2027-12-01. Plan first and give me the plan in a short numbered list. Then do step 1 only: edit the files and mark the step done. Keep your final answer under 15 lines.",
   "events": [

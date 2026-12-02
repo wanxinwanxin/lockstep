@@ -107,6 +107,11 @@ def condense(transcript: Path) -> dict:
 
 def main() -> None:
     data = {"cli": run_cli()}
+    # the whole store (the explorer loads only its core products)
+    out = subprocess.run(LOCKSTEP + ["query", "MATCH (p:Product) WITH count(p) AS products MATCH (r:Release) "
+                                     "WITH products, count(r) AS releases MATCH ()-[c:COMPATIBLE_WITH]->() "
+                                     "RETURN products, releases, count(c) AS compat"], capture_output=True, text=True, check=True)
+    data["graph"] = json.loads(out.stdout)[0]
     if len(sys.argv) > 1:
         session = condense(Path(sys.argv[1]))
         SESSION.write_text(json.dumps(session, indent=1, ensure_ascii=False) + "\n")
