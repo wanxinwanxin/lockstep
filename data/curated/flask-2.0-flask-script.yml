@@ -1,0 +1,10 @@
+# Checked by install and import (lockstep/verify.py): Flask-Script 2.0.6 imports with Flask 1.1.4 and fails with Flask
+# 2.0.3 ("No module named 'flask._compat'"). Its PyPI metadata declares no requirements, so without this the graph had no
+# edge between them. No Flask-Script release supports Flask 2: its commands move to Flask's own CLI.
+product: flask
+source: https://flask.palletsprojects.com/en/stable/cli/
+evidence: import-check
+breaks_at: "2.0"
+reason: Flask 2.0 removed flask._compat, which Flask-Script imports; Flask's own CLI (flask run, app.cli.command) replaces it
+first_supporting:
+  flask-script: {version: none, source: "https://github.com/smurfix/flask-script"}

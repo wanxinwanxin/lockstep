@@ -460,7 +460,7 @@ def build_graph_data() -> GraphData:
         old_lines = [b for b in g.releases_of(target) if _v(b["cycle"]) < breaks_at]
         for pkg, first in cur["first_supporting"].items():
             for a in g.releases_of(pkg):
-                if _v(a.get("latest") or a["cycle"]) >= _v(first["version"]):
+                if first.get("version") not in (None, "none") and _v(a.get("latest") or a["cycle"]) >= _v(first["version"]):
                     if cur.get("vouches"):
                         # the fact names the first release that works with the new lines (Matplotlib 3.8.4 with NumPy
                         # 2): a bare lower bound written before them no longer leaves that pair undeclared
@@ -484,8 +484,9 @@ def build_graph_data() -> GraphData:
                                     if e["from"] == a["name"] and e["to"] in old_names}, key=_v)
                 g.requires = [r for r in g.requires if not (r["from"] == a["name"] and r["to"] == target)]
                 title = g.products[target]["title"]
-                _add_requires(g, a, target, f"{title} {_range_text(ok_cycles)} ({cur['reason']}; {g.products[pkg]['title']} "
-                              f"{first['version']} is the first release for {title} {cur['breaks_at']})",
+                fixed = (f"{first['version']} is the first release for {title} {cur['breaks_at']})"
+                         if first.get("version") not in (None, "none") else f"has no release for {title} {cur['breaks_at']})")
+                _add_requires(g, a, target, f"{title} {_range_text(ok_cycles)} ({cur['reason']}; {g.products[pkg]['title']} " + fixed,
                               cur["evidence"], first.get("source") or cur["source"])
 
     # Breaking releases (data/curated/breaking.yml): the first release at or after each listed version
