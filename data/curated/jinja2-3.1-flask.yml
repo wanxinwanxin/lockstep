@@ -1,0 +1,9 @@
+# Checked in the wheels: Flask 1.0.4 and 1.1.4 run `from jinja2 import Markup, escape` at import time; Jinja2 3.1.0 no
+# longer exports them; Flask 2.0.0 imports them from MarkupSafe.
+product: jinja2
+source: https://jinja.palletsprojects.com/en/stable/changes/#version-3-1-0
+evidence: changelog
+breaks_at: "3.1"
+reason: Jinja2 3.1 removed Markup and escape, which Flask before 2.0 imports from it
+first_supporting:
+  flask: {version: "2.0.0", source: "https://flask.palletsprojects.com/en/stable/changes/#version-2-0-0"}

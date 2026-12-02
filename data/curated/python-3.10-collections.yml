@@ -1,0 +1,11 @@
+# Checked in the wheels: Jinja2 2.10.1 (jinja2/sandbox.py, jinja2/tests.py) and Werkzeug 0.14.1
+# (werkzeug/datastructures.py) import collections.Mapping and others at module level, unguarded; Jinja2 2.10.2 and
+# Werkzeug 0.15.0 import them from collections.abc.
+product: python
+source: https://docs.python.org/3/whatsnew/3.10.html#removed
+evidence: changelog
+breaks_at: "3.10"
+reason: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others), which it imports
+first_supporting:
+  jinja2: {version: "2.10.2", source: "https://jinja.palletsprojects.com/en/stable/changes/#version-2-10-2"}
+  werkzeug: {version: "0.15.0", source: "https://pypi.org/project/Werkzeug/0.15.0/"}

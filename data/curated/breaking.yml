@@ -40,8 +40,12 @@ breaking:
      note: "Wagtail 5.0 removed the module paths deprecated in 3.0 (wagtail.core, wagtail.admin.edit_handlers, ...)"}
   - {product: wagtail, at: "6.0", source: "https://docs.wagtail.org/en/stable/releases/6.0.html#removal-of-modeladmin-app",
      note: "Wagtail 6.0 removed the ModelAdmin app (now the separate wagtail-modeladmin package)"}
+  - {product: python, at: "3.10", source: "https://docs.python.org/3/whatsnew/3.10.html#removed",
+     note: "Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import"}
   - {product: python, at: "3.12", source: "https://docs.python.org/3/whatsnew/3.12.html",
      note: "Python 3.12 removed distutils, imp, asynchat and asyncore"}
+  - {product: markupsafe, at: "2.1", source: "https://markupsafe.palletsprojects.com/en/stable/changes/#version-2-1-0",
+     note: "MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports"}
   - {product: express, at: "5", source: "https://expressjs.com/en/guide/migrating-5.html",
      note: "Express 5 removed deprecated methods and changed path matching"}
   - {product: webpack, at: "5", source: "https://webpack.js.org/migrate/5/",

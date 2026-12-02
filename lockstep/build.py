@@ -436,11 +436,14 @@ def build_graph_data() -> GraphData:
             for a in g.releases_of(pkg):
                 if _v(a.get("latest") or a["cycle"]) >= _v(first["version"]):
                     continue
-                allows_new = any(e["from"] == a["name"] and e["to"] in new_lines for e in g.compat)
+                allows_new = any(e["from"] == a["name"] and e["to"] in new_lines for e in g.compat) or \
+                    any(u["from"] == a["name"] and u["to"] in new_lines for u in g.undeclared)
                 has_req = any(r["from"] == a["name"] and r["to"] == target for r in g.requires)
                 if has_req and not allows_new:
                     continue
                 g.compat = [e for e in g.compat if not (e["from"] == a["name"] and e["to"] in new_lines)]
+                # a known break is not "untested": no UNDECLARED edge either (Jinja2 2.10.1 on Python 3.10)
+                g.undeclared = [u for u in g.undeclared if not (u["from"] == a["name"] and u["to"] in new_lines)]
                 if not has_req:
                     for b in old_lines:
                         _add_compat(g, a, b, cur["evidence"], cur["source"])

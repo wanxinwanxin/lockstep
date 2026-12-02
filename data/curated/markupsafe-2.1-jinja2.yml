@@ -1,0 +1,7 @@
+product: markupsafe
+source: https://markupsafe.palletsprojects.com/en/stable/changes/#version-2-1-0
+evidence: changelog
+breaks_at: "2.1"
+reason: MarkupSafe 2.1 removed soft_unicode, which Jinja2 before 3.0 imports
+first_supporting:
+  jinja2: {version: "3.0.0", source: "https://jinja.palletsprojects.com/en/stable/changes/#version-3-0-0"}

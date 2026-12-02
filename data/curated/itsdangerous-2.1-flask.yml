@@ -1,0 +1,9 @@
+# Checked in the wheels: Flask 1.0.4 and 1.1.4 run `from itsdangerous import json` (flask/json/__init__.py);
+# itsdangerous 2.1.0 removed it; Flask 2.0.0 doesn't import it.
+product: itsdangerous
+source: https://itsdangerous.palletsprojects.com/en/stable/changes/#version-2-1-0
+evidence: changelog
+breaks_at: "2.1"
+reason: itsdangerous 2.1 removed its json module, which Flask before 2.0 imports
+first_supporting:
+  flask: {version: "2.0.0", source: "https://flask.palletsprojects.com/en/stable/changes/#version-2-0-0"}
