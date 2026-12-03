@@ -83,6 +83,86 @@ for name in names:
 print("@@JSON@@" + json.dumps(out))
 '''
 
+# Django apps, checked the way a project uses them: every pinned package with an apps.py or models.py (allauth.account,
+# rest_framework.authtoken, rest_auth) in INSTALLED_APPS of a minimal project, django.setup(), then each app's models,
+# urls and views imported. justdjango/django-react-ecommerce: rest_auth imports fine on Django 4.0, its urls don't
+# (from django.conf.urls import url).
+DJANGO_SCRIPT = r'''
+import importlib, importlib.metadata as md, importlib.util, json, os, sys, traceback
+names, settings_dir, drop = json.loads(sys.argv[1]), sys.argv[2], set(json.loads(sys.argv[3]))
+SKIP = {"tests", "test", "testing", "docs", "examples", "migrations", "management", "templatetags", "locale", "static",
+        "templates", "fixtures", "contrib"}
+apps = []
+for name in names:
+    if name.lower() == "django":
+        continue
+    try:
+        dist = md.distribution(name)
+    except md.PackageNotFoundError:
+        continue
+    tops = [t for t in (dist.read_text("top_level.txt") or "").split() if t.isidentifier() and not t.startswith("_")]
+    if not tops:
+        tops = sorted({str(f).split("/")[0] for f in dist.files or [] if "/" in str(f)
+                       and not str(f).split("/")[0].endswith((".dist-info", ".egg-info", ".data")) and str(f).split("/")[0].isidentifier()})
+    for top in tops:
+        spec = importlib.util.find_spec(top)
+        if not spec or not spec.submodule_search_locations:
+            continue
+        base = list(spec.submodule_search_locations)[0]
+        cands = [(top, base)] + [(f"{top}.{d}", os.path.join(base, d)) for d in sorted(os.listdir(base))
+                                 if os.path.isdir(os.path.join(base, d)) and d.isidentifier() and d not in SKIP]
+        djangoish = "django" in name.lower() or name.lower().startswith(("drf", "dj-")) or \
+            any("django" in r.lower().split(";")[0] for r in dist.requires or [])
+        for mod, path in cands:  # an app: apps.py, or models.py in a package built for Django (not requests.models)
+            if mod not in drop and (os.path.exists(os.path.join(path, "apps.py")) or
+                                    (djangoish and os.path.exists(os.path.join(path, "models.py")))):
+                apps.append((mod, name, path))
+contrib = ["django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
+           "django.contrib.messages", "django.contrib.staticfiles", "django.contrib.sites"]
+with open(os.path.join(settings_dir, "lockstep_deep_settings.py"), "w") as fh:
+    fh.write(f"""SECRET_KEY = "lockstep-verify"
+DEBUG = True
+INSTALLED_APPS = {contrib + [a[0] for a in apps]!r}
+MIDDLEWARE = ["django.contrib.sessions.middleware.SessionMiddleware",
+              "django.contrib.auth.middleware.AuthenticationMiddleware",
+              "django.contrib.messages.middleware.MessageMiddleware"]
+DATABASES = {{"default": {{"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}}}
+ROOT_URLCONF = "lockstep_deep_urls"
+TEMPLATES = [{{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [], "APP_DIRS": True,
+              "OPTIONS": {{"context_processors": ["django.template.context_processors.request",
+                                                  "django.contrib.auth.context_processors.auth",
+                                                  "django.contrib.messages.context_processors.messages"]}}}}]
+SITE_ID = 1
+USE_TZ = True
+STATIC_URL = "/static/"
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+""")
+with open(os.path.join(settings_dir, "lockstep_deep_urls.py"), "w") as fh:
+    fh.write("urlpatterns = []\n")
+sys.path.insert(0, settings_dir)
+os.environ["DJANGO_SETTINGS_MODULE"] = "lockstep_deep_settings"
+out = {"apps": [a[0] for a in apps], "setup": None, "failed": [], "imported": []}
+try:
+    import django
+    django.setup()
+except BaseException as e:
+    out["setup"] = {"error": f"{type(e).__name__}: {e}"[:400], "kind": type(e).__name__,
+                    "traceback": traceback.format_exc()[-3000:]}
+    print("@@JSON@@" + json.dumps(out))
+    sys.exit(0)
+for mod, dist, path in apps:
+    for sub in ("models", "urls", "views"):
+        if not (os.path.exists(os.path.join(path, sub + ".py")) or os.path.isdir(os.path.join(path, sub))):
+            continue
+        try:
+            importlib.import_module(f"{mod}.{sub}")
+            out["imported"].append(f"{mod}.{sub}")
+        except BaseException as e:
+            out["failed"].append({"dist": dist, "module": f"{mod}.{sub}", "kind": type(e).__name__,
+                                  "error": f"{type(e).__name__}: {e}"[:400], "traceback": traceback.format_exc()[-3000:]})
+print("@@JSON@@" + json.dumps(out))
+'''
+
 DJANGO_SETTINGS = """SECRET_KEY = "lockstep-verify"
 INSTALLED_APPS = ["django.contrib.contenttypes", "django.contrib.auth"]
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
@@ -150,7 +230,9 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         req.write_text("\n".join(todo) + "\n")
         # a uv cache per Python: a wheel uv built from an old sdist under Python 3.8 (pathtools 0.1.2, py3-none-any)
         # would install under 3.12 too, where a fresh deploy has to build it, and its setup.py imports the removed imp
-        cache = work / f"uv-cache-{python}"
+        # kept between runs (downloads are the slow part), one per Python, never shared across Pythons
+        from .pins import CACHE
+        cache = CACHE.parent / f"uv-py{python}"
         code, _, err = _run([uv, "pip", "install", "--quiet", "--python", py, "-r", str(req)], timeout,
                             env={**os.environ, "UV_CACHE_DIR": str(cache)})
         if code == 0:
@@ -205,8 +287,56 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             importer = _importer(f, data["owner"]) or _norm(name)  # import flask_wtf can fail in Flask's code
             failures.append({"package": importer, "imported": _norm(name), "version": res["version"], **f,
                              "provider": _provider(f, data["owner"], importer)})
+    deep = _django_apps(py, names, settings, work, data["owner"]) if any(n.lower() == "django" for n in names) else None
+    if deep:
+        imported += deep["imported"]
+        inconclusive += deep["inconclusive"]
+        seen = {(f["imported"], f["module"]) for f in failures}
+        failures += [f for f in deep["failures"] if (f["imported"], f["module"]) not in seen]
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
-            "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0}
+            "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
+            "django_apps": deep and deep["apps"]}
+
+
+def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: dict) -> dict | None:
+    """The pinned Django apps in a minimal project: setup, then each app's models, urls and views. A setup that fails
+    in an app's code drops that app (a failure of its own) and tries again."""
+    drop: list[str] = []
+    failures, inconclusive = [], []
+    for _ in range(5):
+        code, out, err = _run([py, "-c", DJANGO_SCRIPT, json.dumps(names), str(settings), json.dumps(drop)], 120,
+                              cwd=str(work))
+        if "@@JSON@@" not in out:
+            return {"apps": [], "imported": 0, "failures": failures,
+                    "inconclusive": inconclusive + [f"Django apps not checked: {(err or out).strip()[-160:]}"]}
+        data = json.loads(out.split("@@JSON@@", 1)[1])
+        setup = data.get("setup")
+        if not setup:
+            break
+        # whose code failed during setup: the last site-packages frame's top-level module, if it is one of the apps
+        tops = re.findall(r"site-packages/([A-Za-z_][\w]*)/", setup["traceback"])
+        app = next((a for t in reversed(tops) for a in data["apps"] if a == t or a.startswith(t + ".")), None)
+        if app is None or app in drop:
+            return {"apps": data["apps"], "imported": 0, "failures": failures,
+                    "inconclusive": inconclusive + [f"Django apps not checked: setup failed outside them: {setup['error'][:160]}"]}
+        dist = _norm(owner.get(app.split(".")[0], app.split(".")[0]))
+        f = {"module": app, "kind": setup["kind"], "error": setup["error"], "traceback": setup["traceback"]}
+        if setup["kind"] in INCONCLUSIVE:
+            inconclusive.append(f"{dist} ({app} in INSTALLED_APPS): {setup['error'][:120]}")
+        else:
+            failures.append({"package": dist, "imported": dist, "version": "", **f,
+                             "provider": _provider(f, owner, dist)})
+        drop.append(app)
+    else:
+        return {"apps": [], "imported": 0, "failures": failures, "inconclusive": inconclusive}
+    for f in data["failed"]:
+        dist = _norm(f.pop("dist"))
+        if f["kind"] in INCONCLUSIVE:
+            inconclusive.append(f"{dist} ({f['module']}): {f['error'][:120]}")
+            continue
+        importer = _importer(f, owner) or dist
+        failures.append({"package": importer, "imported": dist, "version": "", **f, "provider": _provider(f, owner, importer)})
+    return {"apps": data["apps"], "imported": len(data["imported"]), "failures": failures, "inconclusive": inconclusive}
 
 
 def _provider(f: dict, owner: dict, importer: str) -> str | None:
@@ -290,6 +420,12 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 return {_norm(Requirement(x).name) for x in st["lines"] if x in start_lines
                         and _norm(Requirement(x).name) in {_norm(n) for n in res.get("lock_only") or []}}
 
+            def successor(pkg: str) -> str | None:
+                """The package the graph says replaces this one (django-rest-auth: dj-rest-auth), if any."""
+                with G.open_store(store, read_only=True) as conn:
+                    rows = G.rows(conn, "MATCH (:Product {name: $p})-[:REPLACED_BY]->(q:Product) RETURN q.name AS q", {"p": pkg})
+                return rows[0]["q"] if rows else None
+
             def drop_fix(pkg: str, ver: str, cause: str, st: dict, rnd: int) -> str:
                 """A package outside the graph doesn't build on this step's Python (pathtools 0.1.2: imp). Which pins
                 need it (uv's resolution of the start says: watchdog)? Unpin those, drop it, install and import again."""
@@ -314,7 +450,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 return what + (f"; {', '.join(needs)} need{'s' if len(needs) == 1 else ''} it, and no newer release of "
                                "them installs without it here" if needs else "") + ": replace or remove it first"
 
-            def loose_fix(pkg: str, st: dict, rnd: int) -> str:
+            def loose_fix(pkg: str, st: dict, rnd: int, fail: dict | None = None) -> str:
                 """A package outside the graph fails to import: install the step again with it unpinned. Does uv's pick
                 import? Then raise the pin to it; does none? Then replace or remove it first."""
                 if pkg in fixed:
@@ -332,9 +468,15 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     if st["n"] and st.get("at") and not any(f["package"] == pkg for f in floors):
                         new_floors.append({"package": pkg, "version": new, "at": st["at"]})
                 else:
+                    succ = successor(pkg)
                     fixed[pkg] = (f"{pkg} is outside the graph, so the plan doesn't move it, and no release of it imports "
-                                  f"with this step{' (uv picked ' + new + ')' if new else ''}: replace or remove {old} "
-                                  "first, in its own deploy")
+                                  f"with this step{' (uv picked ' + new + ')' if new else ''}: "
+                                  + (f"replace it with {succ}" if succ else f"replace or remove {old}")
+                                  + " first, in its own deploy" + (" (the next round plans it in)" if st["n"] and st.get("at") else ""))
+                    if st["n"] and st.get("at") and not any(f["package"] == pkg for f in floors + new_floors):
+                        new_floors.append({"package": pkg, "remove": True, "at": st["at"], "pin": old, "successor": succ,
+                                           "why": ((fail or {}).get("module", pkg) + ": "
+                                                   + (fail or {}).get("error", "").split(" (/")[0])[:200]})
                 return fixed[pkg]
             for st in steps:
                 if time.monotonic() - t0 > budget:
@@ -377,7 +519,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                      f"({r.get('versions', {}).get(prov, '?')}): pin a release that still has what "
                                      f"{f['package']} imports, or move {f['package']}")
                     elif f["package"] not in st["state"] and f["package"] in pinned:
-                        f["hint"] = loose_fix(f["package"], st, rnd)
+                        f["hint"] = loose_fix(f["package"], st, rnd, f)
                     if st["n"] == 0:
                         continue  # it runs today (or so the project says): nothing to learn about the plan
                     a = st["state"].get(f["package"])

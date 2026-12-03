@@ -16,6 +16,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -324,6 +325,10 @@ def _shape(text: str) -> str:
     return re.sub(r"(: )?\d+(\.\d+)* is newer than it says$|, not \d+(\.\d+)*$", "", text)
 
 
+def _plain(text: str) -> str:
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
+
+
 def _wrapped(label: str, text: str) -> None:
     """A summary line, wrapped under its label instead of cut mid-sentence."""
     import textwrap
@@ -396,7 +401,6 @@ def cmd_check(args) -> None:
         fix = None
         if ver and ver.get("rounds"):
             rows = [r for r in ver["rounds"][-1]["rows"] if r["n"] != 0]
-            ok = sum(r["status"] == "ok" for r in rows)
             bad = [r for r in rows if r["status"] in ("fails", "install-failed")]
             row0 = next((r for r in ver["rounds"][-1]["rows"] if r["n"] == 0), {})
             err = lambda r: ((r.get("failures") or [{}])[0].get("error") or r.get("detail") or "").split(" (/")[0]
@@ -407,9 +411,9 @@ def cmd_check(args) -> None:
                       "npm packages aren't installed or checked")
                 rows = []
             if rows:
-                print(f"  {bold('Verify:')}  {ok} of {len(rows)} steps install and import here, {len(bad)} fail"
-                    + (" (the stack as it is fails the same way today)" if today else "")
-                    + f", {len(rows) - ok - len(bad)} not checked here" + dim(f"  ({ver['seconds']:.0f} s, {ver['platform']})"))
+                _wrapped("Verify:", _plain(_verify_summary(rows))
+                         + (" (the stack as it is fails the same way today)" if today else "")
+                         + f" ({ver['seconds']:.0f} s, {ver['platform']})")
             if bad:
                 f = (bad[0].get("failures") or [{}])[0]
                 what = f"{f.get('module')}: {f.get('error', '').split(' (/')[0]}" if f else bad[0].get("detail", "")
@@ -450,7 +454,9 @@ def cmd_verify(args) -> None:
                 dim(f"  (same Python install as step {r['same_as']})") if r.get("same_as") is not None else "")
             st = r["status"]
             if st == "ok":
-                print(f"{head}  " + green(f"imports: {r['imported']} modules") + dim(f"  ({r.get('seconds', 0):.0f} s)"))
+                part = len(r.get("inconclusive") or []) + len(r.get("skipped") or [])
+                print(f"{head}  " + (yellow(f"imports: {r['imported']} modules, {part} not checked") if part else
+                                     green(f"imports: {r['imported']} modules")) + dim(f"  ({r.get('seconds', 0):.0f} s)"))
             elif st == "fails":
                 print(f"{head}  " + red("FAILS TO IMPORT"))
                 for f in r["failures"]:
@@ -472,16 +478,27 @@ def cmd_verify(args) -> None:
             if r.get("skipped") and st in ("ok", "fails", "install-failed"):
                 print(dim(f"        left out, can't be built here (the rest was installed and imported): {'; '.join(r['skipped'])}"))
             for x in r.get("inconclusive", [])[:3]:
-                print(dim(f"        inconclusive: {x}"))
-    last = res["rounds"][-1]
-    rows = [r for r in last["rows"] if r["n"] != 0]
+                print(dim(f"        not checked (needs a configured app): {x}"))
+    rows = [r for r in res["rounds"][-1]["rows"] if r["n"] != 0]
+    print("\n  " + _verify_summary(rows) + dim(f"  ({res['seconds']:.0f} s)"))
+
+
+def _verify_summary(rows: list[dict]) -> str:
+    """Steps that install and import everything checked; those with parts not checked (modules that need a configured
+    app, packages this machine can't build), counted apart and never as passing; failures; steps not checked at all."""
+    full = [r for r in rows if r["status"] == "ok" and not r.get("inconclusive") and not r.get("skipped")]
+    part = [r for r in rows if r["status"] == "ok" and r not in full]
     bad = [r for r in rows if r["status"] in ("fails", "install-failed")]
-    ok = [r for r in rows if r["status"] == "ok"]
-    unchecked = len(rows) - len(bad) - len(ok)
-    summary = (red(f"{len(bad)} of {len(rows)} steps fail") if bad else green(f"{len(ok)} of {len(rows)} steps install and import")
-               if ok else yellow(f"none of the {len(rows)} steps could be checked here"))
-    print("\n  " + summary + (dim(f"; {unchecked} not checked here") if unchecked and (ok or bad) else "")
-          + dim(f"  ({res['seconds']:.0f} s)"))
+    none = len(rows) - len(full) - len(part) - len(bad)
+    bits = [(green if not bad else str)(f"{len(full)} of {len(rows)} steps install and import everything checked")]
+    if part:
+        bits.append(yellow(f"{len(part)} import with parts not checked (modules that need a configured app, or "
+                           "packages this machine can't build)"))
+    if bad:
+        bits.append(red(f"{len(bad)} fail"))
+    if none:
+        bits.append(dim(f"{none} not checked here"))
+    return "; ".join(bits)
 
 
 def cmd_steps(args) -> None:
