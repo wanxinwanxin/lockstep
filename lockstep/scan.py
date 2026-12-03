@@ -23,6 +23,7 @@ import os
 import re
 import tomllib
 import urllib.error
+import urllib.parse
 import urllib.request
 from configparser import ConfigParser, Error as ConfigError
 from pathlib import Path
@@ -137,8 +138,10 @@ def collect_files(target: str) -> tuple[dict[str, str], str, str, list[str]]:
             if not INTERESTING.search(path):
                 continue
             try:
-                files[path] = _http(f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}").decode("utf-8", "replace")
-            except (urllib.error.URLError, TimeoutError):
+                # quoted: tutorial repos name folders with spaces ("Part-01 Django Models Views and Testing/...")
+                files[path] = _http(f"https://raw.githubusercontent.com/{owner}/{repo}/{ref}/"
+                                    + urllib.parse.quote(path)).decode("utf-8", "replace")
+            except (urllib.error.URLError, TimeoutError, ValueError):
                 notes.append(f"{path}: could not be downloaded; skipped")
         name, source = repo, f"https://github.com/{owner}/{repo}/tree/{ref}"
     else:
