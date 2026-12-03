@@ -128,7 +128,15 @@ part of the 30 s plan budget. For each step it reports:
   the later ones, and the step is installed and imported again (up to 3 rounds). greyli/albumy: round 1, steps 4 and 5
   fail (flask-whooshee 0.7, pathtools); round 2, step 5 fails on flask-moment 0.9; round 3, all 5 steps install and
   import, and CI runs its `create_app()` and pages at every step;
-- each Python gets its own uv cache inside a run, so a wheel uv built from an old sdist under Python 3.8 can't stand in
+- **Django apps, as a project uses them**: every pinned Django app (an `apps.py`, or a `models.py` in a package built for
+  Django, one package deep: `allauth.account`, `rest_framework.authtoken`) goes into `INSTALLED_APPS` of a minimal
+  project with Django's contrib apps, `django.setup()` runs, and each app's `models`, `urls` and `views` are imported.
+  An app whose code fails during setup is that app's failure, and the others are set up again without it. On
+  justdjango/django-react-ecommerce, top-level imports passed on Django 4.0, while `rest_auth.urls` fails
+  (`from django.conf.urls import url`) and so does `rest_auth.views` (`ugettext_lazy`);
+- a step whose modules need a configured app, or whose packages this machine can't build, is counted apart in the
+  summary ("import with parts not checked"), never as passing;
+- each Python gets its own uv cache, so a wheel uv built from an old sdist under Python 3.8 can't stand in
   for the build a fresh Python 3.12 deploy has to do.
 
 On `greyli/bluelog` (a 2021 Flask blog, 36 pins), on an ARM64 Linux VM:
@@ -220,6 +228,19 @@ and the constraint solver that picks the end state finds a stack in between that
 Flask 1.1 → 2.3 with SQLAlchemy 1.4 → 2.0 and seven more in one deploy became Flask-SQLAlchemy 3.0 with Flask 2.3 on
 SQLAlchemy 1.4, then SQLAlchemy 2.0 with Flask-SQLAlchemy 3.1. The shortest-plan search's own plans are left as they
 are.
+
+**At most 5 unrelated moves per deploy.** The merge pass stops at 5 moves, and a plain step with more (the faster
+search's batch move on big tracks: 13 libraries in justdjango/django-react-ecommerce's first deploy) is cut into deploys
+of up to 5, in order, each move joining a deploy only if the stack after it keeps every edge. A lockstep keeps the size
+it needs. Development tools (pylint, isort, black, flake8, pytest, coverage, mypy, pre-commit, …) are set aside by name,
+like requirements found only in development files, and no fix lowers a pin.
+
+**Frameworks behind.** Flask's lines from 0.10 are in the graph, and Flask is a framework, as Django is: it anchors a
+plan, and a spine-first plan takes what it requires (Werkzeug, Jinja2, itsdangerous, click) along. Flask has no
+end-of-life dates (Pallets fixes only the latest feature line), so the goal doesn't push it; when the plan for the stack
+as it is can only come from the last resort, the planner aims each framework left on an old line at its newest one and
+searches again, with a budget of its own. cosmic-byte/flask-restplus-boilerplate: the extensions first, Flask-Script
+replaced or removed, Flask 0.12 → 3.1 with its riders, then Python 3.12, in about 45 s.
 
 **Replace or remove first.** A pin that alone keeps a step from installing is either raised in that step (uv finds a
 release of it that installs) or, when no release does, gets one "Replace or remove X first" deploy before the step;

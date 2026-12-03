@@ -199,7 +199,7 @@ await waitSpeech();
 await page.goto(`${base}/video/scenes/card.html?mode=proof`);
 const proof = JSON.parse(fs.readFileSync(path.join(root, "proof", "latest.json")));
 const ran = proof.repos.reduce((n, r) => n + r.deployed, 0), planned = proof.repos.reduce((n, r) => n + r.stacks, 0);
-const words = { 50: "fifty", 51: "fifty one", 49: "forty nine", 58: "fifty eight", 64: "sixty four", 65: "sixty five" };
+const words = { 50: "fifty", 51: "fifty one", 49: "forty nine", 58: "fifty eight", 64: "sixty four", 65: "sixty five", 66: "sixty six", 67: "sixty seven", 68: "sixty eight", 69: "sixty nine" };
 const nRepos = ["no", "one", "two", "three", "four"][proof.repos.length] || String(proof.repos.length);
 // what the stacks are: bakerydemo's run as fresh sites from its Wagtail template, and its own code breaks at three steps
 const bakery = proof.repos.find((r) => r.stack === "bakerydemo-2021");
