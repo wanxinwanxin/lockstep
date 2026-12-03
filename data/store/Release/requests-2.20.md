@@ -79,9 +79,9 @@ REQUIRES:
     source: https://pypi.org/project/requests/2.20.1/
     spec: idna 2.6–2.7 (<2.8,>=2.5)
     target: "[[Product/idna]]"
-  - evidence: classifier
-    source: https://pypi.org/project/requests/2.20.1/
-    spec: Python 3.6–3.7
+  - evidence: wheel
+    source: https://github.com/psf/requests/blob/main/HISTORY.md#2250-2020-11-11
+    spec: Python 3.6–3.7 (Python 3.12 broke the six.moves importer that urllib3 before 1.26.5 vendors (six 1.12); requests before 2.25 caps urllib3 below 1.26; Requests 2.25.0 is the first release for Python 3.12)
     target: "[[Product/python]]"
   - evidence: requires_dist
     source: https://pypi.org/project/requests/2.20.1/
@@ -94,18 +94,6 @@ UNDECLARED:
   - declared: Python 3.4, 3.5, 3.6, 3.7
     source: https://pypi.org/project/requests/2.20.1/
     target: "[[Release/python-3.11]]"
-  - declared: Python 3.4, 3.5, 3.6, 3.7
-    source: https://pypi.org/project/requests/2.20.1/
-    target: "[[Release/python-3.12]]"
-  - declared: Python 3.4, 3.5, 3.6, 3.7
-    source: https://pypi.org/project/requests/2.20.1/
-    target: "[[Release/python-3.13]]"
-  - declared: Python 3.4, 3.5, 3.6, 3.7
-    source: https://pypi.org/project/requests/2.20.1/
-    target: "[[Release/python-3.14]]"
-  - declared: Python 3.4, 3.5, 3.6, 3.7
-    source: https://pypi.org/project/requests/2.20.1/
-    target: "[[Release/python-3.15]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7
     source: https://pypi.org/project/requests/2.20.1/
     target: "[[Release/python-3.8]]"

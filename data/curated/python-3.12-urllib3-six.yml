@@ -1,0 +1,12 @@
+# Checked in the wheels: urllib3 before 1.26.5 vendors six 1.12 (urllib3/packages/six.py), whose six.moves importer
+# Python 3.12 broke (it removed the find_module() fallback; six 1.16.0 added find_spec, and urllib3 1.26.5 vendors it).
+# requests before 2.25.0 caps urllib3 below 1.26, so it only ever gets those: `import requests` fails on Python 3.12 with
+# "No module named 'urllib3.packages.six.moves'" (antkahn/flask-api-starter-kit, requests 2.22, urllib3 1.25.11).
+product: python
+source: https://docs.python.org/3/whatsnew/3.12.html#importlib
+evidence: wheel
+breaks_at: "3.12"
+reason: Python 3.12 broke the six.moves importer that urllib3 before 1.26.5 vendors (six 1.12); requests before 2.25 caps urllib3 below 1.26
+first_supporting:
+  urllib3: {version: "1.26.5", source: "https://github.com/urllib3/urllib3/blob/main/CHANGES.rst#1265-2021-05-26"}
+  requests: {version: "2.25.0", source: "https://github.com/psf/requests/blob/main/HISTORY.md#2250-2020-11-11"}
