@@ -5,7 +5,7 @@
 Dependabot and the pip/npm resolvers pick an end state. Lockstep plans the path, **the order of deploys in which every
 stack in between still works**, and the Relate graph explains each step.
 
-| [![Demo video, 1 min 50 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=2) |
+| [![Demo video, 1 min 52 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=2) |
 |---|---|
 
 > **Judge in 60 seconds**
@@ -170,7 +170,7 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
 [Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range.
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
-  first), then a few seconds to a minute per step to install and import it. It stops at 10 minutes
+  first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes
   (`--time-limit`) and reports the steps checked so far; the plan itself is printed before the installs start.
 - **What is planned.** The packages the graph covers, about half of a real repo's pins. The others stay at your pins
   and are checked at each step from their own PyPI metadata and by uv. Development tools (pylint, black, pytest, …)
