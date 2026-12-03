@@ -593,15 +593,16 @@ export class Planner {
       const later = this.later(p, cur);
       const options = later.filter((b) => this.fits(state, p, b));
       let pick;
-      if (options.length) pick = options[options.length - 1];
+      // the oldest that fits: a rider moves as little as the deploy needs (bridge releases; lockstep/planner.py)
+      if (options.length) pick = options[0];
       else {
         // No release fits every partner: one that fits the components already moving in this deploy (fewest new
-        // conflicts, newest on ties), and repair what it breaks in turn
+        // conflicts, oldest on ties), and repair what it breaks in turn
         const cand = later.filter((b) => this.conflicts(state, p, b, fixed) === 0);
         if (!cand.length) return null;
-        pick = cand[cand.length - 1];
+        pick = cand[0];
         let best = this.conflicts(state, p, pick);
-        for (let i = cand.length - 2; i >= 0; i--) {
+        for (let i = 1; i < cand.length; i++) {
           const n = this.conflicts(state, p, cand[i]);
           if (n < best) { best = n; pick = cand[i]; }
         }

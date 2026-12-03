@@ -692,10 +692,12 @@ class Planner:
         return picks
 
     def _repair(self, state: dict[str, str], fixed: set[str], track: set[str]):
-        """Bump components that break edges with the fixed ones to the newest release that fits.
+        """Bump components that break edges with the fixed ones to the oldest release that fits: a rider moves as little
+        as the deploy needs, the bridge principle for every package (greyli/albumy: Flask 2.0 with Werkzeug 2.0 and
+        Jinja2 3.0, not 2.1 and 3.1, which no longer have what its Flask extensions import).
 
         When no release fits every partner, take one that fits the components already moving in this deploy (fewest
-        new conflicts, newest on ties) and repair what it breaks in turn: Flask 2.0 needs Werkzeug 2 and itsdangerous 2
+        new conflicts, oldest on ties) and repair what it breaks in turn: Flask 2.0 needs Werkzeug 2 and itsdangerous 2
         in the same deploy, and an old flask-restx then has to move too. Returns (new state, extra moves) or None.
         """
         state = dict(state)
@@ -720,12 +722,12 @@ class Planner:
             later = self._later(p, cur)
             options = [b for b in later if self._fits(state, p, b)]
             if options:
-                pick = options[-1]
+                pick = options[0]  # the oldest that fits: a rider moves as little as the deploy needs (bridge releases)
             else:
                 cand = [b for b in later if self._conflicts(state, p, b, fixed) == 0]
                 if not cand:
                     return None
-                pick = min(reversed(cand), key=lambda b: self._conflicts(state, p, b))
+                pick = min(cand, key=lambda b: self._conflicts(state, p, b))
             state[p] = pick
             extra.append((cur, pick))
             fixed = fixed | {p}
