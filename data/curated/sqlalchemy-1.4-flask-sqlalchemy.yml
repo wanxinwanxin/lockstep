@@ -1,0 +1,11 @@
+# Checked in the wheels: Flask-SQLAlchemy up to 2.4.4 sets attributes on SQLAlchemy's URL in apply_driver_hacks
+# (`sa_url.database = os.path.join(app.root_path, sa_url.database)`); SQLAlchemy 1.4 made URL immutable, so
+# db.create_all() and the first connection fail (tomasrasymas/flask-restful-api-template, Flask-SQLAlchemy 2.3.2).
+# Flask-SQLAlchemy 2.5.0 builds the URL with _sa_url_set instead: "Update to support SQLAlchemy 1.4".
+product: sqlalchemy
+source: https://flask-sqlalchemy.readthedocs.io/en/stable/changes/#version-2-5-0
+evidence: wheel
+breaks_at: "1.4"
+reason: SQLAlchemy 1.4 made URL objects immutable, and Flask-SQLAlchemy before 2.5 assigns to them
+first_supporting:
+  flask-sqlalchemy: {version: "2.5.0", source: "https://flask-sqlalchemy.readthedocs.io/en/stable/changes/#version-2-5-0"}

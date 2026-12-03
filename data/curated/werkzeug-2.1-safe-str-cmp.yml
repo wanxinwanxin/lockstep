@@ -1,0 +1,13 @@
+# Checked in the wheels: Werkzeug 2.1 removed werkzeug.security.safe_str_cmp (deprecated in 2.0). These extensions
+# import it at module level, so the app fails to import: Flask-Login 0.5.0 (fixed in 0.6.0), Flask-WTF 0.14.3 (0.15.0),
+# Flask-JWT-Extended up to 4.2.x (4.3.0), Flask-HTTPAuth up to 4.3.0 (4.4.0). None of them caps Werkzeug in its metadata.
+product: werkzeug
+source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+evidence: wheel
+breaks_at: "2.1"
+reason: Werkzeug 2.1 removed werkzeug.security.safe_str_cmp, which this release imports
+first_supporting:
+  flask-login: {version: "0.6.0", source: "https://github.com/maxcountryman/flask-login/blob/main/CHANGES.md"}
+  flask-wtf: {version: "0.15.0", source: "https://flask-wtf.readthedocs.io/en/stable/changes/#version-0-15-0"}
+  flask-jwt-extended: {version: "4.3.0", source: "https://github.com/vimalloc/flask-jwt-extended/releases/tag/4.3.0"}
+  flask-httpauth: {version: "4.4.0", source: "https://github.com/miguelgrinberg/Flask-HTTPAuth/blob/main/CHANGES.md"}

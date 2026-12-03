@@ -272,6 +272,13 @@ pypi:
     since: "3.4"
     explorer: false
     requires: [python]
+  flask-babelex:
+    title: "Flask-BabelEx"
+    since: "0.9"
+    explorer: false
+    # Werkzeug: 0.9.3 imports ImmutableDict from werkzeug's top level, gone in Werkzeug 1.0; 0.9.4 doesn't (wheels).
+    # Within one release line, so the pin checks raise 0.9.3 to the line's newest patch when Werkzeug moves.
+    requires: [python, flask, jinja2, werkzeug]
   flask-debugtoolbar:
     title: "Flask-DebugToolbar"
     since: "0.10"

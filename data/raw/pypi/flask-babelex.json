@@ -1,0 +1,32 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "0.9",
+   "django_classifiers": [],
+   "first": "0.9.1",
+   "latest": "0.9.4",
+   "latest_released": "2020-02-07",
+   "line": "0.9",
+   "python_classifiers": [],
+   "released": "2013-10-20",
+   "requires_dist": [
+    "Flask",
+    "Babel (>=1.0)",
+    "speaklater (>=1.2)",
+    "Jinja2 (>=2.5)"
+   ],
+   "requires_python": null,
+   "source": "https://pypi.org/project/flask-babelex/0.9.4/",
+   "wheel_tags": [
+    "py3"
+   ]
+  }
+ ],
+ "major_first": {
+  "0": "2013-03-22"
+ },
+ "page": "https://pypi.org/project/flask-babelex/",
+ "retrieved": "2026-12-03T14:13:04+00:00",
+ "source": "https://pypi.org/pypi/flask-babelex/json"
+}
