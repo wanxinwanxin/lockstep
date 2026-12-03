@@ -320,6 +320,9 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                        f"the release you pin doesn't import with this step (lockstep verify); {found}, which imported with "
                        f"an earlier round's pins, needs newer than this plan moves to, so {v} is the newest release that "
                        "installs with this step's pins: check that it imports (lockstep verify)" if kind == "verify-resolved"
+                       else f"the release you pin doesn't install with this step; {v} does: the newest patch of the first "
+                            "release line uv finds that installs, which is the patch the graph judges that line by"
+                       if kind == "line"
                        else f"the release you pin doesn't install with this step; {v} is the smallest release uv finds that does")
                 bumps.setdefault(i, []).append({"package": n, "from": was, "to": f"=={v}", "by": "",
                                                 "text": f"{n} {was} → {v}: {why}"})
@@ -335,7 +338,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             lines[p] = pins[p] if unmoved and p in pins else f"{p}=={rels[r]['latest']}"
             # The graph judges a release line by its newest patch (Flask-RESTful 0.3 by 0.3.10). A pin older than that
             # (0.3.7) gets no such claim: once a step moves what it runs with, raise it to the patch the claim rests on
-            if unmoved and p in pins and i and _stale_patch(pins[p], rels[r].get("latest")) and \
+            if unmoved and p in pins and i and p not in raised and _stale_patch(pins[p], rels[r].get("latest")) and \
                     any(states[0].get(q) != st.get(q) for q in (index.get(p, {}).get("requires") or []) + ["python"]):
                 lines[p] = f"{p}=={rels[r]['latest']}"
                 if p not in patch_raised:
@@ -350,7 +353,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                 lines[p] = pins[p]  # outside the graph, or set aside by the plan: as the project pins it
                 r0 = states[0].get(p) or (f"{p}-{stack.components[p].cycle}" if p in stack.components else None)
                 # set aside: still judged by its line's newest patch, so raise to it as above
-                if r0 in rels and i and _stale_patch(pins[p], rels[r0].get("latest")) and \
+                if r0 in rels and i and p not in raised and _stale_patch(pins[p], rels[r0].get("latest")) and \
                         any(states[0].get(q) != st.get(q) for q in (index.get(p, {}).get("requires") or []) + ["python"]):
                     lines[p] = f"{p}=={rels[r0]['latest']}"
                     if p not in patch_raised:
@@ -514,6 +517,9 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
         # outside the graph, set aside by the plan, or a component the plan keeps whose line is still the project's own
         # pin (click==7.1.1 under a Flask 2.0.3 that needs click>=7.1.2: a patch raise inside the same release line)
         same_line = lambda m: m in states[i] and pins.get(m) and _pin_text(m, lines) == pins.get(m)
+        # a set-aside component this step raises (Flask-SQLAlchemy 3.0.5 for Flask 3.1) may need a component the plan
+        # keeps off its line (SQLAlchemy >=1.4.18): raise that too, in the same step
+        cross = bool((aside or {}).get("raised_at", {}).get(i, set()) & set(r.get("mentioned", [])))
         eligible = lambda m: m not in moved[i - 1] and m not in removed_at[i] and \
             (m in outside or (m in graph_side and m not in states[i]) or same_line(m))
         def raise_to(c: str, cur: list[str], res: dict) -> list[dict] | None:
@@ -524,16 +530,17 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
             ver = (low.get("resolved", {}).get(c) if low["status"] == "ok" else None) or res["resolved"][c]
             if not _higher(ver, _pin_version(pin)):
                 return None  # never lower a pin (pylint 2.3.1 -> 2.3.0 only because 2.3.0 lacks the isort<5 bound)
-            if same_line(c) and resolve_cycle(c, ver) != rels.get(states[i][c], {}).get("cycle"):
+            if same_line(c) and not cross and resolve_cycle(c, ver) != rels.get(states[i][c], {}).get("cycle"):
                 return None  # it would leave the release line the plan keeps it on
             # a component set aside is in the graph, which judges its line by the newest patch: raise to that patch
             # when it installs too (SQLAlchemy 1.4.54, not 1.4.0, which Flask-SQLAlchemy 3.0's >=1.4.18 rules out)
-            line = _line_of((aside or {}).get("lines", {}).get(c, []), ver)
+            line = _line_of((aside or {}).get("lines", {}).get(c, []), ver)  # set aside, or kept and raised (cross)
+            why = None
             if line and line.get("latest") and _higher(line["latest"], ver):
                 top = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}=={line['latest']}"], py, skip)
                 if top["status"] == "ok":
-                    ver = line["latest"]
-            return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver, "pin": pin}]
+                    ver, why = line["latest"], "line"
+            return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver, "pin": pin, "why": why}]
 
         # First each blocker alone, the pins this step didn't change first: Netflix/security_monkey's step raises
         # marshmallow to 3, and its swag-client 0.4.7 (marshmallow<3) is the pin to raise (3.0.0 resolves), not to remove
@@ -640,6 +647,7 @@ def _aside_breaks(i: int, st: dict, lines: dict, aside: dict, stack, removed: se
             was = b["from"]
         lines[p] = f"{p}=={to['latest']}"
         raised[p] = to["latest"]
+        aside.setdefault("raised_at", {}).setdefault(i, set()).add(p)  # what it needs may be raised too (_fixes)
         index = product_index()
         title = lambda q: index.get(q, {}).get("title", q)
         what = ", ".join(f"{title(b.rsplit('-', 1)[0])} {b.rsplit('-', 1)[1]}" for b in broken.values())

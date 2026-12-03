@@ -387,6 +387,8 @@ def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = Tru
         step = next(s for s in p.steps if s.n == f["n"])
         if f["action"] == "raise":
             step.raises[f["package"]] = f["version"]
+            if f.get("why"):
+                step.raise_why = {**getattr(step, "raise_why", {}), f["package"]: f["why"]}
         else:
             moves = ", ".join(planner.title(b) for _, b in step.moves) or "this stack"
             planner.insert_removals(p, [(f["n"], f["package"], f"Replace or remove {f['pin']} first", [

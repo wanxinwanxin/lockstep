@@ -906,6 +906,7 @@ def test_a_set_aside_pin_is_raised_where_the_graph_says_a_step_breaks_it(tmp_pat
     _aside_breaks(7, {"python": "python-3.9", "sqlalchemy": "sqlalchemy-1.4"}, lines, aside, st, set(), raised, bumps)
     assert lines["flask-sqlalchemy"] == "flask-sqlalchemy==2.5.1" and raised == {"flask-sqlalchemy": "2.5.1"}
     assert "immutable" in bumps[7][0]["text"] and "2.5 is the first line" in bumps[7][0]["text"]
+    assert aside["raised_at"] == {7: {"flask-sqlalchemy"}}  # what it needs may be raised in the same step (_fixes)
     lines = {"flask-sqlalchemy": "flask-sqlalchemy==2.3.2", "sqlalchemy": "sqlalchemy==1.3.24"}  # 1.3: nothing to raise
     _aside_breaks(3, {"python": "python-3.9", "sqlalchemy": "sqlalchemy-1.3"}, lines, aside, st, set(), {}, {})
     assert lines["flask-sqlalchemy"] == "flask-sqlalchemy==2.3.2"
