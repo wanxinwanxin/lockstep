@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import platform
 import re
 import shutil
@@ -147,7 +148,11 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     for _ in range(6):
         req = work / f"requirements-{label}.txt"
         req.write_text("\n".join(todo) + "\n")
-        code, _, err = _run([uv, "pip", "install", "--quiet", "--python", py, "-r", str(req)], timeout)
+        # a uv cache per Python: a wheel uv built from an old sdist under Python 3.8 (pathtools 0.1.2, py3-none-any)
+        # would install under 3.12 too, where a fresh deploy has to build it, and its setup.py imports the removed imp
+        cache = work / f"uv-cache-{python}"
+        code, _, err = _run([uv, "pip", "install", "--quiet", "--python", py, "-r", str(req)], timeout,
+                            env={**os.environ, "UV_CACHE_DIR": str(cache)})
         if code == 0:
             break
         # a pin found only in a lock file (perhaps a stale one) never blocks a step: install without it
@@ -169,6 +174,8 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             return {"status": "install-failed", "package": _norm(pkg) if pkg else None, "version": ver,
                     "python_cause": None, "detail": (f"{pkg} {ver} doesn't build: " if pkg else "") + " / ".join(tail)[-400:],
                     "seconds": time.monotonic() - t0}
+        if pkg and cause and _norm(pkg) not in {_norm(Requirement(x).name) for x in todo}:
+            break  # a dependency of a pin (pathtools under watchdog 0.10) that this Python can't build: report it
         # leave that one out and install the rest
         skipped.append(f"{pkg} {ver}" + ("" if cause else f" ({machine}: no wheel here and this machine can't build it)"))
         todo = [x for x in todo if _norm(Requirement(x).name) != _norm(pkg)] if pkg else todo
@@ -283,6 +290,29 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 return {_norm(Requirement(x).name) for x in st["lines"] if x in start_lines
                         and _norm(Requirement(x).name) in {_norm(n) for n in res.get("lock_only") or []}}
 
+            def drop_fix(pkg: str, ver: str, cause: str, st: dict, rnd: int) -> str:
+                """A package outside the graph doesn't build on this step's Python (pathtools 0.1.2: imp). Which pins
+                need it (uv's resolution of the start says: watchdog)? Unpin those, drop it, install and import again."""
+                via = (checks.get("start") or {}).get("via") or {}
+                pinned_names = {_norm(Requirement(x).name) for x in st["lines"]}
+                needs = [d for d in via.get(pkg) or [] if d in pinned_names and d not in st["state"]]
+                what = f"{pkg} {ver} doesn't build on Python {st['python']} ({cause} is gone)"
+                if pkg in pinned_names and not needs:
+                    return what + f": replace or remove it first"
+                lines = [x for x in st["lines"] if _norm(Requirement(x).name) not in {pkg, *needs}] + needs
+                r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-drop-{pkg}", lock_only=as_locked(st))
+                got = r2.get("versions", {})
+                if r2["status"] in ("ok", "fails") and pkg not in got and all(d in got for d in needs) and \
+                        not any(x.get("package") in needs for x in r2.get("failures", [])):
+                    if st.get("at"):
+                        new_floors.extend([{"package": d, "version": got[d], "at": st["at"]} for d in needs]
+                                          + [{"package": pkg, "version": None, "at": st["at"]}])
+                    return (what + f", and only {', '.join(needs)} need{'s' if len(needs) == 1 else ''} it: raise "
+                            + ", ".join(f"{d} to {got[d]}" for d in needs) + f" and drop {pkg}; installed so, the step "
+                            "imports" + (" (the next round plans it in)" if st.get("at") else ""))
+                return what + (f"; {', '.join(needs)} need{'s' if len(needs) == 1 else ''} it, and no newer release of "
+                               "them installs without it here" if needs else "") + ": replace or remove it first"
+
             def loose_fix(pkg: str, st: dict, rnd: int) -> str:
                 """A package outside the graph fails to import: install the step again with it unpinned. Does uv's pick
                 import? Then raise the pin to it; does none? Then replace or remove it first."""
@@ -323,6 +353,9 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 r.update({"n": st["n"], "summary": st["summary"], "python": st["python"]})
                 rows.append(r)
                 last_key, last_row = key, r
+                if r["status"] == "install-failed" and r.get("python_cause") and st["n"] != 0 \
+                        and r.get("package") and r["package"] not in st["state"]:
+                    r["hint"] = drop_fix(r["package"], r.get("version") or "", r["python_cause"], st, rnd)
                 if r["status"] == "install-failed" and r.get("python_cause") and st["n"] != 0:
                     a, b = st["state"].get(r.get("package") or ""), st["state"].get("python")
                     if a and b:

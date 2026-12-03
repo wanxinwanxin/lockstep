@@ -300,7 +300,7 @@ def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = Tru
         at = set(f.get("at") or [])
         step = next((s for s in p.steps if at and at <= {b for _, b in s.moves}), None)
         if step is not None and f["package"] not in step.raises:
-            step.raises[f["package"]] = f["version"]
+            step.raises[f["package"]] = f["version"]  # None: drop the line (pathtools, once watchdog no longer needs it)
             step.raise_why = {**getattr(step, "raise_why", {}), f["package"]: "verify"}
     checks = check_plan(conn, p, st, resolver=resolver, metadata=metadata, progress=progress)
     planner = getattr(p, "planner", None)

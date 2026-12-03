@@ -300,6 +300,12 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             removed |= set(step.removes)
             for n, v in step.raises.items():  # a pin raised so this step installs (fixes, below)
                 was = current.get(n) or raised.get(n) or (pins.get(n) or "").split("==")[-1] or "(unpinned)"
+                if v is None:
+                    bumps.setdefault(i, []).append({"package": n, "from": was, "to": "", "by": "",
+                                                    "text": f"drop {n} {was}: it doesn't build on this step's Python, and "
+                                                            "the pins that needed it are raised past it (lockstep verify)"})
+                    raised[n] = None
+                    continue
                 why = (f"the release you pin doesn't import with this step; lockstep verify installed {v} with it, and "
                        "it imports" if getattr(step, "raise_why", {}).get(n) == "verify" else
                        f"the release you pin doesn't install with this step; {v} is the smallest release uv finds that does")
@@ -319,7 +325,9 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             if p not in st and p in pins and p not in removed:
                 lines[p] = pins[p]  # outside the graph, or set aside by the plan: as the project pins it
         for n, v in raised.items():
-            if n not in removed and not (n in st and states[0].get(n) != st.get(n)):
+            if v is None:
+                lines.pop(n, None)  # dropped (lockstep verify): nothing needs it any more
+            elif n not in removed and not (n in st and states[0].get(n) != st.get(n)):
                 lines[n] = f"{n}=={v}"  # raised by an earlier step (fixes), unless the plan has moved it since
         py = rels[st["python"]]["cycle"] if st.get("python") in rels else None
         step_lines.append((sorted(lines.values(), key=str.lower), py))

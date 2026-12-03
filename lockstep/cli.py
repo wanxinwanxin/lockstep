@@ -463,6 +463,8 @@ def cmd_verify(args) -> None:
                         print(f"        {yellow('hint:')} {f['hint']}")
             elif st == "install-failed":
                 print(f"{head}  " + red("DOESN'T INSTALL") + f"  {r['detail'][:300]}")
+                if r.get("hint"):
+                    print(f"        {yellow('hint:')} {r['hint']}")
                 for fact in r.get("facts", []):
                     print(f"        {yellow('recorded in the graph:')} {fact} (the plan is made again around it)")
             else:
