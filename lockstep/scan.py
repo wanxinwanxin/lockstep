@@ -315,6 +315,20 @@ DEV_NAMES = {"dev", "devel", "develop", "development", "local", "test", "tests",
              "docs", "doc", "qa", "style", "typing", "debug"}
 
 
+# Development tools by name: linters, formatters, test runners, type checkers, debuggers. Set aside even when a repo pins
+# them in requirements.txt (justdjango/django-react-ecommerce pins pylint 2.3.1 and isort 4.3.21 there): production
+# deploys don't run them, and their own pins (pylint's isort<5) shouldn't steer an upgrade plan.
+DEV_TOOLS = {"pylint", "pylint-django", "pylint-plugin-utils", "pylint-celery", "pylint-flask", "astroid", "isort", "black",
+             "flake8", "pyflakes", "pycodestyle", "pep8", "mccabe", "autopep8", "yapf", "ruff", "pytest", "coverage",
+             "codecov", "mypy", "mypy-extensions", "pre-commit", "tox", "nox", "bandit", "ipython", "ipdb", "pdbpp",
+             "pytest-django", "pytest-cov", "pytest-mock", "pytest-flask", "pytest-xdist", "factory-boy", "freezegun",
+             "responses", "nose", "mock", "twine", "sphinx", "django-debug-toolbar", "django-stubs", "watchdog-dev"}
+
+
+def dev_tool(name: str) -> bool:
+    return name in DEV_TOOLS or name.startswith(("flake8-", "pytest-", "types-", "sphinx-", "mypy-"))
+
+
 def dev_file(path: str) -> bool:
     """requirements/local.txt, requirements-dev.txt, dev-requirements.txt, requirements/test.txt: development only."""
     parts = path.lower().rsplit("/", 2)
@@ -801,11 +815,14 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     for product in list(unknown):
         if product in comps:  # a lockstep.yml override set a covered version
             del unknown[product]
-    dev = sorted(n for n, flags in f.devness.items() if flags and all(flags)
-                 and (n in comps or n in unknown or n in f.pins))
+    by_file = {n for n, flags in f.devness.items() if flags and all(flags) and (n in comps or n in unknown or n in f.pins)}
+    by_name = {n for n in set(comps) | set(unknown) | set(f.pins) if dev_tool(n)} - by_file
+    dev = sorted(by_file | by_name)
     if dev and len([p for p in dev if p in comps or p in unknown]) < len(comps) + len(unknown):
-        notes.append(f"{len(dev)} development-only requirements (only in dev requirement files: "
-                     f"{', '.join(dev[:6])}{', ...' if len(dev) > 6 else ''}): plans set them aside")
+        why = ([f"only in dev requirement files: {', '.join(sorted(by_file)[:6])}{', ...' if len(by_file) > 6 else ''}"]
+               if by_file else []) + ([f"development tools by name: {', '.join(sorted(by_name)[:6])}"
+                                       f"{', ...' if len(by_name) > 6 else ''}"] if by_name else [])
+        notes.append(f"{len(dev)} development-only requirements ({'; '.join(why)}): plans set them aside")
     else:
         dev = []
     st = Stack(name=name or override and override.get("name") or default_name, components=comps,

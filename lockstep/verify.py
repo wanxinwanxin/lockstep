@@ -26,7 +26,7 @@ from pathlib import Path
 from packaging.requirements import InvalidRequirement, Requirement
 
 from . import graph as G
-from .pins import find_uv
+from .pins import _higher, find_uv
 
 # Imported inside each step's venv: the top-level modules of each named distribution, one at a time
 IMPORT_SCRIPT = r'''
@@ -302,7 +302,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 lines = [x for x in st["lines"] if _norm(Requirement(x).name) not in {pkg, *needs}] + needs
                 r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-drop-{pkg}", lock_only=as_locked(st))
                 got = r2.get("versions", {})
-                if r2["status"] in ("ok", "fails") and pkg not in got and all(d in got for d in needs) and \
+                olds = {_norm(Requirement(x).name): (x.split("==")[1] if "==" in x else None) for x in st["lines"]}
+                if r2["status"] in ("ok", "fails") and pkg not in got and all(_higher(got.get(d), olds.get(d)) for d in needs) and \
                         not any(x.get("package") in needs for x in r2.get("failures", [])):
                     if st.get("at"):
                         new_floors.extend([{"package": d, "version": got[d], "at": st["at"]} for d in needs]
@@ -322,7 +323,9 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 lines = [x for x in st["lines"] if _norm(Requirement(x).name) != pkg] + [pkg]
                 r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-{pkg}", lock_only=as_locked(st))
                 new = r2.get("versions", {}).get(pkg)
-                if r2["status"] in ("ok", "fails") and new and not any(x.get("package") == pkg for x in r2.get("failures", [])):
+                was = (old.split("==")[1] if "==" in old else None)
+                if r2["status"] in ("ok", "fails") and _higher(new, was) and \
+                        not any(x.get("package") == pkg for x in r2.get("failures", [])):
                     fixed[pkg] = (f"{pkg} is outside the graph, so the plan doesn't move it. Raise {old} to {pkg}=={new} "
                                   f"in this step: installed with the step's other pins, it imports"
                                   + (" (the next round plans it in)" if st["n"] and st.get("at") else ""))

@@ -497,6 +497,8 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
                           py, skip, lowest=True)
             ver = low.get("resolved", {}).get(c) if low["status"] == "ok" else None
             ver = ver or res["resolved"][c]
+            if not _higher(ver, _pin_version(pin)):
+                return []  # never lower a pin (pylint 2.3.1 -> 2.3.0 only because 2.3.0 lacks the isort<5 bound)
             if same_line(c) and resolve_cycle(c, ver) != rels.get(states[i][c], {}).get("cycle"):
                 return []  # it would leave the release line the plan keeps it on: the step stays BLOCKED, and says so
             return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver, "pin": pin}]
@@ -508,6 +510,16 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
                      "needs": m.group(1) if m else "", "detail": res.get("detail") or r["detail"]}]
         return []
     return []
+
+
+def _higher(new: str | None, old: str | None) -> bool:
+    """Is new a raise over old? (No old version: any.) A fix never lowers a pin."""
+    if not new:
+        return False
+    try:
+        return old is None or Version(new) > Version(old)
+    except InvalidVersion:
+        return False
 
 
 def _pin_version(line: str) -> str | None:
