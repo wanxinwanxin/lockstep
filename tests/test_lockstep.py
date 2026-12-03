@@ -981,3 +981,24 @@ def test_claim_sweep_fixes(tmp_path, monkeypatch, store):
     res = V._flask_app("py", {"root": str(proj), "candidates": [["app", None]]}, work, {"sqlalchemy": "SQLAlchemy"}, "1-1")
     assert not res["failures"] and res["inconclusive"][0].startswith("your app (app, create_app): AttributeError")
     assert V._app_env(work, "x")["DEV_DATABASE_URI"].startswith("sqlite:///")
+
+
+@pytest.mark.parametrize("stack", ["priya-shop", "dashboard-2022", "django-on-docker-2020", "bakerydemo-2021",
+                                   "mlh-flask-starter", "albumy"])
+def test_relate_proves_every_saved_step(stack):
+    """`lockstep prove`: one Cypher query per saved step, in the committed store, checks every REQUIRES edge between the
+    step's releases (rebuilt from the Step nodes' MOVES) against a COMPATIBLE_WITH edge."""
+    res = api.prove(stack, STORE_DIR)
+    assert res["holds"] and res["steps"] and all(s["edges"] for s in res["steps"]), [s for s in res["steps"] if s["unmet"]]
+
+
+def test_prove_finds_a_step_the_graph_does_not_hold(scratch_store):
+    """A saved step tampered with in the graph (priya-shop's step 1 moving Django straight to 5.2, with DRF 3.12 and
+    Python 3.8 staying) fails the proof, naming the unmet edges."""
+    with G.open_store(scratch_store) as conn:
+        G.rows(conn, "MATCH (:Stack {name: 'priya-shop'})<-[:FOR]-(:Plan)-[:HAS_STEP]->(st:Step {n: 1}) "
+                     "MATCH (d:Release {name: 'django-5.2'}) CREATE (st)-[:MOVES {from: 'django-3.2'}]->(d)")
+    res = api.prove("priya-shop", scratch_store)
+    assert not res["holds"]
+    bad = {(u["release"], u["requires"]) for u in res["steps"][0]["unmet"]}
+    assert ("djangorestframework-3.12", "django-5.2") in bad and ("django-5.2", "python-3.8") in bad

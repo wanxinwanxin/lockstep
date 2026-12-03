@@ -27,6 +27,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e .
+      - name: Relate proves every saved step of the six example plans (one Cypher query per step)
+        run: |
+          set -o pipefail
+          for s in priya-shop dashboard-2022 django-on-docker-2020 bakerydemo-2021 mlh-flask-starter albumy; do
+            lockstep prove "$s" | tee -a prove.txt
+          done
+          { echo '### Relate proves every saved step'; echo '```'; grep -E "^Prove|^Every step|^Unmet" prove.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - id: states
         run: echo "matrix=$(python proof/plan_states.py django-on-docker-2020 bakerydemo-2021 mlh-flask-starter albumy --until 2027-12-01)" >> "$GITHUB_OUTPUT"
 

@@ -159,6 +159,37 @@ def cmd_status(args) -> None:
             print(f"  {c['release']} × {c['conflicts_with']}: declares {c['requires']} ({c['evidence']})")
 
 
+def cmd_prove(args) -> None:
+    """Relate checks every saved step of a plan: one Cypher query per step (lockstep/graph.py PROVE_STEP)."""
+    res = api.prove(args.stack, args.store)
+    if args.json:
+        return _print_json(res)
+    print(bold(f"Prove {res['plan']} in Relate") + dim("  each saved step: every REQUIRES edge between its releases, "
+                                                         "met by a COMPATIBLE_WITH edge?"))
+    for s in res["steps"]:
+        parts = [f"{s['met']} by COMPATIBLE_WITH"] + ([f"{s['runs_today']} run together today"] if s["runs_today"] else []) \
+            + ([f"{s['undeclared_flagged']} UNDECLARED, flagged TEST"] if s["undeclared_flagged"] else [])
+        ok = s["edges"] - len(s["unmet"])
+        line = f"  {s['n']:>3}. {s['summary']}"
+        line = line[:70] + "…" if len(line) > 71 else line
+        print(f"{line:<72} " + (green(f"{ok} of {s['edges']} met") if not s["unmet"] else red(f"{ok} of {s['edges']} met"))
+              + dim(f"  ({', '.join(parts)}; {s['ms']:.0f} ms)"))
+        for u in s["unmet"]:
+            print(f"        {red('unmet:')} {u['release']} requires {u['spec']}, and the stack has {u['requires']}: {u['why']}")
+        if args.verbose and s["evidence"]:
+            print(dim(f"        evidence: {', '.join(s['evidence'])}"))
+    print()
+    if res["holds"]:
+        print(green(f"Every step holds: {res['edges']} requirement edges checked in Relate, none unmet")
+              + dim(f" ({res['ms']:.0f} ms). The query: docs/cypher.md#prove-a-plan (lockstep prove {args.stack} --json "
+                    "shows it)"))
+    else:
+        bad = [s["n"] for s in res["steps"] if s["unmet"]]
+        print(red(f"Unmet at step{'s' if len(bad) > 1 else ''} {', '.join(map(str, bad))}: the saved plan doesn't hold in "
+                  "the graph as it is now (re-plan: lockstep plan " + args.stack + " --save)"))
+        raise SystemExit(1)
+
+
 def cmd_why(args) -> None:
     res = api.why(args.stack, args.target, args.store)
     if args.json:
@@ -695,6 +726,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--on", help="date to check (default today)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_status)
+
+    p = sub.add_parser("prove", help="Relate checks every saved step: each REQUIRES edge met by a COMPATIBLE_WITH edge")
+    p.add_argument("stack", help="the stack whose saved plan to prove")
+    p.add_argument("-v", "--verbose", action="store_true", help="the evidence behind each step's edges")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_prove)
 
     p = sub.add_parser("why", help="what blocks a target release")
     p.add_argument("stack")

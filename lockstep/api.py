@@ -128,6 +128,62 @@ def why(stack: str, target: str, store: Path | str = STORE_DIR) -> dict:
                    "os_routes": os_routes, "dependents": dependents, "shipped_by": shipped_by})
 
 
+def prove(stack: str, store: Path | str = STORE_DIR) -> dict:
+    """Relate proves each saved step: the stack after the step is rebuilt from the Step nodes' MOVES, and one Cypher
+    query (G.PROVE_STEP) checks every REQUIRES edge between its releases against a COMPATIBLE_WITH edge, or the pair
+    already running together today. An UNDECLARED edge holds only if the step that brings it is flagged TEST; anything
+    else is unmet. The planner (Python) chose the order; this checks it, in the graph, without the planner."""
+    import time
+    with G.open_store(store, read_only=True) as conn:
+        load_stack(conn, stack)
+        steps = G.rows(conn, G.PLAN_STEPS, {"stack": stack})
+        if not steps:
+            raise LookupError(f"no saved plan for {stack}: run lockstep plan {stack} --save")
+        moves = G.rows(conn, G.PLAN_MOVES, {"stack": stack})
+        today = {r["product"]: r["release"] for r in G.rows(conn, G.STACK_RELEASES, {"stack": stack})}
+        by_step: dict[int, list[dict]] = {}
+        for m in moves:
+            by_step.setdefault(m["n"], []).append(m)
+        # steps already marked done have moved the stack's USES edges: undo them, newest first, for the start
+        for st in sorted((s for s in steps if s["status"] == "done"), key=lambda s: -s["n"]):
+            for m in by_step.get(st["n"], []):
+                if today.get(m["to_product"]) == m["to_release"]:
+                    del today[m["to_product"]]
+                if m["from_product"]:
+                    today[m["from_product"]] = m["from_release"]
+        state, out, flagged = dict(today), [], set()
+        t0 = time.perf_counter()
+        for st in steps:
+            for m in by_step.get(st["n"], []):
+                if m["from_product"] and m["from_product"] != m["to_product"]:
+                    state.pop(m["from_product"], None)  # replaced by another package (node-sass -> sass)
+                state[m["to_product"]] = m["to_release"]
+            for e in st.get("edits") or []:
+                if e.startswith("remove "):
+                    state.pop(e.split(" ", 1)[1].strip(), None)  # a replace-or-remove step
+            t1 = time.perf_counter()
+            rows = G.rows(conn, G.PROVE_STEP, {"state": sorted(state.values()), "today": sorted(today.values())})
+            ms = (time.perf_counter() - t1) * 1000
+            unmet, undeclared = [], 0
+            for r in rows:
+                pair = (r["release"], r["requires"])
+                if r["verdict"] == "undeclared" and (pair in flagged or st.get("untested")):
+                    flagged.add(pair)
+                    undeclared += 1
+                elif r["verdict"] in ("undeclared", "unmet"):
+                    unmet.append({"release": r["release"], "requires": r["requires"], "spec": r["spec"],
+                                  "why": "UNDECLARED edge, and the step isn't flagged TEST" if r["verdict"] == "undeclared"
+                                  else "no COMPATIBLE_WITH edge, and the pair doesn't run together today"})
+            out.append({"n": st["n"], "summary": st["summary"], "edges": len(rows),
+                        "met": sum(r["verdict"] == "met" for r in rows),
+                        "runs_today": sum(r["verdict"] == "runs today" for r in rows),
+                        "undeclared_flagged": undeclared, "unmet": unmet, "ms": round(ms, 1),
+                        "evidence": sorted({r["evidence"] for r in rows if r["evidence"]})})
+    return {"stack": stack, "plan": steps[0]["plan"], "holds": not any(s["unmet"] for s in out), "steps": out,
+            "edges": sum(s["edges"] for s in out), "ms": round((time.perf_counter() - t0) * 1000, 1),
+            "query": G.PROVE_STEP.strip()}
+
+
 def behind(conn, plan) -> list[dict]:
     """Components the plan leaves on an older major than the newest in the graph. The goal asks only for nothing past
     end of life, so a React 16 with no end-of-life date meets it: say what stays behind instead of "goal met"."""

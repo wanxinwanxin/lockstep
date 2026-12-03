@@ -276,6 +276,39 @@ RETURN plan.name AS plan, plan.goal AS goal, step.n AS n, step.action AS action,
 ORDER BY n
 """
 
+# The proof of one step, in Relate: every REQUIRES edge between two releases of the stack after the step, and what meets
+# it. The same check the explorer runs live on each step ("10 of 10 requirement edges met"), and the test suite runs on
+# every state of every plan. $state: the step's releases; $today: the stack's releases before the plan (pairs that
+# already run together are tolerated by design).
+PROVE_STEP = """
+UNWIND $state AS name
+MATCH (a:Release {name: name})-[req:REQUIRES]->(:Product)<-[:RELEASE_OF]-(b:Release)
+WHERE b.name IN $state
+OPTIONAL MATCH (a)-[c:COMPATIBLE_WITH]->(b)
+OPTIONAL MATCH (a)-[u:UNDECLARED]->(b)
+RETURN a.name AS release, b.name AS requires, req.spec AS spec,
+       CASE WHEN c IS NOT NULL THEN 'met'
+            WHEN a.name IN $today AND b.name IN $today THEN 'runs today'
+            WHEN u IS NOT NULL THEN 'undeclared'
+            ELSE 'unmet' END AS verdict,
+       c.evidence AS evidence, c.source AS source
+ORDER BY verdict DESC, release, requires
+"""
+
+# what a saved plan's steps move, read back from the graph (and the stack's releases, to rebuild the start)
+PLAN_MOVES = """
+MATCH (s:Stack {name: $stack})<-[:FOR]-(:Plan)-[:HAS_STEP]->(st:Step)-[m:MOVES]->(t:Release)
+OPTIONAL MATCH (f:Release {name: m.from})
+RETURN st.n AS n, st.status AS status, m.from AS from_release, f.product AS from_product, t.name AS to_release,
+       t.product AS to_product
+ORDER BY n
+"""
+
+STACK_RELEASES = """
+MATCH (:Stack {name: $stack})-[:USES]->(r:Release)
+RETURN r.product AS product, r.name AS release
+"""
+
 MARK_STEP = """
 MATCH (:Stack {name: $stack})<-[:FOR]-(:Plan)-[:HAS_STEP]->(step:Step {n: $n})
 SET step.status = $status, step.updated = date($today)

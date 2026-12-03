@@ -144,6 +144,14 @@ TOOLS = [
         },
     },
     {
+        "name": "lockstep_prove",
+        "description": "Prove a saved plan in the graph: for each step, one Cypher query checks every REQUIRES edge between "
+                       "the step's releases against a COMPATIBLE_WITH edge (or the pair already running together today, "
+                       "or an UNDECLARED edge the step flags TEST). Returns, per step, the edges met and any unmet, and the "
+                       "query. The planner orders the steps; this checks the order in Relate, independently of it.",
+        "inputSchema": {"type": "object", "properties": {"stack": {"type": "string"}}, "required": ["stack"]},
+    },
+    {
         "name": "lockstep_cypher",
         "description": "Run a read-only Cypher query against the Lockstep graph. Labels: Product, Release, Stack, Plan, Step. "
                        "Relationships: RELEASE_OF, NEXT, SHIPS, REQUIRES {spec, evidence, source}, "
@@ -182,6 +190,8 @@ def call_tool(name: str, args: dict, store: str):
     if name == "lockstep_verify":
         from .verify import verify
         return verify(args["stack"], _date(args.get("until")), store, budget=float(args.get("budget") or 900))
+    if name == "lockstep_prove":
+        return api.prove(args["stack"], store)
     if name == "lockstep_cypher":
         return api.cypher(args["query"], args.get("params"), store)
     raise KeyError(f"unknown tool {name}")
