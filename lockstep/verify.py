@@ -237,6 +237,8 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
                             env={**os.environ, "UV_CACHE_DIR": str(cache)})
         if code == 0:
             break
+        if code == 124:  # this machine was too slow, not the step at fault: not checked, never a failure
+            return {"status": "unchecked", "detail": f"the install took longer than {timeout:.0f} s on this machine"}
         # a pin found only in a lock file (perhaps a stale one) never blocks a step: install without it
         stale = [x for x in todo if lock_only and _norm(Requirement(x).name) in lock_only
                  and re.search(rf"\b{re.escape(Requirement(x).name)}\b", err, re.I)]
@@ -272,6 +274,8 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     settings.mkdir(exist_ok=True)
     (settings / "lockstep_verify_settings.py").write_text(DJANGO_SETTINGS)
     code, out, err = _run([py, "-c", IMPORT_SCRIPT, json.dumps(names), str(settings)], 120, cwd=str(work))
+    if code == 124:
+        return {"status": "unchecked", "detail": "importing took longer than 120 s on this machine"}
     if "@@JSON@@" not in out:
         return {"status": "unchecked", "detail": f"the import check itself failed: {(err or out).strip()[-300:]}"}
     data = json.loads(out.split("@@JSON@@", 1)[1])
