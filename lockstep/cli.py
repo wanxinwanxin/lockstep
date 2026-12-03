@@ -497,7 +497,8 @@ def cmd_check(args) -> None:
                          "pin moved on and break the stack as it is; "
                          + ("the steps above were checked with them" if used else
                             f"verify found them in its last round (round {len(ver['rounds'])}), so not "
-                            f"every step was checked with them yet: lockstep verify {name} --rounds {len(ver['rounds']) + 1}"))
+                            f"every step was checked with them yet: after the scan under Next, lockstep verify {name} "
+                            f"--rounds {len(ver['rounds']) + 1}"))
             if already:
                 _wrapped("Today:", "your current stack already fails (not caused by this plan): " + "; ".join(already))
             if bad:
