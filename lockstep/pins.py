@@ -383,10 +383,13 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         results = [{"status": "unchecked", "detail": "uv not found (pip install uv)"}] * len(states)
     elif not any(lines for lines, _ in step_lines):
         results = [{"status": "unchecked", "detail": "no Python packages"}] * len(states)  # a Node.js app: nothing to resolve
-    elif step_lines[0][1] is None:
+    elif all(py is None for _, py in step_lines):
         results = [{"status": "unchecked", "detail": "the stack has no Python version"}] * len(states)
     else:
-        base = resolve(uv, *step_lines[0], set())
+        # from the first step with a Python: a stack on an unknown Python (FROM python:3) gets one from the plan's first
+        # step, and every step after it is checked (liangliangyy/DjangoBlog: elasticsearch 7.17 against urllib3 2)
+        first = next(k for k, (_, py) in enumerate(step_lines) if py)
+        base = resolve(uv, *step_lines[first], set())
         skip = set(base.get("left_out", []))
         if base["status"] == "unchecked":  # the resolver can't run at all: don't wait on it once per step
             results = [base] * len(states)
@@ -396,6 +399,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             lock_only = {_norm(n) for n in (getattr(stack, "lock_only", []) or [])}
 
             def one(x):
+                if x[1] is None:
+                    return {"status": "unchecked", "detail": "the stack has no Python version at this step"}
                 r = resolve(uv, x[0], x[1], skip)
                 # a pin found only in a lock file (perhaps a stale one) never blocks a step: check again without it,
                 # as long as the line is the lock file's own (not one the plan moved or raised)
@@ -410,7 +415,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                     progress(f"checking each step against your pins: {done[0]} of {len(step_lines) - 1}")
                 return r
             with ThreadPoolExecutor(max_workers=8) as pool:
-                results = [base] + list(pool.map(one, step_lines[1:]))
+                rest = iter(list(pool.map(one, [x for k, x in enumerate(step_lines) if k != first])))
+            results = [base if k == first else next(rest) for k in range(len(step_lines))]
         if skip:
             out["notes"].append(f"uv can't read {', '.join(sorted(skip))}'s requirements without building it from "
                                 "source, and that build fails today (an old source release), so the resolver leaves it "
