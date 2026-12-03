@@ -57,6 +57,61 @@ click 8 while its `uvicorn 0.13.4` needs click 7, both packages in the graph, co
 plan doesn't yet move a second package to fix that. And "spine first" on the biggest stacks (PostHog, taiga-back, wger)
 is the spine alone: none of their libraries fit in the time left, so every one is set aside with its own note.
 
+
+## Crash sweep
+
+`lockstep check owner/repo@ref` exactly as a judge runs it (default 30 s plan budget, 10 min limit, a 15 min guard
+around each run), on 30 public Django, Flask and FastAPI apps, a few with a Node frontend, that played no part in tuning
+Lockstep. Each repo is pinned to its last commit before 2021-07-01 (or a release tag from 2020–21), so the apps are from
+2017–2021. Run on Dec 3, one at a time, on a 2-core ARM64 VM shared with other projects (load 2 to 15).
+
+**No crash, no hang**: 28 runs ended with a plan and a verify summary, 2 with "nothing the graph covers" (exit 2). A
+first pass found what this one doesn't: a reporting bug that showed "0 of 15 checked" after a round cut by the time
+limit, install timeouts reported as failures of the app, build failures that are this machine's (lxml without libxml2
+headers, an archive uv can't unpack), old sdists that need an older setuptools to build (django-allauth 0.41–0.43,
+retried with `setuptools<60` as a build constraint and said so), and two Flask apps that ended with "no complete plan"
+because of Flask-Script. Each is fixed; the table is the second pass, on the final code.
+
+| Repo, at | App | `check` time | Plan | Verify (each planned step installed and imported) |
+|---|---|---|---|---|
+| `DjangoGirls/djangogirls@22f1d8093f` | Django | 11 min 09 s | 15 deploys (5 BREAKING, 2 MAJOR, 12 TEST) | 0 of 15 steps fully checked; 4 fail; 11 not checked here |
+| `HackSoftware/Django-Styleguide-Example@8cf45e9fc5` | Django | 2 min 03 s | 16 deploys (5 MAJOR, 2 LOCKSTEP, 4 BREAKING, 2 TEST) | 0 of 16 steps fully checked; 13 partly checked; 3 not checked here |
+| `vintasoftware/django-react-boilerplate@12a3d7a457` | Django + React | 0 min 25 s | 4 deploys (2 MAJOR, 1 UNVERIFIED, 2 BREAKING) | not run: the scan found no Python packages to install, and verify doesn't install or check npm packages |
+| `netbox-community/netbox@v2.10.0` | Django | 9 min 03 s | 11 deploys (4 BREAKING, 2 MAJOR, 8 TEST) | 0 of 15 steps fully checked; 2 fail; 13 fail only as today's stack does; caps: markupsafe<2.0 |
+| `saleor/saleor@2.10.0` | Django + Node | 2 min 34 s | 12 deploys (9 TEST, 3 BREAKING) | 0 of 12 steps fully checked; 5 fail; 7 not checked here |
+| `django/djangoproject.com@96f48e25ed` | Django | 0 min 13 s | 16 deploys (16 BLOCKED, 3 MAJOR, 11 TEST, 5 BREAKING) | 0 of 16 steps fully checked; 15 fail; 1 not checked here |
+| `mdn/kuma@c705739a25` | Django + Node | 8 min 10 s | 14 deploys (1 UNVERIFIED, 4 BREAKING, 9 TEST) | 0 of 14 steps fully checked; 9 fail; 5 fail only as today's stack does |
+| `mozilla/bedrock@c25b194afd` | Django + Node | 1 min 29 s | 29 deploys (12 MAJOR, 1 UNVERIFIED, 25 BLOCKED, 7 BREAKING, 12 TEST, 1 LOCKSTEP) | 0 of 29 steps fully checked; 16 fail; 13 not checked here |
+| `readthedocs/readthedocs.org@6.0.0` | Django + Node | 7 min 12 s | 15 deploys (4 BREAKING, 10 TEST) | 0 of 15 steps fully checked; 10 fail only as today's stack does; 5 not checked here |
+| `pretix/pretix@v3.14.0` | Django | 1 min 29 s | 12 deploys (1 UNVERIFIED, 4 BREAKING, 2 MAJOR, 9 TEST) | 0 of 12 steps fully checked; 4 fail; 8 fail only as today's stack does |
+| `ArchiveBox/ArchiveBox@v0.6.2` | Django + Node | 0 min 13 s | 3 deploys (1 BREAKING) | not run: the scan found no Python packages to install, and verify doesn't install or check npm packages |
+| `gtalarico/django-vue-template@1106978b4c` | Django + Vue | 3 min 15 s | 12 deploys (11 TEST, 4 BREAKING, 1 LOCKSTEP, 1 MAJOR) | 11 of 16 steps fully checked; 5 not checked here |
+| `wsvincent/djangox@8e05085caf` | Django | 1 min 39 s | 16 deploys (5 MAJOR, 3 BREAKING, 2 TEST) | 1 of 16 steps fully checked; 15 partly checked |
+| `LondonAppDeveloper/recipe-app-api@4ce5743c56` | Django REST | 0 min 56 s | 20 deploys (3 MAJOR, 1 UNVERIFIED, 6 BREAKING) | 0 of 20 steps fully checked; 12 partly checked; 8 not checked here |
+| `sibtc/django-multiple-user-types-example@c1aaa062d9` | Django | 0 min 37 s | 16 deploys (5 BREAKING, 1 MAJOR, 1 LOCKSTEP) | 9 of 16 steps fully checked; 7 not checked here |
+| `codingforentrepreneurs/Try-Django@a46ab93027` | Django | 0 min 08 s | nothing the graph covers (no pins it knows) |  |
+| `miguelgrinberg/flasky@4459abeb95` | Flask | 0 min 04 s | nothing the graph covers (no pins it knows) |  |
+| `hack4impact/flask-base@f77172ab47` | Flask | 1 min 38 s | 19 deploys (12 MAJOR, 4 TEST, 1 to replace or remove, 2 LOCKSTEP, 4 BREAKING) | 0 of 19 steps fully checked; 7 fail; 12 not checked here |
+| `mjhea0/flaskr-tdd@d28112ce73` | Flask | 0 min 47 s | 3 deploys (2 MAJOR, 1 LOCKSTEP, 2 BREAKING) | 2 of 3 steps fully checked; 1 fail only as today's stack does; caps: jinja2<3.1, itsdangerous<2.1, werkzeug<2.0 |
+| `lingthio/Flask-User-starter-app@9d97fc2b72` | Flask | 3 min 30 s | 11 deploys (1 UNVERIFIED, 1 BLOCKED, 5 MAJOR, 2 TEST, 3 LOCKSTEP, 1 to replace or remove, 4 BREAKING) | 0 of 13 steps fully checked; 4 partly checked; 9 not checked here |
+| `greyli/todoism@55f223fa63` | Flask | 1 min 10 s | 7 deploys (5 MAJOR, 1 LOCKSTEP, 3 BREAKING, 2 TEST) | 7 of 7 steps fully checked |
+| `greyli/catchat@6090e7e8d1` | Flask | 2 min 00 s | 9 deploys (1 UNVERIFIED, 1 to replace or remove, 4 BLOCKED, 4 MAJOR, 1 LOCKSTEP, 2 BREAKING, 1 TEST) | 0 of 9 steps fully checked; 5 fail; 4 fail only as today's stack does |
+| `frol/flask-restplus-server-example@fa5a2cdbc1` | Flask | 1 min 33 s | 2 deploys (1 UNVERIFIED, 1 MAJOR, 1 TEST) | 0 of 2 steps fully checked; 2 fail only as today's stack does; caps: markupsafe<2.0 |
+| `testdrivenio/flask-vue-crud@624f89f7f5` | Flask + Vue | 0 min 35 s | 5 deploys (3 MAJOR, 3 BREAKING) | 0 of 5 steps fully checked; 4 fail; 1 fail only as today's stack does; caps: jinja2<3.1, itsdangerous<2.1, werkzeug<2.0 |
+| `nickjj/build-a-saas-app-with-flask@7283cbadd1` | Flask + Node | 1 min 18 s | 10 deploys (3 MAJOR, 4 BREAKING, 1 LOCKSTEP, 1 TEST) | 10 of 10 steps fully checked; caps: jinja2<3.1, wtforms<3.0, itsdangerous<2.1 |
+| `realpython/flask-boilerplate@488e33624b` | Flask | 0 min 19 s | 2 deploys (2 MAJOR, 1 UNVERIFIED) | 0 of 2 steps fully checked; 2 fail |
+| `tiangolo/full-stack-fastapi-postgresql@0.5.0` | FastAPI + Vue | 1 min 24 s | 11 deploys (1 UNVERIFIED, 5 MAJOR, 2 BREAKING, 2 TEST) | 3 of 11 steps fully checked; 8 not checked here |
+| `Buuntu/fastapi-react@0e62a8e771` | FastAPI + React | 1 min 04 s | 7 deploys (3 MAJOR, 2 BREAKING, 1 TEST) | 0 of 7 steps fully checked; 7 partly checked; caps: markupsafe<2.1 |
+| `rednafi/fastapi-nano@f4cdcb3509` | FastAPI | 0 min 45 s | 2 deploys (1 BREAKING, 1 TEST) | 2 of 2 steps fully checked |
+| `Kludex/fastapi-microservices@2455cca67d` | FastAPI | 0 min 31 s | 2 deploys (1 BREAKING, 1 TEST) | 1 of 2 steps fully checked; 1 partly checked; caps: aioredis<2.0 |
+
+How to read the verify column: *fully checked* steps installed and imported every pinned package (and, for Django, each
+app's models, urls and views); *partly checked* left out modules that need a configured app or packages this machine
+can't build; *fail only as today's stack does* means the app as it is already fails that way; *caps* are unpinned
+dependencies that moved on and break the app today, with the cap that fixes it. Much of *not checked here* is this
+machine: uv has no Python 3.6 or 3.7 for ARM64, and there is no `pg_config` or libxml2 to build psycopg2 or lxml from
+source. On an x86 machine with those, more steps are checked.
+
 Coverage, measured on 12 real repos and 6 it wasn't tuned on (several of them above):
 [How much of what real repos pin can Lockstep check?](coverage.md)
 
