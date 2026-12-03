@@ -120,7 +120,16 @@ part of the 30 s plan budget. For each step it reports:
 - a pin found only in a lock file (perhaps a stale `Pipfile.lock` the app no longer uses) never blocks a step: when it
   alone conflicts, the step is installed without it, and it is named;
 - a package **outside the graph** that fails to import gets a tested fix: the step is installed again with that package
-  unpinned, and if uv's pick imports, the hint says to raise the pin to it; if not, to replace or remove it first.
+  unpinned, and if uv's pick imports, the hint says to raise the pin to it; if not, to replace or remove it first;
+- a dependency outside the graph that the step's Python can't build (pathtools 0.1.2, whose `setup.py` imports `imp`,
+  under watchdog 0.10.2 on Python 3.12) is dropped by unpinning what needs it (uv's resolution of the start says which),
+  and the step is installed and imported again: raise watchdog, drop pathtools;
+- **the next round plans those fixes in**: each tested raise or drop goes into the plan's own pin line for that step and
+  the later ones, and the step is installed and imported again (up to 3 rounds). greyli/albumy: round 1, steps 4 and 5
+  fail (flask-whooshee 0.7, pathtools); round 2, step 5 fails on flask-moment 0.9; round 3, all 5 steps install and
+  import, and CI runs its `create_app()` and pages at every step;
+- each Python gets its own uv cache inside a run, so a wheel uv built from an old sdist under Python 3.8 can't stand in
+  for the build a fresh Python 3.12 deploy has to do.
 
 On `greyli/bluelog` (a 2021 Flask blog, 36 pins), on an ARM64 Linux VM:
 

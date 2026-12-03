@@ -66,7 +66,7 @@ Examples and definitions: [How Lockstep plans](docs/planner.md#step-flags).
 
 ### Evidence
 
-**Proof by installing.** CI deploys every intermediate stack of Lockstep's plans for three real repos and runs it, each
+**Proof by installing.** CI deploys every intermediate stack of Lockstep's plans for four real repos and runs it, each
 in its own job on the official `python:<version>` image and a `postgres:<version>` service ([results](proof/RESULTS.md)):
 
 - [testdrivenio/django-on-docker](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020): **13 of 13
@@ -81,6 +81,10 @@ in its own job on the official `python:<version>` image and a `postgres:<version
 - [MLH/mlh-hackathon-flask-starter](https://github.com/MLH/mlh-hackathon-flask-starter/tree/94ce6a8fb7) (2019, a Flask
   app): **8 of 8 stacks install their whole pin set and serve the home page**, from Python 3.6 and Flask 1.0 to Python
   3.12 and Flask 2.2 (with Werkzeug, Jinja2, itsdangerous and MarkupSafe in one deploy). The app's own code, unchanged.
+- [greyli/albumy](https://github.com/greyli/albumy/tree/dfb591fd50) (a mock judge's Flask photo app): **6 of 6 stacks
+  run `create_app()` and serve three pages**, planned through `lockstep verify`, so the pins carry what verify found by
+  installing (flask-whooshee 0.9.1 for Flask-SQLAlchemy 3.1; flask-moment 1.0.6 and watchdog 7 without pathtools for
+  Python 3.12). Its first CI run found the pathtools build that verify had missed (a cached wheel), now fixed.
 
 The naive upgrade, the end state in one deploy, doesn't install for any of them.
 
@@ -210,8 +214,10 @@ says where:
   without it. A pin that a newer release fixes is raised in the step instead.
 - **"Declared" is the packages' word, not a test.** `lockstep check` (or `verify`) installs and imports each step. A
   package that can't be built on your machine (no wheel, and no compiler or `pg_config`) is named "not checked" and the
-  rest of the step is still imported; a package outside the graph that fails to import gets a concrete fix (raise
-  flask-moment 0.9 to 1.0.6, which imports with the step). It imports; it doesn't run your app or its tests.
+  rest of the step is still imported. A package outside the graph that fails gets a tested fix (raise flask-moment
+  0.9 to 1.0.6; drop pathtools by raising the watchdog that needs it), and the next round's plan carries it in that
+  step's pin line, then installs and imports again: on greyli/albumy, all 5 steps by round 3, and CI runs its
+  `create_app()` at every step. verify imports; only CI's example checks run an app.
 - **A package a deploy drags along takes the oldest release that fits**, the bridge principle of DRF 3.15.1 applied to
   every rider: greyli/albumy's Flask 2.2 step takes Jinja2 3.0 and itsdangerous 2.0, not 3.1 and 2.2, which no longer
   have what its Flask extensions import. A kept pin a moved package needs a newer patch of is raised in that step's pin
@@ -266,7 +272,7 @@ browser/Python planner parity if Node.js is installed).
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. **CI deploys every planned stack of three real repos and runs it: 13 of 13, 37 of 37 bakerydemo stacks as fresh template sites, and 8 of 8 for a Flask app** (bakerydemo's own 2021 code breaks at 3 steps, now flagged BREAKING; 58 stacks, one CI job each; [proof](proof/RESULTS.md)). The [agent eval](experiments/agent-eval/RESULTS.md) runs on five real 2020–21 repos; [nine more](docs/try-other-repos.md) were scanned and planned cold, with `lockstep check` for your own. A real lockstep step in `dashboard-2022`. Every step is also checked against the project's own pin file: pins outside the graph by their own metadata, and the whole set with `uv pip compile` (a step it can't resolve is BLOCKED, naming the pin; a pin with no release for the step becomes one "replace or remove it first" deploy). 48 tests. |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. **CI deploys every planned stack of four real repos and runs it: 13 of 13, 37 of 37 bakerydemo stacks as fresh template sites, 8 of 8 and 6 of 6 for two Flask apps** (bakerydemo's own 2021 code breaks at 3 steps, now flagged BREAKING; 64 stacks, one CI job each; [proof](proof/RESULTS.md)). The [agent eval](experiments/agent-eval/RESULTS.md) runs on five real 2020–21 repos; [nine more](docs/try-other-repos.md) were scanned and planned cold, with `lockstep check` for your own. A real lockstep step in `dashboard-2022`. Every step is also checked against the project's own pin file: pins outside the graph by their own metadata, and the whole set with `uv pip compile` (a step it can't resolve is BLOCKED, naming the pin; a pin with no release for the step becomes one "replace or remove it first" deploy). 48 tests. |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) are flagged with migration notes, versions outside the graph are flagged, never dropped. The graph plans 47% of what 12 real repos pin, 44% on 6 it wasn't tuned on, including the 100 most-downloaded Django and Flask plugins; the rest are checked step by step from their own metadata. Measured: without Lockstep, Claude Code's plans skipped 29 feature releases and 4 of 69 stacks fail `uv pip compile` (1 of 69 before the catalog widened let the grader see their MarkupSafe pin); with it, 0 of 102 ([results](experiments/agent-eval/RESULTS.md), graded against today's graph too). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |

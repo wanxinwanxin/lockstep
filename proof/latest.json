@@ -1,5 +1,5 @@
 {
- "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46973853391",
+ "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/47018037513",
  "repos": [
   {
    "stack": "django-on-docker-2020",
@@ -36,6 +36,13 @@
    "deployed": 8,
    "stacks": 8,
    "naive": "fails to install: install:   Could not find a version that satisfies the requirement cffi==1.17.1 (from vers"
+  },
+  {
+   "stack": "albumy",
+   "repo": "greyli/albumy@dfb591fd50",
+   "deployed": 6,
+   "stacks": 6,
+   "naive": "fails to install: install: ERROR: Could not find a version that satisfies the requirement watchdog==7.1.1 (f"
   }
  ]
 }
