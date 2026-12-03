@@ -223,7 +223,9 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     raw_states = [dict(plan.start)]
     for s in plan.steps:
         st = dict(raw_states[-1])
-        for _, b in s.moves:
+        for a, b in s.moves:
+            if a.rsplit("-", 1)[0] != b.rsplit("-", 1)[0]:  # a replacement: the old package goes (django-rest-auth)
+                st.pop(a.rsplit("-", 1)[0], None)
             st[b.rsplit("-", 1)[0]] = b
         raw_states.append(st)
     names = sorted({r for st in raw_states for r in st.values()})
@@ -298,6 +300,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         step = plan.steps[i - 1] if i else None
         if step is not None:
             removed |= set(step.removes)
+            # replaced by another package in this step: its own pin goes from here on (not "set aside, as pinned")
+            removed |= {a.rsplit("-", 1)[0] for a, b in step.moves if a.rsplit("-", 1)[0] != b.rsplit("-", 1)[0]}
             for n, v in step.raises.items():  # a pin raised so this step installs (fixes, below)
                 was = current.get(n) or raised.get(n) or (pins.get(n) or "").split("==")[-1] or "(unpinned)"
                 if v is None:
