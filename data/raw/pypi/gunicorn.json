@@ -2,6 +2,197 @@
  "cycles": [
   {
    "abi3": false,
+   "cycle": "19.0",
+   "django_classifiers": [],
+   "first": "19.0.0",
+   "latest": "19.0.0",
+   "latest_released": "2014-06-12",
+   "line": "19.0",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "released": "2014-06-12",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/gunicorn/19.0.0/",
+   "wheel_tags": []
+  },
+  {
+   "abi3": false,
+   "cycle": "19.1",
+   "django_classifiers": [],
+   "first": "19.1.0",
+   "latest": "19.1.1",
+   "latest_released": "2014-08-16",
+   "line": "19.1",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "released": "2014-07-26",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/gunicorn/19.1.1/",
+   "wheel_tags": [
+    "2.7"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "19.2",
+   "django_classifiers": [],
+   "first": "19.2.0",
+   "latest": "19.2.1",
+   "latest_released": "2015-02-04",
+   "line": "19.2",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "released": "2015-01-30",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/gunicorn/19.2.1/",
+   "wheel_tags": [
+    "3.4"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "19.3",
+   "django_classifiers": [],
+   "first": "19.3.0",
+   "latest": "19.3.0",
+   "latest_released": "2015-03-06",
+   "line": "19.3",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "released": "2015-03-06",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/gunicorn/19.3.0/",
+   "wheel_tags": [
+    "3.4"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "19.4",
+   "django_classifiers": [],
+   "first": "19.4.0",
+   "latest": "19.4.5",
+   "latest_released": "2016-01-05",
+   "line": "19.4",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "released": "2015-11-25",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/gunicorn/19.4.5/",
+   "wheel_tags": [
+    "3.5"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "19.5",
+   "django_classifiers": [],
+   "first": "19.5.0",
+   "latest": "19.5.0",
+   "latest_released": "2016-05-11",
+   "line": "19.5",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "released": "2016-05-11",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/gunicorn/19.5.0/",
+   "wheel_tags": [
+    "3.5"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "19.6",
+   "django_classifiers": [],
+   "first": "19.6.0",
+   "latest": "19.6.0",
+   "latest_released": "2016-05-23",
+   "line": "19.6",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "released": "2016-05-23",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/gunicorn/19.6.0/",
+   "wheel_tags": [
+    "3.5"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "19.7",
+   "django_classifiers": [],
+   "first": "19.7.0",
+   "latest": "19.7.1",
+   "latest_released": "2017-03-21",
+   "line": "19.7",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2017-03-04",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/gunicorn/19.7.1/",
+   "wheel_tags": [
+    "3.5"
+   ]
+  },
+  {
+   "abi3": false,
+   "cycle": "19.8",
+   "django_classifiers": [],
+   "first": "19.8.0",
+   "latest": "19.8.1",
+   "latest_released": "2018-04-30",
+   "line": "19.8",
+   "python_classifiers": [
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "3.6"
+   ],
+   "released": "2018-04-28",
+   "requires_dist": [],
+   "requires_python": ">=2.6, !=3.0.*, !=3.1.*",
+   "source": "https://pypi.org/project/gunicorn/19.8.1/",
+   "wheel_tags": [
+    "py2.py3"
+   ]
+  },
+  {
+   "abi3": false,
    "cycle": "19.9",
    "django_classifiers": [],
    "first": "19.9.0",
@@ -510,6 +701,6 @@
   "27": "2026-11-10"
  },
  "page": "https://pypi.org/project/gunicorn/",
- "retrieved": "2026-12-01T20:54:29+00:00",
+ "retrieved": "2026-12-03T03:18:02+00:00",
  "source": "https://pypi.org/pypi/gunicorn/json"
 }

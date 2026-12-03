@@ -121,6 +121,10 @@ def plan_spine(conn, stack: Stack, until: dt.date, targets: dict, step_releases:
              or stack.components[p].provided_by == "os"}
     if not spine:
         return None
+    # what a framework itself requires moves with it (Flask: Werkzeug, Jinja2, itsdangerous, click)
+    frameworks = {p for p in spine if product_index().get(p, {}).get("kind") == "framework"}
+    spine |= {q for p in frameworks for r in sub.by_product.get(p, []) for q in sub.requires.get(r, {})
+              if q in stack.components}
     on_spine = set().union(*[t for t in pl.tracks() if t & spine])
     candidates = sorted(p for p in stack.components if p in on_spine and p not in spine)
     if not candidates:
@@ -218,8 +222,10 @@ def dev_note(conn, stack: Stack, plan: Plan, dev: list[str]) -> str:
         pins.append(f"{p}@{latest}" if index[p].get("ecosystem") == "npm" else f"{p}=={latest}")
     names = [f"{index[p]['title']} {(stack.components.get(p) or stack.unknown[p]).cycle}" for p in dev
              if p in index and (p in stack.components or p in stack.unknown)]
-    text = (f"Set aside as development-only: {', '.join(names)} appear only in development requirements, which don't "
-            "run in production, so the deploys and their per-step checks leave them out.")
+    text = (f"Set aside as development-only: {', '.join(names)} "
+            + ("is a development tool, or appears only in development requirements" if len(names) == 1 else
+               "are development tools, or appear only in development requirements")
+            + ", which don't run in production, so the deploys and their per-step checks leave them out.")
     if plan.problems:
         return text + " The plan doesn't reach its end state yet, so which of their releases fit it isn't known."
     if pins:

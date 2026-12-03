@@ -1,0 +1,8 @@
+# django-rest-auth stopped at 0.9.5 (2019). Its README: "Please use https://github.com/iMerica/dj-rest-auth as this
+# project is no longer maintained." dj-rest-auth is the maintained fork (import dj_rest_auth). Checked by install and
+# import: 0.9.5's urls.py runs `from django.conf.urls import url` and its views `ugettext_lazy`, both gone in Django 4.0.
+product: django-rest-auth
+replaced_by:
+  product: dj-rest-auth
+  note: "django-rest-auth is unmaintained since 0.9.5 (2019); dj-rest-auth is its maintained fork (import dj_rest_auth)."
+  source: https://github.com/Tivix/django-rest-auth

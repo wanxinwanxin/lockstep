@@ -1,0 +1,25 @@
+{
+ "cycles": [
+  {
+   "abi3": false,
+   "cycle": "2.6",
+   "django_classifiers": [],
+   "first": "2.6",
+   "latest": "2.6.1",
+   "latest_released": "2014-06-20",
+   "line": "2.6",
+   "python_classifiers": [],
+   "released": "2012-05-24",
+   "requires_dist": [],
+   "requires_python": null,
+   "source": "https://pypi.org/project/pycrypto/2.6.1/",
+   "wheel_tags": []
+  }
+ ],
+ "major_first": {
+  "2": "2010-12-17"
+ },
+ "page": "https://pypi.org/project/pycrypto/",
+ "retrieved": "2026-12-03T03:17:27+00:00",
+ "source": "https://pypi.org/pypi/pycrypto/json"
+}

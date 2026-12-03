@@ -1,0 +1,7 @@
+# PyCrypto stopped at 2.6.1 (2013) and doesn't build on current Pythons. PyCryptodome continues it from 2.6.1 (most of
+# its API under the same Crypto package), as its PyPI page says.
+product: pycrypto
+replaced_by:
+  product: pycryptodome
+  note: "PyCrypto is unmaintained since 2.6.1 (2013); PyCryptodome continues it, mostly API-compatible (import Crypto)."
+  source: https://pypi.org/project/pycryptodome/

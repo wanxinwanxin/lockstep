@@ -248,6 +248,25 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
         elif better is not p and better.out_of_time:
             cut.append("planning the rest once plugins were set aside")
         p = better
+    aimed_note = None
+    if (getattr(p, "flags", (False, False))[1] or p.problems) and getattr(p, "planner", None):
+        # the last resort (or no plan) left a framework on an old line: aim it at its newest line and search again
+        # (cosmic-byte/flask-restplus-boilerplate: Flask 0.12 stayed put on Python 3.12; aimed at 3.1, a strict plan
+        # moves the extensions first, then Flask with Werkzeug, Jinja2, itsdangerous and click)
+        from .catalog import product_index
+        pl = p.planner
+        behind = {q: pl.sub.by_product[q][-1].rsplit("-", 1)[1] for q, c in stack.components.items()
+                  if product_index().get(q, {}).get("kind") == "framework" and not pl.stepwise(q)
+                  and pl.sub.by_product.get(q) and f"{q}-{c.cycle}" != pl.sub.by_product[q][-1] and q not in targets}
+        if behind:
+            aimed = make_plan(conn, stack, until, {**targets, **behind}, step_releases=not jump,
+                              seconds=budget)  # a budget of its own: it runs only after the last resort
+            if not getattr(aimed, "flags", (False, True))[1] and (not aimed.problems or getattr(aimed, "blockers", None)):
+                aimed_note = ("No strict order fit the budget for the stack as it is, so the plan aims "
+                              + ", ".join(f"{pl.rel(pl.sub.by_product[q][-1])['title']} at {v}" for q, v in behind.items())
+                              + ", its newest line (Pallets fixes only the latest feature line), and the search finds "
+                              "an order without the last resort.")
+                p, targets = aimed, {**targets, **behind}
     if p.problems and getattr(p, "blockers", None) and getattr(p, "planner", None):
         # a package with no release for a line the goal needs (Flask-Script and Flask 2): plan without it, and give it
         # one "replace or remove it first" deploy before the step that needs it gone
@@ -256,7 +275,8 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
         rest = Stack(name=stack.name, components={q: c for q, c in stack.components.items() if q not in gone},
                      description=stack.description, source=stack.source, unknown=dict(stack.unknown),
                      pins=dict(stack.pins), dev=list(stack.dev), lock_only=list(stack.lock_only))
-        p2 = make_plan(conn, rest, until, targets, step_releases=not jump, seconds=max(5.0, budget - (time.monotonic() - t0)))
+        p2 = make_plan(conn, rest, until, targets, step_releases=not jump,
+                       seconds=budget if aimed_note else max(5.0, budget - (time.monotonic() - t0)))
         if not p2.problems and getattr(p2, "planner", None):
             removals = []
             for a, q, spec in p.blockers:
@@ -279,6 +299,8 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
         what = cut[0] + " was" if len(cut) == 1 else ", ".join(cut[:-1]) + " and " + cut[-1] + " were"
         p.notes.append(f"Planning stopped at its {budget:.0f} s budget: {what} cut short, so this is the best plan found "
                        f"in that time. For a longer search: lockstep plan {stack.name} --budget {max(180, int(budget * 4))}")
+    if aimed_note and not p.problems:
+        p.notes.insert(0, aimed_note)
     if full.dev:
         from .aside import dev_note
         p.dev = list(full.dev)  # their pins stay out of the per-step checks too
@@ -296,14 +318,24 @@ def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = Tru
     floors: raises lockstep verify found by installing (flask-whooshee 0.7.0 doesn't import with Flask-SQLAlchemy 3.1;
     0.9.1 does), each applied at the first step that moves to the releases it was found at."""
     from .pins import check_plan
-    for f in floors or []:
+    planner = getattr(p, "planner", None)
+    for f in [f for f in floors or [] if f.get("remove")]:  # no release imports: one deploy replaces or removes it
+        at = set(f.get("at") or [])
+        step = next((s for s in p.steps if at and at <= {b for _, b in s.moves}), None)
+        if step is not None and planner is not None and not any(f["package"] in s.removes for s in p.steps):
+            what = f"Replace {f['pin']} with {f['successor']}" if f.get("successor") else f"Replace or remove {f['pin']}"
+            planner.insert_removals(p, [(step.n, f["package"], f"{what} first", [
+                f"No release of {f['package']} imports with step {step.n + 1} ({f['why']}); lockstep verify installed it "
+                "to find out. " + (f"{f['successor']} is its maintained successor (REPLACED_BY in the graph). "
+                                   if f.get("successor") else "")
+                + "Change the code that uses it in its own deploy; the steps after this one are checked without it."])])
+    for f in [f for f in floors or [] if not f.get("remove")]:
         at = set(f.get("at") or [])
         step = next((s for s in p.steps if at and at <= {b for _, b in s.moves}), None)
         if step is not None and f["package"] not in step.raises:
             step.raises[f["package"]] = f["version"]  # None: drop the line (pathtools, once watchdog no longer needs it)
             step.raise_why = {**getattr(step, "raise_why", {}), f["package"]: "verify"}
     checks = check_plan(conn, p, st, resolver=resolver, metadata=metadata, progress=progress)
-    planner = getattr(p, "planner", None)
     for _ in range(6):
         fixes = checks.get("fixes") or []
         if not fixes or planner is None:

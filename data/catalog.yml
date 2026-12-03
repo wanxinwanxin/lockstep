@@ -103,7 +103,7 @@ pypi:
     requires: [python]
   gunicorn:
     title: Gunicorn
-    since: "19.9"
+    since: "19.0"
     requires: [python]
   django-cors-headers:
     title: django-cors-headers
@@ -152,7 +152,8 @@ pypi:
     requires: [python, django]
   flask:
     title: Flask
-    since: "1.0"
+    since: "0.10"
+    kind: framework
     requires: [python]
   fastapi:
     title: FastAPI
@@ -249,6 +250,26 @@ pypi:
   flake8:
     title: "flake8"
     since: "3.5"
+    explorer: false
+    requires: [python]
+  django-rest-auth:
+    title: "django-rest-auth"
+    since: "0.9"
+    explorer: false
+    requires: [python, django, djangorestframework]
+  dj-rest-auth:
+    title: "dj-rest-auth"
+    since: "1.0"
+    explorer: false
+    requires: [python, django, djangorestframework]
+  pycrypto:
+    title: "PyCrypto"
+    since: "2.6"
+    explorer: false
+    requires: [python]
+  pycryptodome:
+    title: "PyCryptodome"
+    since: "3.4"
     explorer: false
     requires: [python]
   flask-restx:
