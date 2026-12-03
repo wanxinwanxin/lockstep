@@ -804,3 +804,15 @@ def test_verify_survives_a_removal_fix_and_contains_a_steps_error(scratch_store,
     assert any(x.startswith("replace or remove django-suit") for x in res["rounds"][0]["raised"])
     assert any("verify error at step 2: RuntimeError: boom" in (r.get("verify_error") or "") for r in res["rounds"][0]["rows"])
     assert any(s["action"] == "remove" and "django-suit" in s["summary"] for s in res["plan"]["steps"])
+
+
+def test_the_installers_own_tools_are_not_app_packages(tmp_path):
+    """codingforentrepreneurs/eCommerce pins setuptools 36.6 and pip 9: a plan moved them (ending on setuptools 59.6
+    with Python 3.12), and verify imported pip before setuptools, failing 14 steps falsely. They are the environment's:
+    the scan leaves them out of the plan and the pins, and says so."""
+    from lockstep.scan import scan_project
+    (tmp_path / "requirements.txt").write_text("Django==2.2.28\npip==9.0.1\nsetuptools==36.6.0\nwheel==0.30.0\n")
+    (tmp_path / "runtime.txt").write_text("python-3.8.10\n")
+    st = scan_project(tmp_path, name="shop")
+    assert not ({"pip", "setuptools", "wheel"} & (set(st.components) | set(st.unknown) | set(st.pins)))
+    assert "django" in st.components and any("installer's own tools" in n for n in st.notes)

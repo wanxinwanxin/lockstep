@@ -325,6 +325,9 @@ DEV_TOOLS = {"pylint", "pylint-django", "pylint-plugin-utils", "pylint-celery", 
              "responses", "nose", "mock", "twine", "sphinx", "django-debug-toolbar", "django-stubs", "watchdog-dev"}
 
 
+INSTALLER_TOOLS = {"pip", "setuptools", "wheel", "distribute", "pip-tools"}
+
+
 def dev_tool(name: str) -> bool:
     return name in DEV_TOOLS or name.startswith(("flake8-", "pytest-", "types-", "sphinx-", "mypy-"))
 
@@ -815,6 +818,16 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     for product in list(unknown):
         if product in comps:  # a lockstep.yml override set a covered version
             del unknown[product]
+    # the installer's own tools are the environment's, not the app's: never planned, never checked as app packages
+    # (codingforentrepreneurs/eCommerce pins setuptools 36.6 and pip 9: a plan moved them, and verify imported pip)
+    tools = sorted(n for n in INSTALLER_TOOLS if n in comps or n in unknown or n in f.pins)
+    for n in tools:
+        comps.pop(n, None)
+        unknown.pop(n, None)
+        f.pins.pop(n, None)
+    if tools:
+        notes.append(f"{', '.join(tools)}: the installer's own tools, which the environment provides, not app packages: "
+                     "left out of the plan and its checks")
     by_file = {n for n, flags in f.devness.items() if flags and all(flags) and (n in comps or n in unknown or n in f.pins)}
     by_name = {n for n in set(comps) | set(unknown) | set(f.pins) if dev_tool(n)} - by_file
     dev = sorted(by_file | by_name)

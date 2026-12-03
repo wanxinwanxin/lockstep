@@ -51,6 +51,8 @@ if any(n.lower() == "django" for n in names):
     except Exception:
         pass
 SKIP = {"tests", "test", "testing", "docs", "examples", "benchmarks", "scripts", "conftest", "setup"}
+TOOLS = {"pip", "setuptools", "wheel", "distribute", "pip-tools"}  # the environment's, not the app's: never imported
+names = [n for n in names if n.lower() not in TOOLS]
 out = {"owner": owner, "dists": {},
        "versions": {d.metadata["Name"].lower().replace("_", "-").replace(".", "-"): d.version for d in md.distributions()}}
 for name in names:
@@ -181,6 +183,7 @@ MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or director
                   # an archive uv can't unpack (pypdf2 1.26.0): the tool's limit here, not the stack's failure
                   "Invalid tar file", "Failed to extract archive")
 OLD_SETUPTOOLS = "setuptools<60"  # the build backend old sdists still build with (django-allauth 0.41-0.43)
+ENV_SETUPTOOLS = "setuptools<70"  # in every verify venv, as python images have one (with pkg_resources)
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
@@ -230,9 +233,11 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     skipped: list[str] = []       # packages this machine can't build: left out, named, and the rest still checked
     python_fail = None            # a package whose build fails because of this Python: a real finding
     todo = list(lines)
+    # what a fresh python image gives an app: a setuptools (old apps import pkg_resources), unless the lines pin one
+    base = [] if any(_norm(Requirement(x).name) == "setuptools" for x in todo) else [ENV_SETUPTOOLS]
     for _ in range(6):
         req = work / f"requirements-{label}.txt"
-        req.write_text("\n".join(todo) + "\n")
+        req.write_text("\n".join(todo + base) + "\n")
         # a uv cache per Python: a wheel uv built from an old sdist under Python 3.8 (pathtools 0.1.2, py3-none-any)
         # would install under 3.12 too, where a fresh deploy has to build it, and its setup.py imports the removed imp
         # kept between runs (downloads are the slow part), one per Python, never shared across Pythons
