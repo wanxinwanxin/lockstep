@@ -153,8 +153,10 @@ for mod, attr in cands:
     break
 print("@@JSON@@" + json.dumps(out))
 '''
-ASSETS = (".js", ".css", ".scss", ".less", ".map", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".webp", ".woff",
-          ".woff2", ".ttf", ".eot", ".otf", ".mp4", ".mp3", ".webm", ".pdf", ".zip", ".gz", ".psd", ".sketch", ".ipynb")
+# binary media an app's start never reads (stylesheets and scripts stay: webassets rebuilds missing bundles at start,
+# and toddbirchard/flasklogin-tutorial then needs cssmin, which it doesn't install)
+ASSETS = (".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff", ".woff2", ".ttf", ".eot", ".otf", ".mp4", ".mp3",
+          ".webm", ".pdf", ".zip", ".gz", ".psd", ".sketch", ".ipynb")
 APP_FILES = ("wsgi.py", "autoapp.py", "app.py", "application.py", "run.py", "main.py", "server.py", "manage.py")
 REMOVED_STDLIB = {"distutils", "imp", "asynchat", "asyncore", "smtpd", "cgi", "cgitb", "crypt", "pipes", "telnetlib"}
 
@@ -180,7 +182,7 @@ def _project_root(source: str | None, work: Path) -> Path | dict | None:
                     fh.write(chunk)
                     left -= len(chunk)
             dest.mkdir(exist_ok=True)
-            with tarfile.open(tgz) as tf:  # code and config only: the app's imports never read its static assets
+            with tarfile.open(tgz) as tf:  # no binary media: the app's start never reads them
                 members = [x for x in tf.getmembers() if not x.name.startswith("/") and ".." not in x.name.split("/")
                            and (x.isdir() or x.isfile() and not x.name.lower().endswith(ASSETS))]
                 tf.extractall(dest, members=members, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
