@@ -21,12 +21,12 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 8: Gunicorn 20.0.4 does not support Python 3.12 (declares Python 3.6–3.8; evidence: classifier). Why not Gunicorn 24.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier). Major version: Gunicorn 20.0.4 → Gunicorn 23.0 crosses major versions 21, 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 8: Gunicorn 20.0.4 does not declare Python 3.12 (declares Python 3.6–3.8; evidence: classifier). Why not Gunicorn 24.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier). Major version: Gunicorn 20.0.4 → Gunicorn 23.0 crosses major versions 21, 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
   - reason: Gunicorn 24.0 does not support Python 3.8
     source: https://pypi.org/project/gunicorn/24.0.0/
     target: "[[Release/gunicorn-24.0]]"
-  - reason: Gunicorn 20.0.4 does not support Python 3.12
+  - reason: Gunicorn 20.0.4 does not declare Python 3.12
     source: https://pypi.org/project/gunicorn/20.0.4/
     target: "[[Release/python-3.12]]"
 FROM:
@@ -43,7 +43,7 @@ Pin:
 - gunicorn==23.0.0
 
 Why now:
-- Must happen before step 8: Gunicorn 20.0.4 does not support Python 3.12 (declares Python 3.6–3.8; evidence: classifier).
+- Must happen before step 8: Gunicorn 20.0.4 does not declare Python 3.12 (declares Python 3.6–3.8; evidence: classifier).
 - Why not Gunicorn 24.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier).
 - Major version: Gunicorn 20.0.4 → Gunicorn 23.0 crosses major versions 21, 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
 

@@ -24,15 +24,15 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 8: Gunicorn 20.1.0 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Must happen before step 8: psycopg2-binary 2.9.5 does not support Python 3.12 (declares Python 3.6–3.11; evidence: wheel). Must happen before step 2: Django REST framework 3.13.1 does not support Django 4.1 (declares Django 2.2, 3.0, 3.1, 3.2, 4.0; evidence: classifier). Why not Django REST framework 3.15.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier). Major version: Gunicorn 20.1 → Gunicorn 27.0 crosses major versions 21, 22, 23, 24, 25, 26, 27, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 8: Gunicorn 20.1.0 does not declare Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Must happen before step 8: psycopg2-binary 2.9.5 does not support Python 3.12 (declares Python 3.6–3.11; evidence: wheel). Must happen before step 2: Django REST framework 3.13.1 does not declare Django 4.1 (declares Django 2.2, 3.0, 3.1, 3.2, 4.0; evidence: classifier). Why not Django REST framework 3.15.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier). Major version: Gunicorn 20.1 → Gunicorn 27.0 crosses major versions 21, 22, 23, 24, 25, 26, 27, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
-  - reason: Django REST framework 3.13 does not support Django 4.1
+  - reason: Django REST framework 3.13 does not declare Django 4.1
     source: https://pypi.org/project/djangorestframework/3.13.1/
     target: "[[Release/django-4.1]]"
   - reason: Django REST framework 3.15.2 does not support Django 4.0
     source: https://pypi.org/project/djangorestframework/3.15.2/
     target: "[[Release/djangorestframework-3.15.2]]"
-  - reason: Gunicorn 20.1 does not support Python 3.12
+  - reason: Gunicorn 20.1 does not declare Python 3.12
     source: https://pypi.org/project/gunicorn/20.1.0/
     target: "[[Release/python-3.12]]"
   - reason: psycopg2-binary 2.9.5 does not support Python 3.12
@@ -62,9 +62,9 @@ Pin:
 - psycopg2-binary==2.9.13
 
 Why now:
-- Must happen before step 8: Gunicorn 20.1.0 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier).
+- Must happen before step 8: Gunicorn 20.1.0 does not declare Python 3.12 (declares Python 3.6–3.9; evidence: classifier).
 - Must happen before step 8: psycopg2-binary 2.9.5 does not support Python 3.12 (declares Python 3.6–3.11; evidence: wheel).
-- Must happen before step 2: Django REST framework 3.13.1 does not support Django 4.1 (declares Django 2.2, 3.0, 3.1, 3.2, 4.0; evidence: classifier).
+- Must happen before step 2: Django REST framework 3.13.1 does not declare Django 4.1 (declares Django 2.2, 3.0, 3.1, 3.2, 4.0; evidence: classifier).
 - Why not Django REST framework 3.15.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier).
 - Major version: Gunicorn 20.1 → Gunicorn 27.0 crosses major versions 21, 22, 23, 24, 25, 26, 27, and the graph has no migration notes for it: read the changelog and test this step.
 

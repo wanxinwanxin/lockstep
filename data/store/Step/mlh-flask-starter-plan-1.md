@@ -25,7 +25,7 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 5: alembic 1.0.11 does not support Python 3.7 (declares Python 3.6; evidence: classifier). Why not alembic 1.8.1: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.10; evidence: classifier). Must happen before step 9: certifi 2018.11.29 does not support Python 3.8 (declares Python 3.6–3.7; evidence: classifier). Why not certifi 2025.11.12: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.14; evidence: classifier). Must happen before step 9: cffi 1.11.5 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel). Why not cffi 1.16.0: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.8–3.12; evidence: wheel). Must happen before step 7: Flask 2.2.5 does not support click 7.0 (declares click 8.0–8.5 (>=8.0); evidence: requires_dist). Why not click 8.0.4: Flask 1.0.4, which the stack runs at this step, does not support it (it declares click 6.7–7.1 (>=5.1); evidence: requires_dist). Must happen before step 5: Flask-SQLAlchemy 2.3.2 does not support Python 3.7 (declares Python 3.6; evidence: classifier). Why not Flask-SQLAlchemy 3.0.5: it does not support Flask 1.0, which the stack runs at this step (it declares Flask 2.2–2.3 (>=2.2.5); evidence: requires_dist).
+  Must happen before step 5: alembic 1.0.11 does not declare Python 3.7 (declares Python 3.6; evidence: classifier). Why not alembic 1.8.1: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.10; evidence: classifier). Must happen before step 9: certifi 2018.11.29 does not declare Python 3.8 (declares Python 3.6–3.7; evidence: classifier). Why not certifi 2025.11.12: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.14; evidence: classifier). Must happen before step 9: cffi 1.11.5 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel). Why not cffi 1.16.0: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.8–3.12; evidence: wheel). Must happen before step 7: Flask 2.2.5 does not support click 7.0 (declares click 8.0–8.5 (>=8.0); evidence: requires_dist). Why not click 8.0.4: Flask 1.0.4, which the stack runs at this step, does not support it (it declares click 6.7–7.1 (>=5.1); evidence: requires_dist). Must happen before step 5: Flask-SQLAlchemy 2.3.2 does not declare Python 3.7 (declares Python 3.6; evidence: classifier). Why not Flask-SQLAlchemy 3.0.5: it does not support Flask 1.0, which the stack runs at this step (it declares Flask 2.2–2.3 (>=2.2.5); evidence: requires_dist).
 BECAUSE:
   - reason: alembic 1.8 does not support Python 3.6
     source: https://pypi.org/project/alembic/1.8.1/
@@ -45,13 +45,13 @@ BECAUSE:
   - reason: Flask-SQLAlchemy 3.0 does not support Flask 1.0
     source: https://pypi.org/project/flask-sqlalchemy/3.0.5/
     target: "[[Release/flask-sqlalchemy-3.0]]"
-  - reason: Flask-SQLAlchemy 2.3 does not support Python 3.7
+  - reason: Flask-SQLAlchemy 2.3 does not declare Python 3.7
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/python-3.7]]"
-  - reason: alembic 1.0 does not support Python 3.7
+  - reason: alembic 1.0 does not declare Python 3.7
     source: https://pypi.org/project/alembic/1.0.11/
     target: "[[Release/python-3.7]]"
-  - reason: certifi 2018 does not support Python 3.8
+  - reason: certifi 2018 does not declare Python 3.8
     source: https://pypi.org/project/certifi/2018.11.29/
     target: "[[Release/python-3.8]]"
   - reason: cffi 1.11 does not support Python 3.8
@@ -91,15 +91,15 @@ Pin:
 - flask-sqlalchemy==2.5.1
 
 Why now:
-- Must happen before step 5: alembic 1.0.11 does not support Python 3.7 (declares Python 3.6; evidence: classifier).
+- Must happen before step 5: alembic 1.0.11 does not declare Python 3.7 (declares Python 3.6; evidence: classifier).
 - Why not alembic 1.8.1: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.10; evidence: classifier).
-- Must happen before step 9: certifi 2018.11.29 does not support Python 3.8 (declares Python 3.6–3.7; evidence: classifier).
+- Must happen before step 9: certifi 2018.11.29 does not declare Python 3.8 (declares Python 3.6–3.7; evidence: classifier).
 - Why not certifi 2025.11.12: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.14; evidence: classifier).
 - Must happen before step 9: cffi 1.11.5 does not support Python 3.8 (declares Python 3.6–3.7; evidence: wheel).
 - Why not cffi 1.16.0: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.8–3.12; evidence: wheel).
 - Must happen before step 7: Flask 2.2.5 does not support click 7.0 (declares click 8.0–8.5 (>=8.0); evidence: requires_dist).
 - Why not click 8.0.4: Flask 1.0.4, which the stack runs at this step, does not support it (it declares click 6.7–7.1 (>=5.1); evidence: requires_dist).
-- Must happen before step 5: Flask-SQLAlchemy 2.3.2 does not support Python 3.7 (declares Python 3.6; evidence: classifier).
+- Must happen before step 5: Flask-SQLAlchemy 2.3.2 does not declare Python 3.7 (declares Python 3.6; evidence: classifier).
 - Why not Flask-SQLAlchemy 3.0.5: it does not support Flask 1.0, which the stack runs at this step (it declares Flask 2.2–2.3 (>=2.2.5); evidence: requires_dist).
 
 Declared compatible:

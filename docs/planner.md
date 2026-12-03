@@ -268,7 +268,7 @@ deploys, not 11).
 | 4 | Django 4.0 → 4.1 |  | Django 4.0 is past end of life (2023-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone |
 | 5 | Django 4.1 → 4.2 |  | Django 4.1 is past end of life (2023-12-01). Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone |
 | 6 | **OS:** Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10 | BREAKING | Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone |
-| 7 | Django REST framework 3.15.1 → 3.17 |  | Must happen before step 9: Django REST framework 3.15.1 does not support Django 5.1. Why not Django REST framework 3.18.3: it does not support Django 4.2, which the stack runs at this step |
+| 7 | Django REST framework 3.15.1 → 3.17 |  | Must happen before step 9: Django REST framework 3.15.1 does not declare Django 5.1. Why not Django REST framework 3.18.3: it does not support Django 4.2, which the stack runs at this step |
 | 8 | Django 4.2 → 5.0 | BREAKING | Django 4.2 is past end of life (2026-04-07). Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone |
 | 9 | Django 5.0 → 5.1 |  | Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone |
 | 10 | Django 5.1 → 5.2 |  | Django 5.1 is past end of life (2025-12-03) |

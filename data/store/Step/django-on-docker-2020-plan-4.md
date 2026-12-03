@@ -20,7 +20,7 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Django 3.1 is past end of life (2021-12-07). Must happen before step 8: Django 3.1.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 3.2 is a stepping stone.
+  Django 3.1 is past end of life (2021-12-07). Must happen before step 8: Django 3.1.14 does not declare Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 3.2 is a stepping stone.
 BECAUSE:
   - reason: end of life 2021-12-07
     source: https://endoflife.date/django
@@ -28,7 +28,7 @@ BECAUSE:
   - reason: stepping stone on the documented upgrade path
     source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
     target: "[[Release/django-3.2]]"
-  - reason: Django 3.1 does not support Python 3.12
+  - reason: Django 3.1 does not declare Python 3.12
     source: https://pypi.org/project/django/3.1.14/
     target: "[[Release/python-3.12]]"
 FROM:
@@ -46,7 +46,7 @@ Pin:
 
 Why now:
 - Django 3.1 is past end of life (2021-12-07).
-- Must happen before step 8: Django 3.1.14 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier).
+- Must happen before step 8: Django 3.1.14 does not declare Python 3.12 (declares Python 3.6–3.9; evidence: classifier).
 - Django's docs recommend upgrading one feature release at a time, so Django 3.2 is a stepping stone.
 
 Declared compatible:

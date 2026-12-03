@@ -23,9 +23,9 @@ unchecked_pins:
 untested: false
 unverified: false
 why: |-
-  Must happen before step 7: Flask 1.0.4 does not support click 8.0 (declares click 6.7–7.1 (>=5.1); evidence: requires_dist). Lockstep: Werkzeug 0.16 cannot run next to the new releases — so both change in one deploy. Major version: Werkzeug 0.16 → Werkzeug 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 7: Flask 1.0.4 does not declare click 8.0 (declares click 6.7–7.1 (>=5.1); evidence: requires_dist). Lockstep: Werkzeug 0.16 cannot run next to the new releases — so both change in one deploy. Major version: Werkzeug 0.16 → Werkzeug 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
-  - reason: Flask 1.0 does not support click 8.0
+  - reason: Flask 1.0 does not declare click 8.0
     source: https://pypi.org/project/flask/1.0.4/
     target: "[[Release/click-8.0]]"
   - reason: |-
@@ -51,7 +51,7 @@ Pin:
 - werkzeug==1.0.1
 
 Why now:
-- Must happen before step 7: Flask 1.0.4 does not support click 8.0 (declares click 6.7–7.1 (>=5.1); evidence: requires_dist).
+- Must happen before step 7: Flask 1.0.4 does not declare click 8.0 (declares click 6.7–7.1 (>=5.1); evidence: requires_dist).
 - Lockstep: Werkzeug 0.16 cannot run next to the new releases — so both change in one deploy.
 - Major version: Werkzeug 0.16 → Werkzeug 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 

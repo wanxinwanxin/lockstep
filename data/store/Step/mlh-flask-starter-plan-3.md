@@ -24,7 +24,7 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 4: Requests 2.21.0 does not support idna 3.10 (declares idna 2.6–2.8 (<2.9,>=2.5); evidence: requires_dist). Why not Requests 2.28.2: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.11; evidence: classifier). Must happen before step 11: six 1.12.0 does not support Python 3.12 (declares Python 3.6–3.11 (Python 3.12 removed the find_module() fallback that six's six.moves importer relies on before 1.16.0; six 1.16.0 is the first release for Python 3.12); evidence: changelog). Must happen before step 7: Flask-SQLAlchemy 3.0.5 does not support SQLAlchemy 1.3.15 (declares SQLAlchemy 1.4–2.1 (>=1.4.18); evidence: requires_dist). Why not SQLAlchemy 2.0.44: alembic 1.7.7, which the stack runs at this step, does not support it (it declares SQLAlchemy 1.3.15–1.4 (>=1.3.0); evidence: requires_dist). Must happen before step 5: Werkzeug 0.14.1 does not support Python 3.7 (declares Python 3.6 (Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others), which it imports; Werkzeug 0.15.0 is the first release for Python 3.10); evidence: changelog). Why not Werkzeug 1.0.1: Flask 1.0.4, which the stack runs at this step, does not support it (it declares Werkzeug 0.14–0.16 (>=0.14); evidence: requires_dist).
+  Must happen before step 4: Requests 2.21.0 does not support idna 3.10 (declares idna 2.6–2.8 (<2.9,>=2.5); evidence: requires_dist). Why not Requests 2.28.2: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.11; evidence: classifier). Must happen before step 11: six 1.12.0 does not support Python 3.12 (declares Python 3.6–3.11 (Python 3.12 removed the find_module() fallback that six's six.moves importer relies on before 1.16.0; six 1.16.0 is the first release for Python 3.12); evidence: changelog). Must happen before step 7: Flask-SQLAlchemy 3.0.5 does not support SQLAlchemy 1.3.15 (declares SQLAlchemy 1.4–2.1 (>=1.4.18); evidence: requires_dist). Why not SQLAlchemy 2.0.44: alembic 1.7.7, which the stack runs at this step, does not support it (it declares SQLAlchemy 1.3.15–1.4 (>=1.3.0); evidence: requires_dist). Must happen before step 5: Werkzeug 0.14.1 does not declare Python 3.7 (declares Python 3.6 (Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others), which it imports; Werkzeug 0.15.0 is the first release for Python 3.10); evidence: changelog). Why not Werkzeug 1.0.1: Flask 1.0.4, which the stack runs at this step, does not support it (it declares Werkzeug 0.14–0.16 (>=0.14); evidence: requires_dist).
 BECAUSE:
   - reason: Flask-SQLAlchemy 3.0 does not support SQLAlchemy 1.3.15
     source: https://pypi.org/project/flask-sqlalchemy/3.0.5/
@@ -35,7 +35,7 @@ BECAUSE:
   - reason: six 1.12 does not support Python 3.12
     source: https://github.com/benjaminp/six/blob/main/CHANGES
     target: "[[Release/python-3.12]]"
-  - reason: Werkzeug 0.14 does not support Python 3.7
+  - reason: Werkzeug 0.14 does not declare Python 3.7
     source: https://pypi.org/project/Werkzeug/0.15.0/
     target: "[[Release/python-3.7]]"
   - reason: Requests 2.28 does not support Python 3.6
@@ -81,7 +81,7 @@ Why now:
 - Must happen before step 11: six 1.12.0 does not support Python 3.12 (declares Python 3.6–3.11 (Python 3.12 removed the find_module() fallback that six's six.moves importer relies on before 1.16.0; six 1.16.0 is the first release for Python 3.12); evidence: changelog).
 - Must happen before step 7: Flask-SQLAlchemy 3.0.5 does not support SQLAlchemy 1.3.15 (declares SQLAlchemy 1.4–2.1 (>=1.4.18); evidence: requires_dist).
 - Why not SQLAlchemy 2.0.44: alembic 1.7.7, which the stack runs at this step, does not support it (it declares SQLAlchemy 1.3.15–1.4 (>=1.3.0); evidence: requires_dist).
-- Must happen before step 5: Werkzeug 0.14.1 does not support Python 3.7 (declares Python 3.6 (Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others), which it imports; Werkzeug 0.15.0 is the first release for Python 3.10); evidence: changelog).
+- Must happen before step 5: Werkzeug 0.14.1 does not declare Python 3.7 (declares Python 3.6 (Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others), which it imports; Werkzeug 0.15.0 is the first release for Python 3.10); evidence: changelog).
 - Why not Werkzeug 1.0.1: Flask 1.0.4, which the stack runs at this step, does not support it (it declares Werkzeug 0.14–0.16 (>=0.14); evidence: requires_dist).
 
 Declared compatible:

@@ -26,7 +26,7 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 11: alembic 1.7.7 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Why not alembic 1.13.3: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.12; evidence: classifier). Must happen before step 11: Gunicorn 21.2.0 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier). Why not Gunicorn 24.0.0: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier). Must happen before step 11: psycopg2 (source build) 2.9.8 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier). Why not psycopg2 (source build) 2.9.10: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier). Must happen before step 11: python-dotenv 0.20.0 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier). Why not python-dotenv 1.0.1: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.12; evidence: classifier). Must happen before step 11: Requests 2.27.1 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Why not Requests 2.32.4: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier). Major version: Gunicorn 21.2 → Gunicorn 23.0 crosses major versions 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 11: alembic 1.7.7 does not declare Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Why not alembic 1.13.3: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.12; evidence: classifier). Must happen before step 11: Gunicorn 21.2.0 does not declare Python 3.12 (declares Python 3.6–3.11; evidence: classifier). Why not Gunicorn 24.0.0: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier). Must happen before step 11: psycopg2 (source build) 2.9.8 does not declare Python 3.12 (declares Python 3.6–3.11; evidence: classifier). Why not psycopg2 (source build) 2.9.10: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier). Must happen before step 11: python-dotenv 0.20.0 does not declare Python 3.12 (declares Python 3.6–3.11; evidence: classifier). Why not python-dotenv 1.0.1: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.12; evidence: classifier). Must happen before step 11: Requests 2.27.1 does not declare Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Why not Requests 2.32.4: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier). Major version: Gunicorn 21.2 → Gunicorn 23.0 crosses major versions 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
   - reason: alembic 1.13 does not support Python 3.7
     source: https://pypi.org/project/alembic/1.13.3/
@@ -37,19 +37,19 @@ BECAUSE:
   - reason: psycopg2 (source build) 2.9.10 does not support Python 3.7
     source: https://pypi.org/project/psycopg2/2.9.10/
     target: "[[Release/psycopg2-2.9.10]]"
-  - reason: Gunicorn 21.2 does not support Python 3.12
+  - reason: Gunicorn 21.2 does not declare Python 3.12
     source: https://pypi.org/project/gunicorn/21.2.0/
     target: "[[Release/python-3.12]]"
-  - reason: Requests 2.27 does not support Python 3.12
+  - reason: Requests 2.27 does not declare Python 3.12
     source: https://pypi.org/project/requests/2.27.1/
     target: "[[Release/python-3.12]]"
-  - reason: alembic 1.7 does not support Python 3.12
+  - reason: alembic 1.7 does not declare Python 3.12
     source: https://pypi.org/project/alembic/1.7.7/
     target: "[[Release/python-3.12]]"
-  - reason: psycopg2 (source build) 2.9.8 does not support Python 3.12
+  - reason: psycopg2 (source build) 2.9.8 does not declare Python 3.12
     source: https://pypi.org/project/psycopg2/2.9.8/
     target: "[[Release/python-3.12]]"
-  - reason: python-dotenv 0.20 does not support Python 3.12
+  - reason: python-dotenv 0.20 does not declare Python 3.12
     source: https://pypi.org/project/python-dotenv/0.20.0/
     target: "[[Release/python-3.12]]"
   - reason: python-dotenv 1.0 does not support Python 3.7
@@ -92,15 +92,15 @@ Pin:
 - requests==2.31.0
 
 Why now:
-- Must happen before step 11: alembic 1.7.7 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier).
+- Must happen before step 11: alembic 1.7.7 does not declare Python 3.12 (declares Python 3.6–3.10; evidence: classifier).
 - Why not alembic 1.13.3: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.12; evidence: classifier).
-- Must happen before step 11: Gunicorn 21.2.0 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier).
+- Must happen before step 11: Gunicorn 21.2.0 does not declare Python 3.12 (declares Python 3.6–3.11; evidence: classifier).
 - Why not Gunicorn 24.0.0: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier).
-- Must happen before step 11: psycopg2 (source build) 2.9.8 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier).
+- Must happen before step 11: psycopg2 (source build) 2.9.8 does not declare Python 3.12 (declares Python 3.6–3.11; evidence: classifier).
 - Why not psycopg2 (source build) 2.9.10: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier).
-- Must happen before step 11: python-dotenv 0.20.0 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier).
+- Must happen before step 11: python-dotenv 0.20.0 does not declare Python 3.12 (declares Python 3.6–3.11; evidence: classifier).
 - Why not python-dotenv 1.0.1: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.12; evidence: classifier).
-- Must happen before step 11: Requests 2.27.1 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier).
+- Must happen before step 11: Requests 2.27.1 does not declare Python 3.12 (declares Python 3.6–3.10; evidence: classifier).
 - Why not Requests 2.32.4: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier).
 - Major version: Gunicorn 21.2 → Gunicorn 23.0 crosses major versions 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
 

@@ -26,7 +26,7 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 11: alembic 1.12.1 does not support Python 3.12 (declares Python 3.7–3.10; evidence: classifier). Why not alembic 1.15.2: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier). Must happen before step 11: cffi 1.15.1 does not support Python 3.12 (declares Python 3.6–3.11; evidence: wheel). Why not cffi 2.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel). Must happen before step 11: pycparser 2.21 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Why not pycparser 3.0: cffi 1.17.1, which the stack runs at this step, does not support it (it declares pycparser 2.18–2.23 (any); evidence: requires_dist). Must happen before step 11: python-dotenv 0.21.1 does not support Python 3.12 (declares Python 3.7–3.11; evidence: classifier). Why not python-dotenv 1.1.1: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier). Must happen before step 11: Requests 2.31.0 does not support Python 3.12 (declares Python 3.7–3.11; evidence: classifier). Why not Requests 2.32.5: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: classifier). Major version: python-dotenv 0.21 → python-dotenv 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 11: alembic 1.12.1 does not declare Python 3.12 (declares Python 3.7–3.10; evidence: classifier). Why not alembic 1.15.2: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier). Must happen before step 11: cffi 1.15.1 does not support Python 3.12 (declares Python 3.6–3.11; evidence: wheel). Why not cffi 2.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel). Must happen before step 11: pycparser 2.21 does not declare Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Why not pycparser 3.0: cffi 1.17.1, which the stack runs at this step, does not support it (it declares pycparser 2.18–2.23 (any); evidence: requires_dist). Must happen before step 11: python-dotenv 0.21.1 does not declare Python 3.12 (declares Python 3.7–3.11; evidence: classifier). Why not python-dotenv 1.1.1: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier). Must happen before step 11: Requests 2.31.0 does not declare Python 3.12 (declares Python 3.7–3.11; evidence: classifier). Why not Requests 2.32.5: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: classifier). Major version: python-dotenv 0.21 → python-dotenv 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
   - reason: alembic 1.15 does not support Python 3.8
     source: https://pypi.org/project/alembic/1.15.2/
@@ -37,19 +37,19 @@ BECAUSE:
   - reason: cffi 1.17 does not support pycparser 3.0
     source: https://pypi.org/project/cffi/1.17.1/
     target: "[[Release/pycparser-3.0]]"
-  - reason: Requests 2.31 does not support Python 3.12
+  - reason: Requests 2.31 does not declare Python 3.12
     source: https://pypi.org/project/requests/2.31.0/
     target: "[[Release/python-3.12]]"
-  - reason: alembic 1.12 does not support Python 3.12
+  - reason: alembic 1.12 does not declare Python 3.12
     source: https://pypi.org/project/alembic/1.12.1/
     target: "[[Release/python-3.12]]"
   - reason: cffi 1.15 does not support Python 3.12
     source: https://pypi.org/project/cffi/1.15.1/
     target: "[[Release/python-3.12]]"
-  - reason: pycparser 2.21 does not support Python 3.12
+  - reason: pycparser 2.21 does not declare Python 3.12
     source: https://pypi.org/project/pycparser/2.21/
     target: "[[Release/python-3.12]]"
-  - reason: python-dotenv 0.21 does not support Python 3.12
+  - reason: python-dotenv 0.21 does not declare Python 3.12
     source: https://pypi.org/project/python-dotenv/0.21.1/
     target: "[[Release/python-3.12]]"
   - reason: python-dotenv 1.1 does not support Python 3.8
@@ -92,15 +92,15 @@ Pin:
 - requests==2.32.4
 
 Why now:
-- Must happen before step 11: alembic 1.12.1 does not support Python 3.12 (declares Python 3.7–3.10; evidence: classifier).
+- Must happen before step 11: alembic 1.12.1 does not declare Python 3.12 (declares Python 3.7–3.10; evidence: classifier).
 - Why not alembic 1.15.2: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier).
 - Must happen before step 11: cffi 1.15.1 does not support Python 3.12 (declares Python 3.6–3.11; evidence: wheel).
 - Why not cffi 2.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
-- Must happen before step 11: pycparser 2.21 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier).
+- Must happen before step 11: pycparser 2.21 does not declare Python 3.12 (declares Python 3.6–3.10; evidence: classifier).
 - Why not pycparser 3.0: cffi 1.17.1, which the stack runs at this step, does not support it (it declares pycparser 2.18–2.23 (any); evidence: requires_dist).
-- Must happen before step 11: python-dotenv 0.21.1 does not support Python 3.12 (declares Python 3.7–3.11; evidence: classifier).
+- Must happen before step 11: python-dotenv 0.21.1 does not declare Python 3.12 (declares Python 3.7–3.11; evidence: classifier).
 - Why not python-dotenv 1.1.1: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier).
-- Must happen before step 11: Requests 2.31.0 does not support Python 3.12 (declares Python 3.7–3.11; evidence: classifier).
+- Must happen before step 11: Requests 2.31.0 does not declare Python 3.12 (declares Python 3.7–3.11; evidence: classifier).
 - Why not Requests 2.32.5: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: classifier).
 - Major version: python-dotenv 0.21 → python-dotenv 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 

@@ -25,12 +25,12 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 6: Gunicorn 20.0.4 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier). Why not Gunicorn 24.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier). Must happen before step 6: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier). Why not Celery 5.6.3: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier). Must happen before step 6: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel). Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel). Must happen before step 3: Django REST framework 3.12.4 does not support Django 4.0 (declares Django 2.2, 3.0, 3.1; evidence: classifier). Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier). Major version: Gunicorn 20.0.4 → Gunicorn 23.0 crosses major versions 21, 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 6: Gunicorn 20.0.4 does not declare Python 3.10 (declares Python 3.6–3.8; evidence: classifier). Why not Gunicorn 24.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier). Must happen before step 6: Celery 5.0.5 does not declare Python 3.10 (declares Python 3.6–3.8; evidence: classifier). Why not Celery 5.6.3: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier). Must happen before step 6: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel). Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel). Must happen before step 3: Django REST framework 3.12.4 does not declare Django 4.0 (declares Django 2.2, 3.0, 3.1; evidence: classifier). Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier). Major version: Gunicorn 20.0.4 → Gunicorn 23.0 crosses major versions 21, 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
   - reason: Celery 5.6 does not support Python 3.8
     source: https://pypi.org/project/celery/5.6.3/
     target: "[[Release/celery-5.6]]"
-  - reason: Django REST framework 3.12 does not support Django 4.0
+  - reason: Django REST framework 3.12 does not declare Django 4.0
     source: https://pypi.org/project/djangorestframework/3.12.4/
     target: "[[Release/django-4.0]]"
   - reason: Django REST framework 3.15.2 does not support Django 3.2
@@ -42,10 +42,10 @@ BECAUSE:
   - reason: psycopg2-binary 2.9.12 does not support Python 3.8
     source: https://pypi.org/project/psycopg2-binary/2.9.12/
     target: "[[Release/psycopg2-binary-2.9.12]]"
-  - reason: Celery 5.0 does not support Python 3.10
+  - reason: Celery 5.0 does not declare Python 3.10
     source: https://pypi.org/project/celery/5.0.5/
     target: "[[Release/python-3.10]]"
-  - reason: Gunicorn 20.0.4 does not support Python 3.10
+  - reason: Gunicorn 20.0.4 does not declare Python 3.10
     source: https://pypi.org/project/gunicorn/20.0.4/
     target: "[[Release/python-3.10]]"
   - reason: psycopg2-binary 2.8.6 does not support Python 3.10
@@ -80,13 +80,13 @@ Pin:
 - psycopg2-binary==2.9.10
 
 Why now:
-- Must happen before step 6: Gunicorn 20.0.4 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
+- Must happen before step 6: Gunicorn 20.0.4 does not declare Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 - Why not Gunicorn 24.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier).
-- Must happen before step 6: Celery 5.0.5 does not support Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
+- Must happen before step 6: Celery 5.0.5 does not declare Python 3.10 (declares Python 3.6–3.8; evidence: classifier).
 - Why not Celery 5.6.3: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier).
 - Must happen before step 6: psycopg2-binary 2.8.6 does not support Python 3.10 (declares Python 3.6–3.9; evidence: wheel).
 - Why not psycopg2-binary 2.9.12: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.14; evidence: wheel).
-- Must happen before step 3: Django REST framework 3.12.4 does not support Django 4.0 (declares Django 2.2, 3.0, 3.1; evidence: classifier).
+- Must happen before step 3: Django REST framework 3.12.4 does not declare Django 4.0 (declares Django 2.2, 3.0, 3.1; evidence: classifier).
 - Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier).
 - Major version: Gunicorn 20.0.4 → Gunicorn 23.0 crosses major versions 21, 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
 

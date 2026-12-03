@@ -22,7 +22,7 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Django 3.2 is past end of life (2024-04-01). Must happen before step 8: Django 3.2.25 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone. Breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext(). The packages declare it compatible, but your code may have to change; test this step.
+  Django 3.2 is past end of life (2024-04-01). Must happen before step 8: Django 3.2.25 does not declare Python 3.12 (declares Python 3.6–3.10; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone. Breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext(). The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
   - reason: end of life 2024-04-01
     source: https://endoflife.date/django
@@ -34,7 +34,7 @@ BECAUSE:
   - reason: stepping stone on the documented upgrade path
     source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
     target: "[[Release/django-4.0]]"
-  - reason: Django 3.2 does not support Python 3.12
+  - reason: Django 3.2 does not declare Python 3.12
     source: https://pypi.org/project/django/3.2.25/
     target: "[[Release/python-3.12]]"
 FROM:
@@ -52,7 +52,7 @@ Pin:
 
 Why now:
 - Django 3.2 is past end of life (2024-04-01).
-- Must happen before step 8: Django 3.2.25 does not support Python 3.12 (declares Python 3.6–3.10; evidence: classifier).
+- Must happen before step 8: Django 3.2.25 does not declare Python 3.12 (declares Python 3.6–3.10; evidence: classifier).
 - Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone.
 - Breaking release: Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext(). The packages declare it compatible, but your code may have to change; test this step.
 

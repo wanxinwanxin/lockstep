@@ -22,15 +22,15 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 5: idna 2.8 does not support Python 3.7 (declares Python 3.6; evidence: classifier). Why not idna 3.11: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.8–3.14; evidence: classifier). Must happen before step 5: urllib3 1.24.3 does not support Python 3.7 (declares Python 3.6; evidence: classifier). Why not urllib3 2.0.7: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.12; evidence: classifier). Major version: idna 2.8 → idna 3.10 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 5: idna 2.8 does not declare Python 3.7 (declares Python 3.6; evidence: classifier). Why not idna 3.11: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.8–3.14; evidence: classifier). Must happen before step 5: urllib3 1.24.3 does not declare Python 3.7 (declares Python 3.6; evidence: classifier). Why not urllib3 2.0.7: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.12; evidence: classifier). Major version: idna 2.8 → idna 3.10 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
   - reason: idna 3.11 does not support Python 3.6
     source: https://pypi.org/project/idna/3.11/
     target: "[[Release/idna-3.11]]"
-  - reason: idna 2.8 does not support Python 3.7
+  - reason: idna 2.8 does not declare Python 3.7
     source: https://pypi.org/project/idna/2.8/
     target: "[[Release/python-3.7]]"
-  - reason: urllib3 1.24 does not support Python 3.7
+  - reason: urllib3 1.24 does not declare Python 3.7
     source: https://pypi.org/project/urllib3/1.24.3/
     target: "[[Release/python-3.7]]"
   - reason: urllib3 2.0 does not support Python 3.6
@@ -55,9 +55,9 @@ Pin:
 - urllib3==1.26.20
 
 Why now:
-- Must happen before step 5: idna 2.8 does not support Python 3.7 (declares Python 3.6; evidence: classifier).
+- Must happen before step 5: idna 2.8 does not declare Python 3.7 (declares Python 3.6; evidence: classifier).
 - Why not idna 3.11: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.8–3.14; evidence: classifier).
-- Must happen before step 5: urllib3 1.24.3 does not support Python 3.7 (declares Python 3.6; evidence: classifier).
+- Must happen before step 5: urllib3 1.24.3 does not declare Python 3.7 (declares Python 3.6; evidence: classifier).
 - Why not urllib3 2.0.7: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.12; evidence: classifier).
 - Major version: idna 2.8 → idna 3.10 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 
