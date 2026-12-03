@@ -436,8 +436,11 @@ def cmd_check(args) -> None:
                          + (" (the stack as it is fails the same way today)" if today else "")
                          + f" ({ver['seconds']:.0f} s, {ver['platform']})")
             if ver.get("caps"):
+                used = set(ver["rounds"][-1].get("caps_used") or []) >= set(ver["caps"])
                 _wrapped("Caps:", "add " + ", ".join(ver["caps"]) + " to your requirements first: dependencies they don't "
-                         "pin moved on and break the stack as it is; with them, each step was checked")
+                         "pin moved on and break the stack as it is; "
+                         + ("the steps above were checked with them" if used else
+                            "verify found them, but had no time left to check every step with them"))
             if already:
                 _wrapped("Today:", "your current stack already fails (not caused by this plan): " + "; ".join(already))
             if bad:

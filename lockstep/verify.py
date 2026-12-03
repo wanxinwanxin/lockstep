@@ -671,7 +671,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                      "verify_error": err})
             today = _mark_preexisting(rows)
             history.append({"round": rnd, "plan_steps": len(res["steps"]), "rows": rows, "recorded": recorded,
-                            "already_fails": today,
+                            "already_fails": today, "caps_used": [f["cap"] for f in floors if f.get("cap")],
                             "raised": [_floor_text(f) for f in new_floors],
                             "notes": res["notes"], "problems": res["problems"]})
             cut = any("budget ran out" in (r.get("detail") or "") for r in rows)
