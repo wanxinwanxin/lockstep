@@ -97,12 +97,22 @@ def cmd_add_stack(args) -> None:
     print(green("saved ") + f"stack {st.name} ({len(st.components)} components{extra})")
 
 
+def _sets(text: str | None) -> dict[str, str]:
+    out = {}
+    for part in (text or "").split(","):
+        if "=" in part:
+            k, v = part.split("=", 1)
+            out[k.strip().lower()] = v.strip()
+    return out
+
+
 def cmd_scan(args) -> None:
     ex = [x.strip() for x in (args.exclude or "").split(",") if x.strip()]
-    res = api.scan(args.path, name=args.name, save=args.save, store=args.store, exclude=ex)
+    sets = _sets(args.set)
+    res = api.scan(args.path, name=args.name, save=args.save, store=args.store, exclude=ex, components=sets)
     if args.write:
         from .scan import scan_project
-        Path(args.write).write_text(scan_project(args.path, name=args.name, exclude=ex).to_yaml())
+        Path(args.write).write_text(scan_project(args.path, name=args.name, exclude=ex, components=sets).to_yaml())
     if args.json:
         return _print_json(res)
     print(bold(f"stack {res['name']}") + dim(f"  (from {res['source']})"))
@@ -196,8 +206,12 @@ def cmd_plan(args) -> None:
         return _print_json(res)
     print(bold(f"Plan for {res['stack']}") + dim(f"  goal: {res['goal']}"))
     if not res["steps"] and not res["problems"]:
-        caveat = " for what the graph covers (see the notes)" if res.get("notes") else ""
-        print(green(f"  nothing to do: the stack already meets the goal{caveat}"))
+        if res.get("behind"):
+            print(f"  nothing past end of life to move; not planned: "
+                  + ", ".join(f"{b['title']} {b['cycle']} (newest {b['newest']})" for b in res["behind"]) + " (see the notes)")
+        else:
+            caveat = " for what the graph covers (see the notes)" if res.get("notes") else ""
+            print(green(f"  nothing to do: the stack already meets the goal{caveat}"))
     track = None
     seen: dict = {}
     for s in res["steps"]:
@@ -205,18 +219,16 @@ def cmd_plan(args) -> None:
             track = s["track"]
             print(cyan(f"\n  [{track}]"))
         r = s.get("resolver") or {}
-        tag = ((red(f"  BLOCKED: {', '.join(r['conflict']) or 'see below'}") if r.get("status") == "blocked" else "")
-               + (yellow("  LOCKSTEP") if s["lockstep"] else "") + (red("  TEST: undeclared pair") if s.get("untested") else "")
-               + (red("  TEST: major version") if s.get("major") else "")
-               + (red("  TEST: pins outside the graph") if s.get("outside_test") else "")
-               + (red("  BREAKING: test it") if s.get("breaking") else "") + (red("  UNVERIFIED") if s.get("unverified") else ""))
+        tags = _tags(s)
+        tag = "".join(("  " + (yellow(t) if t == "LOCKSTEP" else red(t))) for t in tags)
         print(f"  {bold(str(s['n']) + '.')} {s['summary']}{tag}")
-        if s.get("edits"):
-            print(f"      {green('pin:')} {', '.join(s['edits'])}")
-        for b in s.get("bumps", []):
-            print(f"      {yellow('also:')} {b['text']}")
-        for w in s["why"]:
+        print(f"      {green('do:')} {_do_line(s)}")
+        for b in s.get("bumps", []) if args.verbose else []:
+            print(f"      {yellow('raised:')} {b['text']}")
+        for w in s["why"] if args.verbose else s["why"][:1]:
             print(f"      {dim('why:')} {w}")
+        if not args.verbose and len(s["why"]) > 1:
+            print(dim(f"      … {len(s['why']) - 1} more reason{'s' if len(s['why']) > 2 else ''} (-v)"))
         if r.get("status") == "blocked":
             print(f"      {red('blocked:')} uv can't install this step with your other pins: {r['detail']}")
         for c in s.get("conflicts", []):
@@ -244,8 +256,53 @@ def cmd_plan(args) -> None:
         print(dim("\n  add --save to store the plan in the graph, -v to see what the packages declare at each step"))
 
 
+# One badge vocabulary, the explorer's too (web/app.js): LOCKSTEP, BREAKING, MAJOR, TEST (reasons), UNVERIFIED, BLOCKED
+def _tags(s: dict) -> list[str]:
+    r = s.get("resolver") or {}
+    test = [w for w, on in (("undeclared pair", s.get("untested")), ("pins outside the graph", s.get("outside_test"))) if on]
+    return [t for t, on in (
+        ("BLOCKED: " + (", ".join(r.get("conflict") or []) or "see below"), r.get("status") == "blocked"),
+        ("LOCKSTEP", s.get("lockstep")), ("BREAKING", s.get("breaking")), ("MAJOR", s.get("major")),
+        (f"TEST ({', '.join(test)})", test), ("UNVERIFIED", s.get("unverified"))) if on]
+
+
+def _do_line(s: dict) -> str:
+    """What to change for this deploy, in one line: the OS, runtime and database moves, then the requirement lines."""
+    from .catalog import product_index
+    index = product_index()
+    if s.get("action") == "remove":
+        return s["summary"].replace(" first", "") + " (code and requirements), in its own deploy"
+    infra = []
+    moves = s.get("moves") or [{"to": t} for t in s.get("to_releases") or []]  # a saved step lists its releases
+    for m in moves:
+        p = m["to"].rsplit("-", 1)[0]
+        kind = index.get(p, {}).get("kind")
+        if kind in ("os", "runtime", "database"):  # the OS first: what it ships comes with it
+            infra.append(((kind != "os"), f"{index[p].get('title', p)} {m['to'][len(p) + 1:]}"))
+    infra = [t for _, t in sorted(infra, key=lambda x: x[0])]
+    py = [e for e in s.get("edits", []) if "@" not in e and not e.startswith("remove ")]
+    npm = [e for e in s.get("edits", []) if "@" in e]
+    gone = [e[len("remove "):] for e in s.get("edits", []) if e.startswith("remove ")]
+    parts = ([f"move to {', '.join(infra)}"] if infra else []) + ([f"pin {' '.join(py)}"] if py else []) \
+        + ([f"npm install {' '.join(npm)}"] if npm else []) + ([f"drop {', '.join(gone)}"] if gone else [])
+    if not parts:
+        parts = ["deploy the versions above"]
+    flagged = any(t.startswith(("BREAKING", "MAJOR", "TEST", "UNVERIFIED")) for t in _tags(s))
+    return "; ".join(parts) + ("; then test it" if flagged else "")
+
+
 def _print_pin_lines(s: dict, seen: dict, verbose: bool) -> None:
     """Pins outside the graph at this step: in full the first time, then a short reference to that step."""
+    if not verbose:  # one line each: which pins, not why (-v)
+        tests = list(dict.fromkeys(t["text"].split(" ")[0] for t in s.get("outside_test", [])))
+        silent = list(dict.fromkeys(u.split(" ")[0] for u in s.get("unchecked_pins", [])))
+        if tests:
+            print(f"      {red('test:')} {len(tests)} pin{'s' if len(tests) > 1 else ''} outside the graph {'don' if len(tests) > 1 else 'doesn'}'t declare "
+                  f"what this step moves to: {', '.join(tests[:6])}{' …' if len(tests) > 6 else ''} (-v for each)")
+        if silent:
+            print(f"      {dim('not checked:')} {len(silent)} pin{'s say' if len(silent) > 1 else ' says'} nothing about it: "
+                  f"{', '.join(silent[:6])}{' …' if len(silent) > 6 else ''}")
+        return
     lines = [("test:", red, t["text"]) for t in s.get("outside_test", [])] + \
             [("not checked:", dim, u) for u in s.get("unchecked_pins", [])]
     again = []
@@ -267,6 +324,15 @@ def _shape(text: str) -> str:
     return re.sub(r"(: )?\d+(\.\d+)* is newer than it says$|, not \d+(\.\d+)*$", "", text)
 
 
+def _wrapped(label: str, text: str) -> None:
+    """A summary line, wrapped under its label instead of cut mid-sentence."""
+    import textwrap
+    lines = textwrap.wrap(text, width=104) or [""]
+    print(f"  {bold(label):<{len(bold(label)) + 9 - len(label)}}{lines[0]}")
+    for x in lines[1:]:
+        print(" " * 11 + x)
+
+
 def cmd_check(args) -> None:
     """Scan, plan and verify a repo on a throwaway copy of the store, so the committed store stays as it is."""
     import shutil
@@ -283,7 +349,7 @@ def cmd_check(args) -> None:
         progress("copying the store (yours stays as it is)")
         shutil.copytree(args.store, store)
         progress(f"scanning {args.target}")
-        sc = api.scan(args.target, save=True, store=store,
+        sc = api.scan(args.target, save=True, store=store, components=_sets(args.set),
                       exclude=[x.strip() for x in (args.exclude or "").split(",") if x.strip()])
         if not sc["saved"]:
             print(red(f"{args.target}: nothing the graph covers was found") + "".join(f"\n  note: {n}" for n in sc["notes"]))
@@ -302,28 +368,31 @@ def cmd_check(args) -> None:
         steps = pl["steps"]
         print(bold(f"Check {args.target}") + dim(f"  goal: {pl['goal']}"))
         for s in steps:
-            r = s.get("resolver") or {}
-            tags = [t for t, on in (("LOCKSTEP", s["lockstep"]), ("BREAKING", s["breaking"]), ("TEST", s["untested"] or s["major"]),
-                                    ("UNVERIFIED", s["unverified"]), ("BLOCKED", r.get("status") == "blocked")) if on]
+            tags = [t.split(":")[0] for t in _tags(s)]
             line = f"  {s['n']:>3}. {s['summary']}"
-            print((line[:118] + "…" if len(line) > 119 else line) + (red("  " + " ".join(tags)) if tags else ""))
-        flags = {t: sum(1 for s in steps if c(s)) for t, c in (
-            ("BREAKING", lambda s: s["breaking"]), ("TEST", lambda s: s["untested"] or s["major"]),
-            ("LOCKSTEP", lambda s: s["lockstep"]), ("BLOCKED", lambda s: (s.get("resolver") or {}).get("status") == "blocked"),
-            ("to replace or remove", lambda s: s["action"] == "remove"))}
+            print((line[:110] + "…" if len(line) > 111 else line) + (red("  " + "  ".join(tags)) if tags else ""))
+        flags = {}
+        for s in steps:
+            for t in [t.split(" (")[0].split(":")[0] for t in _tags(s)] + (["to replace or remove"] if s["action"] == "remove" else []):
+                flags[t] = flags.get(t, 0) + 1
         print()
         older = len(sc["outside_graph"])
         print(f"  {bold('Scan:')}    {len(sc['components']) + older} components in the graph"
               + (f" ({older} on releases older than it covers)" if older else "")
-              + f", Python {sc['components'].get('python', {}).get('cycle', '?')}")
+              + "".join(f", {t} {sc['components'][p]['cycle']}" for p, t in (("python", "Python"), ("nodejs", "Node.js"))
+                        if p in sc["components"])
+              + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
+                 else "; no Node.js version found (--set nodejs=<version>)"))
         if pl["problems"]:
             print(f"  {bold('Plan:')}    " + red("no complete plan: ") + pl["problems"][0][:200])
         else:
-            print(f"  {bold('Plan:')}    {len(steps)} deploys" + (" (" + ", ".join(f"{n} {t}" for t, n in flags.items() if n) + ")"
-                                                              if any(flags.values()) else ""))
+            print(f"  {bold('Plan:')}    {len(steps)} deploy{'s' if len(steps) != 1 else ''}"
+                  + (" (" + ", ".join(f"{n} {t}" for t, n in flags.items()) + ")" if flags else "")
+                  + (f"; not planned: {', '.join(f'''{x['title']} {x['cycle']} → {x['newest']}''' for x in pl['behind'])}"
+                     if pl.get("behind") else ""))
         cut = next((n for n in pl["notes"] if n.startswith(("Planned the spine", "Planning stopped", "Set aside", "No order that keeps"))), None)
         if cut:
-            print(f"  {bold('Note:')}    {cut[:200]}" + ("…" if len(cut) > 200 else ""))
+            _wrapped("Note:", cut.split(". ")[0] + ".")
         fix = None
         if ver and ver.get("rounds"):
             rows = [r for r in ver["rounds"][-1]["rows"] if r["n"] != 0]
@@ -332,9 +401,15 @@ def cmd_check(args) -> None:
             row0 = next((r for r in ver["rounds"][-1]["rows"] if r["n"] == 0), {})
             err = lambda r: ((r.get("failures") or [{}])[0].get("error") or r.get("detail") or "").split(" (/")[0]
             today = row0.get("status") in ("fails", "install-failed") and any(err(r) == err(row0) for r in bad)
-            print(f"  {bold('Verify:')}  {ok} of {len(rows)} steps install and import here, {len(bad)} fail"
-                  + (" (the stack as it is fails the same way today)" if today else "")
-                  + f", {len(rows) - ok - len(bad)} not checked here" + dim(f"  ({ver['seconds']:.0f} s, {ver['platform']})"))
+            if rows and all(r["status"] == "unchecked" and ("no Python packages" in (r.get("detail") or "")
+                                                             or "no Python version" in (r.get("detail") or "")) for r in rows):
+                print(f"  {bold('Verify:')}  not run: it installs and imports Python packages, and this app has none; its "
+                      "npm packages aren't installed or checked")
+                rows = []
+            if rows:
+                print(f"  {bold('Verify:')}  {ok} of {len(rows)} steps install and import here, {len(bad)} fail"
+                    + (" (the stack as it is fails the same way today)" if today else "")
+                    + f", {len(rows) - ok - len(bad)} not checked here" + dim(f"  ({ver['seconds']:.0f} s, {ver['platform']})"))
             if bad:
                 f = (bad[0].get("failures") or [{}])[0]
                 what = f"{f.get('module')}: {f.get('error', '').split(' (/')[0]}" if f else bad[0].get("detail", "")
@@ -342,9 +417,10 @@ def cmd_check(args) -> None:
         elif ver and ver.get("error"):
             print(f"  {bold('Verify:')}  not run: {ver['error']}")
         if fix:
-            print(f"  {bold('Fix:')}     {fix[:260]}")
-        print(f"  {bold('Next:')}    lockstep scan {args.target} --save; lockstep plan {name} -v (every step's reasons)"
-              + ("" if args.no_verify else f"; lockstep verify {name} (each step's imports)"))
+            _wrapped("Fix:", fix)
+        py = "python" in sc["components"]
+        _wrapped("Next:", f"lockstep scan {args.target} --save, then lockstep plan {name} -v for every step's reasons"
+                 + ("" if args.no_verify or not py else f" and lockstep verify {name} for each step's imports") + ".")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -416,14 +492,11 @@ def cmd_steps(args) -> None:
     print(bold(rows[0]["plan"]) + dim(f"  goal: {rows[0]['goal']}"))
     for r in rows:
         mark = green("✓ done") if r["status"] == "done" else dim("· todo")
-        tag = ((red("  BLOCKED") if r.get("resolver") == "blocked" else "")
-               + (yellow("  LOCKSTEP") if r.get("lockstep") else "") + (red("  TEST") if r.get("untested") else "")
-               + (red("  TEST: major version") if r.get("major") else "")
-               + (red("  TEST: pins outside the graph") if r.get("outside_test") else "")
-               + (red("  BREAKING") if r.get("breaking") else "") + (red("  UNVERIFIED") if r.get("unverified") else ""))
+        tags = _tags({**r, "resolver": {"status": r.get("resolver"), "conflict": []}})
+        tag = "".join(("  " + (yellow(t) if t == "LOCKSTEP" else red(t.split(":")[0]))) for t in tags)
         print(f"  {r['n']:>2}. {mark}  {r['summary']}{tag}")
-        if r.get("edits") and r["status"] != "done":
-            print(f"            {green('pin:')} {', '.join(r['edits'])}")
+        if r["status"] != "done":
+            print(f"            {green('do:')} {_do_line({**r, 'resolver': {}})}")
 
 
 def cmd_done(args) -> None:
@@ -490,6 +563,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--save", action="store_true", help="save the stack into the store")
     p.add_argument("--write", metavar="FILE", help="also write the stack as YAML")
     p.add_argument("--exclude", metavar="NAMES", help="comma-separated packages to leave out (as lockstep.yml's exclude:)")
+    p.add_argument("--set", metavar="P=V", help="versions the scan can't find, comma-separated: nodejs=14,python=3.8 "
+                                                "(as lockstep.yml's components:)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_scan)
 
@@ -526,6 +601,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--no-verify", action="store_true", help="skip installing and importing each step")
     p.add_argument("--budget", type=float, metavar="SECONDS", help="planning time (default 30)")
     p.add_argument("--exclude", metavar="NAMES", help="comma-separated packages to leave out (as lockstep.yml's exclude:)")
+    p.add_argument("--set", metavar="P=V", help="versions the scan can't find, comma-separated: nodejs=14,python=3.8")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_check)
 

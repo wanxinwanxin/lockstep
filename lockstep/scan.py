@@ -647,8 +647,10 @@ def _os_ships(os_product: str, os_cycle: str, product: str) -> str | None:
     return versions[0] if versions else None
 
 
-def scan_project(target: str | Path, name: str | None = None, exclude: list[str] | None = None) -> Stack:
-    """exclude: package names to leave out of the stack, as a lockstep.yml `exclude:` would (lockstep scan --exclude)."""
+def scan_project(target: str | Path, name: str | None = None, exclude: list[str] | None = None,
+                 components: dict[str, str] | None = None) -> Stack:
+    """exclude: package names to leave out of the stack, as a lockstep.yml `exclude:` would (lockstep scan --exclude);
+    components: versions to set, as its `components:` would (lockstep scan --set nodejs=14)."""
     files, default_name, source, early = collect_files(str(target))
     f = Findings()
     override = None
@@ -679,6 +681,9 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     if exclude:
         override = dict(override or {})
         override["exclude"] = list(override.get("exclude") or []) + [_norm(x) for x in exclude]
+    if components:
+        override = dict(override or {})
+        override["components"] = {**(override.get("components") or {}), **components}
     f.dev = None  # lock files settle versions; they say nothing about where a requirement belongs
     for path in locks:
         parse_lock(f, path, files[path])
@@ -756,7 +761,8 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
         notes.append("no Python version found (e.g. FROM python:slim), so Python compatibility is not checked; "
                      "set it in a lockstep.yml")
     if "npm" in kinds and "nodejs" not in comps:
-        notes.append("no Node.js version found, so Node.js compatibility is not checked; set it in a lockstep.yml")
+        notes.append("no Node.js version found, so Node.js compatibility is not checked; set it with --set nodejs=<version> "
+                     "or in a lockstep.yml")
     if f.unknown:
         names = sorted(f.unknown)
         notes.append(f"{len(names)} packages not in the catalog, not checked: " + ", ".join(names[:12]) + (" …" if len(names) > 12 else ""))
@@ -780,8 +786,14 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
                 comps[product] = Component(str(value["cycle"]), value.get("provided_by", "self"))
             else:
                 comps[product] = Component(str(value), "os" if product in ("ubuntu", "debian") else "self")
-        notes.append(f"left out, as asked (--exclude): {', '.join(exclude)}" if exclude and set(override) == {"exclude"}
-                     else "applied lockstep.yml overrides" + (f" and --exclude {','.join(exclude)}" if exclude else ""))
+        asked = ([f"--exclude {','.join(exclude)}"] if exclude else []) + \
+            [f"--set {','.join(f'{k}={v}' for k, v in components.items())}"] if components else \
+            ([f"--exclude {','.join(exclude)}"] if exclude else [])
+        from_file = set(override) - ({"exclude"} if exclude else set()) - ({"components"} if components else set())
+        notes.append("applied " + " and ".join((["lockstep.yml overrides"] if from_file else []) + asked))
+        set_now = set((override.get("components") or {}))
+        notes[:] = [n for n in notes if not (("no Node.js version found" in n and "nodejs" in set_now)
+                                             or ("no Python version found" in n and "python" in set_now))]
     if comps and not os_present:
         notes.append("no Ubuntu or Debian release found (the base image or host OS is outside the catalog, or "
                      "unnamed); runtimes are treated as self-installed")
