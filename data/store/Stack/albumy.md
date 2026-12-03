@@ -1,7 +1,7 @@
 ---
 type: Stack
 description: |-
-  scanned from https://github.com/greyli/albumy/tree/dfb591fd50: a mock judge's Flask photo app (Flask 1.1, Flask-Login 0.5, Flask-WTF 0.14, flask-whooshee, flask-moment); CI installs every planned step, with the raises lockstep verify found, and runs create_app() and its pages
+  scanned from https://github.com/greyli/albumy/tree/dfb591fd50: a 2021 Flask photo app (Flask 1.1, Flask-Login 0.5, Flask-WTF 0.14, flask-whooshee, flask-moment); CI installs every planned step, with the raises lockstep verify found, and runs create_app() and its pages
 dev: []
 lock_only: []
 name: albumy

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 from lockstep.scan import ALIASES, scan_project  # noqa: E402
 
 # Every real repo Lockstep has been tried on: the agent eval's tasks (proof repos included), the "try it" repos, and
-# the repo the first mock judge scanned
+# justdjango/django-ecommerce, the first repo scanned from outside the project
 REPOS = [
     "testdrivenio/django-on-docker@19554beaf1", "wagtail/bakerydemo@7803f451d2",
     "testdrivenio/flask-on-docker@957eb97a1c", "testdrivenio/flask-react-aws@aa77294b5d",

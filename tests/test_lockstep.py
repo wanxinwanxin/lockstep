@@ -232,7 +232,7 @@ def _add(store: Path, tmp_path: Path, doc: str):
 
 
 def test_breaking_release_is_never_safe(tmp_path, scratch_store):
-    """Mock judge: a pandas 1.3 stack got 'NumPy 1.21 -> 2.0' as a plain step. NumPy 2 must wait for pandas >= 2.2,
+    """A pandas 1.3 stack got 'NumPy 1.21 -> 2.0' as a plain step. NumPy 2 must wait for pandas >= 2.2,
     and every step that crosses a breaking release is flagged with its migration notes."""
     _add(scratch_store, tmp_path, "name: pandas13\ncomponents: {python: '3.9', numpy: '1.21', pandas: '1.3'}\n")
     plan = api.plan("pandas13", UNTIL, store=scratch_store)
@@ -249,9 +249,9 @@ def test_breaking_release_is_never_safe(tmp_path, scratch_store):
 
 
 def test_version_outside_the_graph_is_never_dropped(tmp_path, scratch_store):
-    """Mock judge: FastAPI 0.54 (the graph starts at 0.60) was dropped, then pydantic moved to 2.x, which 0.54
+    """FastAPI 0.54 (the graph starts at 0.60) was dropped, then pydantic moved to 2.x, which 0.54
     can't use. Now step 1 moves FastAPI into the graph (UNVERIFIED); the plan no longer claims every later step is
-    checked (mock judge 2): each step lists what it can't check instead."""
+    checked: each step lists what it can't check instead."""
     st = _add(scratch_store, tmp_path, "name: fa054\ncomponents: {python: '3.8', fastapi: '0.54', pydantic: '1.5'}\n")
     assert "fastapi" in st.unknown and "fastapi" not in st.components
     plan = api.plan("fa054", UNTIL, store=scratch_store, save=True)
@@ -269,7 +269,7 @@ def test_version_outside_the_graph_is_never_dropped(tmp_path, scratch_store):
 
 
 def test_outside_pin_is_raised_where_the_graph_needs_it(tmp_path, scratch_store):
-    """Mock judge 2: on their repo, Django 4.1 -> 4.2 failed pip against its own sqlparse==0.2.4, a pin outside the
+    """On their repo, Django 4.1 -> 4.2 failed pip against its own sqlparse==0.2.4, a pin outside the
     catalog (Django 4.2 needs sqlparse>=0.3.1). The step that moves to Django 4.2 now raises it in the same deploy."""
     from lockstep.pins import check_plan
     _add(scratch_store, tmp_path, "name: sq\ncomponents: {python: '3.10', django: '4.1'}\n"
@@ -314,7 +314,7 @@ def test_a_step_uv_cannot_resolve_is_blocked_and_names_the_pin(tmp_path, scratch
 
 
 def test_major_versions_without_migration_notes_are_flagged(store):
-    """Mock judge 2: Flask 1.1 -> 2.3 and NumPy 1.19 -> 1.24 went unflagged. Both are breaking releases now, and any
+    """Flask 1.1 -> 2.3 and NumPy 1.19 -> 1.24 went unflagged. Both are breaking releases now, and any
     other move to a new major version that breaking.yml says nothing about is flagged TEST."""
     with G.open_store(store, read_only=True) as conn:
         breaking = {r["n"] for r in G.rows(conn, "MATCH (r:Release) WHERE r.breaking IS NOT NULL RETURN r.name AS n")}
@@ -332,7 +332,7 @@ def test_major_versions_without_migration_notes_are_flagged(store):
 
 
 def test_scan_keeps_every_pin_and_infers_python(tmp_path, scratch_store):
-    """Mock judge 2's repo pins no Python anywhere: the plan checked no Python at all. The scanner keeps every pin
+    """A Flask repo that pins no Python anywhere: the plan checked no Python at all. The scanner keeps every pin
     (for the resolver) and assumes the newest Python every pinned package runs on, saying so."""
     app = tmp_path / "app"
     app.mkdir()
@@ -485,7 +485,7 @@ def test_browser_planner_parity(tmp_path, store):
 
 
 def test_a_bare_lower_bound_is_not_a_declaration_of_later_majors():
-    """Mock judge 3: Jinja2 2.10.1's `MarkupSafe>=0.23` was printed as "declared: Jinja2 2.10.1 supports MarkupSafe 3.0".
+    """Jinja2 2.10.1's `MarkupSafe>=0.23` was printed as "declared: Jinja2 2.10.1 supports MarkupSafe 3.0".
     A requirement with no upper bound vouches only for the majors that existed when the release came out; the build
     makes later ones UNDECLARED (lockstep/build.py). Here, the rule's two parts."""
     from lockstep.build import _major, _open_spec
@@ -513,7 +513,7 @@ def test_curated_breaks_have_sources_and_name_the_first_fixed_release():
 
 
 def test_development_only_requirements_are_set_aside(tmp_path, scratch_store):
-    """Mock judge 3: knboard's debug-toolbar moved 4 times and black got a deploy of its own. Requirements found only in
+    """Knboard's debug-toolbar moved 4 times and black got a deploy of its own. Requirements found only in
     development files are set aside: no deploy moves them, one note says what fits the end state, and their pins stay
     out of the per-step checks."""
     from lockstep.scan import dev_file, scan_project
@@ -537,7 +537,7 @@ def test_development_only_requirements_are_set_aside(tmp_path, scratch_store):
 
 
 def test_adjacent_library_steps_merge_into_one_deploy():
-    """Mock judge 3 asked for fewer deploys. Adjacent steps that only upgrade libraries, touch different ones and cross
+    """Fewer deploys: Adjacent steps that only upgrade libraries, touch different ones and cross
     no breaking release become one deploy; the merged deploy ends in a stack the plan checks anyway."""
     res = api.plan("priya-shop", UNTIL)
     merged = [s for s in res["steps"] if len(s["moves"]) > 1 and not s["lockstep"] and s["action"] == "upgrade"]
@@ -550,7 +550,7 @@ def test_adjacent_library_steps_merge_into_one_deploy():
 
 
 def test_a_step_without_python_changes_says_uv_had_nothing_to_resolve(tmp_path, scratch_store, monkeypatch):
-    """Mock judge 3: npm steps printed "uv resolves this step's whole pin set". A step that changes no Python package
+    """Npm steps printed "uv resolves this step's whole pin set". A step that changes no Python package
     now says the resolver had nothing new to check there, and that npm peer ranges aren't checked."""
     from lockstep.pins import check_plan
     fake = tmp_path / "uv"
@@ -573,7 +573,7 @@ def test_a_step_without_python_changes_says_uv_had_nothing_to_resolve(tmp_path, 
 
 
 def test_a_lock_files_indirect_pins_join_the_pin_set(tmp_path):
-    """Mock judge 4: a Flask app's Pipfile.lock pinned Werkzeug 0.14 under Flask, the scan dropped it, and the plan's
+    """A Flask app's Pipfile.lock pinned Werkzeug 0.14 under Flask, the scan dropped it, and the plan's
     Flask 2.0 step let uv pick Werkzeug 3 (which removed url_quote). Indirect pins from a Python lock file now join the
     pin set, and the stack when the graph covers them; its develop section counts as development-only."""
     from lockstep.scan import scan_project
@@ -591,7 +591,7 @@ def test_a_lock_files_indirect_pins_join_the_pin_set(tmp_path):
 
 
 def test_a_requirement_with_no_upper_bound_dates_from_when_it_was_written():
-    """Mock judge 4: 'Flask-WTF 0.14.2 supports Flask 2.2' rested on a plain `Flask` requirement from January 2017. The
+    """'Flask-WTF 0.14.2 supports Flask 2.2' rested on a plain `Flask` requirement from January 2017. The
     build now reads when each major first shipped (PyPI's whole history), so only Flask 0.x counts as declared."""
     from lockstep.build import _major_then
     flask = json.loads((ROOT / "data" / "raw" / "pypi" / "flask.json").read_text())["major_first"]
@@ -614,7 +614,7 @@ def test_verify_blames_the_package_whose_import_failed():
 
 
 def test_the_resolver_note_never_reads_as_works():
-    """Mock judge 4: 'uv resolves every step' read as 'every step works'. The note says what uv checked, and how to
+    """'uv resolves every step' read as 'every step works'. The note says what uv checked, and how to
     install and import each step."""
     class P:
         stack = "x"
@@ -626,7 +626,7 @@ def test_the_resolver_note_never_reads_as_works():
 
 
 def test_universe_runtimes_end_with_themselves(store):
-    """Mock judge 4: dashboard-2022 gave Node.js 12 an end of life of 2027-06-01 through Ubuntu 22.04, which ships it in
+    """Dashboard-2022 gave Node.js 12 an end of life of 2027-06-01 through Ubuntu 22.04, which ships it in
     universe (community-maintained). Only main extends a runtime's end of life; the plan leaves an OS Node.js to the OS
     and says how to get a supported one."""
     res = api.status("dashboard-2022", dt.date(2026, 12, 1), store)
@@ -661,7 +661,7 @@ def _planner(conn, comps: dict[str, str], unknown: dict[str, str] | None = None)
 
 
 def test_a_faster_searchs_big_lockstep_step_splits_at_a_breaking_release(store):
-    """Mock judge 5 (greyli/bluelog): one step moved nine packages, Flask 1.1 -> 2.3 with SQLAlchemy 1.4 -> 2.0, though
+    """greyli/bluelog: one step moved nine packages, Flask 1.1 -> 2.3 with SQLAlchemy 1.4 -> 2.0, though
     Flask-SQLAlchemy 3.0 takes SQLAlchemy 1.4. Holding SQLAlchemy below its breaking 2.0 splits the step in two, each
     ending in a stack that keeps every edge."""
     comps = {"python": "3.9", "flask": "1.1", "werkzeug": "1.0", "jinja2": "2.11", "markupsafe": "1.1",
@@ -683,7 +683,7 @@ def test_a_faster_searchs_big_lockstep_step_splits_at_a_breaking_release(store):
 
 
 def test_a_removal_step_renumbers_the_plan_and_its_notes(store):
-    """Mock judge 5 (18F/calc): cg-django-uaa (Django < 2.1) blocked 25 steps. A package with no release for a line the
+    """18F/calc: cg-django-uaa (Django < 2.1) blocked 25 steps. A package with no release for a line the
     plan needs gets one "replace or remove it first" deploy; every step number in the plan's notes follows."""
     import re
     with G.open_store(store, read_only=True) as conn:
@@ -700,7 +700,7 @@ def test_a_removal_step_renumbers_the_plan_and_its_notes(store):
 
 
 def test_releases_older_than_the_graph_move_in_together(store):
-    """Mock judge 5 (18F/calc): eleven one-package UNVERIFIED deploys, each moving a library from a release older than
+    """18F/calc: eleven one-package UNVERIFIED deploys, each moving a library from a release older than
     the graph covers. Nothing is known about any of them either way: one deploy per ecosystem moves them all in."""
     from lockstep.planner import Planner, Subgraph
     from lockstep.stack import Component, Stack
@@ -714,7 +714,7 @@ def test_releases_older_than_the_graph_move_in_together(store):
 
 
 def test_albumy_riders_take_the_oldest_release_that_fits(store):
-    """Mock judge 6 (greyli/albumy, an example stack since): Flask 1.1 -> 2.x took Werkzeug 2.1, Jinja2 3.1 and
+    """greyli/albumy: Flask 1.1 -> 2.x took Werkzeug 2.1, Jinja2 3.1 and
     itsdangerous 2.2 along, which no longer have what its Flask extensions import. A rider takes the oldest release
     that fits (CI runs create_app() at every step: proof/check_albumy.sh)."""
     res = api.plan("albumy", UNTIL, store=store)
@@ -726,7 +726,7 @@ def test_albumy_riders_take_the_oldest_release_that_fits(store):
 
 
 def test_majors_left_behind_are_named_not_called_done(store):
-    """Mock judge 6 (a React app): one step, then "goal met", with React 16 and Router 4 left as they were. The goal is
+    """a React app: one step, then "goal met", with React 16 and Router 4 left as they were. The goal is
     nothing past end of life; what stays on an older major is named, with when it is supported if the graph knows."""
     res = api.plan("priya-shop", UNTIL, store=store)
     left = {b["product"]: b for b in res["behind"]}
@@ -736,7 +736,7 @@ def test_majors_left_behind_are_named_not_called_done(store):
 
 
 def test_each_step_has_one_do_line_and_one_badge_vocabulary():
-    """Mock judge 6: one "do this" line per step; MAJOR and TEST (reasons) as in the explorer, not "TEST: major
+    """One "do this" line per step; MAJOR and TEST (reasons) as in the explorer, not "TEST: major
     version"."""
     from lockstep.cli import _do_line, _tags
     s = {"action": "os-upgrade", "summary": "Upgrade the OS: Ubuntu 20.04 → 22.04", "lockstep": False, "breaking": [1],
@@ -745,3 +745,16 @@ def test_each_step_has_one_do_line_and_one_badge_vocabulary():
          "moves": [{"from": "python-3.8", "to": "python-3.10"}, {"from": "ubuntu-20.04", "to": "ubuntu-22.04"}]}
     assert _tags(s) == ["BREAKING", "MAJOR", "TEST (undeclared pair, pins outside the graph)"]
     assert _do_line(s) == "move to Ubuntu 22.04, Python 3.10; pin django==4.2.30 sqlparse>=0.3.1; then test it"
+
+
+def test_judge_visible_files_name_repos_not_reviewers():
+    """What a judge reads names the repo (greyli/albumy), not who brought it: README, docs, examples, proof, the store,
+    the explorer, the video scenes, the code and these tests."""
+    import re
+    word = re.compile("mock" + r"[ _-]?" + "judge", re.I)
+    files = [p for d in ("docs", "examples", "proof", "web", "video/scenes", "lockstep", "scripts", "tests", ".claude",
+                         "data/store/Stack", "data/store/Plan", "data/store/Step", "data/curated")
+             for p in (ROOT / d).rglob("*") if p.is_file() and p.suffix in (".md", ".yml", ".yaml", ".py", ".js", ".html", ".sh")]
+    hits = [f"{p.relative_to(ROOT)}:{i}" for p in files + [ROOT / "README.md"]
+            for i, line in enumerate(p.read_text(errors="replace").splitlines(), 1) if word.search(line)]
+    assert not hits, hits

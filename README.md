@@ -81,7 +81,7 @@ in its own job on the official `python:<version>` image and a `postgres:<version
 - [MLH/mlh-hackathon-flask-starter](https://github.com/MLH/mlh-hackathon-flask-starter/tree/94ce6a8fb7) (2019, a Flask
   app): **8 of 8 stacks install their whole pin set and serve the home page**, from Python 3.6 and Flask 1.0 to Python
   3.12 and Flask 2.2 (with Werkzeug, Jinja2, itsdangerous and MarkupSafe in one deploy). The app's own code, unchanged.
-- [greyli/albumy](https://github.com/greyli/albumy/tree/dfb591fd50) (a mock judge's Flask photo app): **6 of 6 stacks
+- [greyli/albumy](https://github.com/greyli/albumy/tree/dfb591fd50) (a 2021 Flask photo app): **6 of 6 stacks
   run `create_app()` and serve three pages**, planned through `lockstep verify`, so the pins carry what verify found by
   installing (flask-whooshee 0.9.1 for Flask-SQLAlchemy 3.1; flask-moment 1.0.6 and watchdog 7 without pathtools for
   Python 3.12). Its first CI run found the pathtools build that verify had missed (a cached wheel), now fixed.
@@ -262,8 +262,8 @@ browser/Python planner parity if Node.js is installed).
 - `data/catalog.yml`: which products the graph covers.
 - `examples/`: the six example stacks. `priya-shop` (a 2020 VM) and `dashboard-2022` (a 2022 VM, with the lockstep
   step) are illustrative. The other four were scanned from real public repos: `testdrivenio/django-on-docker@19554beaf1`
-  (2020), `wagtail/bakerydemo@7803f451d2` (2021), and two Flask apps, `MLH/mlh-hackathon-flask-starter@94ce6a8fb7` and a
-  mock judge's `greyli/albumy@dfb591fd50`.
+  (2020), `wagtail/bakerydemo@7803f451d2` (2021), and two Flask apps, `MLH/mlh-hackathon-flask-starter@94ce6a8fb7` and
+  `greyli/albumy@dfb591fd50` (2021).
 
 ---
 

@@ -16,8 +16,8 @@ app's home page through Flask's test client, the app's code unchanged (proof/che
 failed the two Python 3.6 stacks, the unchanged start among them, in misaka 2.1.1's setup.py, which needs cffi first;
 installing the pinned cffi first fixed both. The per-step tables below are from the 38-stack run above.
 
-Latest run (Dec 2, night, after mock judge 6): https://github.com/wanxinwanxin/lockstep/actions/runs/47018037513, 70 of
-70 jobs: django-on-docker **13 of 13**, bakerydemo **37 of 37**, the MLH Flask starter **8 of 8**, and a mock judge's
+Latest run (Dec 2, night, with albumy added): https://github.com/wanxinwanxin/lockstep/actions/runs/47018037513, 70 of
+70 jobs: django-on-docker **13 of 13**, bakerydemo **37 of 37**, the MLH Flask starter **8 of 8**, and a 2021
 Flask photo app, greyli/albumy@dfb591fd50, **6 of 6**: each stack installs every pin and runs `create_app('testing')`,
 its tables, and `/`, `/auth/login` and `/auth/register` through the test client (proof/check_albumy.sh). albumy is
 planned through `lockstep verify` (its pins carry flask-whooshee 0.9.1, flask-moment 1.0.6 and watchdog 7 without

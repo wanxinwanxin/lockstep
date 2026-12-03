@@ -1016,7 +1016,7 @@ export class Planner {
       const names = unique(major.flatMap((s) => s.major.map((x) => this.title(x.release))));
       const which = major.length === 1 ? `Step ${major[0].n} crosses` : `Steps ${major.map((s) => s.n).join(", ")} cross`;
       plan.notes.push(`${which} major versions with no migration notes in the graph (${names.join(", ")}): flagged ` +
-                      "TEST; read their changelogs.");
+                      "MAJOR; read their changelogs.");
     }
     const untested = plan.steps.filter((s) => s.untested.length);
     if (untested.length) {

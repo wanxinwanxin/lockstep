@@ -201,7 +201,10 @@ const proof = JSON.parse(fs.readFileSync(path.join(root, "proof", "latest.json")
 const ran = proof.repos.reduce((n, r) => n + r.deployed, 0), planned = proof.repos.reduce((n, r) => n + r.stacks, 0);
 const words = { 50: "fifty", 51: "fifty one", 49: "forty nine", 58: "fifty eight", 64: "sixty four", 65: "sixty five" };
 const nRepos = ["no", "one", "two", "three", "four"][proof.repos.length] || String(proof.repos.length);
-await say(`Proof by installing: CI deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${planned}` : `${ran} of ${planned}`} install and run; bakerydemo's own old code breaks at three steps, now flagged.`,
+// what the stacks are: bakerydemo's run as fresh sites from its Wagtail template, and its own code breaks at three steps
+const bakery = proof.repos.find((r) => r.stack === "bakerydemo-2021");
+const fresh = bakery ? ` (${bakery.stacks} of them fresh Wagtail template sites; bakerydemo's own 2021 code breaks at three steps, now flagged)` : "";
+await say(`Proof by installing: CI deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${planned}` : `${ran} of ${planned}`} install and run${fresh}.`,
           `Proof by installing: C I deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${words[planned] || planned}` : `${ran} of ${planned}`} install and run.`);
 await sleep(3000);
 

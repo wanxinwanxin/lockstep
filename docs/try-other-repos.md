@@ -2,7 +2,7 @@
 
 Nine real repos, scanned the way you would scan yours, and every one gets a plan: four of them big enough that the
 full search finds no order in its 30 s budget, so the plan says so and plans the spine first (PostHog, wger, the
-FastAPI Poetry app), or ends on the last-resort plan (CTFd). Re-run on Dec 2 evening with the mock judge 5 fixes. Each row is the real result of `lockstep scan <repo> --save` and `lockstep plan <name> --until 2027-12-01`, on a copy of the store.
+FastAPI Poetry app), or ends on the last-resort plan (CTFd). Re-run on Dec 2 evening, with spine-first plans and replace-or-remove steps. Each row is the real result of `lockstep scan <repo> --save` and `lockstep plan <name> --until 2027-12-01`, on a copy of the store.
 
 | Repo, as of | What the scan reads | The plan |
 |---|---|---|

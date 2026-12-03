@@ -646,7 +646,7 @@ async function main() {
     for (const p of rows(`MATCH (p:Product) RETURN p.name AS name, p.title AS title, p.kind AS kind`)) P.set(p.name, p);
     const compat = rows(`MATCH ()-[c:COMPATIBLE_WITH]->() RETURN count(c) AS n`)[0].n;
     $("#engine-dot").classList.add("ready");
-    // say plainly that the tab holds a subset of the graph (mock judge 6 compared 8,893 here with the video's 64,095)
+    // say plainly that the tab holds a subset of the graph (8,893 edges here against the video's 64,095 read as a contradiction)
     const of = (n, all) => (all ? `${n.toLocaleString()} of ${all.toLocaleString()}` : n.toLocaleString());
     const F = stats.full || {};
     setStatus(`Relate · WebAssembly · a subset of the graph, loaded in ${(stats.ms / 1000).toFixed(1)} s: ${of(P.size, F.products)} products, ` +

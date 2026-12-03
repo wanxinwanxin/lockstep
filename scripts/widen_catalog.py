@@ -9,7 +9,7 @@ Selection, no hand-made edges (every constraint still comes from the registries 
      existed before 2022, so a 2019-22 app could pin them
   3. common dependencies of Express and React apps (NPM_COMMON below)
   4. Neo4j's own drivers
-  5. Django and Flask plugins (mock judge 2: the plugins most likely to break went unchecked): the N most-downloaded
+  5. Django and Flask plugins (the plugins most likely to break had gone unchecked): the N most-downloaded
      packages of the top 15,000 whose name mentions django, flask, drf or dj-, and whose own metadata names Django or
      Flask (requires_dist, or a "Framework :: Django" / "Framework :: Flask" classifier: many plugins, such as
      django-countries, never list Django as a requirement), that already existed before 2022. Their release lines

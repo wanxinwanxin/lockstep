@@ -1218,7 +1218,7 @@ class Planner:
             names = list(dict.fromkeys(self.title(x["release"]) for s in major for x in s.major))
             which = f"Step {major[0].n} crosses" if len(major) == 1 else f"Steps {', '.join(str(s.n) for s in major)} cross"
             plan.notes.append(f"{which} major versions with no migration notes in the graph ({', '.join(names)}): flagged "
-                              "TEST; read their changelogs.")
+                              "MAJOR; read their changelogs.")
         untested = [s for s in plan.steps if s.untested]
         if untested:
             pairs = sorted({f"{self.exact(a)} with {self.title(b)}" for s in untested for a, b in s.untested})

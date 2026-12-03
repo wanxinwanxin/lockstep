@@ -28,7 +28,7 @@ REPOS = {
     # a Flask app: installs each step's whole pin set (the lines the resolver checked), PostgreSQL as a service
     "mlh-flask-starter": {"repo": "MLH/mlh-hackathon-flask-starter", "ref": "94ce6a8fb7", "check": "flask_starter",
                           "all_pins": True},
-    # a mock judge's Flask app (mock judge 6): planned through lockstep verify, so the plan carries the raises verify
+    # a 2021 Flask photo app: planned through lockstep verify, so the plan carries the raises verify
     # found by installing (flask-whooshee, flask-moment), then create_app() and its pages at every step
     "albumy": {"repo": "greyli/albumy", "ref": "dfb591fd50", "check": "albumy", "all_pins": True, "verify": True},
 }
