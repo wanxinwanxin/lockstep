@@ -401,7 +401,7 @@ def cmd_check(args) -> None:
             if not args.json:
                 show(res)
                 print(dim("  installing and importing each step (lockstep verify)…"), flush=True)
-            shown.append(True)
+            shown.append(res)
         ver = None
         if args.no_verify:
             pl = api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
@@ -420,6 +420,21 @@ def cmd_check(args) -> None:
             sys.stderr.write("\r\033[K")
         if args.json:
             return _print_json({"scan": sc, "plan": pl, "verify": ver})
+        first = shown[0] if shown and isinstance(shown[0], dict) else None
+        key = lambda s: (s["summary"], tuple(s.get("edits") or []))
+        if first is not None and [key(s) for s in first["steps"]] != [key(s) for s in pl["steps"]]:
+            # verify's fixes changed the plan: this is the one that was checked
+            before = {key(s) for s in first["steps"]}
+            rounds = len(ver.get("rounds") or []) if ver else 0
+            print("\n" + bold(f"The plan after verify's fixes (round {rounds})") + dim("  (steps marked * changed)"))
+            for s in pl["steps"]:
+                tags = [t.split(":")[0] for t in _tags(s)]
+                mark = " " if key(s) in before else "*"
+                line = f" {mark}{s['n']:>3}. {s['summary']}"
+                print((line[:110] + "…" if len(line) > 111 else line) + (red("  " + "  ".join(tags)) if tags else ""))
+                if mark == "*":
+                    print(f"        {green('do:')} {_do_line(s)}")
+            print()
         fix = None
         if ver and ver.get("rounds"):
             rows = [r for r in ver["rounds"][-1]["rows"] if r["n"] != 0]
@@ -447,7 +462,7 @@ def cmd_check(args) -> None:
                 f = next((x for x in bad[0].get("failures") or [] if not x.get("preexisting")),
                          (bad[0].get("failures") or [{}])[0])
                 what = f"{f.get('module')}: {f.get('error', '').split(' (/')[0]}" if f else bad[0].get("detail", "")
-                fix = f"step {bad[0]['n']}: {what[:110]}" + (f" → {f['hint']}" if f.get("hint") else "")
+                fix = f"step {bad[0]['n']}: {what}" + (f" → {f['hint']}" if f.get("hint") else "")
         elif ver and ver.get("error"):
             print(f"  {bold('Verify:')}  not run: {ver['error']}")
         if fix:
