@@ -319,6 +319,14 @@ def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = Tru
     0.9.1 does), each applied at the first step that moves to the releases it was found at."""
     from .pins import check_plan
     planner = getattr(p, "planner", None)
+    caps = [f["cap"] for f in floors or [] if f.get("cap")]
+    if caps:  # floating dependencies capped (lockstep verify): as if the project pinned them, from the start
+        st = Stack(name=st.name, components=st.components, description=st.description, source=st.source,
+                   unknown=st.unknown, pins={**st.pins, **{f["package"]: f["cap"] for f in floors if f.get("cap")}},
+                   dev=st.dev, lock_only=st.lock_only)
+        p.notes.insert(0, "Your current stack fails today because dependencies it doesn't pin moved on; lockstep verify "
+                       "found the caps that make it import, and every step keeps them until a step needs newer: add "
+                       + ", ".join(caps) + " to your requirements.")
     for f in [f for f in floors or [] if f.get("remove")]:  # no release imports: one deploy replaces or removes it
         at = set(f.get("at") or [])
         step = next((s for s in p.steps if at and at <= {b for _, b in s.moves}), None)
@@ -329,7 +337,7 @@ def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = Tru
                 "to find out. " + (f"{f['successor']} is its maintained successor (REPLACED_BY in the graph). "
                                    if f.get("successor") else "")
                 + "Change the code that uses it in its own deploy; the steps after this one are checked without it."])])
-    for f in [f for f in floors or [] if not f.get("remove")]:
+    for f in [f for f in floors or [] if not f.get("remove") and not f.get("cap")]:
         at = set(f.get("at") or [])
         step = next((s for s in p.steps if at and at <= {b for _, b in s.moves}), None)
         if step is not None and f["package"] not in step.raises:

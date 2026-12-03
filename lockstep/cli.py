@@ -435,6 +435,9 @@ def cmd_check(args) -> None:
                 _wrapped("Verify:", _plain(_verify_summary(rows))
                          + (" (the stack as it is fails the same way today)" if today else "")
                          + f" ({ver['seconds']:.0f} s, {ver['platform']})")
+            if ver.get("caps"):
+                _wrapped("Caps:", "add " + ", ".join(ver["caps"]) + " to your requirements first: dependencies they don't "
+                         "pin moved on and break the stack as it is; with them, each step was checked")
             if already:
                 _wrapped("Today:", "your current stack already fails (not caused by this plan): " + "; ".join(already))
             if bad:
@@ -513,11 +516,17 @@ def cmd_verify(args) -> None:
                     print(f"        {yellow('recorded in the graph:')} {fact} (the plan is made again around it)")
             else:
                 print(f"{head}  " + dim(f"not checked: {r['detail']}"))
+            if r.get("capped") and r["n"] == 0:
+                print(f"        {yellow('capped:')} {', '.join(r['capped'])}: dependencies your requirements don't pin moved on; "
+                      "with these caps the stack as it is imports, and the next round plans them in")
             if r.get("skipped") and st in ("ok", "fails", "install-failed"):
                 print(dim(f"        left out, can't be built here (the rest was installed and imported): {'; '.join(r['skipped'])}"))
             for x in r.get("inconclusive", [])[:3]:
                 print(dim(f"        not checked (needs a configured app): {x}"))
     rows = [r for r in res["rounds"][-1]["rows"] if r["n"] != 0]
+    if res.get("caps"):
+        print("\n  " + yellow("Add to your requirements first: " + ", ".join(res["caps"]))
+              + " (dependencies they don't pin moved on and break the stack as it is; every step above keeps them)")
     today = res["rounds"][-1].get("already_fails") or []
     if today:
         print("\n  " + yellow("Your current stack already fails (not caused by this plan):"))

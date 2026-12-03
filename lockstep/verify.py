@@ -344,8 +344,11 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
 
 
 def _floor_text(f: dict) -> str:
-    """One fix verify hands the next round: a raise (stripe==17.1.0), a drop (pathtools: version None), or a removal
-    with no version at all (django-rest-auth). DjangoGirls@22f1d8093f crashed here on a removal."""
+    """One fix verify hands the next round: a raise (stripe==17.1.0), a drop (pathtools: version None), a cap on a
+    floating dependency (jinja2<3.1), or a removal with no version at all (django-rest-auth). DjangoGirls@22f1d8093f
+    crashed here on a removal."""
+    if f.get("cap"):
+        return f"cap {f['cap']}"
     if f.get("remove"):
         return f"replace or remove {f.get('pin') or f['package']}" + (f" with {f['successor']}" if f.get("successor") else "")
     if f.get("version") is None:
@@ -472,6 +475,43 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 return {_norm(Requirement(x).name) for x in st["lines"] if x in start_lines
                         and _norm(Requirement(x).name) in {_norm(n) for n in res.get("lock_only") or []}}
 
+            def floating_caps(st: dict, r: dict) -> list[str]:
+                """The current stack fails because a dependency it doesn't pin moved on (nickjj/build-a-saas-app-with-flask:
+                Jinja2 3.1 and WTForms 3 break it today). Cap each such dependency below the release uv picked (jinja2<3.1,
+                wtforms<3.0) and install step 0 again: the caps that make it import go into every step's pins."""
+                pinned = {_norm(Requirement(x).name) for x in st["lines"]}
+                vers = r.get("versions") or {}
+                steps_down: dict[str, list[str]] = {}  # each provider's caps to try: one minor line down, then below the major
+                for f in r.get("failures") or []:
+                    prov = f.get("provider")
+                    if not prov or prov == "python" or prov in pinned or prov not in vers or prov in steps_down:
+                        continue
+                    parts = vers[prov].split(".")
+                    if not (parts[0].isdigit() and len(parts) > 1 and parts[1].isdigit()):
+                        continue
+                    major, minor = int(parts[0]), int(parts[1])
+                    steps_down[prov] = [f"{prov}<{major}.{m}" for m in range(minor, 0, -1)][:3] + [f"{prov}<{major}.0"]
+                if not steps_down:
+                    return []
+                at = {p: 0 for p in steps_down}
+                first = {_key(f) for f in r.get("failures") or []}
+                for k in range(5):
+                    caps = {p: steps_down[p][at[p]] for p in steps_down}
+                    r2 = check_step(uv, st["lines"] + sorted(caps.values()), st["python"], work, f"{rnd}-0-caps{k}",
+                                    lock_only=as_locked(st))
+                    if r2["status"] not in ("ok", "fails"):
+                        return []
+                    still = {f.get("provider") for f in r2.get("failures") or []}
+                    moved = False
+                    for p in steps_down:
+                        if p in still and at[p] + 1 < len(steps_down[p]):
+                            at[p] += 1
+                            moved = True
+                    if not moved:
+                        break
+                gone = first - {_key(f) for f in r2.get("failures") or []}
+                return sorted(c for p, c in caps.items() if p not in still) if gone else []
+
             def successor(pkg: str) -> str | None:
                 """The package the graph says replaces this one (django-rest-auth: dj-rest-auth), if any."""
                 with G.open_store(store, read_only=True) as conn:
@@ -548,6 +588,12 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                      "failures": [{**f, "facts": []} for f in last_row.get("failures", [])]})
                         continue
                     r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}", lock_only=as_locked(st))
+                    if st["n"] == 0 and r["status"] == "fails":
+                        caps = floating_caps(st, r)
+                        if caps:
+                            r["capped"] = caps
+                            new_floors.extend({"package": _norm(Requirement(c).name), "cap": c, "at": []} for c in caps
+                                              if not any(f.get("cap") == c for f in floors))
                     r.update({"n": st["n"], "summary": st["summary"], "python": st["python"]})
                     rows.append(r)
                     last_key, last_row = key, r
@@ -612,6 +658,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             if time.monotonic() - t0 > budget:  # no time for another round: report what this one found
                 break
         return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res, "checks": checks,
+                "caps": [f["cap"] for f in floors if f.get("cap")],
                 "platform": f"{platform.system()} {platform.machine()}"}
     finally:
         shutil.rmtree(work, ignore_errors=True)
