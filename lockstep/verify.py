@@ -177,7 +177,9 @@ MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or director
                   "mysql_config", "libpq-fe.h", "Microsoft Visual C++", "Unable to locate a Java", "cargo", "rustc",
                   # Pillow from source wants zlib and libjpeg headers; lxml, libxml2 and libxslt
                   "required dependency when compiling Pillow", "headers or library files could not be found",
-                  "development packages are installed", "libxml2", "xslt-config")
+                  "development packages are installed", "libxml2", "xslt-config",
+                  # an archive uv can't unpack (pypdf2 1.26.0): the tool's limit here, not the stack's failure
+                  "Invalid tar file", "Failed to extract archive")
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
@@ -262,7 +264,8 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         if pkg and cause and _norm(pkg) not in {_norm(Requirement(x).name) for x in todo}:
             break  # a dependency of a pin (pathtools under watchdog 0.10) that this Python can't build: report it
         # leave that one out and install the rest
-        skipped.append(f"{pkg} {ver}" + ("" if cause else f" ({machine}: no wheel here and this machine can't build it)"))
+        skipped.append(f"{pkg} {ver}" + ("" if cause else " (uv can't unpack its archive)" if "archive" in machine or "tar" in machine
+                                         else f" ({machine}: no wheel here and this machine can't build it)"))
         todo = [x for x in todo if _norm(Requirement(x).name) != _norm(pkg)] if pkg else todo
         if not todo:
             break
