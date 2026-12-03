@@ -7,6 +7,7 @@ const LOCKSTEP_COST = 10.0; // high: a lockstep move only when no safe order of 
 const UNDECLARED_COST = 5.0; // per pair relying on an UNDECLARED edge, in relaxed mode
 const BATCH_MIN_TRACK = 15; // the faster search may batch library upgrades on tracks this big (CTFd: 17 components)
 const BATCH_COST = 0.5; // per library beyond the first in a batch deploy
+const MOVES_MAX = 5; // unrelated upgrades per deploy (lockstep/planner.py)
 // The exact search gives up after EXACT_MS, but only past EXACT_FLOOR states (see lockstep/planner.py)
 const EXACT_FLOOR = 8000;
 const EXACT_SLOW = EXACT_FLOOR / 4; // fewer states than this by EXACT_MS: too slow to finish
@@ -237,6 +238,35 @@ export class Planner {
     const was = this.undeclaredPairs(before);
     return ![...this.undeclaredPairs(after).keys()].some((k) => !was.has(k));
   }
+  capSteps(steps, states) {
+    // At most MOVES_MAX unrelated upgrades in one deploy; a lockstep keeps the size it needs (see lockstep/planner.py)
+    const out = [], outStates = [states[0]];
+    steps.forEach((s, i) => {
+      if (s.action !== "upgrade" || s.nPrimary < s.moves.length || s.moves.length <= MOVES_MAX) {
+        s.n = out.length + 1; out.push(s); outStates.push(states[i + 1]); return;
+      }
+      const cur = { ...states[i] };
+      let rest = [...s.moves];
+      while (rest.length) {
+        let chunk = [];
+        for (const m of rest) {
+          if (chunk.length >= MOVES_MAX) break;
+          const trial = { ...cur };
+          for (const [, b] of [...chunk, m]) trial[this.product(b)] = b;
+          if ([...chunk, m].every(([, b]) => this.fits(trial, this.product(b), b))) chunk.push(m);
+        }
+        if (!chunk.length) chunk = [...rest];
+        for (const m of chunk) cur[this.product(m[1])] = m[1];
+        rest = rest.filter((m) => !chunk.includes(m));
+        const moved = new Set(chunk.map(([, b]) => this.product(b)));
+        out.push({ n: out.length + 1, action: "upgrade", moves: chunk, track: s.track, nPrimary: chunk.length,
+                   unverified: (s.unverified || []).filter((p) => moved.has(p)),
+                   why: [], safe: [], because: [], untested: [], breaking: [], major: [] });
+        outStates.push({ ...cur });
+      }
+    });
+    return [out, outStates];
+  }
   mergeSteps(steps, states) {
     // Fewer deploys: adjacent plain steps on the same track touching different products become one (see lockstep/planner.py)
     const out = [], outStates = [states[0]];
@@ -244,7 +274,7 @@ export class Planner {
     steps.forEach((s, i) => {
       const plain = this.plainStep(s, states[i], states[i + 1]);
       const prev = out[out.length - 1];
-      if (prev && plain && lastPlain === plain && prev.track === s.track) {
+      if (prev && plain && lastPlain === plain && prev.track === s.track && prev.moves.length + s.moves.length <= MOVES_MAX) {
         const used = new Set(prev.moves.map(([, b]) => this.product(b)));
         if (!s.moves.some(([, b]) => used.has(this.product(b)))) {
           prev.moves = prev.moves.concat(s.moves);
@@ -962,6 +992,7 @@ export class Planner {
     }
     this.relaxed = usedRelaxed; // explain with the rules the plan was found under
     [steps, states] = this.mergeSteps(steps, states);
+    [steps, states] = this.capSteps(steps, states);
     const plan = { stack: this.stack.name, until: this.until, targets: this.targets, start: { ...this.start },
                    end: problems.length ? null : state, steps, problems, explored, states, notes: [...this.notes] };
     this.explain(plan, states);

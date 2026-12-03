@@ -61,6 +61,7 @@ EXACT_MAX_SECONDS = 12.0  # and after this whatever the floor (CTFd: 380 states/
 EXACT_SLOW = EXACT_FLOOR // 4  # fewer states than this by EXACT_SECONDS: too slow to finish (knboard: 350 states/s)
 FAST_SECONDS = 5.0
 LAST_RESORT_SECONDS = 6.0  # kept back from the budget, so the last-resort search always gets to run  # each faster (weighted) attempt hands over after this; the plans it finds take well under a second
+MOVES_MAX = 5       # unrelated upgrades per deploy: a bigger plain deploy is cut into stacks that each keep every edge
 SPLIT_MIN = 5       # a faster search's lockstep step this big, crossing a breaking release, is split if it can be
 PLAN_SECONDS = 30   # the whole plan, set-aside included (lockstep plan --budget); past it, the best plan found so far  # wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
 
@@ -1159,6 +1160,7 @@ class Planner:
                 states.append(dict(state))
         self.relaxed = used_relaxed  # explain with the rules the plan was found under
         steps, states = self._merge(steps, states)
+        steps, states = self._cap(steps, states)
         plan = Plan(self.stack.name, self.until, self.targets, true_start,
                     state if not problems else None, steps, problems, explored, notes=list(self.notes))
         plan.struggled = open_relaxed or budget_failed
@@ -1256,7 +1258,7 @@ class Planner:
             plain = self._plain(s, states[i], states[i + 1])
             same = (out[-1].track == s.track if plain is True else
                     {self._eco(self.product(b)) for _, b in out[-1].moves + s.moves}.__len__() == 1) if out else False
-            if out and plain and last_plain == plain and same and \
+            if out and plain and last_plain == plain and same and len(out[-1].moves) + len(s.moves) <= MOVES_MAX and \
                     not ({self.product(b) for _, b in out[-1].moves} & {self.product(b) for _, b in s.moves}):
                 out[-1].moves = out[-1].moves + s.moves
                 out[-1].n_primary = len(out[-1].moves)
@@ -1322,6 +1324,37 @@ class Planner:
             mv = sorted(mv, key=lambda m: self.product(m[1]) not in primary)  # stable: primaries first
             parts += self._split_step(frm, action if k < len(mv) else "upgrade", mv, k, dict(to), depth + 1)
         return parts
+
+    def _cap(self, steps: list[Step], states: list[dict]) -> tuple[list[Step], list[dict]]:
+        """At most MOVES_MAX unrelated upgrades in one deploy (justdjango/django-react-ecommerce: step 1 bumped 13
+        libraries). A plain step with more is cut into deploys of up to MOVES_MAX, in order, each move joining a deploy
+        only if the stack after it keeps every edge; a lockstep keeps the size it needs."""
+        out: list[Step] = []
+        out_states = [states[0]]
+        for i, s in enumerate(steps):
+            if s.action != "upgrade" or s.n_primary < len(s.moves) or len(s.moves) <= MOVES_MAX:
+                s.n = len(out) + 1
+                out.append(s)
+                out_states.append(states[i + 1])
+                continue
+            cur, rest = dict(states[i]), list(s.moves)
+            while rest:
+                chunk: list = []
+                for m in rest:
+                    if len(chunk) >= MOVES_MAX:
+                        break
+                    trial = {**cur, **{self.product(b): b for _, b in chunk + [m]}}
+                    if all(self._fits(trial, self.product(b), b) for _, b in chunk + [m]):
+                        chunk.append(m)
+                chunk = chunk or list(rest)  # nothing fits alone: the rest stays one deploy
+                for m in chunk:
+                    cur[self.product(m[1])] = m[1]
+                    rest.remove(m)
+                moved = {self.product(b) for _, b in chunk}
+                out.append(Step(len(out) + 1, "upgrade", chunk, track=s.track, n_primary=len(chunk),
+                                unverified=[p for p in s.unverified if p in moved]))
+                out_states.append(dict(cur))
+        return out, out_states
 
     def _track_label(self, track: set[str]) -> str:
         if self.os_product in track or "python" in track:
