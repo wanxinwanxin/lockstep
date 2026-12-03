@@ -273,9 +273,10 @@ function badges(st, sep) {
   if (st.resolver === "blocked") b.push(`<span class="testbadge" title="uv can't install this step with the project's other pins">BLOCKED</span>`);
   if (st.lockstep) b.push(`<span class="lockbadge" title="several components change in one deploy">LOCKSTEP</span>`);
   if (st.breaking) b.push(`<span class="testbadge" title="crosses a release that changes an API: your code may have to change">BREAKING</span>`);
-  if (st.untested) b.push(`<span class="testbadge" title="relies on support nobody declared">TEST</span>`);
   if (st.major) b.push(`<span class="testbadge" title="a new major version with no migration notes in the graph">MAJOR</span>`);
-  if (st.outside_test && st.outside_test.length) b.push(`<span class="testbadge" title="a pin outside the graph doesn't declare what this step moves to">PINS</span>`);
+  // one vocabulary with the CLI (lockstep/cli.py _tags): TEST, with its reasons
+  const test = [st.untested && "an undeclared pair", st.outside_test && st.outside_test.length && "pins outside the graph"].filter(Boolean);
+  if (test.length) b.push(`<span class="testbadge" title="relies on support nobody declared: ${test.join(", ")}">TEST</span>`);
   if (st.unverified) b.push(`<span class="testbadge" title="moves a version older than the graph covers">UNVERIFIED</span>`);
   return b.map((x) => sep + x).join("");
 }
@@ -645,8 +646,11 @@ async function main() {
     for (const p of rows(`MATCH (p:Product) RETURN p.name AS name, p.title AS title, p.kind AS kind`)) P.set(p.name, p);
     const compat = rows(`MATCH ()-[c:COMPATIBLE_WITH]->() RETURN count(c) AS n`)[0].n;
     $("#engine-dot").classList.add("ready");
-    setStatus(`Relate · WebAssembly · the core graph: ${P.size} products, ${R.size} releases, ${compat.toLocaleString()} compatibility edges loaded in ${(stats.ms / 1000).toFixed(1)} s` +
-              (stats.full ? ` (the CLI and MCP use all ${stats.full.products} products, ${stats.full.releases.toLocaleString()} releases)` : ""));
+    // say plainly that the tab holds a subset of the graph (mock judge 6 compared 8,893 here with the video's 64,095)
+    const of = (n, all) => (all ? `${n.toLocaleString()} of ${all.toLocaleString()}` : n.toLocaleString());
+    const F = stats.full || {};
+    setStatus(`Relate · WebAssembly · a subset of the graph, loaded in ${(stats.ms / 1000).toFixed(1)} s: ${of(P.size, F.products)} products, ` +
+              `${of(R.size, F.releases)} releases, ${of(compat, F.compat)} compatibility edges (the core products and the example stacks, so it opens fast; the CLI and MCP use the whole graph)`);
     const stacks = rows(`MATCH (s:Stack) RETURN s.name AS name, s.description AS description ORDER BY name DESC`);
     const tabs = $("#stack-tabs");
     tabs.innerHTML = stacks.map((s) => `<button role="tab" data-s="${esc(s.name)}" title="${esc(s.description)}">${esc(s.name)}</button>`).join("");

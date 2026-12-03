@@ -43,6 +43,7 @@ def export_web(store: Path, out: Path) -> Path:
         # the whole store's size, so the explorer can say what it loads (the core) against what the CLI uses (all)
         full = G.rows(conn, """MATCH (p:Product) WITH count(p) AS products MATCH (r:Release)
                                WITH products, count(r) AS releases RETURN products, releases""")[0]
+        full["compat"] = G.rows(conn, "MATCH ()-[c:COMPATIBLE_WITH]->() RETURN count(c) AS n")[0]["n"]
         data["full"] = full
         names = set()
         for label in LABELS:
