@@ -10,9 +10,9 @@
   }
  ],
  "graph": {
-  "products": 294,
-  "releases": 4236,
-  "compat": 64095
+  "products": 298,
+  "releases": 4294,
+  "compat": 64988
  },
  "agent": {
   "prompt": "This shop app has not been upgraded since 2020. Get it off end-of-life versions, with a goal date of 2027-12-01. Plan first and give me the plan in a short numbered list. Then do step 1 only: edit the files and mark the step done. Keep your final answer under 15 lines.",
