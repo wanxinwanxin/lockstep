@@ -27,6 +27,11 @@ Each stack runs in its own CI job, in the official `python:<version>` image the 
 What the proof can't show: migrating production data between PostgreSQL versions, or the apps' own test suites
 (django-on-docker has none; bakerydemo's code needs the changes below first).
 
+Before the deploys, the same workflow has Relate prove every saved step of the six example plans
+(`lockstep prove <stack>`: one Cypher query per step checks every `REQUIRES` edge between the step's releases against a
+`COMPATIBLE_WITH` edge, [the query](../docs/cypher.md#prove-a-plan)): 1,054 requirement edges over 86 steps, none unmet
+([run 47197512149](https://github.com/wanxinwanxin/lockstep/actions/runs/47197512149)).
+
 ## What the runs found
 
 1. **psycopg2 2.9 breaks Django 3.0.** The first run
