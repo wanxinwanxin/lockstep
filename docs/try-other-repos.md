@@ -60,7 +60,7 @@ is the spine alone: none of their libraries fit in the time left, so every one i
 ## Claim sweep
 
 Does a deploy the plan calls safe actually start the app? `lockstep check owner/repo@ref`, as a judge runs it, on 20
-repos nobody tuned on: none was used before by the coverage measurement, the holdout, the crash sweep or any review.
+repos nobody tuned on (all 20 in a first run; 17 of them again on the final code, below): none was used before by the coverage measurement, the holdout, the crash sweep or any review.
 They are what a judge finds first: GitHub's most-starred results for "flask app", "django tutorial" and similar
 searches, apps and tutorials only (no libraries), 15–45 pins, each at its last commit before 2022-07-01 (so from
 2018–2022), 10 Flask and 10 Django ([the list](../proof/claim-sweep/repos.txt), [the script](../scripts/claim_sweep.py),
@@ -79,8 +79,10 @@ For each deploy (a "replace or remove" deploy is a code change, counted apart):
   flagged, still there at a later claimed one (markdown 2.6.6 doesn't build on Python 3.12: the Python 3.12 deploy says
   TEST, and the WhiteNoise bump after it has no badge of its own).
 
-**Result: of 119 claimed deploys (111 of them installed by verify; the rest are on Python 3.6–3.7, which this ARM
-machine can't run), 0 false claims; the app started at 43 of the 45 where verify could start it (96%).**
+**Result, on the final code (17 repos): of 115 claimed deploys (108 of them installed by verify; the rest are on Python
+3.6–3.7, which this ARM machine can't run), 0 false claims; the app started at 41 of the 43 where verify could start
+it (95%).** On the first run's code, all 20 repos: 2 false claims in 93 claimed deploys verify could judge (2.2%), and
+one crash (below).
 Both app failures are carried over: `apryor6/flask_api_example`'s Python 3.12 deploy is flagged TEST (flask-accepts,
 outside the graph, imports Werkzeug's removed `cached_property`), and the two deploys after it still fail the same way.
 
@@ -103,14 +105,19 @@ outside the graph, imports Werkzeug's removed `cached_property`), and the two de
 | `qzq1111/flask-restful-example@7e61b15eb7` | Flask | 123 s | 10 | 7 | 5 | 9 | 5 | 0 | 4 (4 old Python) | 0 | 0 |
 | `shyam999/Django-ecommerce@7bb9687cc1` | Django | 214 s | 15 | 6 | 9 | 11 | 9 | 0 | 2 (1 old Python) | 0 | 1 |
 | `nuvic/flask_for_startups@cddd828b75` | Flask | 213 s | 6 (+1 code) | 4 | 6 | 6 | 5 | 0 | 1 | 0 | 0 |
-| `Django-CRM/Django-CRM@52d972be3e` (first pass) | Django | 453 s | 10 (+1 code) | 2 | 2 | 3 | 2 | 0 | 1 (1 old Python) | 0 | 0 |
-| `MaxHalford/flask-boilerplate@a170e7cec6` (first pass) | Flask | 191 s | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` (first pass) | Django | 109 s | 8 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
-| **Total** | | | 203 (+5 code) | 104 | 65 | 119 | 43 | 2 | 74 | 0 | 5 |
+| **Total** | | | 184 (+4 code) | 101 | 63 | 115 | 41 | 2 | 72 | 0 | 5 |
 
-Rows marked "first pass" are from the first run, on the code before this sweep's fixes: the second run was stopped
-after 17 repos by the VM's memory limit (other projects share it), and wasn't restarted. Reading the second run's
-results found one more bug, now fixed: verify extracted the repo without its stylesheets and scripts, and
+Not re-run on the final code (the second run was stopped by the VM's memory limit): first-run results, not in the totals above.
+
+| Repo, at | App | `check` | Deploys | Declared | Verified | Claimed | App starts | App fails | Not checked | False claims | Carried over |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `Django-CRM/Django-CRM@52d972be3e` | Django | 453 s | 10 (+1 code) | 2 | 2 | 3 | 2 | 0 | 1 (1 old Python) | 0 | 0 |
+| `MaxHalford/flask-boilerplate@a170e7cec6` | Flask | 191 s | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` | Django | 109 s | 8 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
+
+The second run, on the final code, was stopped after 17 repos by the VM's memory limit (other projects share it),
+and wasn't restarted while memory was low; the last three repos have first-run results only, in their own table.
+Reading the second run's results found one more bug, now fixed: verify extracted the repo without its stylesheets and scripts, and
 `toddbirchard/flasklogin-tutorial` rebuilds missing bundles when it starts (it needs `cssmin`, which it doesn't
 install), so its 2 claimed deploys show "not checked" here; in the first run its app started at both.
 
@@ -133,12 +140,12 @@ install), so its 2 claimed deploys show "not checked" here; in the first run its
   a setting the app never got (`'NoneType' object has no attribute ...` inside SQLAlchemy) is "not checked", never the
   package's failure.
 
-**Why 74 claimed deploys weren't app-checked**: the repo's own stack doesn't install today, so nothing after it can be
+**Why 72 claimed deploys weren't app-checked** (final code, 17 repos): the repo's own stack doesn't install today, so nothing after it can be
 judged (26: moviegeek, ASCII-Generator, flask_api_example); `veryacademy/django-ecommerce-project` imports
 `debug_toolbar` in its urls when `DEBUG` is on, and the plan sets development tools aside (18: verify sets `DEBUG=1`;
-running the check as production would reach them); the stack as it is already fails the same way (11, among them
+running the check as production would reach them); the stack as it is already fails the same way (10, among them
 `cfpb/consumerfinance.gov`, whose settings name a CFPB package its requirements don't install); Python 3.6 or 3.7,
-which uv has no build of on ARM (8; on x86 they run); a package the app needs isn't installed here (7: `cssmin`,
+which uv has no build of on ARM (7; on x86 they run); a package the app needs isn't installed here (7: `cssmin`,
 MySQLdb, whose mysqlclient doesn't build without MySQL headers); the step doesn't install for a reason flagged at an
 earlier deploy (3); and the app imports a package its requirements don't list (1).
 
