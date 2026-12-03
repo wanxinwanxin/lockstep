@@ -97,7 +97,7 @@ How these numbers moved, run by run: [history](docs/history.md).
 
   | Node | What it is |
   |---|---|
-  | `Product` | 300 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 292 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,301 releases, 65,340 `COMPATIBLE_WITH`, 29,374 `UNDECLARED` and 86 `FAILS_WITH` edges (`FAILS_WITH`: pairs that failed to import when installed together). Requirements come from PyPI's JSON API, or from the wheel's own METADATA where the API shows none. The browser explorer loads a subset, the 46 core products and the example stacks (807 releases, 8,905 `COMPATIBLE_WITH`), so it opens in about 4 s on a quiet machine (five cold loads from GitHub Pages on Dec 3, load 1 on a 2-core VM: 3.3–4.5 s, median 3.8 s; 6–7 s on a busy machine); the CLI and MCP use the whole graph |
+  | `Product` | 300 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 292 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,301 releases, 65,340 `COMPATIBLE_WITH`, 29,334 `UNDECLARED` and 86 `FAILS_WITH` edges (`FAILS_WITH`: pairs that failed to import when installed together). Requirements come from PyPI's JSON API, or from the wheel's own METADATA where the API shows none. The browser explorer loads a subset, the 46 core products and the example stacks (807 releases, 8,905 `COMPATIBLE_WITH`), so it opens in about 4 s on a quiet machine (five cold loads from GitHub Pages on Dec 3, load 1 on a 2-core VM: 3.3–4.5 s, median 3.8 s; 6–7 s on a busy machine); the CLI and MCP use the whole graph |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -167,7 +167,11 @@ exclude: [eslint, jest, typescript]
 ### What to expect on repos it hasn't seen
 
 The example stacks are planned in full and proven in CI. Your repo gets a rougher plan, and the plan says where.
-[Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range.
+[Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. On 20 more
+repos nobody tuned on, the app started at 96% of the deploys the plan calls safe, where verify could start it (43 of
+45; both failures carry over from a deploy the plan flagged), and none of the 119 deploys it called safe failed for a
+reason the plan brought ([claim sweep](docs/try-other-repos.md#claim-sweep); 74 couldn't have their app started here,
+mostly because the repo's own stack doesn't install today).
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
   first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes
@@ -218,7 +222,7 @@ server just fails to start and Lockstep's still works. The skill in
 how: plan, one step at a time, lockstep steps in one deploy, flagged steps tested. Setup for other projects and a real
 Claude Code run: [Lockstep for coding agents](docs/agents.md). Queries to try: [Cypher worth trying](docs/cypher.md).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (56 tests, offline, about 6 minutes on a quiet machine; they include a check that every
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (58 tests, offline, about 6 minutes on a quiet machine; they include a check that every
 intermediate stack of each example plan is declared compatible, the pin checks with a stand-in resolver, and
 browser/Python planner parity if Node.js is installed).
 **Rebuild from the public sources:** `.venv/bin/lockstep fetch && .venv/bin/lockstep build --plans --until 2027-12-01`
@@ -258,7 +262,7 @@ browser/Python planner parity if Node.js is installed).
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 68 of 68** (what the 68 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 56 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 68 of 68** (what the 68 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 58 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) with migration notes, versions outside the graph flagged, never dropped. Measured with Claude Code: without Lockstep, 4 of 69 stacks don't resolve and 29 feature releases are skipped; with it, 0 of 104 and 0 ([agent eval](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |

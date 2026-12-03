@@ -59,7 +59,7 @@ def _app_failed(row: dict) -> bool:
 
 def measure(body: dict) -> dict:
     from lockstep.cli import _tags
-    m = {"repo": body["target"], "seconds": body["seconds"]}
+    m = {"repo": body["target"], "seconds": body["seconds"], "pass": body.get("pass", 2)}
     if body.get("crash") or not body.get("plan"):
         return {**m, "crash": body.get("crash") or "no plan"}
     plan, ver = body["plan"], body.get("verify") or {}
@@ -74,13 +74,14 @@ def measure(body: dict) -> dict:
     steps = [s for s in plan["steps"] if s.get("action") != "remove"]
     m["deploys"], m["code_changes"] = len(steps), len(plan["steps"]) - len(steps)
     c = {k: 0 for k in ("declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
-                        "false_claims", "carried_over", "unchecked_python")}
+                        "false_claims", "carried_over", "unchecked_python", "judged")}
     false = []
     seen: set = set()  # failures an earlier deploy already had (flagged or not): one false claim at most per failure
 
     def keys(r: dict) -> set:
         return {(f.get("package"), f["error"].split(" (/")[0][:120]) for f in r.get("failures") or [] if not f.get("preexisting")} \
-            | ({("install", (r.get("detail") or "")[:120])} if r.get("status") == "install-failed" else set())
+            | ({("install", r.get("package") or (r.get("detail") or "").split(" doesn't build")[0][:80])}
+               if r.get("status") == "install-failed" else set())  # not the detail: it names a random build dir
     for s in sorted(plan["steps"], key=lambda s: s["n"]):
         r = rows.get(s["n"], {})
         new = keys(r) - seen
@@ -96,6 +97,7 @@ def measure(body: dict) -> dict:
         if not (declared or verified):
             continue
         c["claimed"] += 1
+        c["judged"] += r.get("status") in ("ok", "fails", "install-failed")  # verify installed it, or tried to
         pkg_fail = r.get("status") in ("fails", "install-failed") and not r.get("preexisting_only") and any(
             not f.get("preexisting") and not f["module"].startswith("your app") for f in r.get("failures") or []) \
             or r.get("status") == "install-failed" and not r.get("preexisting_only")
@@ -120,17 +122,29 @@ def table(raw: Path) -> None:
     bodies = {json.loads(p.read_text())["target"]: json.loads(p.read_text()) for p in raw.glob("*.json")}
     res = [measure(bodies[t]) for t in order if t in bodies]
     (ROOT / "proof" / "claim-sweep" / "results.json").write_text(json.dumps(res, indent=1) + "\n")
-    tot = {k: sum(r.get(k, 0) for r in res) for k in ("deploys", "declared", "verified", "claimed", "app_started",
-                                                         "app_fails", "app_not_checked", "false_claims")}
-    print("| Repo | Framework | Time | Deploys | Declared | Verified | Claimed | App starts | App fails | App not checked | False claims |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    keys = ("deploys", "code_changes", "declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
+            "unchecked_python", "judged", "false_claims", "carried_over")
+    tot = {k: sum(r.get(k, 0) for r in res) for k in keys}
+    print("| Repo, at | App | `check` | Deploys | Declared | Verified | Claimed | App starts | App fails | Not checked | "
+          "False claims | Carried over |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in res:
+        name = f"`{r['repo']}`" + (" (first pass)" if r.get("pass") == 1 else "")
         if r.get("crash"):
-            print(f"| {r['repo']} | | {r['seconds']} s | crash: {r['crash'][:80]} |||||||| ")
+            print(f"| {name} | | {r['seconds']} s | crash: {r['crash'][-120:]} | | | | | | | | |")
             continue
-        print(f"| {r['repo']} | {r['framework']} | {r['seconds']} s | {r['deploys']} (+{r['code_changes']}) | {r['declared']} | "
-              f"{r['verified']} | {r['claimed']} | {r['app_started']} | {r['app_fails']} | {r['app_not_checked']} | {r['false_claims']} |")
-    print(json.dumps(tot))
+        print(f"| {name} | {r['framework'].title()} | {r['seconds']} s | {r['deploys']}"
+              + (f" (+{r['code_changes']} code)" if r["code_changes"] else "")
+              + f" | {r['declared']} | {r['verified']} | {r['claimed']} | {r['app_started']} | {r['app_fails']} | "
+              f"{r['app_not_checked']}" + (f" ({r['unchecked_python']} old Python)" if r["unchecked_python"] else "")
+              + f" | {r['false_claims']}" + (f": {r['false'][0][:150]}" if r["false"] else "") + f" | {r['carried_over']} |")
+    checked = tot["app_started"] + tot["app_fails"]
+    print(f"| **Total** | | | {tot['deploys']} (+{tot['code_changes']} code) | {tot['declared']} | {tot['verified']} | "
+          f"{tot['claimed']} | {tot['app_started']} | {tot['app_fails']} | {tot['app_not_checked']} | {tot['false_claims']} | "
+          f"{tot['carried_over']} |")
+    print(json.dumps({**tot, "app_checked": checked,
+                      "app_start_rate": round(100 * tot["app_started"] / checked) if checked else None,
+                      "false_claim_rate_of_judged": round(100 * tot["false_claims"] / tot["judged"], 1) if tot["judged"] else None}))
 
 
 if __name__ == "__main__":

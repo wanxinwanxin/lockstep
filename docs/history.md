@@ -114,6 +114,8 @@ says where:
 - Dec 3, later: Flask-BabelEx, and three curated Flask-ecosystem breaks checked in the wheels (SQLAlchemy 1.4 with
   Flask-SQLAlchemy before 2.5; Werkzeug 2.1's removed `safe_str_cmp`; Flask 3.0's removed `_app_ctx_stack` and `Markup`): 300 products, 4,301 releases, 65,340
   `COMPATIBLE_WITH`, 29,374 `UNDECLARED`.
+- Dec 3, the claim sweep: Python 3.12 breaks urllib3 before 1.26.5 and requests before 2.25 (vendored six):
+  29,334 `UNDECLARED`, the rest unchanged.
 
 ## The naive baseline, dropped
 

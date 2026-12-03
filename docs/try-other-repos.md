@@ -57,6 +57,91 @@ plan doesn't yet move a second package to fix that. And "spine first" on the big
 is the spine alone: none of their libraries fit in the time left, so every one is set aside with its own note.
 
 
+## Claim sweep
+
+Does a deploy the plan calls safe actually start the app? `lockstep check owner/repo@ref`, as a judge runs it, on 20
+repos nobody tuned on: none was used before by the coverage measurement, the holdout, the crash sweep or any review.
+They are what a judge finds first: GitHub's most-starred results for "flask app", "django tutorial" and similar
+searches, apps and tutorials only (no libraries), 15–45 pins, each at its last commit before 2022-07-01 (so from
+2018–2022), 10 Flask and 10 Django ([the list](../proof/claim-sweep/repos.txt), [the script](../scripts/claim_sweep.py),
+[per-repo results](../proof/claim-sweep/results.json), [first run](../proof/claim-sweep/results-first-run.json)). Run on Dec 3, one at a time, on a 2-core ARM64 VM shared with
+other projects (load 1 to 4).
+
+For each deploy (a "replace or remove" deploy is a code change, counted apart):
+
+- **declared**: no TEST, UNVERIFIED or BLOCKED badge. **Verified**: verify installed it and every package imported.
+  **Claimed**: either.
+- **app starts**: verify started the project's own app at that deploy (Flask: its app or `create_app()`, and
+  `db.create_all()` on SQLite; Django: its settings, `django.setup()`, then its urls, which import the views and
+  models). **Not checked**: it couldn't start it here, for a reason that isn't the plan's (below).
+- **false claim**: a claimed deploy that fails to install, import or start the app for a cause the plan brought,
+  counted where that failure first appears. **Carried over**: the same failure, first seen at an earlier deploy that was
+  flagged, still there at a later claimed one (markdown 2.6.6 doesn't build on Python 3.12: the Python 3.12 deploy says
+  TEST, and the WhiteNoise bump after it has no badge of its own).
+
+**Result: of 119 claimed deploys (111 of them installed by verify; the rest are on Python 3.6–3.7, which this ARM
+machine can't run), 0 false claims; the app started at 43 of the 45 where verify could start it (96%).**
+Both app failures are carried over: `apryor6/flask_api_example`'s Python 3.12 deploy is flagged TEST (flask-accepts,
+outside the graph, imports Werkzeug's removed `cached_property`), and the two deploys after it still fail the same way.
+
+| Repo, at | App | `check` | Deploys | Declared | Verified | Claimed | App starts | App fails | Not checked | False claims | Carried over |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `miguelgrinberg/microblog-api@505fc1608d` | Flask | 174 s | 5 | 4 | 5 | 5 | 5 | 0 | 0 | 0 | 0 |
+| `liangliangyy/DjangoBlog@f59d739de5` | Django | 123 s | 13 | 4 | 3 | 5 | 0 | 0 | 5 | 0 | 2 |
+| `toddbirchard/flasklogin-tutorial@bb3141d200` | Flask | 45 s | 3 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `nickjj/docker-django-example@b87f4654da` | Django | 301 s | 14 | 11 | 11 | 11 | 11 | 0 | 0 | 0 | 0 |
+| `hackersandslackers/flask-blueprint-tutorial@d7d2e5a7b0` | Flask | 50 s | 3 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `stacklens/django_blog_tutorial@5e9579037e` | Django | 454 s | 13 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 |
+| `JackStouffer/Flask-Foundation@8504bb5c50` | Flask | 22 s | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `practical-recommender-systems/moviegeek@e945305e03` | Django | 86 s | 17 | 13 | 0 | 13 | 0 | 0 | 13 | 0 | 0 |
+| `antkahn/flask-api-starter-kit@4a9bcbb37c` | Flask | 255 s | 7 (+1 code) | 6 | 4 | 6 | 4 | 0 | 2 (2 old Python) | 0 | 0 |
+| `veryacademy/django-ecommerce-project@85d194eab6` | Django | 490 s | 18 | 17 | 18 | 18 | 0 | 0 | 18 | 0 | 0 |
+| `apryor6/flask_api_example@25bc34a38f` | Flask | 225 s | 7 (+2 code) | 6 | 0 | 6 | 0 | 2 | 4 | 0 | 2 |
+| `hermanTenuki/ASCII-Generator.site@92f0149041` | Django | 71 s | 17 | 9 | 0 | 9 | 0 | 0 | 9 | 0 | 0 |
+| `miguelgrinberg/two-factor-auth-flask@462d64a1a6` | Flask | 41 s | 6 | 0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 |
+| `cfpb/consumerfinance.gov@483a5a9404` | Django | 445 s | 30 | 8 | 0 | 8 | 0 | 0 | 8 | 0 | 0 |
+| `qzq1111/flask-restful-example@7e61b15eb7` | Flask | 123 s | 10 | 7 | 5 | 9 | 5 | 0 | 4 (4 old Python) | 0 | 0 |
+| `shyam999/Django-ecommerce@7bb9687cc1` | Django | 214 s | 15 | 6 | 9 | 11 | 9 | 0 | 2 (1 old Python) | 0 | 1 |
+| `nuvic/flask_for_startups@cddd828b75` | Flask | 213 s | 6 (+1 code) | 4 | 6 | 6 | 5 | 0 | 1 | 0 | 0 |
+| `Django-CRM/Django-CRM@52d972be3e` (first pass) | Django | 453 s | 10 (+1 code) | 2 | 2 | 3 | 2 | 0 | 1 (1 old Python) | 0 | 0 |
+| `MaxHalford/flask-boilerplate@a170e7cec6` (first pass) | Flask | 191 s | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` (first pass) | Django | 109 s | 8 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
+| **Total** | | | 203 (+5 code) | 104 | 65 | 119 | 43 | 2 | 74 | 0 | 5 |
+
+Rows marked "first pass" are from the first run, on the code before this sweep's fixes: the second run was stopped
+after 17 repos by the VM's memory limit (other projects share it), and wasn't restarted. Reading the second run's
+results found one more bug, now fixed: verify extracted the repo without its stylesheets and scripts, and
+`toddbirchard/flasklogin-tutorial` rebuilds missing bundles when it starts (it needs `cssmin`, which it doesn't
+install), so its 2 claimed deploys show "not checked" here; in the first run its app started at both.
+
+**What the first run found, and what changed** (first run: 2 false claims in 93 claimed deploys verify could judge,
+2.2%, and one crash):
+
+- **A crash**: a tutorial with spaces in its folder names (`veryacademy/django-ecommerce-project`, "Part-01 Django
+  Models Views and Testing/") crashed the scan. File paths are now quoted.
+- **False claim, no resolver check**: `liangliangyy/DjangoBlog` starts on `FROM python:3`, an unknown Python, so the
+  per-step `uv pip compile` check didn't run at all, and a declared deploy moved urllib3 to 2.2 under the repo's
+  `elasticsearch 7.17` (`urllib3<2`). Every step that has a Python is now resolved: those deploys say BLOCKED.
+- **False claim, Python 3.12 and old requests**: `antkahn/flask-api-starter-kit` pins requests 2.22, which caps urllib3
+  below 1.26, and urllib3 before 1.26.5 vendors a six that Python 3.12 broke (`No module named
+  'urllib3.packages.six.moves'`). A curated fact, checked in the wheels, now has the plan move requests to 2.25+ before
+  Python 3.12; its app then starts at every deploy verify can run.
+- **Measured more**: in the first run the app check reached only 27 claimed deploys. psycopg2 that can't build here
+  installs as psycopg2-binary (the same code); a build that fails where PyPI has only x86_64 wheels, or that needs
+  pkg-config, is this machine's limit; Flask apps under `src/`, made by `init_app()`, or by `create_app(name)` with
+  their own config names (`dev`, `prod`); the database variable names tutorials read; big repos' tarballs streamed; and
+  a setting the app never got (`'NoneType' object has no attribute ...` inside SQLAlchemy) is "not checked", never the
+  package's failure.
+
+**Why 74 claimed deploys weren't app-checked**: the repo's own stack doesn't install today, so nothing after it can be
+judged (26: moviegeek, ASCII-Generator, flask_api_example); `veryacademy/django-ecommerce-project` imports
+`debug_toolbar` in its urls when `DEBUG` is on, and the plan sets development tools aside (18: verify sets `DEBUG=1`;
+running the check as production would reach them); the stack as it is already fails the same way (11, among them
+`cfpb/consumerfinance.gov`, whose settings name a CFPB package its requirements don't install); Python 3.6 or 3.7,
+which uv has no build of on ARM (8; on x86 they run); a package the app needs isn't installed here (7: `cssmin`,
+MySQLdb, whose mysqlclient doesn't build without MySQL headers); the step doesn't install for a reason flagged at an
+earlier deploy (3); and the app imports a package its requirements don't list (1).
+
 ## Crash sweep
 
 `lockstep check owner/repo@ref` exactly as a judge runs it (default 30 s plan budget, 10 min limit, a 15 min guard
