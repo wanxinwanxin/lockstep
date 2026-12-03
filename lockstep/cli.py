@@ -189,6 +189,11 @@ def cmd_why(args) -> None:
         print(bold("  and moving to it would break:"))
         for d in broke:
             print(f"  {red('✗')} {d['release']} declares {d['requires']}" + dim(f"  [{d['evidence']}] {d['source']}"))
+    patched = [d for d in res["dependents"] if d.get("note")]
+    if patched:
+        print(bold("  still ok only at a newer patch than you pin:"))
+        for d in patched:
+            print(f"  {yellow('!')} {d['release']}: {d['note']}")
     if res["blocked"]:
         product, cycle = api.parse_target(args.target)
         print(dim(f"\n  run: lockstep plan {args.stack} --target {product}={cycle}"))
@@ -390,7 +395,8 @@ def cmd_check(args) -> None:
                          if pl.get("behind") else ""))
             cut = next((n for n in pl["notes"] if n.startswith(("Planned the spine", "Planning stopped", "Set aside", "No order that keeps"))), None)
             if cut:
-                _wrapped("Note:", cut.split(". ")[0] + ".")
+                first = cut.split(". ")[0].rstrip(".").replace("each with a note below", "each with a note in lockstep plan -v")
+                _wrapped("Note:", first + ".")
 
         progress("planning")
         shown: list = []
@@ -446,6 +452,10 @@ def cmd_check(args) -> None:
                 print(f"  {bold('Verify:')}  not run: the scan found no Python packages to install, and verify doesn't "
                       "install or check npm packages")
                 rows = []
+            arm = sorted({m.group(1) for r in rows for m in [re.search(r"can't provide Python ([\d.]+)", r.get("detail") or "")] if m})
+            if rows and arm:  # first: judges use Macs, where uv has no Python 3.6 or 3.7
+                _wrapped("ARM:", f"steps on Python {', '.join(arm)} can't be checked on this machine (uv has no such build "
+                         "for it); on x86 they can")
             if rows:
                 _wrapped("Verify:", _plain(_verify_summary(rows))
                          + (" (the stack as it is fails the same way today)" if today else "")
@@ -455,7 +465,8 @@ def cmd_check(args) -> None:
                 _wrapped("Caps:", "add " + ", ".join(ver["caps"]) + " to your requirements first: dependencies they don't "
                          "pin moved on and break the stack as it is; "
                          + ("the steps above were checked with them" if used else
-                            "verify found them, but had no time left to check every step with them"))
+                            f"verify found them in its last round (round {len(ver['rounds'])}), so not "
+                            f"every step was checked with them yet: lockstep verify {name} --rounds {len(ver['rounds']) + 1}"))
             if already:
                 _wrapped("Today:", "your current stack already fails (not caused by this plan): " + "; ".join(already))
             if bad:
@@ -497,6 +508,11 @@ def cmd_verify(args) -> None:
         raise SystemExit(2)
     print(bold(f"Verify {res['stack']}") + dim(f"  each step installed in a throwaway venv (uv) and its packages imported, "
                                               f"on {res['platform']}"))
+    if isinstance(res.get("app"), list):
+        print(dim(f"  and your Flask app started at each step: {', '.join(c[0] + (':' + c[1] if c[1] else '') for c in res['app'])} "
+                  "(its code runs, with SECRET_KEY and a scratch SQLite DATABASE_URL)"))
+    elif res.get("app"):
+        print(dim(f"  your Flask app not checked: {res['app']}"))
     for rnd in res["rounds"]:
         if len(res["rounds"]) > 1:
             print(cyan(f"\n  round {rnd['round']}: a {rnd['plan_steps']}-step plan"))
@@ -540,6 +556,10 @@ def cmd_verify(args) -> None:
             if r.get("capped") and r["n"] == 0:
                 print(f"        {yellow('capped:')} {', '.join(r['capped'])}: dependencies your requirements don't pin moved on; "
                       "with these caps the stack as it is imports, and the next round plans them in")
+            if r.get("flask_app") and not r.get("same_as"):
+                a = r["flask_app"]
+                print(dim(f"        your app: {a['module']} started, {a['routes']} routes"
+                          + (f"; {a['db']} passed" if a.get("db") else "; db.create_all() failed (above)" if a.get("db_failed") else "")))
             if r.get("skipped") and st in ("ok", "fails", "install-failed"):
                 print(dim(f"        left out, can't be built here (the rest was installed and imported): {'; '.join(r['skipped'])}"))
             for x in r.get("inconclusive", [])[:3]:

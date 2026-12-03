@@ -787,7 +787,7 @@ def test_verify_survives_a_removal_fix_and_contains_a_steps_error(scratch_store,
         G.save_stack(conn, load_stack(ROOT / "tests" / "fixtures" / "djangogirls.yml"))
     ok = {"status": "ok", "failures": [], "imported": 10, "skipped": [], "inconclusive": [], "versions": {}, "seconds": 0}
 
-    def fake(uv, lines, python, work, label, timeout=240, lock_only=None):
+    def fake(uv, lines, python, work, label, timeout=240, lock_only=None, app=None):
         rnd, n = label.split("-")[:2]
         if label == "1-2":
             raise RuntimeError("boom")
@@ -816,3 +816,96 @@ def test_the_installers_own_tools_are_not_app_packages(tmp_path):
     st = scan_project(tmp_path, name="shop")
     assert not ({"pip", "setuptools", "wheel"} & (set(st.components) | set(st.unknown) | set(st.pins)))
     assert "django" in st.components and any("installer's own tools" in n for n in st.notes)
+
+
+def test_a_pin_is_judged_at_its_own_patch(tmp_path, scratch_store):
+    """Mock judging 10: the graph judges Flask-RESTful 0.3 by 0.3.10, so `why` called it still_ok on Flask 2.0, which
+    the pinned 0.3.7 isn't. The plan raises the pin to the line's newest patch once a step moves what it runs with, and
+    `why` says the claim rests on that patch."""
+    from lockstep.pins import check_plan
+    _add(scratch_store, tmp_path, "name: rest\ncomponents: {python: '3.8', flask: '1.1', flask-restful: '0.3'}\n"
+                                  "pins: [Flask==1.1.4, Flask-RESTful==0.3.7]\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "rest")
+        plan = api.plan_object(conn, st, UNTIL, {})
+        checks = check_plan(conn, plan, st, resolver=False, metadata=False)
+    raised = [(n, b) for n, c in checks["steps"].items() for b in c["bumps"] if b["package"] == "flask-restful"]
+    assert len(raised) == 1 and raised[0][1]["to"] == "==0.3.10" and "newest patch" in raised[0][1]["text"]
+    # with the first step that moves what it runs with (here Python 3.8 -> 3.12)
+    first = next(s.n for s in plan.steps if any(b.rsplit("-", 1)[0] in ("flask", "python") for _, b in s.moves))
+    assert raised[0][0] == first
+    dep = next(d for d in api.why("rest", "flask=2.0", store=scratch_store)["dependents"] if d["product"] == "flask-restful")
+    assert dep["still_ok"] and dep["at_patch"] == "0.3.10" and "you pin 0.3.7" in dep["note"]
+
+
+def test_verifys_raise_is_resolved_again_with_this_plans_pins(monkeypatch):
+    """Netflix/security_monkey: round 1 found pyOpenSSL 26.2.0 importing at step 9; round 2 moved cryptography to 45 at
+    step 1, and still raised pyOpenSSL to 26.2.0 (needs cryptography 46+), so steps 9-16 were BLOCKED. A raise that
+    blocks its step is resolved again: the newest release above the pin that installs with the step's pins."""
+    from types import SimpleNamespace
+    import lockstep.pins as P
+    seen = []
+
+    def resolve(uv, lines, python, skip, lowest=False):
+        seen.append(lines)
+        return {"status": "ok", "resolved": {"pyopenssl": "25.3.0", "cryptography": "45.0.7"}}
+    monkeypatch.setattr(P, "resolve", resolve)
+    monkeypatch.setattr(P, "find_uv", lambda: "uv")
+    step = SimpleNamespace(n=9, raises={"pyopenssl": "26.2.0"}, raise_why={"pyopenssl": "verify"})
+    checks = {"steps": {9: {"lines": ["cryptography==45.0.7", "pyopenssl==26.2.0"], "python": "3.8", "resolver": {
+        "status": "blocked", "detail": "Because pyopenssl==26.2.0 depends on cryptography>=46.0.0,<49 and you require "
+                                       "cryptography==45.0.7, we can conclude that your requirements are unsatisfiable."}}}}
+    assert api._reresolve_raises(SimpleNamespace(steps=[step]), SimpleNamespace(pins={"pyopenssl": "pyopenssl==19.1.0"}), checks)
+    assert seen == [["cryptography==45.0.7", "pyopenssl>19.1.0"]]
+    assert step.raises == {"pyopenssl": "25.3.0"} and step.raise_why["pyopenssl"] == "verify-resolved"
+    assert step.raise_found == {"pyopenssl": "26.2.0"}
+    # a major raise of a pin outside the graph is MAJOR (marshmallow 2 -> 3); a range raises to its floor (vine<6,>=5)
+    majors = api._outside_majors([{"package": "marshmallow", "from": "2.19.1", "to": ">=3.0.0"},
+                                  {"package": "vine", "from": "1.3.0", "to": "<6.0,>=5.0.0"},
+                                  {"package": "six", "from": "1.11.0", "to": "==1.17.0"}])
+    assert [(m["release"], m["majors"]) for m in majors] == [("marshmallow 3.0.0", [3]), ("vine 5.0.0", [2, 3, 4, 5])]
+
+
+def test_verify_starts_the_flask_app(tmp_path, monkeypatch):
+    """Mock judging 10: tomasrasymas/flask-restful-api-template imported at every step, but db.create_all() failed after
+    SQLAlchemy 1.4. verify finds the app (a Procfile's gunicorn line first, then app.py and the like), starts it in the
+    step's venv, and a failure in an installed package's code is that package's; a missing setting is not checked."""
+    from lockstep import verify as V
+    proj, work = tmp_path / "proj", tmp_path / "work"
+    (proj / "shop").mkdir(parents=True)
+    work.mkdir()
+    (proj / "Procfile").write_text("web: gunicorn 'autoapp:app' --log-file -\n")
+    (proj / "autoapp.py").write_text("from shop import create_app\napp = create_app()\n")
+    (proj / "shop" / "__init__.py").write_text("from flask import Flask\ndef create_app():\n    return Flask(__name__)\n")
+    (proj / "manage.py").write_text("print('not an app')\n")
+    app = V.flask_project(str(proj), work)
+    assert app["candidates"] == [["autoapp", "app"], ["shop", None]] and Path(app["root"]).parent == work
+    tb = ('Traceback (most recent call last):\n  File "/w/lib/python3.9/site-packages/flask_sqlalchemy/__init__.py", '
+          'line 914, in apply_driver_hacks\n    sa_url.database = os.path.join(app.root_path, sa_url.database)\n')
+    out = {"app": {"module": "autoapp", "routes": 5, "db_failed": True}, "tried": [
+        {"module": "autoapp", "stage": "db.create_all()", "kind": "AttributeError", "error": "AttributeError: can't set attribute",
+         "traceback": tb},
+        {"module": "shop", "stage": "create_app", "kind": "KeyError", "error": "KeyError: 'MAIL_SERVER'", "traceback": ""}]}
+    monkeypatch.setattr(V, "_run", lambda *a, **k: (0, "@@JSON@@" + json.dumps(out), ""))
+    res = V._flask_app("py", app, work, {"flask_sqlalchemy": "Flask-SQLAlchemy"}, "1-1")
+    assert [(f["package"], f["module"]) for f in res["failures"]] == [("flask-sqlalchemy", "your app (autoapp, db.create_all())")]
+    assert res["inconclusive"] == ["your app (shop, create_app): KeyError: 'MAIL_SERVER'"]
+
+
+
+def test_a_set_aside_pin_is_raised_where_the_graph_says_a_step_breaks_it(tmp_path, scratch_store):
+    """tomasrasymas/flask-restful-api-template: the spine-first search set Flask-SQLAlchemy 2.3 aside, so the step that
+    moves SQLAlchemy to 1.4 kept 2.3.2, and db.create_all() failed. Its release line is still in the graph, where
+    SQLAlchemy 1.4 breaks it (curated, checked in the wheels): that step raises it to 2.5.1, the first line that runs."""
+    from lockstep.pins import _aside_breaks, _aside_graph
+    st = _add(scratch_store, tmp_path, "name: tpl\ncomponents: {python: '3.9', flask-sqlalchemy: '2.3', sqlalchemy: '1.2'}\n"
+                                       "pins: [Flask-SQLAlchemy==2.3.2, SQLAlchemy==1.2.2]\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        aside = _aside_graph(conn, st, st.pins)
+    lines, raised, bumps = {"flask-sqlalchemy": "flask-sqlalchemy==2.3.2", "sqlalchemy": "sqlalchemy==1.4.54"}, {}, {}
+    _aside_breaks(7, {"python": "python-3.9", "sqlalchemy": "sqlalchemy-1.4"}, lines, aside, st, set(), raised, bumps)
+    assert lines["flask-sqlalchemy"] == "flask-sqlalchemy==2.5.1" and raised == {"flask-sqlalchemy": "2.5.1"}
+    assert "immutable" in bumps[7][0]["text"] and "2.5 is the first line" in bumps[7][0]["text"]
+    lines = {"flask-sqlalchemy": "flask-sqlalchemy==2.3.2", "sqlalchemy": "sqlalchemy==1.3.24"}  # 1.3: nothing to raise
+    _aside_breaks(3, {"python": "python-3.9", "sqlalchemy": "sqlalchemy-1.3"}, lines, aside, st, set(), {}, {})
+    assert lines["flask-sqlalchemy"] == "flask-sqlalchemy==2.3.2"

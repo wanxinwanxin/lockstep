@@ -85,6 +85,161 @@ for name in names:
 print("@@JSON@@" + json.dumps(out))
 '''
 
+# The project's own Flask app, started the way its server would: the module a Procfile, Dockerfile or .flaskenv names
+# (gunicorn 'app:create_app()', FLASK_APP=autoapp.py), else app.py, wsgi.py and the like; a create_app() factory is
+# called. With Flask-SQLAlchemy on SQLite, db.create_all() too, in a scratch file: tomasrasymas/flask-restful-api-template
+# imports with SQLAlchemy 1.4 and Flask-SQLAlchemy 2.3.2, and fails there.
+FLASK_APP_SCRIPT = r'''
+import importlib, inspect, json, os, sys, traceback
+root, cands = sys.argv[1], json.loads(sys.argv[2])
+sys.path.insert(0, root)
+os.chdir(root)
+out = {"tried": [], "app": None}
+def is_app(obj):
+    try:
+        import flask
+        return isinstance(obj, flask.Flask)
+    except Exception:
+        return False
+def failed(mod, stage, e):
+    out["tried"].append({"module": mod, "stage": stage, "kind": type(e).__name__, "error": f"{type(e).__name__}: {e}"[:400],
+                         "traceback": traceback.format_exc()[-3000:]})
+for mod, attr in cands:
+    try:
+        m = importlib.import_module(mod)
+    except BaseException as e:
+        failed(mod, "import", e)
+        continue
+    obj = getattr(m, attr, None) if attr else None
+    app = obj if is_app(obj) else next((v for v in vars(m).values() if is_app(v)), None)
+    factory = obj if callable(obj) and not is_app(obj) else (getattr(m, "create_app", None) or getattr(m, "make_app", None))
+    if app is None and callable(factory):
+        try:
+            need = [p for p in inspect.signature(factory).parameters.values()
+                    if p.default is p.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
+        except (TypeError, ValueError):
+            need = []
+        for args in ([()] if not need else [("development",), ("default",), ("testing",), ("production",)]):
+            try:
+                app = factory(*args)
+                break
+            except KeyError as e:  # not a config name it knows: try the next
+                if args == ("production",):
+                    failed(mod, "create_app", e)
+            except BaseException as e:
+                failed(mod, "create_app", e)
+                break
+    if not is_app(app):
+        continue
+    out["app"] = {"module": mod, "routes": len(list(app.url_map.iter_rules()))}
+    ext = app.extensions.get("sqlalchemy")
+    db = getattr(ext, "db", ext)
+    uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "")
+    if db is not None and hasattr(db, "create_all") and uri.startswith("sqlite"):
+        try:
+            with app.app_context():
+                db.create_all()
+            out["app"]["db"] = "db.create_all() on SQLite"
+        except BaseException as e:
+            failed(mod, "db.create_all()", e)
+            out["app"]["db_failed"] = True
+    break
+print("@@JSON@@" + json.dumps(out))
+'''
+APP_FILES = ("wsgi.py", "autoapp.py", "app.py", "application.py", "run.py", "main.py", "server.py", "manage.py")
+REMOVED_STDLIB = {"distutils", "imp", "asynchat", "asyncore", "smtpd", "cgi", "cgitb", "crypt", "pipes", "telnetlib"}
+
+
+def flask_project(source: str | None, work: Path) -> dict | None:
+    # The project's code, for the Flask app check: a GitHub source's tarball (codeload, no API quota), or a copy of the
+    # scanned directory, so the app's scratch files never land in the user's checkout. None: nothing to check.
+    import tarfile
+    import urllib.request
+    dest = work / "project"
+    m = re.match(r"https://github\.com/([^/]+)/([^/]+)/tree/(.+)$", source or "")
+    try:
+        if m:
+            req = urllib.request.Request(f"https://codeload.github.com/{m[1]}/{m[2]}/tar.gz/{m[3]}",
+                                         headers={"User-Agent": "lockstep-verify"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                blob = resp.read(60_000_000)
+            tgz = work / "project.tar.gz"
+            tgz.write_bytes(blob)
+            dest.mkdir(exist_ok=True)
+            with tarfile.open(tgz) as tf:
+                members = [x for x in tf.getmembers() if not x.name.startswith("/") and ".." not in x.name.split("/")
+                           and (x.isfile() or x.isdir())]
+                tf.extractall(dest, members=members, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+            tops = [p for p in dest.iterdir() if p.is_dir()]
+            root = tops[0] if len(tops) == 1 else dest
+        elif source and Path(source).is_dir():
+            root = dest
+            shutil.copytree(source, root, ignore=shutil.ignore_patterns(".git", "node_modules", ".venv", "venv", "env",
+                                                                         "__pycache__", "*.pyc", "*.sqlite*", "*.db"))
+        else:
+            return None
+    except Exception as exc:
+        return {"skip": f"couldn't fetch the project's code ({type(exc).__name__})"}
+    cands: list[list] = []
+    for name in ("Procfile", ".flaskenv", ".env", "Dockerfile", "docker-compose.yml", "app.json", "uwsgi.ini",
+                 "gunicorn.conf.py", "Makefile"):
+        p = root / name
+        text = p.read_text(errors="ignore")[:50000] if p.is_file() else ""
+        for mm in re.finditer(r"FLASK_APP\s*[=:]\s*['\"]?([\w./]+?)(?:\.py)?(?::(\w+))?['\"\s]", text + "\n"):
+            cands.append([mm.group(1).replace("/", "."), mm.group(2)])
+        for mm in re.finditer(r"gunicorn\b[^\n]*?\s['\"]?([\w.]+):(\w+)", text):
+            cands.append([mm.group(1), mm.group(2)])
+    for f in APP_FILES:
+        p = root / f
+        if p.is_file() and re.search(r"\bFlask\b|create_app|import app\b", p.read_text(errors="ignore")):
+            cands.append([f[:-3], None])
+    for d in sorted(x for x in root.iterdir() if x.is_dir()):
+        init = d / "__init__.py"
+        if init.is_file() and re.search(r"def create_app|=\s*Flask\(", init.read_text(errors="ignore")):
+            cands.append([d.name, None])
+    seen, uniq = set(), []
+    for c in cands:
+        if (root / (c[0].replace(".", "/") + ".py")).is_file() or (root / c[0].replace(".", "/") / "__init__.py").is_file():
+            if c[0] not in seen:
+                seen.add(c[0])
+                uniq.append(c)
+    return {"root": str(root), "candidates": uniq[:4]} if uniq else {"skip": "found no Flask app module (app.py, wsgi.py, "
+                                                                              "create_app, a Procfile's gunicorn line)"}
+
+
+def _flask_app(py: str, app: dict, work: Path, owner: dict, label: str) -> dict:
+    # Start the project's Flask app in the step's venv. A failure inside an installed package is that package's; one in
+    # the app's own code that names a package (cannot import name 'X' from 'werkzeug') or a removed standard module is
+    # the step's; configuration, database and missing-module errors are "not checked".
+    env = {**os.environ, "SECRET_KEY": "lockstep-verify", "FLASK_ENV": "development",
+           "DATABASE_URL": f"sqlite:///{work}/app-{label}.db", "SQLALCHEMY_DATABASE_URI": f"sqlite:///{work}/app-{label}.db"}
+    code, out, err = _run([py, "-c", FLASK_APP_SCRIPT, app["root"], json.dumps(app["candidates"])], 90,
+                          cwd=app["root"], env=env)
+    if "@@JSON@@" not in out:
+        return {"failures": [], "inconclusive": [f"your Flask app not checked: {(err or out).strip()[-160:] or 'no output'}"]}
+    data = json.loads(out.split("@@JSON@@", 1)[1])
+    failures, inconclusive = [], []
+    for t in data["tried"]:
+        f = {"module": f"your app ({t['module']}, {t['stage']})", "kind": t["kind"], "error": t["error"],
+             "traceback": t["traceback"]}
+        importer = _importer(f, owner)
+        prov = _provider(f, owner, importer or "")
+        named = re.search(r"No module named '([\w.]+)'", t["error"])
+        if importer and t["kind"] not in INCONCLUSIVE:
+            failures.append({"package": importer, "imported": importer, "version": "", **f,
+                             "provider": _provider(f, owner, importer)})
+        elif not importer and t["kind"] not in INCONCLUSIVE and prov and prov != "python":
+            failures.append({"package": "your app", "imported": "your app", "version": "", **f, "provider": prov})
+        elif not importer and named and named.group(1).split(".")[0] in REMOVED_STDLIB:
+            failures.append({"package": "your app", "imported": "your app", "version": "", **f, "provider": "python"})
+        else:
+            inconclusive.append(f"your app ({t['module']}, {t['stage']}): {t['error'][:120]}")
+    if data["app"] is None and not data["tried"]:
+        inconclusive.append("your Flask app not checked: no module it tried makes a Flask app")
+    return {"app": data["app"], "failures": failures, "inconclusive": inconclusive if data["app"] is None or failures
+            or data["app"].get("db_failed") else []}
+
+
 # Django apps, checked the way a project uses them: every pinned package with an apps.py or models.py (allauth.account,
 # rest_framework.authtoken, rest_auth) in INSTALLED_APPS of a minimal project, django.setup(), then each app's models,
 # urls and views imported. justdjango/django-react-ecommerce: rest_auth imports fine on Django 4.0, its urls don't
@@ -214,7 +369,7 @@ def _run(cmd: list[str], timeout: float, **kw) -> tuple[int, str, str]:
 
 
 def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, timeout: float = 240,
-               lock_only: set[str] | None = None) -> dict:
+               lock_only: set[str] | None = None, app: dict | None = None) -> dict:
     """Make a venv with `python`, install `lines`, import every pinned package. Returns
     {status: ok | fails | install-failed | unchecked, detail, failures: [...], imported: n}."""
     names = _names(lines)
@@ -317,10 +472,16 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         inconclusive += deep["inconclusive"]
         seen = {(f["imported"], f["module"]) for f in failures}
         failures += [f for f in deep["failures"] if (f["imported"], f["module"]) not in seen]
+    flask = _flask_app(py, app, work, data["owner"], label) if app and app.get("candidates") and \
+        any(n.lower() == "flask" for n in names) else None
+    if flask:
+        imported += 1 if flask.get("app") else 0
+        inconclusive += flask["inconclusive"]
+        failures += flask["failures"]
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
             "build_constraint": OLD_SETUPTOOLS if build_old else None,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
-            "django_apps": deep and deep["apps"]}
+            "django_apps": deep and deep["apps"], "flask_app": flask and flask.get("app")}
 
 
 def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: dict) -> dict | None:
@@ -469,6 +630,9 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
     floors: list[dict] = []  # tested raises of packages outside the graph, applied by the next round's plan
     work = Path(tempfile.mkdtemp(prefix="lockstep-verify-"))
     try:
+        with G.open_store(store, read_only=True) as conn:
+            st0 = api.load_stack(conn, stack)
+        app = flask_project(st0.source, work) if "flask" in st0.components or "flask" in st0.pins else None
         last_round = 0.0
         prev = None  # the last complete round: (history entry, plan, checks)
         for rnd in range(1, rounds + 1):
@@ -571,6 +735,9 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 return what + (f"; {', '.join(needs)} need{'s' if len(needs) == 1 else ''} it, and no newer release of "
                                "them installs without it here" if needs else "") + ": replace or remove it first"
 
+            def where(pkg: str) -> str:
+                return "set aside by the plan" if pkg in st0.components else "outside the graph"
+
             def loose_fix(pkg: str, st: dict, rnd: int, fail: dict | None = None) -> str:
                 """A package outside the graph fails to import: install the step again with it unpinned. Does uv's pick
                 import? Then raise the pin to it; does none? Then replace or remove it first."""
@@ -578,19 +745,19 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     return fixed[pkg]
                 old = next((x for x in st["lines"] if _norm(Requirement(x).name) == pkg), pkg)
                 lines = [x for x in st["lines"] if _norm(Requirement(x).name) != pkg] + [pkg]
-                r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-{pkg}", lock_only=as_locked(st))
+                r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-{pkg}", lock_only=as_locked(st), app=app)
                 new = r2.get("versions", {}).get(pkg)
                 was = (old.split("==")[1] if "==" in old else None)
                 if r2["status"] in ("ok", "fails") and _higher(new, was) and \
                         not any(x.get("package") == pkg for x in r2.get("failures", [])):
-                    fixed[pkg] = (f"{pkg} is outside the graph, so the plan doesn't move it. Raise {old} to {pkg}=={new} "
+                    fixed[pkg] = (f"{pkg} is {where(pkg)}, so the plan doesn't move it. Raise {old} to {pkg}=={new} "
                                   f"in this step: installed with the step's other pins, it imports"
                                   + (" (the next round plans it in)" if st["n"] and st.get("at") else ""))
                     if st["n"] and st.get("at") and not any(f["package"] == pkg for f in floors):
                         new_floors.append({"package": pkg, "version": new, "at": st["at"]})
                 else:
                     succ = successor(pkg)
-                    fixed[pkg] = (f"{pkg} is outside the graph, so the plan doesn't move it, and no release of it imports "
+                    fixed[pkg] = (f"{pkg} is {where(pkg)}, so the plan doesn't move it, and no release of it imports "
                                   f"with this step{' (uv picked ' + new + ')' if new else ''}: "
                                   + (f"replace it with {succ}" if succ else f"replace or remove {old}")
                                   + " first, in its own deploy" + (" (the next round plans it in)" if st["n"] and st.get("at") else ""))
@@ -616,7 +783,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                         rows.append({**last_row, "n": st["n"], "summary": st["summary"], "same_as": last_row["n"],
                                      "failures": [{**f, "facts": []} for f in last_row.get("failures", [])]})
                         continue
-                    r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}", lock_only=as_locked(st))
+                    r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}", lock_only=as_locked(st), app=app)
                     if st["n"] == 0 and r["status"] == "fails":
                         caps = floating_caps(st, r)
                         if caps:
@@ -694,7 +861,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             if time.monotonic() - t0 > budget:  # no time for another round: report what this one found
                 break
         return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res, "checks": checks,
-                "caps": [f["cap"] for f in floors if f.get("cap")],
+                "caps": [f["cap"] for f in floors if f.get("cap")], "app": app and (app.get("skip") or app["candidates"]),
                 "platform": f"{platform.system()} {platform.machine()}"}
     finally:
         shutil.rmtree(work, ignore_errors=True)
