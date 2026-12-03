@@ -112,19 +112,26 @@ for mod, attr in cands:
         continue
     obj = getattr(m, attr, None) if attr else None
     app = obj if is_app(obj) else next((v for v in vars(m).values() if is_app(v)), None)
-    factory = obj if callable(obj) and not is_app(obj) else (getattr(m, "create_app", None) or getattr(m, "make_app", None))
+    factory = obj if callable(obj) and not is_app(obj) else next(
+        (getattr(m, f) for f in ("create_app", "make_app", "init_app", "app_factory") if callable(getattr(m, f, None))), None)
     if app is None and callable(factory):
         try:
             need = [p for p in inspect.signature(factory).parameters.values()
                     if p.default is p.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
         except (TypeError, ValueError):
             need = []
-        for args in ([()] if not need else [("development",), ("default",), ("testing",), ("production",)]):
+        # a config name: the keys of the config mapping the factory's module holds ({"dev": DevelopmentConfig, ...}),
+        # development-like first, then the usual names
+        keys = [k for v in vars(sys.modules.get(factory.__module__) or m).values() if isinstance(v, dict) and v
+                and all(isinstance(x, type) for x in v.values()) for k in v if isinstance(k, str)]
+        keys = sorted(dict.fromkeys(keys), key=lambda k: not k.lower().startswith(("dev", "default", "local", "test")))
+        names = list(dict.fromkeys(keys + ["development", "default", "testing", "production"]))
+        for args in ([()] if not need else [(x,) for x in names]):
             try:
                 app = factory(*args)
                 break
             except KeyError as e:  # not a config name it knows: try the next
-                if args == ("production",):
+                if args == (names[-1],):
                     failed(mod, "create_app", e)
             except BaseException as e:
                 failed(mod, "create_app", e)
@@ -146,6 +153,8 @@ for mod, attr in cands:
     break
 print("@@JSON@@" + json.dumps(out))
 '''
+ASSETS = (".js", ".css", ".scss", ".less", ".map", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".webp", ".woff",
+          ".woff2", ".ttf", ".eot", ".otf", ".mp4", ".mp3", ".webm", ".pdf", ".zip", ".gz", ".psd", ".sketch", ".ipynb")
 APP_FILES = ("wsgi.py", "autoapp.py", "app.py", "application.py", "run.py", "main.py", "server.py", "manage.py")
 REMOVED_STDLIB = {"distutils", "imp", "asynchat", "asyncore", "smtpd", "cgi", "cgitb", "crypt", "pipes", "telnetlib"}
 
@@ -164,14 +173,16 @@ def _project_root(source: str | None, work: Path) -> Path | dict | None:
         if m:
             req = urllib.request.Request(f"https://codeload.github.com/{m[1]}/{m[2]}/tar.gz/{m[3]}",
                                          headers={"User-Agent": "lockstep-verify"})
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                blob = resp.read(60_000_000)
             tgz = work / "project.tar.gz"
-            tgz.write_bytes(blob)
+            with urllib.request.urlopen(req, timeout=120) as resp, open(tgz, "wb") as fh:
+                left = 400_000_000  # a big repo's assets (cfpb/consumerfinance.gov's is over 60 MB): streamed, capped
+                while left > 0 and (chunk := resp.read(1 << 20)):
+                    fh.write(chunk)
+                    left -= len(chunk)
             dest.mkdir(exist_ok=True)
-            with tarfile.open(tgz) as tf:
+            with tarfile.open(tgz) as tf:  # code and config only: the app's imports never read its static assets
                 members = [x for x in tf.getmembers() if not x.name.startswith("/") and ".." not in x.name.split("/")
-                           and (x.isfile() or x.isdir())]
+                           and (x.isdir() or x.isfile() and not x.name.lower().endswith(ASSETS))]
                 tf.extractall(dest, members=members, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
             tops = [p for p in dest.iterdir() if p.is_dir()]
             return tops[0] if len(tops) == 1 else dest
@@ -190,6 +201,14 @@ def flask_project(source: str | None, work: Path) -> dict | None:
     root = _project_root(source, work)
     if not isinstance(root, Path):
         return root
+    for base in (root, root / "src"):  # a src/ layout (PYTHONPATH=src), when the top level has no app
+        uniq = _flask_candidates(base) if base.is_dir() else []
+        if uniq:
+            return {"kind": "flask", "root": str(base), "candidates": uniq[:4]}
+    return {"skip": "found no Flask app module (app.py, wsgi.py, create_app, a Procfile's gunicorn line)"}
+
+
+def _flask_candidates(root: Path) -> list[list]:
     cands: list[list] = []
     for name in ("Procfile", ".flaskenv", ".env", "Dockerfile", "docker-compose.yml", "app.json", "uwsgi.ini",
                  "gunicorn.conf.py", "Makefile"):
@@ -201,11 +220,12 @@ def flask_project(source: str | None, work: Path) -> dict | None:
             cands.append([mm.group(1), mm.group(2)])
     for f in APP_FILES:
         p = root / f
-        if p.is_file() and re.search(r"\bFlask\b|create_app|import app\b", p.read_text(errors="ignore")):
+        if p.is_file() and re.search(r"\bFlask\b|\b(create|make|init)_app\b|import app\b|\bapp_factory\b",
+                                     p.read_text(errors="ignore")):
             cands.append([f[:-3], None])
     for d in sorted(x for x in root.iterdir() if x.is_dir()):
         init = d / "__init__.py"
-        if init.is_file() and re.search(r"def create_app|=\s*Flask\(", init.read_text(errors="ignore")):
+        if init.is_file() and re.search(r"def (create|make|init)_app\b|def app_factory\b|=\s*Flask\(", init.read_text(errors="ignore")):
             cands.append([d.name, None])
     seen, uniq = set(), []
     for c in cands:
@@ -213,8 +233,7 @@ def flask_project(source: str | None, work: Path) -> dict | None:
             if c[0] not in seen:
                 seen.add(c[0])
                 uniq.append(c)
-    return {"kind": "flask", "root": str(root), "candidates": uniq[:4]} if uniq else {
-        "skip": "found no Flask app module (app.py, wsgi.py, create_app, a Procfile's gunicorn line)"}
+    return uniq
 
 
 def django_project(source: str | None, work: Path) -> dict | None:
@@ -268,8 +287,10 @@ def _app_env(work: Path, label: str) -> dict:
     """What a deployed app usually gets from its environment, so settings that read it import: a secret, a scratch
     SQLite database, debug on, any host."""
     db = f"sqlite:///{work}/app-{label}.db"
-    return {**os.environ, "SECRET_KEY": "lockstep-verify", "DJANGO_SECRET_KEY": "lockstep-verify", "FLASK_ENV": "development",
-            "DATABASE_URL": db, "SQLALCHEMY_DATABASE_URI": db, "DEBUG": "1", "DJANGO_DEBUG": "1",
+    # the names tutorials read their database from (flasky's DEV_DATABASE_URL, nuvic/flask_for_startups's DEV_DATABASE_URI)
+    dbs = {f"{p}{n}": db for p in ("", "DEV_", "TEST_", "PROD_") for n in ("DATABASE_URL", "DATABASE_URI")}
+    return {**os.environ, **dbs, "SECRET_KEY": "lockstep-verify", "DJANGO_SECRET_KEY": "lockstep-verify",
+            "FLASK_ENV": "development", "SQLALCHEMY_DATABASE_URI": db, "DEBUG": "1", "DJANGO_DEBUG": "1",
             "ALLOWED_HOSTS": "*", "DJANGO_ALLOWED_HOSTS": "*"}
 
 
@@ -303,10 +324,13 @@ def _app_result(data: dict, owner: dict, what: str) -> dict:
         importer = _importer(f, owner)
         prov = _provider(f, owner, importer or "")
         named = re.search(r"No module named '([\w.]+)'", t["error"])
-        if importer and t["kind"] not in INCONCLUSIVE:
+        # a setting the app didn't get, passed on as None ('NoneType' object has no attribute '_instantiate_plugins':
+        # SQLAlchemy given no database URL), fails inside a package without being that package's failure
+        unset = "'NoneType' object" in t["error"] or "NoneType" in t["error"] and t["kind"] == "TypeError"
+        if importer and t["kind"] not in INCONCLUSIVE and not unset:
             failures.append({"package": importer, "imported": importer, "version": "", **f,
                              "provider": _provider(f, owner, importer)})
-        elif not importer and t["kind"] not in INCONCLUSIVE and prov and prov != "python":
+        elif not importer and t["kind"] not in INCONCLUSIVE and not unset and prov and prov != "python":
             failures.append({"package": "your app", "imported": "your app", "version": "", **f, "provider": prov})
         elif not importer and named and named.group(1).split(".")[0] in REMOVED_STDLIB:
             failures.append({"package": "your app", "imported": "your app", "version": "", **f, "provider": "python"})
@@ -409,12 +433,13 @@ PYTHON_CAUSES = ("No module named 'distutils'", "No module named 'imp'", "No mod
                  "cannot import name 'html5lib'", "'_PyLong_AsByteArray'", "Py_UNICODE", "use_2to3 is invalid")
 # ...and these because this machine lacks a system library or a compiler: not a fact about the versions
 MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or directory: 'gcc'", "fatal error:",
-                  "mysql_config", "libpq-fe.h", "Microsoft Visual C++", "Unable to locate a Java", "cargo", "rustc",
+                  "mysql_config", "pkg-config", "libpq-fe.h", "Microsoft Visual C++", "Unable to locate a Java", "cargo", "rustc",
                   # Pillow from source wants zlib and libjpeg headers; lxml, libxml2 and libxslt
                   "required dependency when compiling Pillow", "headers or library files could not be found",
                   "development packages are installed", "libxml2", "xslt-config",
                   # an archive uv can't unpack (pypdf2 1.26.0): the tool's limit here, not the stack's failure
                   "Invalid tar file", "Failed to extract archive")
+PREBUILT = {"psycopg2": "psycopg2-binary"}  # a package's prebuilt twin: same code, same module, wheels everywhere
 OLD_SETUPTOOLS = "setuptools<60"  # the build backend old sdists still build with (django-allauth 0.41-0.43)
 ENV_SETUPTOOLS = "setuptools<70"  # in verify venvs below Python 3.12, as python images have one (with pkg_resources)
 # Not a version problem: the module wants a configured app, a server or credentials
@@ -446,6 +471,22 @@ def _run(cmd: list[str], timeout: float, **kw) -> tuple[int, str, str]:
         return 127, "", str(exc)
 
 
+def _wheels_elsewhere(pkg: str, ver: str, python: str) -> bool:
+    """Does PyPI have wheels of pkg==ver for x86_64 Linux at this Python, and none for this machine's platform?"""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f"https://pypi.org/pypi/{pkg}/{ver}/json", timeout=20) as resp:
+            files = [f["filename"] for f in json.loads(resp.read()).get("urls", []) if f["filename"].endswith(".whl")]
+    except Exception:
+        return False
+    tag = "cp" + "".join(python.split(".")[:2])
+    arch = platform.machine().lower()
+    here = [f for f in files if arch in f.lower() or ("arm64" if arch == "aarch64" else arch) in f.lower()
+            or "universal2" in f or f.endswith("-none-any.whl")]
+    x86 = [f for f in files if "x86_64" in f and "linux" in f and (tag in f or "abi3" in f or "py3-none" in f)]
+    return bool(x86) and not here
+
+
 def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, timeout: float = 240,
                lock_only: set[str] | None = None, app: dict | None = None) -> dict:
     """Make a venv with `python`, install `lines`, import every pinned package. Returns
@@ -464,6 +505,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     t0 = time.monotonic()
     build_old = False             # retried with an older setuptools for old sdists' setup.py
     skipped: list[str] = []       # packages this machine can't build: left out, named, and the rest still checked
+    substituted: list[str] = []   # the same code prebuilt in its place (psycopg2 -> psycopg2-binary), named
     python_fail = None            # a package whose build fails because of this Python: a real finding
     todo = list(lines)
     # what a fresh python image gives an app: a setuptools (old apps import pkg_resources) up to Python 3.11, none from
@@ -502,6 +544,10 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         pkg, ver = (m.group(1).split("==") + [""])[:2] if m else (None, None)
         cause = next((c for c in PYTHON_CAUSES if c in err), None)
         machine = None if cause else next((c for c in MACHINE_CAUSES if c in err), None)
+        if pkg and ver and not cause and not machine and _wheels_elsewhere(pkg, ver, python):
+            # opencv-python 4.4, numpy 1.17 on an ARM machine: PyPI has x86_64 wheels a server installs, none for this
+            # platform, and the source build fails here: this machine's limit, not the step's
+            machine = f"no wheel for {platform.machine()} (PyPI has x86_64 wheels)"
         if pkg and cause and python_fail is None:
             python_fail = {"package": _norm(pkg), "version": ver, "python_cause": cause,
                            "detail": f"{pkg} {ver} doesn't build: {cause} (gone in this Python)"}
@@ -512,8 +558,17 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
                     "seconds": time.monotonic() - t0}
         if pkg and cause and _norm(pkg) not in {_norm(Requirement(x).name) for x in todo}:
             break  # a dependency of a pin (pathtools under watchdog 0.10) that this Python can't build: report it
-        # leave that one out and install the rest
-        skipped.append(f"{pkg} {ver}" + ("" if cause else " (uv can't unpack its archive)" if "archive" in machine or "tar" in machine
+        alt = PREBUILT.get(_norm(pkg)) if pkg and machine and ver else None
+        if alt and not any(_norm(Requirement(x).name) == alt for x in todo):
+            # psycopg2 from source needs pg_config; psycopg2-binary is the same code prebuilt, the same module: without
+            # it a Django app can't load its database driver, and its own code goes unchecked
+            substituted.append(f"{pkg} {ver} as {alt} {ver} ({machine}: no wheel of {pkg} here; the same code prebuilt)")
+            todo = [x for x in todo if _norm(Requirement(x).name) != _norm(pkg)] + [f"{alt}=={ver}"]
+            continue
+        # leave that one out and install the rest (a prebuilt twin with no wheel here either: not installed after all)
+        twin = [x for x in substituted if pkg and x.split(" as ")[-1].startswith(f"{_norm(pkg)} ")]
+        substituted[:] = [x for x in substituted if x not in twin]
+        skipped.append((f"{twin[0].split(' as ')[0]} (nor {pkg}, its prebuilt twin)" if twin else f"{pkg} {ver}") + ("" if cause else " (uv can't unpack its archive)" if "archive" in machine or "tar" in machine
                                          else f" ({machine}: no wheel here and this machine can't build it)"))
         todo = [x for x in todo if _norm(Requirement(x).name) != _norm(pkg)] if pkg else todo
         if not todo:
@@ -558,6 +613,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         inconclusive += started["inconclusive"]
         failures += started["failures"]
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
+            "substituted": substituted,
             "build_constraint": OLD_SETUPTOOLS if build_old else None,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
             "django_apps": deep and deep["apps"], "app_started": started and started.get("app")}
