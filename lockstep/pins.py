@@ -300,9 +300,11 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             removed |= set(step.removes)
             for n, v in step.raises.items():  # a pin raised so this step installs (fixes, below)
                 was = current.get(n) or raised.get(n) or (pins.get(n) or "").split("==")[-1] or "(unpinned)"
+                why = (f"the release you pin doesn't import with this step; lockstep verify installed {v} with it, and "
+                       "it imports" if getattr(step, "raise_why", {}).get(n) == "verify" else
+                       f"the release you pin doesn't install with this step; {v} is the smallest release uv finds that does")
                 bumps.setdefault(i, []).append({"package": n, "from": was, "to": f"=={v}", "by": "",
-                                                "text": f"{n} {was} → {v}: the release you pin doesn't install with "
-                                                        f"this step; {v} is the smallest release uv finds that does"})
+                                                "text": f"{n} {was} → {v}: {why}"})
                 current[n] = raised[n] = v
         removed_at.append(set(removed))
         for b in bumps.get(i, []):

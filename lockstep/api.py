@@ -117,6 +117,56 @@ def why(stack: str, target: str, store: Path | str = STORE_DIR) -> dict:
                    "os_routes": os_routes, "dependents": dependents, "shipped_by": shipped_by})
 
 
+def behind(conn, plan) -> list[dict]:
+    """Components the plan leaves on an older major than the newest in the graph. The goal asks only for nothing past
+    end of life, so a React 16 with no end-of-life date meets it: say what stays behind instead of "goal met"."""
+    state = dict(plan.end or plan.start or {})
+    if not state:
+        return []
+    from packaging.version import InvalidVersion, Version
+    from .catalog import product_index
+    rows = G.rows(conn, "MATCH (r:Release) WHERE r.product IN $ps RETURN r.product AS p, r.name AS name, r.cycle AS cycle, "
+                        "r.eol AS eol",
+                  {"ps": sorted(state)})
+    by_p: dict = {}
+    for r in rows:
+        by_p.setdefault(r["p"], []).append(r)
+    out = []
+    major = lambda c: int(c.split(".")[0]) if c and c.split(".")[0].isdigit() else None
+    for p, rel in sorted(state.items()):
+        def key(r):
+            try:
+                return (0, Version(r["cycle"]))
+            except InvalidVersion:
+                return (1, Version("0"))
+        rs = sorted(by_p.get(p, []), key=key)
+        cur = next((r for r in rs if r["name"] == rel), None)
+        if not rs or cur is None or product_index().get(p, {}).get("kind") in ("os", "runtime", "database"):
+            continue
+        a, b = major(cur["cycle"]), major(rs[-1]["cycle"])
+        if a is None or b is None or b <= a or b >= 1000:  # calendar versions (pytz 2016 -> 2026) aren't majors
+            continue
+        out.append({"product": p, "title": product_index().get(p, {}).get("title") or p, "cycle": cur["cycle"],
+                    "newest": rs[-1]["cycle"], "eol": str(cur["eol"]) if cur.get("eol") else None})
+    return out
+
+
+def behind_note(stack: str, left: list[dict]) -> str:
+    """The plan's last word on what it leaves on an older major."""
+    undated = [b for b in left if not b["eol"]]
+    dated = [b for b in left if b["eol"]]
+    parts = []
+    if undated:
+        parts.append(", ".join(f"{b['title']} {b['cycle']} → {b['newest']}" for b in undated)
+                     + (" have" if len(undated) > 1 else " has") + " no end-of-life date in the graph")
+    if dated:
+        parts.append(", ".join(f"{b['title']} {b['cycle']} (until {b['eol']}; {b['newest']} is newer)" for b in dated)
+                     + (" are" if len(dated) > 1 else " is") + " supported past your goal date")
+    return ("Not planned: newer majors. The goal asks only that nothing is past end of life: " + "; ".join(parts)
+            + ". Moving to them is a decision of its own: lockstep plan " + stack + " "
+            + " ".join(f"--target {b['product']}={b['newest']}" for b in left[:2]))
+
+
 def goal_text(plan) -> str:
     goal = f"nothing past end of life on {plan.until.isoformat()}, no deprecated packages"
     if plan.targets:
@@ -237,11 +287,21 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
     return p
 
 
-def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = True, progress=None) -> dict:
+def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = True, progress=None,
+                 floors: list[dict] | None = None) -> dict:
     """The per-step checks (lockstep/pins.py), with what they find fixed in the plan: a pin outside the graph that
     alone keeps a step from installing is raised in that step if some release of it installs, or else gets one
-    "replace or remove it first" deploy before the step, and the plan is checked again without it."""
+    "replace or remove it first" deploy before the step, and the plan is checked again without it.
+
+    floors: raises lockstep verify found by installing (flask-whooshee 0.7.0 doesn't import with Flask-SQLAlchemy 3.1;
+    0.9.1 does), each applied at the first step that moves to the releases it was found at."""
     from .pins import check_plan
+    for f in floors or []:
+        at = set(f.get("at") or [])
+        step = next((s for s in p.steps if at and at <= {b for _, b in s.moves}), None)
+        if step is not None and f["package"] not in step.raises:
+            step.raises[f["package"]] = f["version"]
+            step.raise_why = {**getattr(step, "raise_why", {}), f["package"]: "verify"}
     checks = check_plan(conn, p, st, resolver=resolver, metadata=metadata, progress=progress)
     planner = getattr(p, "planner", None)
     for _ in range(6):
@@ -303,7 +363,7 @@ def check_notes(p, checks: dict) -> list[str]:
 
 def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | None = None,
          save: bool = False, store: Path | str = STORE_DIR, jump: bool = False, check: bool | None = None,
-         progress=None, budget: float | None = None, checks_out: bool = False) -> dict:
+         progress=None, budget: float | None = None, checks_out: bool = False, floors: list[dict] | None = None) -> dict:
     """Plan, then check each step against the project's own pins (see lockstep/pins.py; needs uv and PyPI).
     check=None means on, unless LOCKSTEP_CHECK=0 (the test suite runs offline)."""
     import os
@@ -322,14 +382,16 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         p = plan_object(conn, st, until, tdict, jump, budget=budget)
         if progress:
             progress(f"planned {len(p.steps)} steps")
-        checks = checked_plan(conn, p, st, resolver=check, metadata=check, progress=progress) if p.steps else \
+        checks = checked_plan(conn, p, st, resolver=check, metadata=check, progress=progress, floors=floors) if p.steps else \
             {"steps": {}, "notes": [], "outside": []}
         saved = _save_plan(conn, p, checks) if save and p.steps else None
+        left = behind(conn, p) if not p.problems else []
     empty = {"edits": [], "bumps": [], "conflicts": [], "outside_test": [], "unchecked": [],
              "resolver": {"status": "unchecked", "detail": "", "conflict": [], "left_out": []}}
     out = {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
-        "problems": p.problems, "notes": p.notes + (check_notes(p, checks) if p.steps else []), "saved_as": saved,
+        "problems": p.problems, "saved_as": saved, "behind": left,
+        "notes": p.notes + (check_notes(p, checks) if p.steps else []) + ([behind_note(p.stack, left)] if left else []),
         "set_aside": getattr(p, "set_aside", []), "dev": getattr(p, "dev", []), "lock_only": list(st.lock_only),
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
@@ -433,9 +495,9 @@ def infer_python(conn, st: Stack) -> None:
 
 
 def scan(target: str, name: str | None = None, save: bool = False, store: Path | str = STORE_DIR,
-         exclude: list[str] | None = None) -> dict:
+         exclude: list[str] | None = None, components: dict[str, str] | None = None) -> dict:
     from .scan import scan_project
-    st = scan_project(target, name=name, exclude=exclude)
+    st = scan_project(target, name=name, exclude=exclude, components=components)
     if save and not st.components and not st.unknown:
         st.notes.append("nothing the graph covers was found, so the stack was not saved")
         save = False

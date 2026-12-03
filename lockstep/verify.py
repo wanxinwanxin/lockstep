@@ -93,7 +93,9 @@ PYTHON_CAUSES = ("No module named 'distutils'", "No module named 'imp'", "No mod
                  "cannot import name 'html5lib'", "'_PyLong_AsByteArray'", "Py_UNICODE", "use_2to3 is invalid")
 # ...and these because this machine lacks a system library or a compiler: not a fact about the versions
 MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or directory: 'gcc'", "fatal error:",
-                  "mysql_config", "libpq-fe.h", "Microsoft Visual C++", "Unable to locate a Java", "cargo", "rustc")
+                  "mysql_config", "libpq-fe.h", "Microsoft Visual C++", "Unable to locate a Java", "cargo", "rustc",
+                  # Pillow from source wants zlib and libjpeg headers
+                  "required dependency when compiling Pillow", "headers or library files could not be found")
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
@@ -253,12 +255,13 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
         return {"stack": stack, "error": "uv not found (pip install uv)"}
     t0 = time.monotonic()
     history = []
+    floors: list[dict] = []  # tested raises of packages outside the graph, applied by the next round's plan
     work = Path(tempfile.mkdtemp(prefix="lockstep-verify-"))
     try:
         for rnd in range(1, rounds + 1):
             if progress:
                 progress(f"round {rnd}: planning")
-            res = api.plan(stack, until, store=store, check=True, checks_out=True, budget=budget_plan)
+            res = api.plan(stack, until, store=store, check=True, checks_out=True, budget=budget_plan, floors=floors)
             checks = res.pop("_checks")
             states = checks.get("states") or [{}]
             steps = [{"n": 0, "summary": "the stack as it is", "lines": checks.get("start_lines") or [],
@@ -266,7 +269,9 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             for i, s in enumerate(res["steps"], 1):
                 c = checks["steps"].get(s["n"], {})
                 steps.append({"n": s["n"], "summary": s["summary"], "lines": c.get("lines") or [],
-                              "python": c.get("python"), "state": states[i] if i < len(states) else {}})
+                              "python": c.get("python"), "state": states[i] if i < len(states) else {},
+                              "at": sorted(m["to"] for m in s.get("moves") or [])})
+            new_floors = []
             recorded, rows = [], []
             last_key, last_row = None, None
             fixed: dict = {}
@@ -289,7 +294,10 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 new = r2.get("versions", {}).get(pkg)
                 if r2["status"] in ("ok", "fails") and new and not any(x.get("package") == pkg for x in r2.get("failures", [])):
                     fixed[pkg] = (f"{pkg} is outside the graph, so the plan doesn't move it. Raise {old} to {pkg}=={new} "
-                                  f"in this step: installed with the step's other pins, it imports")
+                                  f"in this step: installed with the step's other pins, it imports"
+                                  + (" (the next round plans it in)" if st["n"] and st.get("at") else ""))
+                    if st["n"] and st.get("at") and not any(f["package"] == pkg for f in floors):
+                        new_floors.append({"package": pkg, "version": new, "at": st["at"]})
                 else:
                     fixed[pkg] = (f"{pkg} is outside the graph, so the plan doesn't move it, and no release of it imports "
                                   f"with this step{' (uv picked ' + new + ')' if new else ''}: replace or remove {old} "
@@ -347,8 +355,10 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                 f["facts"].append(f"{a} FAILS_WITH {b}")
                                 recorded.append((a, b))
             history.append({"round": rnd, "plan_steps": len(res["steps"]), "rows": rows, "recorded": recorded,
+                            "raised": [f"{f['package']}=={f['version']}" for f in new_floors],
                             "notes": res["notes"], "problems": res["problems"]})
-            if not recorded:
+            floors += new_floors
+            if not recorded and not new_floors:
                 break
         return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res,
                 "platform": f"{platform.system()} {platform.machine()}"}
