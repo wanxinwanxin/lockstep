@@ -178,20 +178,25 @@ Every failure here is a package the graph doesn't cover (flask-moment, python-ed
 and no replan; the hints are the fix. When the failing pair is in the graph, the run records it and plans again.
 
 **`lockstep check owner/repo`** does all of it in one command, on a throwaway copy of the store: scan, plan, verify,
-then five lines. On `testdrivenio/flask-on-docker@957eb97a1c`:
+then a short summary. On `testdrivenio/flask-on-docker@957eb97a1c` (about 50 s, from a fresh clone, Dec 3):
 
 ```
   Scan:    7 components in the graph, Python 3.8
-  Plan:    6 deploys (2 BREAKING, 2 TEST, 1 LOCKSTEP)
-  Verify:  3 of 6 steps install and import here, 3 fail (the stack as it is fails the same way today), 0 not checked here
-  Fix:     step 1: flask_sqlalchemy: ImportError: cannot import name 'escape' from 'jinja2' → jinja2 isn't one of your
-           pins, so uv installed its newest (3.1.6): pin a release that still has what flask imports, or move flask
-  Next:    lockstep scan … --save; lockstep plan flask-on-docker -v (every step's reasons); lockstep verify flask-on-docker
+  Plan:    6 deploys (2 MAJOR, 1 LOCKSTEP, 2 BREAKING); not planned: Flask 2.2 → 3.1, Gunicorn 23.0 → 27.0
+  Verify:  3 of 6 steps install and import everything checked; 3 fail only as the current stack already does (not
+           caused by this plan) (42 s, Linux aarch64)
+  Caps:    add jinja2<3.1, itsdangerous<2.1, werkzeug<2.0 to your requirements first: dependencies they don't pin
+           moved on and break the stack as it is; verify found them in its last round (round 3), so not every step
+           was checked with them yet: after the scan under Next, lockstep verify flask-on-docker --rounds 4
+  Today:   your current stack already fails (not caused by this plan): flask 1.1.1 with werkzeug 3.0.6
+           (ImportError: cannot import name 'BaseResponse' from 'werkzeug.wrappers')
+  Next:    lockstep scan testdrivenio/flask-on-docker@957eb97a1c --save, then lockstep plan flask-on-docker -v for
+           every step's reasons and lockstep verify flask-on-docker for each step's imports.
 ```
 
-The repo pins Flask 1.1.1 but not Jinja2, so any fresh install today gets Jinja2 3.1, which no longer exports `escape`:
-the app breaks before any upgrade, and so do the OS and Gunicorn steps that keep that Flask. The plan's own Flask step
-(4) fixes it.
+The repo pins Flask 1.1.1 but not Werkzeug, Jinja2 or itsdangerous, so a fresh install today gets releases Flask 1.1
+can't import (Werkzeug 3 has no `BaseResponse`): the app breaks before any upgrade, and so do the OS and Gunicorn steps
+that keep that Flask. verify finds the caps that make today's stack import, and the plan's own Flask step (4) fixes it.
 
 The same machinery, run over the Flask ecosystem, made the curated import facts: `scripts/import_matrix.py` installs every
 Flask extension's release lines with the Flask and Werkzeug lines the graph allows, and for each failure reads the
