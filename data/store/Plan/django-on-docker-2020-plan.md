@@ -2,7 +2,7 @@
 type: Plan
 created:
   __type: date
-  value: 2026-12-02
+  value: 2026-12-03
 goal: nothing past end of life on 2027-12-01, no deprecated packages
 name: django-on-docker-2020-plan
 steps: 12

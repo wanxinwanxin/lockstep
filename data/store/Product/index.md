@@ -51,6 +51,7 @@
 - [[Product/dj-rest-auth]]
 - [[Product/pycrypto]]
 - [[Product/pycryptodome]]
+- [[Product/flask-debugtoolbar]]
 - [[Product/flask-restx]]
 - [[Product/flask-restplus]]
 - [[Product/flask-script]]
