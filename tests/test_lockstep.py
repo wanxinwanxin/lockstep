@@ -776,3 +776,31 @@ def test_failures_the_current_stack_already_has_are_not_the_plans():
     assert today and "alembic 0.9.6 with sqlalchemy 1.3.15" in today[0]
     assert rows[1].get("preexisting_only") and not rows[2].get("preexisting_only")
     assert [f["preexisting"] for f in rows[2]["failures"]] == [True, False]
+
+
+def test_verify_survives_a_removal_fix_and_contains_a_steps_error(scratch_store, monkeypatch):
+    """DjangoGirls@22f1d8093f (its 39 pins in tests/fixtures/djangogirls.yml): `lockstep check` died after 6.5 min with
+    "lockstep: 'version'": a fix that removes a package (no release of django-suit imports) has no version. The run
+    finishes, the removal is planned in, and an error inside one step is reported at that step while the others go on."""
+    from lockstep import verify as V
+    with G.open_store(scratch_store) as conn:
+        G.save_stack(conn, load_stack(ROOT / "tests" / "fixtures" / "djangogirls.yml"))
+    ok = {"status": "ok", "failures": [], "imported": 10, "skipped": [], "inconclusive": [], "versions": {}, "seconds": 0}
+
+    def fake(uv, lines, python, work, label, timeout=240, lock_only=None):
+        rnd, n = label.split("-")[:2]
+        if label == "1-2":
+            raise RuntimeError("boom")
+        if n != "0" and any(x.startswith("django-suit==") for x in lines) or label.endswith("-django-suit"):
+            return {**ok, "status": "fails", "versions": {"django-suit": "0.2.26"}, "failures": [{
+                "package": "django-suit", "imported": "django-suit", "version": "0.2.26", "module": "suit",
+                "kind": "ImportError", "error": "ImportError: cannot import name 'six' from 'django.utils'",
+                "traceback": "", "provider": "django"}]}
+        return ok
+    monkeypatch.setattr(V, "check_step", fake)
+    monkeypatch.setattr(V, "find_uv", lambda: "uv")
+    res = V.verify("djangogirls", UNTIL, scratch_store, rounds=2)
+    assert "error" not in res and len(res["rounds"]) == 2
+    assert any(x.startswith("replace or remove django-suit") for x in res["rounds"][0]["raised"])
+    assert any("verify error at step 2: RuntimeError: boom" in (r.get("verify_error") or "") for r in res["rounds"][0]["rows"])
+    assert any(s["action"] == "remove" and "django-suit" in s["summary"] for s in res["plan"]["steps"])

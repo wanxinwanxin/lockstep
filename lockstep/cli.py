@@ -348,6 +348,8 @@ def cmd_check(args) -> None:
         if sys.stderr.isatty():
             sys.stderr.write(f"\r\033[K  {text}…")
             sys.stderr.flush()
+    import time
+    started = time.monotonic()
     work = Path(tempfile.mkdtemp(prefix="lockstep-check-"))
     store = work / "store"
     try:
@@ -360,44 +362,64 @@ def cmd_check(args) -> None:
             print(red(f"{args.target}: nothing the graph covers was found") + "".join(f"\n  note: {n}" for n in sc["notes"]))
             raise SystemExit(2)
         name = sc["name"]
+        def show(pl: dict) -> None:
+            steps = pl["steps"]
+            print(bold(f"Check {args.target}") + dim(f"  goal: {pl['goal']}"))
+            for s in steps:
+                tags = [t.split(":")[0] for t in _tags(s)]
+                line = f"  {s['n']:>3}. {s['summary']}"
+                print((line[:110] + "…" if len(line) > 111 else line) + (red("  " + "  ".join(tags)) if tags else ""))
+            flags = {}
+            for s in steps:
+                for t in [t.split(" (")[0].split(":")[0] for t in _tags(s)] + (["to replace or remove"] if s["action"] == "remove" else []):
+                    flags[t] = flags.get(t, 0) + 1
+            print()
+            older = len(sc["outside_graph"])
+            print(f"  {bold('Scan:')}    {len(sc['components']) + older} components in the graph"
+                  + (f" ({older} on releases older than it covers)" if older else "")
+                  + "".join(f", {t} {sc['components'][p]['cycle']}" for p, t in (("python", "Python"), ("nodejs", "Node.js"))
+                            if p in sc["components"])
+                  + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
+                     else "; no Node.js version found (--set nodejs=<version>)"))
+            if pl["problems"]:
+                print(f"  {bold('Plan:')}    " + red("no complete plan: ") + pl["problems"][0][:200])
+            else:
+                print(f"  {bold('Plan:')}    {len(steps)} deploy{'s' if len(steps) != 1 else ''}"
+                      + (" (" + ", ".join(f"{n} {t}" for t, n in flags.items()) + ")" if flags else "")
+                      + (f"; not planned: {', '.join(f'''{x['title']} {x['cycle']} → {x['newest']}''' for x in pl['behind'])}"
+                         if pl.get("behind") else ""))
+            cut = next((n for n in pl["notes"] if n.startswith(("Planned the spine", "Planning stopped", "Set aside", "No order that keeps"))), None)
+            if cut:
+                _wrapped("Note:", cut.split(". ")[0] + ".")
+
         progress("planning")
+        shown: list = []
+
+        def on_plan(res: dict) -> None:  # the plan first, before minutes of installs (and if verify fails, still there)
+            if sys.stderr.isatty():
+                sys.stderr.write("\r\033[K")
+            if not args.json:
+                show(res)
+                print(dim("  installing and importing each step (lockstep verify)…"), flush=True)
+            shown.append(True)
+        ver = None
         if args.no_verify:
-            ver, pl = None, api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
-        else:  # verify plans (again after each fact it records): its last plan is the one to show
-            ver = verify(name, _date(args.until), store, progress=progress, budget_plan=args.budget)
+            pl = api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
+            on_plan(pl)
+        else:  # verify plans (again after each fix it finds): its last plan is the one that was checked
+            left = max(60.0, args.time_limit - (time.monotonic() - started))
+            try:
+                ver = verify(name, _date(args.until), store, progress=progress, budget_plan=args.budget, budget=left,
+                             on_plan=on_plan)
+            except Exception as exc:  # report it, and still show the plan
+                ver = {"error": f"verify error: {type(exc).__name__}: {exc}"[:300]}
             pl = ver.get("plan") or api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
+            if not shown:
+                on_plan(pl)
         if sys.stderr.isatty():
             sys.stderr.write("\r\033[K")
         if args.json:
             return _print_json({"scan": sc, "plan": pl, "verify": ver})
-        steps = pl["steps"]
-        print(bold(f"Check {args.target}") + dim(f"  goal: {pl['goal']}"))
-        for s in steps:
-            tags = [t.split(":")[0] for t in _tags(s)]
-            line = f"  {s['n']:>3}. {s['summary']}"
-            print((line[:110] + "…" if len(line) > 111 else line) + (red("  " + "  ".join(tags)) if tags else ""))
-        flags = {}
-        for s in steps:
-            for t in [t.split(" (")[0].split(":")[0] for t in _tags(s)] + (["to replace or remove"] if s["action"] == "remove" else []):
-                flags[t] = flags.get(t, 0) + 1
-        print()
-        older = len(sc["outside_graph"])
-        print(f"  {bold('Scan:')}    {len(sc['components']) + older} components in the graph"
-              + (f" ({older} on releases older than it covers)" if older else "")
-              + "".join(f", {t} {sc['components'][p]['cycle']}" for p, t in (("python", "Python"), ("nodejs", "Node.js"))
-                        if p in sc["components"])
-              + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
-                 else "; no Node.js version found (--set nodejs=<version>)"))
-        if pl["problems"]:
-            print(f"  {bold('Plan:')}    " + red("no complete plan: ") + pl["problems"][0][:200])
-        else:
-            print(f"  {bold('Plan:')}    {len(steps)} deploy{'s' if len(steps) != 1 else ''}"
-                  + (" (" + ", ".join(f"{n} {t}" for t, n in flags.items()) + ")" if flags else "")
-                  + (f"; not planned: {', '.join(f'''{x['title']} {x['cycle']} → {x['newest']}''' for x in pl['behind'])}"
-                     if pl.get("behind") else ""))
-        cut = next((n for n in pl["notes"] if n.startswith(("Planned the spine", "Planning stopped", "Set aside", "No order that keeps"))), None)
-        if cut:
-            _wrapped("Note:", cut.split(". ")[0] + ".")
         fix = None
         if ver and ver.get("rounds"):
             rows = [r for r in ver["rounds"][-1]["rows"] if r["n"] != 0]
@@ -424,6 +446,12 @@ def cmd_check(args) -> None:
             print(f"  {bold('Verify:')}  not run: {ver['error']}")
         if fix:
             _wrapped("Fix:", fix)
+        if ver and ver.get("rounds"):
+            cut_rows = [r for r in ver["rounds"][-1]["rows"] if "budget ran out" in (r.get("detail") or "")]
+            if cut_rows:
+                _wrapped("Limit:", f"stopped at the {args.time_limit / 60:.0f} min limit: steps "
+                         f"{cut_rows[0]['n']}–{cut_rows[-1]['n']} not checked. For every step: lockstep scan "
+                         f"{args.target} --save, then lockstep verify {name} (or check --time-limit 1800).")
         py = "python" in sc["components"]
         _wrapped("Next:", f"lockstep scan {args.target} --save, then lockstep plan {name} -v for every step's reasons"
                  + ("" if args.no_verify or not py else f" and lockstep verify {name} for each step's imports") + ".")
@@ -467,7 +495,7 @@ def cmd_verify(args) -> None:
                     if f.get("preexisting") and not args.verbose:
                         continue  # shown at step 0
                     where = f", in {f['package']}'s code" if f.get("imported") and f["package"] != f["imported"] else ""
-                    print(f"        {red('import')} {f['module']} ({f.get('imported') or f['package']} {f['version']}{where}): "
+                    print(f"        {red('import')} {f['module']} ({f.get('imported') or f['package']} {f.get('version', '')}{where}): "
                           f"{f['error'].split(' (/')[0]}")
                     if f.get("unplannable"):
                         print(f"        {yellow('why the plan can’t route around it:')} {f['unplannable']}")
@@ -639,6 +667,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--budget", type=float, metavar="SECONDS", help="planning time (default 30)")
     p.add_argument("--exclude", metavar="NAMES", help="comma-separated packages to leave out (as lockstep.yml's exclude:)")
     p.add_argument("--set", metavar="P=V", help="versions the scan can't find, comma-separated: nodejs=14,python=3.8")
+    p.add_argument("--time-limit", type=float, default=600, metavar="SECONDS",
+                   help="the whole check, scan to verify (default 600); past it, the steps checked so far")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_check)
 

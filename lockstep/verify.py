@@ -339,6 +339,16 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
     return {"apps": data["apps"], "imported": len(data["imported"]), "failures": failures, "inconclusive": inconclusive}
 
 
+def _floor_text(f: dict) -> str:
+    """One fix verify hands the next round: a raise (stripe==17.1.0), a drop (pathtools: version None), or a removal
+    with no version at all (django-rest-auth). DjangoGirls@22f1d8093f crashed here on a removal."""
+    if f.get("remove"):
+        return f"replace or remove {f.get('pin') or f['package']}" + (f" with {f['successor']}" if f.get("successor") else "")
+    if f.get("version") is None:
+        return f"drop {f['package']}"
+    return f"{f['package']}=={f['version']}"
+
+
 def _key(f: dict) -> tuple:
     return (f.get("imported") or f.get("package"), f.get("module"), (f.get("error") or "").split(" (/")[0])
 
@@ -420,7 +430,7 @@ def record(conn, a: str, b: str, failure: dict, python: str) -> None:
 
 
 def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: int = 3, budget: float = 900,
-           progress=None, budget_plan: float | None = None) -> dict:
+           progress=None, budget_plan: float | None = None, on_plan=None) -> dict:
     """Plan, install and import each step; record failures between releases in the graph and plan again."""
     from . import api
     uv = find_uv()
@@ -434,8 +444,10 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
         for rnd in range(1, rounds + 1):
             if progress:
                 progress(f"round {rnd}: planning")
-            res = api.plan(stack, until, store=store, check=True, checks_out=True, budget=budget_plan, floors=floors)
+            res = api.plan(stack, until, store=store, check=None, checks_out=True, budget=budget_plan, floors=floors)
             checks = res.pop("_checks")
+            if on_plan and rnd == 1:
+                on_plan(res)
             states = checks.get("states") or [{}]
             steps = [{"n": 0, "summary": "the stack as it is", "lines": checks.get("start_lines") or [],
                       "python": checks.get("start_python"), "state": states[0]}]
@@ -515,75 +527,85 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                                    + (fail or {}).get("error", "").split(" (/")[0])[:200]})
                 return fixed[pkg]
             for st in steps:
-                if time.monotonic() - t0 > budget:
-                    rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked",
-                                 "detail": f"the {budget:.0f} s budget ran out"})
-                    continue
-                if progress:
-                    progress(f"round {rnd}: installing and importing step {st['n']} of {len(steps) - 1}")
-                if not st["python"]:
-                    rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked",
-                                 "detail": "the stack has no Python version"})
-                    continue
-                key = (tuple(st["lines"]), st["python"])
-                if key == last_key:  # an npm, database or OS-only step: the same Python install as the step before
-                    rows.append({**last_row, "n": st["n"], "summary": st["summary"], "same_as": last_row["n"],
-                                 "failures": [{**f, "facts": []} for f in last_row.get("failures", [])]})
-                    continue
-                r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}", lock_only=as_locked(st))
-                r.update({"n": st["n"], "summary": st["summary"], "python": st["python"]})
-                rows.append(r)
-                last_key, last_row = key, r
-                if r["status"] == "install-failed" and r.get("python_cause") and st["n"] != 0 \
-                        and r.get("package") and r["package"] not in st["state"]:
-                    r["hint"] = drop_fix(r["package"], r.get("version") or "", r["python_cause"], st, rnd)
-                if r["status"] == "install-failed" and r.get("python_cause") and st["n"] != 0:
-                    a, b = st["state"].get(r.get("package") or ""), st["state"].get("python")
-                    if a and b:
-                        with G.open_store(store) as conn:
-                            fail = {"error": f"{r['package']} {r['version']} doesn't build on Python {st['python']}: "
-                                             f"{r['python_cause']}", "traceback": ""}
-                            record(conn, a, b, fail, st["python"])
-                        r["facts"] = [f"{a} FAILS_WITH {b}"]
-                        recorded.append((a, b))
-                pinned = {_norm(x) for x in _names(st["lines"])}
-                for f in r.get("failures", []):
-                    f["facts"] = []
-                    prov = f.get("provider")
-                    if prov and prov != "python" and prov not in pinned:
-                        f["hint"] = (f"{prov} isn't one of your pins, so uv installed its newest "
-                                     f"({r.get('versions', {}).get(prov, '?')}): pin a release that still has what "
-                                     f"{f['package']} imports, or move {f['package']}")
-                    elif f["package"] not in st["state"] and f["package"] in pinned:
-                        f["hint"] = loose_fix(f["package"], st, rnd, f)
-                    a = st["state"].get(f["package"])
-                    b = st["state"].get(f["provider"]) if f.get("provider") else None
-                    if a and b:
-                        with G.open_store(store, read_only=st["n"] == 0) as conn:
-                            linked = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(:Product {name: $p}) "
-                                                  "RETURN count(*) AS n", {"a": a, "p": f["provider"]})[0]["n"]
-                            if not linked:
-                                # no edge to record the failure on, so the plan can't route around it: say why
-                                says = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(p:Product) "
-                                                    "WHERE p.name <> 'python' RETURN count(*) AS n", {"a": a})[0]["n"]
-                                f["unplannable"] = (
-                                    f"{f['package']} {r.get('versions', {}).get(f['package'], '')} declares no requirements in its PyPI metadata "
-                                    f"(an old sdist), so the graph has no edge between it and {f['provider']}: the "
-                                    "failure can't be recorded, and the plan can't route around it"
-                                    if not says else
-                                    f"{f['package']} {r.get('versions', {}).get(f['package'], '')} declares nothing about {f['provider']}, so the "
-                                    "graph has no edge to record the failure on, and the plan can't route around it")
-                            elif st["n"] != 0:
-                                record(conn, a, b, f, st["python"])
-                                f["facts"].append(f"{a} FAILS_WITH {b}")
-                                recorded.append((a, b))
+                try:
+                    if time.monotonic() - t0 > budget:
+                        rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked",
+                                     "detail": f"the {budget:.0f} s budget ran out"})
+                        continue
+                    if progress:
+                        progress(f"round {rnd}: installing and importing step {st['n']} of {len(steps) - 1}")
+                    if not st["python"]:
+                        rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked",
+                                     "detail": "the stack has no Python version"})
+                        continue
+                    key = (tuple(st["lines"]), st["python"])
+                    if key == last_key:  # an npm, database or OS-only step: the same Python install as the step before
+                        rows.append({**last_row, "n": st["n"], "summary": st["summary"], "same_as": last_row["n"],
+                                     "failures": [{**f, "facts": []} for f in last_row.get("failures", [])]})
+                        continue
+                    r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}", lock_only=as_locked(st))
+                    r.update({"n": st["n"], "summary": st["summary"], "python": st["python"]})
+                    rows.append(r)
+                    last_key, last_row = key, r
+                    if r["status"] == "install-failed" and r.get("python_cause") and st["n"] != 0 \
+                            and r.get("package") and r["package"] not in st["state"]:
+                        r["hint"] = drop_fix(r["package"], r.get("version") or "", r["python_cause"], st, rnd)
+                    if r["status"] == "install-failed" and r.get("python_cause") and st["n"] != 0:
+                        a, b = st["state"].get(r.get("package") or ""), st["state"].get("python")
+                        if a and b:
+                            with G.open_store(store) as conn:
+                                fail = {"error": f"{r['package']} {r['version']} doesn't build on Python {st['python']}: "
+                                                 f"{r['python_cause']}", "traceback": ""}
+                                record(conn, a, b, fail, st["python"])
+                            r["facts"] = [f"{a} FAILS_WITH {b}"]
+                            recorded.append((a, b))
+                    pinned = {_norm(x) for x in _names(st["lines"])}
+                    for f in r.get("failures", []):
+                        f["facts"] = []
+                        prov = f.get("provider")
+                        if prov and prov != "python" and prov not in pinned:
+                            f["hint"] = (f"{prov} isn't one of your pins, so uv installed its newest "
+                                         f"({r.get('versions', {}).get(prov, '?')}): pin a release that still has what "
+                                         f"{f['package']} imports, or move {f['package']}")
+                        elif f["package"] not in st["state"] and f["package"] in pinned:
+                            f["hint"] = loose_fix(f["package"], st, rnd, f)
+                        a = st["state"].get(f["package"])
+                        b = st["state"].get(f["provider"]) if f.get("provider") else None
+                        if a and b:
+                            with G.open_store(store, read_only=st["n"] == 0) as conn:
+                                linked = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(:Product {name: $p}) "
+                                                      "RETURN count(*) AS n", {"a": a, "p": f["provider"]})[0]["n"]
+                                if not linked:
+                                    # no edge to record the failure on, so the plan can't route around it: say why
+                                    says = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(p:Product) "
+                                                        "WHERE p.name <> 'python' RETURN count(*) AS n", {"a": a})[0]["n"]
+                                    f["unplannable"] = (
+                                        f"{f['package']} {r.get('versions', {}).get(f['package'], '')} declares no requirements in its PyPI metadata "
+                                        f"(an old sdist), so the graph has no edge between it and {f['provider']}: the "
+                                        "failure can't be recorded, and the plan can't route around it"
+                                        if not says else
+                                        f"{f['package']} {r.get('versions', {}).get(f['package'], '')} declares nothing about {f['provider']}, so the "
+                                        "graph has no edge to record the failure on, and the plan can't route around it")
+                                elif st["n"] != 0:
+                                    record(conn, a, b, f, st["python"])
+                                    f["facts"].append(f"{a} FAILS_WITH {b}")
+                                    recorded.append((a, b))
+                except Exception as exc:  # one step's error is reported, and the run carries on
+                    err = f"verify error at step {st['n']}: {type(exc).__name__}: {exc}"[:300]
+                    if rows and rows[-1]["n"] == st["n"]:
+                        rows[-1]["verify_error"] = err
+                    else:
+                        rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked", "detail": err,
+                                     "verify_error": err})
             today = _mark_preexisting(rows)
             history.append({"round": rnd, "plan_steps": len(res["steps"]), "rows": rows, "recorded": recorded,
                             "already_fails": today,
-                            "raised": [f"{f['package']}=={f['version']}" for f in new_floors],
+                            "raised": [_floor_text(f) for f in new_floors],
                             "notes": res["notes"], "problems": res["problems"]})
             floors += new_floors
             if not recorded and not new_floors:
+                break
+            if time.monotonic() - t0 > budget:  # no time for another round: report what this one found
                 break
         return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res, "checks": checks,
                 "platform": f"{platform.system()} {platform.machine()}"}
