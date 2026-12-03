@@ -19,6 +19,8 @@ stack in between still works**, and the Relate graph explains each step.
 >    1–3 fail the way the app already fails today (Flask 1.1.1 pinned, Jinja2 not), and steps 4–6 import. Add
 >    `--set nodejs=14` when it can't find your Node.js. Plans for repos it hasn't seen are rougher:
 >    [what to expect](#on-repos-it-hasnt-seen). The checklist: [For judges](#for-judges).
+> 4. **Relate proves the plan:** `.venv/bin/lockstep prove priya-shop`: one Cypher query per saved step checks every
+>    `REQUIRES` edge between its releases against a `COMPATIBLE_WITH` edge (140 edges, none unmet).
 
 ## Use case
 
@@ -83,6 +85,13 @@ How these numbers moved, run by run: [history](docs/history.md).
 
 ## How it uses Relate
 
+- **Who does what.** Relate finds what is possible: one Cypher query per relationship type pulls the compatibility
+  subgraph around the stack, and `why`, bridge releases and `traps` are queries over the whole graph. Python orders it:
+  an A* search over stack states, because Cypher has no heuristic search and the deploy orders are too many to
+  enumerate in a query. Relate proves every step: `lockstep prove priya-shop` rebuilds the stack after each saved step
+  from its `Step` nodes and runs one Cypher query per step, which checks every `REQUIRES` edge between the step's
+  releases against a `COMPATIBLE_WITH` edge ([the query](docs/cypher.md#prove-a-plan)). CI runs it on the six example
+  plans (1,054 edges over 86 steps, none unmet), and the explorer runs the same check live on each step.
 - **Mode:** directory, using Relate's **markdown-vault** snapshot codec (`data/store/`). Every node is a markdown file
   and every relationship is a wikilink in its frontmatter.
 - **Why this mode:**
@@ -207,7 +216,8 @@ own stack doesn't install today. A first run on all 20, before fixes, had 2 fals
   `--budget 180` only sets them aside.
 - A package whose metadata declares no requirements (alembic 0.9, flask-bcrypt 0.7: old sdists) can't be planned
   around when it fails: there is no edge to record the failure on. verify says so.
-- Planning is a Python search over a subgraph pulled from Relate; the browser explorer holds a subset of the graph.
+- Planning is a Python search over a subgraph pulled from Relate (`lockstep prove` then checks every saved step in
+  Relate); the browser explorer holds a subset of the graph.
 
 **In the browser:** https://wanxinwanxin.github.io/lockstep/ (or `python3 -m http.server -d web 8000`). Relate's
 WebAssembly build loads the graph (`web/graph.json`, from `lockstep export-web`) and everything after that is Cypher in
@@ -215,15 +225,15 @@ the tab: the plan chart, each step's reasons and `BECAUSE` edges, the graph behi
 this stack move to…", a Cypher console, and **Plan in this tab** for your own versions (`web/planner.js`, a port of the
 Python planner; a parity test keeps them identical).
 
-**For coding agents:** `.mcp.json` registers two MCP servers. Lockstep's nine tools (scan, stacks, status, why, plan,
-steps, mark done, verify, Cypher) work after `pip install -e .`. Relate's own (`relate serve --mcp`, read-only) needs the separate `relate` CLI,
+**For coding agents:** `.mcp.json` registers two MCP servers. Lockstep's ten tools (scan, stacks, status, why, plan,
+steps, mark done, verify, prove, Cypher) work after `pip install -e .`. Relate's own (`relate serve --mcp`, read-only) needs the separate `relate` CLI,
 which `pip install` does not provide: `curl -sSfL https://relatedb.ai/install.sh | bash` (below); without it, that
 server just fails to start and Lockstep's still works. The skill in
 `.claude/skills/lockstep/` says when to use it and
 how: plan, one step at a time, lockstep steps in one deploy, flagged steps tested. Setup for other projects and a real
 Claude Code run: [Lockstep for coding agents](docs/agents.md). Queries to try: [Cypher worth trying](docs/cypher.md).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (58 tests, offline, about 6 minutes on a quiet machine; they include a check that every
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (65 tests, offline, about 6 minutes on a quiet machine; they include a check that every
 intermediate stack of each example plan is declared compatible, the pin checks with a stand-in resolver, and
 browser/Python planner parity if Node.js is installed).
 **Rebuild from the public sources:** `.venv/bin/lockstep fetch && .venv/bin/lockstep build --plans --until 2027-12-01`
@@ -262,8 +272,8 @@ browser/Python planner parity if Node.js is installed).
 
 | Criterion | Where to look |
 |---|---|
-| Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 68 of 68** (what the 68 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 58 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
+| Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges, and `lockstep prove` checks every saved step with one Cypher query per step (CI runs it on all six plans). Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 68 of 68** (what the 68 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 65 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) with migration notes, versions outside the graph flagged, never dropped. Measured with Claude Code: without Lockstep, 4 of 69 stacks don't resolve and 29 feature releases are skipped; with it, 0 of 104 and 0 ([agent eval](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |

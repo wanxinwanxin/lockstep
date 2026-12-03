@@ -3,8 +3,8 @@
 
 `.mcp.json` registers two MCP servers for Claude Code (or any MCP host) opened in this folder:
 
-- `lockstep`: nine domain tools: `lockstep_scan`, `lockstep_stacks`, `lockstep_status`, `lockstep_why`,
-  `lockstep_plan`, `lockstep_steps`, `lockstep_mark_done`, `lockstep_verify` and `lockstep_cypher`.
+- `lockstep`: ten domain tools: `lockstep_scan`, `lockstep_stacks`, `lockstep_status`, `lockstep_why`,
+  `lockstep_plan`, `lockstep_steps`, `lockstep_mark_done`, `lockstep_verify`, `lockstep_prove` and `lockstep_cypher`.
 - `relate`: Relate's own MCP server (`relate serve --mcp stdio --database data/store --read-only`) for raw Cypher.
   It needs the `relate` CLI: `curl -sSfL https://relatedb.ai/install.sh | bash` (installs to `~/.local/bin`), or a
   binary from github.com/relatedb/relate/releases. The `lockstep` server needs only `pip install -e .`.

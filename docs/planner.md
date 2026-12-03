@@ -287,6 +287,14 @@ deploys, not 11).
 
 ## How the planner works
 
+Relate finds what is possible, Python orders it, and Relate proves every step. The subgraph queries (below) and the
+whole-graph queries (`why`, bridge releases, `traps`) are Cypher in Relate. The order of deploys is an A* search in
+Python, because Cypher has no heuristic search and the orders are too many to enumerate in a query: a path query can
+find a release that bridges two others, not the shortest sequence of whole-stack states. Each saved step is then
+checked in Relate, independently of the planner: `lockstep prove <stack>` runs one Cypher query per step that checks
+every `REQUIRES` edge between the step's releases against a `COMPATIBLE_WITH` edge ([the query](cypher.md#prove-a-plan));
+CI runs it on the six example plans, and the explorer runs the same check live on each step.
+
 1. One Cypher query per relationship type pulls the compatibility subgraph around the stack's products out of Relate.
 2. A small constraint search picks the end state. The OS, runtimes, databases and frameworks take the smallest jump
    that is supported on the goal date, and every pair of releases in the end state must be compatible.

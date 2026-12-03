@@ -9,8 +9,9 @@ Lockstep keeps a graph of releases and the edges between them: `REQUIRES`, `COMP
 source URL), `SHIPS` (an OS release ships a runtime), `NEXT` and `REPLACED_BY`. It plans the fewest deploys so that
 **every intermediate stack is compatible**, and it explains each step with the edges that force it.
 
-Use the `lockstep` MCP tools when they are available (nine: `lockstep_scan`, `lockstep_stacks`, `lockstep_status`,
-`lockstep_why`, `lockstep_plan`, `lockstep_steps`, `lockstep_mark_done`, `lockstep_verify`, `lockstep_cypher`). Otherwise use the CLI from a Lockstep
+Use the `lockstep` MCP tools when they are available (ten: `lockstep_scan`, `lockstep_stacks`, `lockstep_status`,
+`lockstep_why`, `lockstep_plan`, `lockstep_steps`, `lockstep_mark_done`, `lockstep_verify`, `lockstep_prove`,
+`lockstep_cypher`). Otherwise use the CLI from a Lockstep
 checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `why`, `plan`, `steps`, `done`, `query`).
 
 ## Workflow
