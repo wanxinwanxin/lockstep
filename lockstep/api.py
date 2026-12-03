@@ -5,6 +5,7 @@ The CLI prints these; the MCP server returns them to agents.
 from __future__ import annotations
 
 import datetime as dt
+import re
 from pathlib import Path
 
 from . import graph as G
@@ -100,7 +101,7 @@ def why(stack: str, target: str, store: Path | str = STORE_DIR) -> dict:
     product, cycle = parse_target(target)
     name = f"{product}-{cycle}"
     with G.open_store(store, read_only=True) as conn:
-        load_stack(conn, stack)
+        st = load_stack(conn, stack)
         if not G.rows(conn, "MATCH (r:Release {name: $n}) RETURN r.name AS n", {"n": name}):
             cycles = [r["c"] for r in G.rows(conn, "MATCH (r:Release {product: $p}) RETURN r.cycle AS c ORDER BY r.released", {"p": product})]
             raise LookupError(f"no release {name} in the graph. {product} releases: {', '.join(cycles) or 'none (not in the catalog)'}")
@@ -110,6 +111,16 @@ def why(stack: str, target: str, store: Path | str = STORE_DIR) -> dict:
             if not c["satisfied"] and c["provided_by"] == "os":
                 os_routes[c["product"]] = G.rows(conn, G.WHY_OS, {"stack": stack, "target": name, "product": c["product"]})
         dependents = G.rows(conn, G.DEPENDENTS, {"stack": stack, "product": product, "candidate": name})
+        # still_ok is the release line's claim, made by its newest patch: say so when the project pins an older one
+        # (Flask-RESTful 0.3 runs with Flask 2.0 at 0.3.10; the pinned 0.3.7 doesn't)
+        from .pins import _pin_version, _stale_patch
+        for d in dependents:
+            latest = (G.rows(conn, "MATCH (r:Release {name: $n}) RETURN r.latest AS l", {"n": d["release"]}) or [{}])[0].get("l")
+            pin = st.pins.get(d["product"])
+            if d["still_ok"] and pin and _stale_patch(pin, latest):
+                d["at_patch"] = latest
+                d["note"] = (f"the {d['cycle']} line runs with it at {latest}, its newest patch; you pin "
+                             f"{_pin_version(pin)}: raise it to {latest} with this move")
         shipped_by = G.rows(conn, G.SHIPPED_BY, {"stack": stack, "target": name})
     blocked = (any(not c["satisfied"] for c in constraints) or any(not d["still_ok"] for d in dependents)
                or (bool(shipped_by) and not any(r["current_os"] for r in shipped_by)))
@@ -165,6 +176,23 @@ def behind_note(stack: str, left: list[dict]) -> str:
     return ("Not planned: newer majors. The goal asks only that nothing is past end of life: " + "; ".join(parts)
             + ". Moving to them is a decision of its own: lockstep plan " + stack + " "
             + " ".join(f"--target {b['product']}={b['newest']}" for b in left[:2]))
+
+
+def _outside_majors(bumps: list[dict]) -> list[dict]:
+    """Raises of pins outside the graph that cross a major version (marshmallow 2 -> 3, swag-client 0.4 -> 3.0): flagged
+    MAJOR like the graph's own moves, since there are no migration notes for them here."""
+    out = []
+    for b in bumps:
+        m = re.search(r"(?:===?|>=|~=|>)\s*([\d][\w.]*)", str(b.get("to") or ""))  # the raise's floor (vine<6,>=5 -> 5)
+        to = m.group(1) if m else ""
+        try:
+            a, z = int(str(b.get("from") or "").split(".")[0]), int(to.split(".")[0])
+        except ValueError:
+            continue
+        if z > a:
+            out.append({"release": f"{b['package']} {to}", "from": b.get("from"), "majors": list(range(a + 1, z + 1)),
+                        "outside": True})
+    return out
 
 
 def goal_text(plan) -> str:
@@ -334,8 +362,7 @@ def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = Tru
                        "found the caps that make it import, and every step keeps them until a step needs newer: add "
                        + ", ".join(caps) + " to your requirements.")
     for f in [f for f in floors or [] if f.get("remove")]:  # no release imports: one deploy replaces or removes it
-        at = set(f.get("at") or [])
-        step = next((s for s in p.steps if at and at <= {b for _, b in s.moves}), None)
+        step = _floor_step(p, f)
         if step is not None and planner is not None and not any(f["package"] in s.removes for s in p.steps):
             what = f"Replace {f['pin']} with {f['successor']}" if f.get("successor") else f"Replace or remove {f['pin']}"
             planner.insert_removals(p, [(step.n, f["package"], f"{what} first", [
@@ -344,13 +371,15 @@ def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = Tru
                                    if f.get("successor") else "")
                 + "Change the code that uses it in its own deploy; the steps after this one are checked without it."])])
     for f in [f for f in floors or [] if not f.get("remove") and not f.get("cap")]:
-        at = set(f.get("at") or [])
-        step = next((s for s in p.steps if at and at <= {b for _, b in s.moves}), None)
+        step = _floor_step(p, f)
         if step is not None and f["package"] not in step.raises:
             step.raises[f["package"]] = f["version"]  # None: drop the line (pathtools, once watchdog no longer needs it)
             step.raise_why = {**getattr(step, "raise_why", {}), f["package"]: "verify"}
     checks = check_plan(conn, p, st, resolver=resolver, metadata=metadata, progress=progress)
-    for _ in range(6):
+    for _ in range(8):
+        if _reresolve_raises(p, st, checks):  # once the earlier steps' fixes are in, so a step's other pins are final
+            checks = check_plan(conn, p, st, resolver=resolver, metadata=metadata, progress=progress)
+            continue
         fixes = checks.get("fixes") or []
         if not fixes or planner is None:
             break
@@ -367,6 +396,51 @@ def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = Tru
                 "steps after this one are checked without it."])])
         checks = check_plan(conn, p, st, resolver=resolver, metadata=metadata, progress=progress)
     return checks
+
+
+def _floor_step(p, f: dict):
+    """The step a fix verify found applies to: the one that moves to the releases it was found with, else the first by
+    which the plan has reached them all (a later round's plan may get there in other steps: the fix still applies)."""
+    at = set(f.get("at") or [])
+    if not at:
+        return None
+    exact = next((s for s in p.steps if at <= {b for _, b in s.moves}), None)
+    if exact is not None:
+        return exact
+    reached = set()
+    for s in p.steps:
+        reached |= {b for _, b in s.moves}
+        if at <= reached:
+            return s
+    return None
+
+
+def _reresolve_raises(p, st: Stack, checks: dict) -> bool:
+    """verify's raises were found with an earlier round's pins. Where one keeps its step from resolving with this plan's
+    (Netflix/security_monkey: pyOpenSSL 26.2.0 imported in round 1, but needs cryptography 46+, and this plan moves
+    cryptography to 45 at step 1), raise it instead to the newest release above the pin that resolves with the step."""
+    from .pins import _pin_version, _req_name, find_uv, resolve
+    uv, changed = None, False
+    for s in p.steps:
+        for pkg, v in list(s.raises.items()):
+            c = checks["steps"].get(s.n) or {}
+            r = c.get("resolver") or {}
+            if v is None or getattr(s, "raise_why", {}).get(pkg) != "verify" or r.get("status") != "blocked" \
+                    or not re.search(rf"\b{re.escape(pkg)}==", (r.get("detail") or "").lower()):
+                continue
+            uv = uv or find_uv()
+            if not uv:
+                return changed
+            was = _pin_version(st.pins.get(pkg) or "")
+            lines = [x for x in c["lines"] if _req_name(x) != pkg] + [f"{pkg}>{was}" if was else pkg]
+            res = resolve(uv, lines, c["python"], set(r.get("left_out") or []))
+            new = (res.get("resolved") or {}).get(pkg) if res["status"] == "ok" else None
+            if new and new != v:
+                s.raises[pkg] = new
+                s.raise_why[pkg] = "verify-resolved"
+                s.raise_found = {**getattr(s, "raise_found", {}), pkg: v}
+                changed = True
+    return changed
 
 
 def check_notes(p, checks: dict) -> list[str]:
@@ -441,8 +515,12 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         "set_aside": getattr(p, "set_aside", []), "dev": getattr(p, "dev", []), "lock_only": list(st.lock_only),
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
-                   "breaking": s.breaking, "unverified": s.unverified + s.unchecked, "major": s.major,
-                   "moves": [{"from": a, "to": b} for a, b in s.moves], "why": s.why, "safe": s.safe,
+                   "breaking": s.breaking, "unverified": s.unverified + s.unchecked,
+                   "major": s.major + _outside_majors(checks["steps"].get(s.n, empty)["bumps"]),
+                   "moves": [{"from": a, "to": b} for a, b in s.moves],
+                   "why": s.why + [f"Major version: {m['release'].split(' ')[0]} {m['from']} → {m['release'].split(' ', 1)[1]}, a pin "
+                                   "outside the graph raised in this step: no migration notes for it here; read its changelog."
+                                   for m in _outside_majors(checks["steps"].get(s.n, empty)["bumps"])], "safe": s.safe,
                    "because": s.because,
                    "edits": checks["steps"].get(s.n, empty).get("edits", []),
                    "bumps": checks["steps"].get(s.n, empty)["bumps"],

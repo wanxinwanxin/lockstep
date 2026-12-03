@@ -228,7 +228,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                 st.pop(a.rsplit("-", 1)[0], None)
             st[b.rsplit("-", 1)[0]] = b
         raw_states.append(st)
-    names = sorted({r for st in raw_states for r in st.values()})
+    names = sorted({r for st in raw_states for r in st.values()}
+                   | {f"{p}-{c.cycle}" for p, c in stack.components.items()})  # set-aside ones too (patch raises)
     rels = {r["name"]: r for r in G.rows(conn, """
         MATCH (r:Release) WHERE r.name IN $names
         RETURN r.name AS name, r.product AS product, r.cycle AS cycle, r.latest AS latest, r.needs AS needs""",
@@ -292,7 +293,9 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
 
     # 2. The resolver, on the whole pin set with each step applied
     spec_now = dict(outside)
+    aside = _aside_graph(conn, stack, pins)
     step_lines = []
+    patch_raised: set[str] = set()  # pins raised to their line's newest patch (_stale_patch), once
     removed: set[str] = set()   # replaced or removed by a "remove" step of the plan, from that step on
     removed_at = []
     raised: dict[str, str] = {}  # raised by a step (fixes): {name: version}, from that step on
@@ -310,9 +313,14 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                                                             "the pins that needed it are raised past it (lockstep verify)"})
                     raised[n] = None
                     continue
+                kind = getattr(step, "raise_why", {}).get(n)
+                found = getattr(step, "raise_found", {}).get(n)
                 why = (f"the release you pin doesn't import with this step; lockstep verify installed {v} with it, and "
-                       "it imports" if getattr(step, "raise_why", {}).get(n) == "verify" else
-                       f"the release you pin doesn't install with this step; {v} is the smallest release uv finds that does")
+                       "it imports" if kind == "verify" else
+                       f"the release you pin doesn't import with this step (lockstep verify); {found}, which imported with "
+                       f"an earlier round's pins, needs newer than this plan moves to, so {v} is the newest release that "
+                       "installs with this step's pins: check that it imports (lockstep verify)" if kind == "verify-resolved"
+                       else f"the release you pin doesn't install with this step; {v} is the smallest release uv finds that does")
                 bumps.setdefault(i, []).append({"package": n, "from": was, "to": f"=={v}", "by": "",
                                                 "text": f"{n} {was} → {v}: {why}"})
                 current[n] = raised[n] = v
@@ -325,14 +333,40 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                 continue
             unmoved = states[0].get(p) == r
             lines[p] = pins[p] if unmoved and p in pins else f"{p}=={rels[r]['latest']}"
+            # The graph judges a release line by its newest patch (Flask-RESTful 0.3 by 0.3.10). A pin older than that
+            # (0.3.7) gets no such claim: once a step moves what it runs with, raise it to the patch the claim rests on
+            if unmoved and p in pins and i and _stale_patch(pins[p], rels[r].get("latest")) and \
+                    any(states[0].get(q) != st.get(q) for q in (index.get(p, {}).get("requires") or []) + ["python"]):
+                lines[p] = f"{p}=={rels[r]['latest']}"
+                if p not in patch_raised:
+                    patch_raised.add(p)
+                    was = _pin_version(pins[p])
+                    bumps.setdefault(i, []).append({
+                        "package": p, "from": was, "to": f"=={rels[r]['latest']}", "by": r,
+                        "text": f"{_title(r, rels)}: {was} → {rels[r]['latest']}, the line's newest patch: the graph judges "
+                                f"{_title(r, rels)} by it, and that is what runs with this step; {was} may not"})
         for p in list(stack.unknown) + list(stack.components):
             if p not in st and p in pins and p not in removed:
                 lines[p] = pins[p]  # outside the graph, or set aside by the plan: as the project pins it
+                r0 = states[0].get(p) or (f"{p}-{stack.components[p].cycle}" if p in stack.components else None)
+                # set aside: still judged by its line's newest patch, so raise to it as above
+                if r0 in rels and i and _stale_patch(pins[p], rels[r0].get("latest")) and \
+                        any(states[0].get(q) != st.get(q) for q in (index.get(p, {}).get("requires") or []) + ["python"]):
+                    lines[p] = f"{p}=={rels[r0]['latest']}"
+                    if p not in patch_raised:
+                        patch_raised.add(p)
+                        was = _pin_version(pins[p])
+                        bumps.setdefault(i, []).append({
+                            "package": p, "from": was, "to": f"=={rels[r0]['latest']}", "by": r0,
+                            "text": f"{_title(r0, rels)}: {was} → {rels[r0]['latest']}, the line's newest patch: the graph "
+                                    f"judges {_title(r0, rels)} by it; {was} may not run with this step"})
         for n, v in raised.items():
             if v is None:
                 lines.pop(n, None)  # dropped (lockstep verify): nothing needs it any more
             elif n not in removed and not (n in st and states[0].get(n) != st.get(n)):
                 lines[n] = f"{n}=={v}"  # raised by an earlier step (fixes), unless the plan has moved it since
+        if i:
+            _aside_breaks(i, st, lines, aside, stack, removed, raised, bumps)
         py = rels[st["python"]]["cycle"] if st.get("python") in rels else None
         step_lines.append((sorted(lines.values(), key=str.lower), py))
     online = (resolver or metadata) and pypi_reachable()
@@ -384,7 +418,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                                 "where they alone stood in the way: a lock file that no manifest uses may be stale.")
         if base["status"] == "blocked":
             out["notes"].append(f"Your pins as they are don't resolve today: {base['detail']}")
-    out["fixes"] = _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip, pins, rels) \
+    out["fixes"] = _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip, pins, rels, aside) \
         if uv and len(results) == len(states) and results[0]["status"] != "unchecked" else []
     out["start"] = results[0]
     out["start_lines"], out["start_python"] = step_lines[0]
@@ -462,7 +496,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     return out
 
 
-def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip, pins=None, rels=None) -> list[dict]:
+def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip, pins=None, rels=None,
+           aside=None) -> list[dict]:
     """The first step uv can't install because of a pin outside the graph (or set aside by the plan) on its own: does
     some release of it install with the step? Then raise it in that step. Does none? Then one step before it replaces
     or removes the package, and the rest of the plan is checked without it (api.checked_plan applies these and checks
@@ -491,6 +526,13 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
                 return None  # never lower a pin (pylint 2.3.1 -> 2.3.0 only because 2.3.0 lacks the isort<5 bound)
             if same_line(c) and resolve_cycle(c, ver) != rels.get(states[i][c], {}).get("cycle"):
                 return None  # it would leave the release line the plan keeps it on
+            # a component set aside is in the graph, which judges its line by the newest patch: raise to that patch
+            # when it installs too (SQLAlchemy 1.4.54, not 1.4.0, which Flask-SQLAlchemy 3.0's >=1.4.18 rules out)
+            line = _line_of((aside or {}).get("lines", {}).get(c, []), ver)
+            if line and line.get("latest") and _higher(line["latest"], ver):
+                top = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}=={line['latest']}"], py, skip)
+                if top["status"] == "ok":
+                    ver = line["latest"]
             return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver, "pin": pin}]
 
         # First each blocker alone, the pins this step didn't change first: Netflix/security_monkey's step raises
@@ -529,6 +571,99 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
                      "needs": m.group(1) if m else "", "detail": res.get("detail") or r["detail"]}]
         return []
     return []
+
+
+def _aside_graph(conn, stack, pins: dict) -> dict:
+    """For components the plan may set aside (planned separately, kept as pinned): their release lines, and what each
+    line requires and runs with, so a step that breaks one can raise it (_aside_breaks)."""
+    names = sorted(p for p in stack.components if p in pins and p != "python")
+    if not names:
+        return {}
+    lines = {}
+    for r in G.rows(conn, "MATCH (r:Release) WHERE r.product IN $p RETURN r.name AS name, r.product AS product, "
+                          "r.cycle AS cycle, r.latest AS latest", {"p": names}):
+        lines.setdefault(r["product"], []).append(r)
+    req = {}
+    for r in G.rows(conn, "MATCH (r:Release)-[q:REQUIRES]->(p:Product) WHERE r.product IN $p "
+                          "RETURN r.name AS r, p.name AS p, q.spec AS spec", {"p": names}):
+        req.setdefault(r["r"], {})[r["p"]] = r["spec"]
+    ok = set()
+    for rel in ("COMPATIBLE_WITH", "UNDECLARED"):
+        ok |= {(r["a"], r["b"]) for r in G.rows(conn, f"MATCH (a:Release)-[:{rel}]->(b:Release) WHERE a.product IN $p "
+                                                       "RETURN a.name AS a, b.name AS b", {"p": names})}
+    every = {}  # every product's lines, for the versions a step pins outside the plan (raised SQLAlchemy 1.4.0)
+    for r in G.rows(conn, "MATCH (r:Release) WHERE r.product IN $p RETURN r.name AS name, r.product AS product, "
+                          "r.cycle AS cycle", {"p": sorted({q for d in req.values() for q in d} | set(names))}):
+        every.setdefault(r["product"], []).append(r)
+    return {"lines": lines, "req": req, "ok": ok, "every": every}
+
+
+def _line_of(rels: list[dict], version: str | None) -> dict | None:
+    """The release line a version belongs to (1.4.0 -> SQLAlchemy 1.4; 1.3.24 -> 1.3.24 where the graph has that line)."""
+    if not version:
+        return None
+    hits = [r for r in rels if version == r["cycle"] or version.startswith(r["cycle"] + ".")]
+    return max(hits, key=lambda r: len(r["cycle"]), default=None)
+
+
+def _aside_breaks(i: int, st: dict, lines: dict, aside: dict, stack, removed: set, raised: dict, bumps: dict) -> None:
+    """A component set aside by the plan is kept as pinned, but its release line is still in the graph: when what this
+    step runs with breaks it there (SQLAlchemy 1.4 and Flask-SQLAlchemy 2.3: curated, checked in the wheels), raise it
+    in this step to the first newer line the graph says runs with it (2.5.1), or leave the set-aside note's TEST."""
+    if not aside:
+        return
+    for p, rels in aside["lines"].items():
+        if p in st or p in removed or p not in lines:
+            continue
+        cur = _line_of(rels, _pin_version(lines[p]))
+        if cur is None:
+            continue
+
+        def here(q):  # the release of q this step runs with: the plan's, or the version its line pins
+            if q in st:
+                return st[q]
+            line = _line_of(aside["every"].get(q, []), _pin_version(lines.get(q, "")))
+            return line and line["name"]
+        broken = {q: here(q) for q in aside["req"].get(cur["name"], {})
+                  if here(q) and (cur["name"], here(q)) not in aside["ok"]}
+        if not broken:
+            continue
+        newer = sorted((r for r in rels if _v(r["cycle"]) > _v(cur["cycle"]) and r.get("latest")
+                        and all((r["name"], b) in aside["ok"] for b in broken.values())), key=lambda r: _v(r["cycle"]))
+        if not newer:
+            continue  # no line runs with it: the set-aside note says test it, or replace it
+        to = newer[0]
+        was = _pin_version(lines[p])
+        earlier = [b for b in bumps.get(i, []) if b["package"] == p]  # a patch raise this step already made: one line
+        for b in earlier:
+            bumps[i].remove(b)
+            was = b["from"]
+        lines[p] = f"{p}=={to['latest']}"
+        raised[p] = to["latest"]
+        index = product_index()
+        title = lambda q: index.get(q, {}).get("title", q)
+        what = ", ".join(f"{title(b.rsplit('-', 1)[0])} {b.rsplit('-', 1)[1]}" for b in broken.values())
+        why = "; ".join(aside["req"][cur["name"]].get(q, "") for q in broken)
+        bumps.setdefault(i, []).append({
+            "package": p, "from": was, "to": f"=={to['latest']}", "by": to["name"],
+            "text": f"{title(p)}: {was} → {to['latest']}: the plan set it aside, but this step runs with {what}, and "
+                    f"{title(p)} {cur['cycle']} doesn't. {why}. {to['cycle']} is the first line that does"})
+
+
+def _v(text: str):
+    try:
+        return Version(text)
+    except InvalidVersion:
+        return Version("0")
+
+
+def _stale_patch(pin: str, latest: str | None) -> bool:
+    """An exact pin older than its release line's newest patch (flask-restful==0.3.7 in a line judged by 0.3.10)."""
+    v = _pin_version(pin)
+    try:
+        return bool(v and latest) and Version(v) < Version(latest)
+    except InvalidVersion:
+        return False
 
 
 def _higher(new: str | None, old: str | None) -> bool:
