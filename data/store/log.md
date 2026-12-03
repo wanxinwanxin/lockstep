@@ -1,16 +1,23 @@
 # Log
 
-## 2026-12-02
+## 2026-12-03
+- **Added** [[Plan/albumy-plan]]
 - **Added** [[Plan/bakerydemo-2021-plan]]
 - **Added** [[Plan/dashboard-2022-plan]]
 - **Added** [[Plan/django-on-docker-2020-plan]]
 - **Added** [[Plan/mlh-flask-starter-plan]]
 - **Added** [[Plan/priya-shop-plan]]
+- **Added** [[Stack/albumy]]
 - **Added** [[Stack/bakerydemo-2021]]
 - **Added** [[Stack/dashboard-2022]]
 - **Added** [[Stack/django-on-docker-2020]]
 - **Added** [[Stack/mlh-flask-starter]]
 - **Added** [[Stack/priya-shop]]
+- **Added** [[Step/albumy-plan-1]]
+- **Added** [[Step/albumy-plan-2]]
+- **Added** [[Step/albumy-plan-3]]
+- **Added** [[Step/albumy-plan-4]]
+- **Added** [[Step/albumy-plan-5]]
 - **Added** [[Step/bakerydemo-2021-plan-1]]
 - **Added** [[Step/bakerydemo-2021-plan-10]]
 - **Added** [[Step/bakerydemo-2021-plan-11]]

@@ -1,5 +1,10 @@
 # Step
 
+- [[Step/albumy-plan-1]]
+- [[Step/albumy-plan-2]]
+- [[Step/albumy-plan-3]]
+- [[Step/albumy-plan-4]]
+- [[Step/albumy-plan-5]]
 - [[Step/bakerydemo-2021-plan-1]]
 - [[Step/bakerydemo-2021-plan-2]]
 - [[Step/bakerydemo-2021-plan-3]]

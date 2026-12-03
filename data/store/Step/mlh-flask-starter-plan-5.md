@@ -53,13 +53,13 @@ Declared compatible:
 - alembic 1.7.7 supports Python 3.8 (classifier).
 - certifi 2025.4.26 supports Python 3.8 (classifier).
 - cffi 1.15.1 supports Python 3.8 (wheel).
-- click 8.1.8 supports Python 3.8 (requires_python).
+- click 8.0.4 supports Python 3.8 (requires_python).
 - Flask 2.2.5 supports Python 3.8 (requires_python).
 - Flask-SQLAlchemy 3.0.5 supports Python 3.8 (requires_python).
 - Gunicorn 23.0.0 supports Python 3.8 (classifier).
 - idna 3.10 supports Python 3.8 (classifier).
-- itsdangerous 2.1.2 supports Python 3.8 (requires_python).
-- Jinja2 3.1.6 supports Python 3.8 (requires_python).
+- itsdangerous 2.0.1 supports Python 3.8 (requires_python).
+- Jinja2 3.0.3 supports Python 3.8 (requires_python).
 - MarkupSafe 2.1.5 supports Python 3.8 (wheel).
 - psycopg2 (source build) 2.9.9 supports Python 3.8 (classifier).
 - pycparser 2.21 supports Python 3.8 (classifier).

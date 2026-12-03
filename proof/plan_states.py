@@ -28,6 +28,9 @@ REPOS = {
     # a Flask app: installs each step's whole pin set (the lines the resolver checked), PostgreSQL as a service
     "mlh-flask-starter": {"repo": "MLH/mlh-hackathon-flask-starter", "ref": "94ce6a8fb7", "check": "flask_starter",
                           "all_pins": True},
+    # a mock judge's Flask app (mock judge 6): planned through lockstep verify, so the plan carries the raises verify
+    # found by installing (flask-whooshee, flask-moment), then create_app() and its pages at every step
+    "albumy": {"repo": "greyli/albumy", "ref": "dfb591fd50", "check": "albumy", "all_pins": True, "verify": True},
 }
 DEFAULT_PG = "12"  # for a stack that names no PostgreSQL: the CI service still needs a version
 
@@ -46,8 +49,15 @@ def main() -> None:
 def states(stack: str, until: str) -> list[dict]:
     meta = dict(REPOS[stack])
     all_pins = meta.pop("all_pins", False)
-    plan = api.plan(stack, dt.date.fromisoformat(until), checks_out=True)
-    checks = plan.pop("_checks")
+    if meta.pop("verify", False):  # install and import each step first; its tested raises go into the plan
+        from lockstep.verify import verify
+        v = verify(stack, dt.date.fromisoformat(until), progress=lambda t: print(t, file=sys.stderr))
+        if v.get("error"):
+            raise SystemExit(v["error"])
+        plan, checks = v["plan"], v["checks"]
+    else:
+        plan = api.plan(stack, dt.date.fromisoformat(until), checks_out=True)
+        checks = plan.pop("_checks")
     if plan["problems"]:
         raise SystemExit("; ".join(plan["problems"]))
     names = set(plan["start"].values()) | {m["to"] for s in plan["steps"] for m in s["moves"]}

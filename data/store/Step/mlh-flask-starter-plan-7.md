@@ -60,13 +60,13 @@ Declared compatible:
 - alembic 1.14.1 supports Python 3.12 (classifier).
 - certifi 2025.4.26 supports Python 3.12 (classifier).
 - cffi 1.17.1 supports Python 3.12 (wheel).
-- click 8.1.8 supports Python 3.12 (requires_python).
+- click 8.0.4 supports Python 3.12 (requires_python).
 - Flask 2.2.5 supports Python 3.12 (requires_python).
 - Flask-SQLAlchemy 3.0.5 supports Python 3.12 (requires_python).
 - Gunicorn 23.0.0 supports Python 3.12 (classifier).
 - idna 3.10 supports Python 3.12 (classifier).
-- itsdangerous 2.1.2 supports Python 3.12 (requires_python).
-- Jinja2 3.1.6 supports Python 3.12 (requires_python).
+- itsdangerous 2.0.1 supports Python 3.12 (requires_python).
+- Jinja2 3.0.3 supports Python 3.12 (requires_python).
 - MarkupSafe 2.1.5 supports Python 3.12 (wheel).
 - psycopg2 (source build) 2.9.9 supports Python 3.12 (classifier).
 - pycparser 2.23 supports Python 3.12 (classifier).

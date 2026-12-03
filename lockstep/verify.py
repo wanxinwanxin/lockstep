@@ -360,7 +360,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             floors += new_floors
             if not recorded and not new_floors:
                 break
-        return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res,
+        return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res, "checks": checks,
                 "platform": f"{platform.system()} {platform.machine()}"}
     finally:
         shutil.rmtree(work, ignore_errors=True)

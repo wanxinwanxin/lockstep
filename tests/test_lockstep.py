@@ -711,3 +711,37 @@ def test_releases_older_than_the_graph_move_in_together(store):
     first = plan.steps[0]
     assert first.unverified and {m[1].rsplit("-", 1)[0] for m in first.moves} == {"django-cors-headers", "whitenoise"}
     assert not any(s.unverified for s in plan.steps[1:])
+
+
+def test_albumy_riders_take_the_oldest_release_that_fits(store):
+    """Mock judge 6 (greyli/albumy, an example stack since): Flask 1.1 -> 2.x took Werkzeug 2.1, Jinja2 3.1 and
+    itsdangerous 2.2 along, which no longer have what its Flask extensions import. A rider takes the oldest release
+    that fits (CI runs create_app() at every step: proof/check_albumy.sh)."""
+    res = api.plan("albumy", UNTIL, store=store)
+    flask = next(s for s in res["steps"] if any(m["to"].startswith("flask-2") for m in s["moves"]))
+    to = {m["to"].rsplit("-", 1)[0]: m["to"] for m in flask["moves"]}
+    assert to["jinja2"] == "jinja2-3.0" and to["itsdangerous"] == "itsdangerous-2.0"
+    before = [m["to"] for s in res["steps"] if s["n"] < flask["n"] for m in s["moves"]]
+    assert "flask-login-0.6" in before  # Flask-Login 0.5 doesn't declare Flask 2: it moves first
+
+
+def test_majors_left_behind_are_named_not_called_done(store):
+    """Mock judge 6 (a React app): one step, then "goal met", with React 16 and Router 4 left as they were. The goal is
+    nothing past end of life; what stays on an older major is named, with when it is supported if the graph knows."""
+    res = api.plan("priya-shop", UNTIL, store=store)
+    left = {b["product"]: b for b in res["behind"]}
+    assert "django" in left and left["django"]["eol"] and "gunicorn" in left and not left["gunicorn"]["eol"]
+    note = next(n for n in res["notes"] if n.startswith("Not planned"))
+    assert "no end-of-life date" in note and "supported past your goal date" in note
+
+
+def test_each_step_has_one_do_line_and_one_badge_vocabulary():
+    """Mock judge 6: one "do this" line per step; MAJOR and TEST (reasons) as in the explorer, not "TEST: major
+    version"."""
+    from lockstep.cli import _do_line, _tags
+    s = {"action": "os-upgrade", "summary": "Upgrade the OS: Ubuntu 20.04 → 22.04", "lockstep": False, "breaking": [1],
+         "major": [1], "untested": [["a", "b"]], "outside_test": [{"text": "x 1.0 …"}], "unverified": [],
+         "resolver": {"status": "ok"}, "edits": ["django==4.2.30", "sqlparse>=0.3.1"],
+         "moves": [{"from": "python-3.8", "to": "python-3.10"}, {"from": "ubuntu-20.04", "to": "ubuntu-22.04"}]}
+    assert _tags(s) == ["BREAKING", "MAJOR", "TEST (undeclared pair, pins outside the graph)"]
+    assert _do_line(s) == "move to Ubuntu 22.04, Python 3.10; pin django==4.2.30 sqlparse>=0.3.1; then test it"
