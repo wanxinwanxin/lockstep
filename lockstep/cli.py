@@ -516,6 +516,9 @@ def cmd_verify(args) -> None:
                     print(f"        {yellow('recorded in the graph:')} {fact} (the plan is made again around it)")
             else:
                 print(f"{head}  " + dim(f"not checked: {r['detail']}"))
+            if r.get("build_constraint") and not r.get("same_as"):
+                print(dim(f"        built with {r['build_constraint']} as a build constraint: an old sdist's setup.py uses "
+                          "what today's setuptools removed (PIP_CONSTRAINT or UV_BUILD_CONSTRAINT)"))
             if r.get("capped") and r["n"] == 0:
                 print(f"        {yellow('capped:')} {', '.join(r['capped'])}: dependencies your requirements don't pin moved on; "
                       "with these caps the stack as it is imports, and the next round plans them in")

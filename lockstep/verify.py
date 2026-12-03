@@ -180,6 +180,7 @@ MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or director
                   "development packages are installed", "libxml2", "xslt-config",
                   # an archive uv can't unpack (pypdf2 1.26.0): the tool's limit here, not the stack's failure
                   "Invalid tar file", "Failed to extract archive")
+OLD_SETUPTOOLS = "setuptools<60"  # the build backend old sdists still build with (django-allauth 0.41-0.43)
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
@@ -225,6 +226,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         return {"status": "unchecked", "detail": f"uv can't provide Python {python} here ({why})"}
     py = str(venv / "bin" / "python")
     t0 = time.monotonic()
+    build_old = False             # retried with an older setuptools for old sdists' setup.py
     skipped: list[str] = []       # packages this machine can't build: left out, named, and the rest still checked
     python_fail = None            # a package whose build fails because of this Python: a real finding
     todo = list(lines)
@@ -236,10 +238,17 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         # kept between runs (downloads are the slow part), one per Python, never shared across Pythons
         from .pins import CACHE
         cache = CACHE.parent / f"uv-py{python}"
-        code, _, err = _run([uv, "pip", "install", "--quiet", "--python", py, "-r", str(req)], timeout,
+        build_args = ["--build-constraint", str(work / "build-constraint.txt")] if build_old else []
+        code, _, err = _run([uv, "pip", "install", "--quiet", "--python", py, "-r", str(req)] + build_args, timeout,
                             env={**os.environ, "UV_CACHE_DIR": str(cache)})
         if code == 0:
             break
+        # an old sdist whose setup.py uses what today's setuptools removed (django-allauth 0.4x: convert_path): pip
+        # fails on it too; with setuptools<60 as a build constraint it builds, so try that once and say so
+        if not build_old and re.search(r"from 'setuptools'|No module named 'pkg_resources'|setuptools\.\w+' has no attribute", err):
+            (work / "build-constraint.txt").write_text(OLD_SETUPTOOLS + "\n")
+            build_old = True
+            continue
         if code == 124:  # this machine was too slow, not the step at fault: not checked, never a failure
             return {"status": "unchecked", "detail": f"the install took longer than {timeout:.0f} s on this machine"}
         # a pin found only in a lock file (perhaps a stale one) never blocks a step: install without it
@@ -302,6 +311,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         seen = {(f["imported"], f["module"]) for f in failures}
         failures += [f for f in deep["failures"] if (f["imported"], f["module"]) not in seen]
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
+            "build_constraint": OLD_SETUPTOOLS if build_old else None,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
             "django_apps": deep and deep["apps"]}
 
