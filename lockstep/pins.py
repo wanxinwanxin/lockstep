@@ -481,7 +481,31 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
         same_line = lambda m: m in states[i] and pins.get(m) and _pin_text(m, lines) == pins.get(m)
         eligible = lambda m: m not in moved[i - 1] and m not in removed_at[i] and \
             (m in outside or (m in graph_side and m not in states[i]) or same_line(m))
-        # Unpin the blockers one after another (starlette, then aiosql) until uv resolves or nothing eligible is left
+        def raise_to(c: str, cur: list[str], res: dict) -> list[dict] | None:
+            """c resolved with the step once unpinned: raise it to the smallest release that installs."""
+            pin = _pin_text(c, lines)
+            low = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}" if _pin_version(pin) else c],
+                          py, skip, lowest=True)
+            ver = (low.get("resolved", {}).get(c) if low["status"] == "ok" else None) or res["resolved"][c]
+            if not _higher(ver, _pin_version(pin)):
+                return None  # never lower a pin (pylint 2.3.1 -> 2.3.0 only because 2.3.0 lacks the isort<5 bound)
+            if same_line(c) and resolve_cycle(c, ver) != rels.get(states[i][c], {}).get("cycle"):
+                return None  # it would leave the release line the plan keeps it on
+            return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver, "pin": pin}]
+
+        # First each blocker alone, the pins this step didn't change first: Netflix/security_monkey's step raises
+        # marshmallow to 3, and its swag-client 0.4.7 (marshmallow<3) is the pin to raise (3.0.0 resolves), not to remove
+        prev_lines = step_lines[i - 1][0]
+        alone = sorted((m for m in r.get("mentioned", []) if eligible(m)),
+                       key=lambda m: _pin_text(m, lines) != _pin_text(m, prev_lines))
+        for c in alone:
+            cur = [x for x in lines if _req_name(x) != c] + [c]
+            res = resolve(uv, cur, py, skip)
+            if res["status"] == "ok" and c in res.get("resolved", {}):
+                fix = raise_to(c, cur, res)
+                if fix:
+                    return fix
+        # Then unpin the blockers one after another (starlette, then aiosql) until uv resolves or none is left
         loose_names, cur, res = [], list(lines), r
         for _ in range(5):
             cands = [m for m in res.get("mentioned", []) if eligible(m) and m not in loose_names]
@@ -496,16 +520,7 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
         c = loose_names[0]
         pin = _pin_text(c, lines)
         if res["status"] == "ok" and c in res.get("resolved", {}):
-            # the smallest release that installs: every other line is pinned, so lowest-direct moves only this one
-            low = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}" if _pin_version(pin) else c],
-                          py, skip, lowest=True)
-            ver = low.get("resolved", {}).get(c) if low["status"] == "ok" else None
-            ver = ver or res["resolved"][c]
-            if not _higher(ver, _pin_version(pin)):
-                return []  # never lower a pin (pylint 2.3.1 -> 2.3.0 only because 2.3.0 lacks the isort<5 bound)
-            if same_line(c) and resolve_cycle(c, ver) != rels.get(states[i][c], {}).get("cycle"):
-                return []  # it would leave the release line the plan keeps it on: the step stays BLOCKED, and says so
-            return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver, "pin": pin}]
+            return raise_to(c, cur, res) or []  # or the step stays BLOCKED, and says so
         # no release allows the step, or only one whose old source release doesn't build today
         if (res["status"] == "blocked" and c in res.get("mentioned", [])) or c in res.get("left_out", []):
             m = re.search(rf"{re.escape(pin)} depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", r["detail"]) or \
