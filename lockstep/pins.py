@@ -29,6 +29,7 @@ from . import graph as G
 from .build import _django_undeclared, _python_compat, _python_undeclared, _req_compat
 from .catalog import product_index
 from .fetch import _DJ_CLASSIFIER, _PY_CLASSIFIER, _linux_wheels
+from .stack import resolve_cycle
 
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "lockstep" / "pypi"
 PLATFORM = "x86_64-unknown-linux-gnu"  # every deployment here is a Linux server or container
@@ -369,7 +370,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                                 "where they alone stood in the way: a lock file that no manifest uses may be stale.")
         if base["status"] == "blocked":
             out["notes"].append(f"Your pins as they are don't resolve today: {base['detail']}")
-    out["fixes"] = _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip) \
+    out["fixes"] = _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip, pins, rels) \
         if uv and len(results) == len(states) and results[0]["status"] != "unchecked" else []
     out["start"] = results[0]
     out["start_lines"], out["start_python"] = step_lines[0]
@@ -447,7 +448,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     return out
 
 
-def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip) -> list[dict]:
+def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip, pins=None, rels=None) -> list[dict]:
     """The first step uv can't install because of a pin outside the graph (or set aside by the plan) on its own: does
     some release of it install with the step? Then raise it in that step. Does none? Then one step before it replaces
     or removes the package, and the rest of the plan is checked without it (api.checked_plan applies these and checks
@@ -460,8 +461,12 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
         if r["status"] != "blocked":
             continue
         lines, py = step_lines[i]
+        pins, rels = pins or {}, rels or {}
+        # outside the graph, set aside by the plan, or a component the plan keeps whose line is still the project's own
+        # pin (click==7.1.1 under a Flask 2.0.3 that needs click>=7.1.2: a patch raise inside the same release line)
+        same_line = lambda m: m in states[i] and pins.get(m) and _pin_text(m, lines) == pins.get(m)
         eligible = lambda m: m not in moved[i - 1] and m not in removed_at[i] and \
-            (m in outside or (m in graph_side and m not in states[i]))
+            (m in outside or (m in graph_side and m not in states[i]) or same_line(m))
         # Unpin the blockers one after another (starlette, then aiosql) until uv resolves or nothing eligible is left
         loose_names, cur, res = [], list(lines), r
         for _ in range(5):
@@ -481,8 +486,10 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
             low = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}" if _pin_version(pin) else c],
                           py, skip, lowest=True)
             ver = low.get("resolved", {}).get(c) if low["status"] == "ok" else None
-            return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver or res["resolved"][c],
-                     "pin": pin}]
+            ver = ver or res["resolved"][c]
+            if same_line(c) and resolve_cycle(c, ver) != rels.get(states[i][c], {}).get("cycle"):
+                return []  # it would leave the release line the plan keeps it on: the step stays BLOCKED, and says so
+            return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver, "pin": pin}]
         # no release allows the step, or only one whose old source release doesn't build today
         if (res["status"] == "blocked" and c in res.get("mentioned", [])) or c in res.get("left_out", []):
             m = re.search(rf"{re.escape(pin)} depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", r["detail"]) or \
