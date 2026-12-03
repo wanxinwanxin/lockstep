@@ -428,8 +428,8 @@ def cmd_check(args) -> None:
             today = False
             if rows and all(r["status"] == "unchecked" and ("no Python packages" in (r.get("detail") or "")
                                                              or "no Python version" in (r.get("detail") or "")) for r in rows):
-                print(f"  {bold('Verify:')}  not run: it installs and imports Python packages, and this app has none; its "
-                      "npm packages aren't installed or checked")
+                print(f"  {bold('Verify:')}  not run: the scan found no Python packages to install, and verify doesn't "
+                      "install or check npm packages")
                 rows = []
             if rows:
                 _wrapped("Verify:", _plain(_verify_summary(rows))

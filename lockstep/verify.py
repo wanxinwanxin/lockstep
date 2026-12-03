@@ -448,7 +448,12 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
     floors: list[dict] = []  # tested raises of packages outside the graph, applied by the next round's plan
     work = Path(tempfile.mkdtemp(prefix="lockstep-verify-"))
     try:
+        last_round = 0.0
+        prev = None  # the last complete round: (history entry, plan, checks)
         for rnd in range(1, rounds + 1):
+            round_start = time.monotonic()
+            if rnd > 1 and round_start - t0 + last_round > budget:
+                break  # another round wouldn't finish in time: report the last complete one
             if progress:
                 progress(f"round {rnd}: planning")
             res = api.plan(stack, until, store=store, check=None, checks_out=True, budget=budget_plan, floors=floors)
@@ -652,6 +657,13 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                             "already_fails": today,
                             "raised": [_floor_text(f) for f in new_floors],
                             "notes": res["notes"], "problems": res["problems"]})
+            cut = any("budget ran out" in (r.get("detail") or "") for r in rows)
+            if cut and prev is not None:  # this round didn't finish in time: the previous one is the answer
+                history.pop()
+                _, res, checks = prev
+                break
+            prev = (history[-1], res, checks)
+            last_round = time.monotonic() - round_start
             floors += new_floors
             if not recorded and not new_floors:
                 break
