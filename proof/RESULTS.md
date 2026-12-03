@@ -1,36 +1,18 @@
 # Plan proof: every planned stack, deployed and run
 
-Run: https://github.com/wanxinwanxin/lockstep/actions/runs/46795214150 (workflow
-[`plan-proof.yml`](../.github/workflows/plan-proof.yml), re-run on every push that touches the planner or data).
+Workflow [`plan-proof.yml`](../.github/workflows/plan-proof.yml), re-run on every push that touches the planner or
+data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/47033610855, **68 of 68 planned stacks**:
 
-| Repo | Planned stacks that deploy and run | The naive upgrade (end state in one deploy) |
+| Repo | Planned stacks that deploy and run | What runs |
 |---|---|---|
-| [testdrivenio/django-on-docker@19554beaf1](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020) | **13 of 13** | doesn't install (Django 5.2 needs Python 3.10+) |
-| [wagtail/bakerydemo@7803f451d2](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021) | **38 of 38** | doesn't install (Django 5.2 needs Python 3.10+; the start runs 3.7) |
+| [testdrivenio/django-on-docker@19554beaf1](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020) | **13 of 13** | the 2020 app's own code: checks, migrations, two pages |
+| [wagtail/bakerydemo@7803f451d2](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021) | **37 of 37** | a fresh site from each Wagtail's own template, with the plan's pins; the 2021 app's own code, run separately and not counted, breaks at 3 steps (flagged BREAKING) |
+| [MLH/mlh-hackathon-flask-starter@94ce6a8fb7](https://github.com/MLH/mlh-hackathon-flask-starter/tree/94ce6a8fb7) (2019) | **12 of 12** | the app's own code: its home page through Flask's test client |
+| [greyli/albumy@dfb591fd50](https://github.com/greyli/albumy/tree/dfb591fd50) (2021) | **6 of 6** | the app's own code: `create_app('testing')`, its tables, three pages; planned through `lockstep verify`, so its pins carry what verify found by installing |
 
-Latest run (Dec 2, evening, on the store with the import facts):
-https://github.com/wanxinwanxin/lockstep/actions/runs/46973853391: django-on-docker **13 of 13**, bakerydemo **37 of 37**
-(its plan now has 36 deploys; the 2021 app's own code again runs unchanged until the Django 4.0 step), and a Flask app,
-MLH/mlh-hackathon-flask-starter@94ce6a8fb7, **8 of 8**: each stack installs every pin the resolver checked and serves the
-app's home page through Flask's test client, the app's code unchanged (proof/check_flask_starter.sh). Its first run
-failed the two Python 3.6 stacks, the unchanged start among them, in misaka 2.1.1's setup.py, which needs cffi first;
-installing the pinned cffi first fixed both. The per-step tables below are from the 38-stack run above.
-
-Latest run (Dec 2, night, with albumy added): https://github.com/wanxinwanxin/lockstep/actions/runs/47018037513, 70 of
-70 jobs: django-on-docker **13 of 13**, bakerydemo **37 of 37**, the MLH Flask starter **8 of 8**, and a 2021
-Flask photo app, greyli/albumy@dfb591fd50, **6 of 6**: each stack installs every pin and runs `create_app('testing')`,
-its tables, and `/`, `/auth/login` and `/auth/register` through the test client (proof/check_albumy.sh). albumy is
-planned through `lockstep verify` (its pins carry flask-whooshee 0.9.1, flask-moment 1.0.6 and watchdog 7 without
-pathtools, each found by installing). Its first run (47016050841) failed step 5: pathtools 0.1.2's `setup.py` imports
-`imp`, gone in Python 3.12, which verify had missed because uv reused a wheel built under 3.8; verify now keeps a cache
-per Python. That is 13 + 37 + 8 + 6 = 64 planned stacks, one CI job each; the run's 70 jobs also count the plan job, a
-summary and each repo's naive upgrade (4, all failing to install, as expected).
-
-Latest run (Dec 2, late night, Flask as a framework and at most 5 unrelated moves per deploy):
-https://github.com/wanxinwanxin/lockstep/actions/runs/47033610855, 74 of 74 jobs: django-on-docker **13 of 13**,
-bakerydemo **37 of 37** (fresh template sites; its own 2021 code still breaks at 3 steps), the MLH Flask starter **12 of
-12** (its 17-package first deploy is now four), and albumy **6 of 6**: 68 planned stacks, plus the plan job, a summary and
-4 naive upgrades, all failing to install, as expected.
+Earlier runs, what each found and what changed (psycopg2 2.9 with Django 3.0, misaka's cffi, pathtools on Python 3.12),
+and the "naive" end-state job dropped on Dec 3 (it kept the old Python): [history](#history) below and
+[docs/history.md](../docs/history.md).
 
 Each stack runs in its own CI job, in the official `python:<version>` image the repo deployed on, with a
 `postgres:<version>` service, and installs exactly the planned pins (each release line's newest patch).
@@ -125,3 +107,39 @@ The 2021 app's own code, unchanged, runs on 13 of 38; first failure at step 13: 
 | 11 | step 11: Django 5.0 → 5.1 | 3.12 | 16 | `django==5.1.15 gunicorn==23.0.0 psycopg2-binary==2.9.10` | pass | ✅ pass: Python 3.12.16, Django 5.1.15, gunicorn 23.0.0, psycopg2 2.9.10  |
 | 12 | step 12: Django 5.1 → 5.2 | 3.12 | 16 | `django==5.2.19 gunicorn==23.0.0 psycopg2-binary==2.9.10` | pass | ✅ pass: Python 3.12.16, Django 5.2.19, gunicorn 23.0.0, psycopg2 2.9.10  |
 | naive | naive: the end state in one deploy, on Python 3.8 | 3.8 | 16 | `django==5.2.19 gunicorn==23.0.0 psycopg2-binary==2.9.10` | fail | ✅ fail: install: ERROR: Could not find a version that satisfies the requirement django==5.2.19 (from versions: 1.1.3, 1.1.4, 1.2, 1.2.1, 1.2.2, 1.2. |
+
+## History
+
+Run: https://github.com/wanxinwanxin/lockstep/actions/runs/46795214150 (workflow
+[`plan-proof.yml`](../.github/workflows/plan-proof.yml), re-run on every push that touches the planner or data).
+
+| Repo | Planned stacks that deploy and run | The naive upgrade (end state in one deploy) |
+|---|---|---|
+| [testdrivenio/django-on-docker@19554beaf1](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020) | **13 of 13** | doesn't install (Django 5.2 needs Python 3.10+) |
+| [wagtail/bakerydemo@7803f451d2](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021) | **38 of 38** | doesn't install (Django 5.2 needs Python 3.10+; the start runs 3.7) |
+
+Latest run (Dec 2, evening, on the store with the import facts):
+https://github.com/wanxinwanxin/lockstep/actions/runs/46973853391: django-on-docker **13 of 13**, bakerydemo **37 of 37**
+(its plan now has 36 deploys; the 2021 app's own code again runs unchanged until the Django 4.0 step), and a Flask app,
+MLH/mlh-hackathon-flask-starter@94ce6a8fb7, **8 of 8**: each stack installs every pin the resolver checked and serves the
+app's home page through Flask's test client, the app's code unchanged (proof/check_flask_starter.sh). Its first run
+failed the two Python 3.6 stacks, the unchanged start among them, in misaka 2.1.1's setup.py, which needs cffi first;
+installing the pinned cffi first fixed both. The per-step tables below are from the 38-stack run above.
+
+Latest run (Dec 2, night, with albumy added): https://github.com/wanxinwanxin/lockstep/actions/runs/47018037513, 70 of
+70 jobs: django-on-docker **13 of 13**, bakerydemo **37 of 37**, the MLH Flask starter **8 of 8**, and a 2021
+Flask photo app, greyli/albumy@dfb591fd50, **6 of 6**: each stack installs every pin and runs `create_app('testing')`,
+its tables, and `/`, `/auth/login` and `/auth/register` through the test client (proof/check_albumy.sh). albumy is
+planned through `lockstep verify` (its pins carry flask-whooshee 0.9.1, flask-moment 1.0.6 and watchdog 7 without
+pathtools, each found by installing). Its first run (47016050841) failed step 5: pathtools 0.1.2's `setup.py` imports
+`imp`, gone in Python 3.12, which verify had missed because uv reused a wheel built under 3.8; verify now keeps a cache
+per Python. That is 13 + 37 + 8 + 6 = 64 planned stacks, one CI job each; the run's 70 jobs also count the plan job, a
+summary and each repo's naive upgrade (4, all failing to install, as expected).
+
+Latest run (Dec 2, late night, Flask as a framework and at most 5 unrelated moves per deploy):
+https://github.com/wanxinwanxin/lockstep/actions/runs/47033610855, 74 of 74 jobs: django-on-docker **13 of 13**,
+bakerydemo **37 of 37** (fresh template sites; its own 2021 code still breaks at 3 steps), the MLH Flask starter **12 of
+12** (its 17-package first deploy is now four), and albumy **6 of 6**: 68 planned stacks, plus the plan job, a summary and
+4 naive upgrades, all failing to install, as expected.
+
+(The tables above come from the 38-stack run, when a "naive" job still ran.)

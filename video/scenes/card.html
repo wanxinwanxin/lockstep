@@ -68,7 +68,8 @@
   <div class="kicker">Proof by installing: every planned stack, run in CI</div>
   <div id="prepos"></div>
   <p class="pline">Each in its own job, on the official Python image and a PostgreSQL service: the planned pins, the
-  checks, migrations, pages. The naive upgrade, the end state in one deploy, doesn't install for any of them.</p>
+  checks, migrations, pages. The apps' own code at every step, except bakerydemo: fresh sites from its Wagtail template,
+  with its own code run separately.</p>
   <p class="pline dim">Found along the way, and now in the graph: psycopg2 2.9 breaks Django 3.0; bakerydemo's own
   2021 code breaks at Django 4.0, Wagtail 5.0 and Wagtail 6.0, now flagged BREAKING.</p>
 </div>

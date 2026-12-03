@@ -4,8 +4,8 @@
 
 Replays the plan from the stack's start: one entry per deployed state (the start, then after each step), with
 its Python and PostgreSQL versions and exact pip pins (each release line's newest patch, as the graph records it).
-A last entry, "naive", is the plan's end state in a single deploy on the start's Python: the upgrade nobody
-should try, expected to fail.
+(An earlier "naive" entry, the end state in one deploy on the start's Python, was dropped: it kept the old Python, so
+its failure said little about upgrading in one jump.)
 """
 from __future__ import annotations
 
@@ -49,7 +49,6 @@ def main() -> None:
 def states(stack: str, until: str) -> list[dict]:
     meta = dict(REPOS[stack])
     all_pins = meta.pop("all_pins", False)
-    naive_expect = meta.pop("naive", "fail")
     if meta.pop("verify", False):  # install and import each step first; its tested raises go into the plan
         from lockstep.verify import verify
         v = verify(stack, dt.date.fromisoformat(until), progress=lambda t: print(t, file=sys.stderr))
@@ -85,10 +84,6 @@ def states(stack: str, until: str) -> list[dict]:
             state[rel[m["to"]]["product"]] = m["to"]
         out.append(entry(str(s["n"]), f"step {s['n']}: {s['summary'].split(': ', 1)[-1]}", state,
                          lines=(checks["steps"].get(s["n"]) or {}).get("lines")))
-    out.append(entry("naive", "naive: the end state in one deploy, on Python "
-                     f"{rel[plan['start']['python']]['cycle']}", state, python=rel[plan["start"]["python"]]["cycle"],
-                     expect=naive_expect, lines=(checks["steps"].get(plan["steps"][-1]["n"]) or {}).get("lines")
-                     if plan["steps"] else None))
     return out
 
 

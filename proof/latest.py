@@ -20,10 +20,8 @@ num = lambda r: int(r["n"]) if r["n"].isdigit() else 999
 out = {"run": f"https://github.com/wanxinwanxin/lockstep/actions/runs/{sys.argv[2]}", "repos": []}
 for stack, repo in REPOS.items():
     rs = sorted([r for r in rows if r.get("stack") == stack], key=num)
-    steps = [r for r in rs if r["n"] != "naive"]
-    naive = next((r for r in rs if r["n"] == "naive"), None)
-    entry = {"stack": stack, "repo": repo, "deployed": sum(r["outcome"] == "pass" for r in steps), "stacks": len(steps),
-             "naive": ("fails to install: " + naive["detail"][:90]) if naive and naive["outcome"] == "fail" else "installed"}
+    steps = [r for r in rs if r["n"] != "naive"]  # runs before Dec 3 also had a "naive" end-state job
+    entry = {"stack": stack, "repo": repo, "deployed": sum(r["outcome"] == "pass" for r in steps), "stacks": len(steps)}
     app = [r for r in steps if r.get("app_outcome")]
     if app:
         first = next((r for r in app if r["app_outcome"] != "pass"), None)
