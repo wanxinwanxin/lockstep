@@ -26,6 +26,12 @@ pathtools, each found by installing). Its first run (47016050841) failed step 5:
 per Python. That is 13 + 37 + 8 + 6 = 64 planned stacks, one CI job each; the run's 70 jobs also count the plan job, a
 summary and each repo's naive upgrade (4, all failing to install, as expected).
 
+Latest run (Dec 2, late night, Flask as a framework and at most 5 unrelated moves per deploy):
+https://github.com/wanxinwanxin/lockstep/actions/runs/47033610855, 74 of 74 jobs: django-on-docker **13 of 13**,
+bakerydemo **37 of 37** (fresh template sites; its own 2021 code still breaks at 3 steps), the MLH Flask starter **12 of
+12** (its 17-package first deploy is now four), and albumy **6 of 6**: 68 planned stacks, plus the plan job, a summary and
+4 naive upgrades, all failing to install, as expected.
+
 Each stack runs in its own CI job, in the official `python:<version>` image the repo deployed on, with a
 `postgres:<version>` service, and installs exactly the planned pins (each release line's newest patch).
 
