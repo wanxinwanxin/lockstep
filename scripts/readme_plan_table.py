@@ -30,8 +30,9 @@ for st in plan["steps"]:
             if hit:
                 cell = f"{len(st['moves'])} independent bumps in one deploy; the bridge: {strip(hit)}"
     summ = st["summary"].replace("Upgrade: ", "").replace("Upgrade the OS: ", "**OS:** ").replace("Replace: ", "Replace ")
-    flags = [f for f, on in (("LOCKSTEP", st["lockstep"]), ("BREAKING", st["breaking"]), ("TEST: undeclared pair", st["untested"]),
-                             ("TEST: major version", st["major"]), ("BLOCKED", st["resolver"]["status"] == "blocked")) if on]
+    # the CLI's badge vocabulary (lockstep/cli.py _tags)
+    flags = [f for f, on in (("LOCKSTEP", st["lockstep"]), ("BREAKING", st["breaking"]), ("MAJOR", st["major"]),
+                             ("TEST (undeclared pair)", st["untested"]), ("BLOCKED", st["resolver"]["status"] == "blocked")) if on]
     rows.append(f"| {st['n']} | {summ} | {', '.join(flags)} | {cell} |")
 table = ("| # | Step | Flags | Why now (first reason; `lockstep plan -v` shows them all) |\n|---|---|---|---|\n"
          + "\n".join(rows) + "\n\n")

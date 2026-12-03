@@ -14,10 +14,15 @@ enough:
   Django 3.0, 4.0 and 5.0, NumPy 1.24 and 2.0, pydantic 2, SQLAlchemy 2.0, pandas 2.0, Pillow 10, Celery 5, Flask 2.0,
   2.3 and 3, Channels 4, Wagtail 3, 5 and 6, Python 3.12, Express 5, webpack 5, Create React App 5, ESLint 9), with its
   migration notes. Your code may have to change.
-- **TEST:** the step relies on support the package's requirements allow but its classifiers never declared; or it
-  moves a library to a new major version that `breaking.yml` has no notes for (semver: the API may change; not for
-  runtimes, databases, OS releases or calendar versions); or a pin outside the graph doesn't declare what the step
-  moves to (below).
+- **MAJOR:** the step moves a library to a new major version that `breaking.yml` has no notes for (semver: the API may
+  change; not for runtimes, databases, OS releases or calendar versions). Read the changelog.
+- **TEST:** the step relies on support nobody declared, with the reasons in parentheses: an *undeclared pair* (the
+  package's requirements allow it, its classifiers never declared it), or *pins outside the graph* that don't declare
+  what the step moves to (below).
+
+The CLI, `lockstep check` and the explorer use these same six words. Each step in `lockstep plan` ends with one
+`do:` line, what to change for that deploy (`do: move to Python 3.12; pin django==4.2.30 sqlparse>=0.3.1; then test
+it`), and its first reason; `-v` gives every reason, every pin check and what the packages declare.
 - **UNVERIFIED:** the step moves a version older than the graph covers into the graph; test it by hand.
 - **BLOCKED:** the independent resolver can't install the step with the project's other pins (below).
 
@@ -40,9 +45,10 @@ checks each step against the project's whole pin file, as the scanner read it (`
    installing: a pin set uv resolves can still fail to import (Flask 2.0 with Werkzeug 3), which is what
    [`lockstep verify`](#installed-and-imported-lockstep-verify) checks.
 
-Each step also prints the requirement lines it changes (`pin:`, and `edits` in the JSON and MCP): the newest patch
-of each release line it moves to, plus any pin it raises. They are the lines the resolver checked, so a person or an
-agent can paste them as one deploy. They are built even when the checks don't run.
+Each step ends with one `do:` line: the OS, runtime and database moves, then the requirement lines it changes (`edits`
+in the JSON and MCP): the newest patch of each release line it moves to, plus any pin it raises. They are the lines the
+resolver checked, so a person or an agent can paste them as one deploy. They are built even when the checks don't run;
+`-v` adds why each raise happened.
 
 Without uv or the network, or with `--no-check`, the steps say these checks didn't run; nothing is reported as checked
 that wasn't. The committed example plans carry their results (`lockstep build --plans`), so the explorer shows them
@@ -51,15 +57,14 @@ per step. A 2020 Django shop, `justdjango/django-ecommerce@260952e753`, is the c
 ```
 $ lockstep plan je --until 2027-12-01                      (trimmed)
   8. Upgrade: django-allauth 0.39 → 0.54
-      pin: django-allauth==0.54.0
-  9. Upgrade: Django 2.2 → 3.0  BREAKING: test it
-      pin: django==3.0.14
-      not checked: django-countries 5.3 says nothing about which Django versions it supports
-      not checked: django-crispy-forms 1.7 says nothing about which Django versions it supports
+      do: pin django-allauth==0.54.0
+  9. Upgrade: Django 2.2 → 3.0  BREAKING
+      do: pin django==3.0.14; then test it
+      not checked: 2 pins say nothing about it: django-countries, django-crispy-forms
   …
   18. Upgrade: Django 4.1 → 4.2
-      pin: django==4.2.30, sqlparse>=0.3.1
-      also: sqlparse 0.2.4 → >=0.3.1, which Django 4.2 requires
+      do: pin django==4.2.30 sqlparse>=0.3.1
+      raised (-v): sqlparse 0.2.4 → >=0.3.1, which Django 4.2 requires
   …
   note: Resolver check (uv pip compile, independent of the graph): at every step, uv finds a version for each pin,
         for Linux and the step's Python. That rules out conflicting pins only: nothing was installed or imported.
@@ -75,7 +80,7 @@ A lockstep step and two breaking releases, from the illustrative `dashboard-2022
 ```
 $ lockstep plan dashboard-2022 --until 2027-12-01                (an illustrative Ubuntu 22.04 VM; trimmed)
  10. Upgrade the OS: Ubuntu 22.04 → 24.04, Node.js 12 → 18, PostgreSQL 14 → 16, Python 3.10 → 3.12
-     — in lockstep with Create React App (react-scripts) 4 → 5  LOCKSTEP  BREAKING: test it
+     — in lockstep with Create React App (react-scripts) 4 → 5  LOCKSTEP  BREAKING
      why: Lockstep: react-scripts 4.0.3 does not support Node.js 18 (declares Node.js 10–16; issue-tracker);
           react-scripts 5.0.1 does not support Node.js 12 (declares >=14.0.0; engines) — so both change in one deploy.
      why: Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. …
@@ -221,8 +226,8 @@ deploys, not 11).
 
 | # | Step | Flags | Why now (first reason; `lockstep plan -v` shows them all) |
 |---|---|---|---|
-| 1 | Pillow 8.4 → 10.4 | BREAKING, TEST: major version | Must happen before step 11: Pillow 8.4.0 does not support Python 3.12. Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step |
-| 2 | Gunicorn 20.0.4 → 23.0, Celery 5.0 → 5.5, psycopg2-binary 2.8.6 → 2.9.10, Django REST framework 3.12 → 3.15.1 | TEST: major version | 4 independent bumps in one deploy; the bridge: Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step |
+| 1 | Pillow 8.4 → 10.4 | BREAKING, MAJOR | Must happen before step 11: Pillow 8.4.0 does not support Python 3.12. Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step |
+| 2 | Gunicorn 20.0.4 → 23.0, Celery 5.0 → 5.5, psycopg2-binary 2.8.6 → 2.9.10, Django REST framework 3.12 → 3.15.1 | MAJOR | 4 independent bumps in one deploy; the bridge: Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step |
 | 3 | Django 3.2 → 4.0 | BREAKING | Django 3.2 is past end of life (2024-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone |
 | 4 | Django 4.0 → 4.1 |  | Django 4.0 is past end of life (2023-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone |
 | 5 | Django 4.1 → 4.2 |  | Django 4.1 is past end of life (2023-12-01). Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone |

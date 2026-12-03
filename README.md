@@ -2,26 +2,23 @@
 
 **The upgrade order your stack can actually take, and the Relate graph path that explains every step.**
 
-Relate's launch demo has a coding agent find what is stale in your dependencies. Lockstep answers the next question:
-**in what order can you upgrade, so that every deploy in between still works?** Dependabot and the pip/npm resolvers
-pick an end state; Lockstep plans the path, and the graph explains each step.
+Dependabot and the pip/npm resolvers pick an end state. Lockstep plans the path, **the order of deploys in which every
+stack in between still works**, and the Relate graph explains each step.
 
 | [![Demo video, 1 min 50 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=2) |
 |---|---|
 
 > **Judge in 60 seconds**
-> 1. **Nothing to install:** open the live explorer, **https://wanxinwanxin.github.io/lockstep/**. Relate runs in your
->    tab (WebAssembly). Click step **2**, see the graph behind it, then **Ask the graph**.
-> 2. **Clone and run:** `git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .`
->    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01 -v`. No keys. Planning needs no network; online, each
->    step is also checked against your pins with PyPI metadata and uv.
->    **Your own repo, one command:** `.venv/bin/lockstep check owner/repo` (or `owner/repo@ref`, or a local folder)
->    scans it, plans it, installs and imports each step in a throwaway venv, and ends with a five-line summary. It works
->    on a copy of the store, so your clone stays as it is. On `testdrivenio/flask-on-docker@957eb97a1c` (about 25 s): 6
->    deploys; steps 4–6 import, and steps 1–3 fail the way the app fails today (it pins Flask 1.1.1 but not Jinja2, and
->    today's Jinja2 removed `escape`), which the Fix line names. Plans for repos Lockstep hasn't seen are rougher than
->    the examples: [what to expect](#on-repos-it-hasnt-seen).
-> 3. **The checklist:** [For judges](#for-judges), mapping each judging criterion to evidence.
+> 1. **No install:** https://wanxinwanxin.github.io/lockstep/ runs Relate in your tab. Click step **2**, then
+>    **Ask the graph**.
+> 2. **Clone and plan** (no keys):
+>    `git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .`
+>    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01`: 14 deploys, each with a `do:` line.
+> 3. **Your repo:** `.venv/bin/lockstep check owner/repo` scans, plans, and installs and imports each step, then prints
+>    five lines (your clone's store is untouched). `testdrivenio/flask-on-docker@957eb97a1c` takes about 25 s: steps
+>    1–3 fail the way the app already fails today (Flask 1.1.1 pinned, Jinja2 not), and steps 4–6 import. Add
+>    `--set nodejs=14` when it can't find your Node.js. Plans for repos it hasn't seen are rougher:
+>    [what to expect](#on-repos-it-hasnt-seen). The checklist: [For judges](#for-judges).
 
 ## Use case
 
@@ -51,8 +48,8 @@ Django 4.0).*
 
 **Each step says what it rests on.** It is *declared compatible* (every pair it changes is vouched for by the
 packages' metadata or a cited curated fact) or flagged: **LOCKSTEP** (must change in one deploy), **BREAKING** (an
-API-changing release, with its migration notes), **TEST** (support nobody declared, or a new major version with no
-notes), **UNVERIFIED** (older than the graph). Declared is the packages' word, not a proof: a requirement with no upper
+API-changing release, with its migration notes), **MAJOR** (a new major version with no
+notes), **TEST** (support nobody declared), **UNVERIFIED** (older than the graph), **BLOCKED** (uv can't install it). Declared is the packages' word, not a proof: a requirement with no upper
 bound counts only for the majors that existed when it was written, and known breaks are curated facts with sources.
 Three checks go past the graph:
 
@@ -64,7 +61,7 @@ Three checks go past the graph:
   throwaway venv by uv and every pinned package imported. A failure between two releases in the graph becomes a
   `FAILS_WITH` fact with its traceback, and the plan is made again around it.
 
-Each step gives the exact requirement lines to change (`pin: django==4.2.30, sqlparse>=0.3.1`).
+Each step gives one `do:` line with the exact requirement lines to change (`do: pin django==4.2.30 sqlparse>=0.3.1`).
 Examples and definitions: [How Lockstep plans](docs/planner.md#step-flags).
 
 ### Evidence
@@ -153,7 +150,7 @@ installed with the package); offline, or with `--no-check`, it says those checks
 git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep   # about 100 MB; the full history is over 200 MB
 python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Relate's Python package)
 
-.venv/bin/lockstep stacks                                # five example stacks are in the store
+.venv/bin/lockstep stacks                                # six example stacks are in the store
 .venv/bin/lockstep status priya-shop                     # what is past end of life
 .venv/bin/lockstep why priya-shop django=5.2             # what blocks Django 5.2, and what would unblock it
 .venv/bin/lockstep plan priya-shop --until 2027-12-01 -v # the order, with reasons and what the packages declare
@@ -184,8 +181,8 @@ Scanning GitHub uses its API (60 requests an hour without a token; set `GITHUB_T
 
 **Tuning a scan.** A `lockstep.yml` in the project folder overrides what the scan reads: `exclude:` leaves packages out
 of the plan (transitive pins from pip-compile, tools you don't deploy), `components:` sets a version the scan couldn't
-find, and `name:` names the stack. On a GitHub repo, `--exclude` does the same as `exclude:`
-(`lockstep check 18F/calc --exclude eslint,jest,typescript`).
+find, and `name:` names the stack. On a GitHub repo, `--exclude` does the same as `exclude:` and `--set` as
+`components:` (`lockstep check 18F/calc --exclude eslint,jest,typescript`, `lockstep check owner/repo --set nodejs=14`).
 
 ```yaml
 name: calc
@@ -215,6 +212,13 @@ says where:
   package that can't be built on your machine (no wheel, and no compiler or `pg_config`) is named "not checked" and the
   rest of the step is still imported; a package outside the graph that fails to import gets a concrete fix (raise
   flask-moment 0.9 to 1.0.6, which imports with the step). It imports; it doesn't run your app or its tests.
+- **A package a deploy drags along takes the oldest release that fits**, the bridge principle of DRF 3.15.1 applied to
+  every rider: greyli/albumy's Flask 2.2 step takes Jinja2 3.0 and itsdangerous 2.0, not 3.1 and 2.2, which no longer
+  have what its Flask extensions import. A kept pin a moved package needs a newer patch of is raised in that step's pin
+  line (`click 7.1.1 → 7.1.2` under Flask 2.0.3), and `verify` installs that line.
+- **JavaScript apps get less.** The plan moves what has an end of life (Node.js, and the tools that need a newer one);
+  React, React Router or Redux majors with no end-of-life date are listed under "Not planned", not called done. `check`
+  can't find Node.js in many repos: `--set nodejs=<version>`. `verify` installs and imports Python packages only.
 - **Results on nine repos scanned cold**, failures included: [Try it on other repos](docs/try-other-repos.md).
 
 **In the browser:** https://wanxinwanxin.github.io/lockstep/ (or `python3 -m http.server -d web 8000`). Relate's
@@ -231,7 +235,7 @@ server just fails to start and Lockstep's still works. The skill in
 how: plan, one step at a time, lockstep steps in one deploy, flagged steps tested. Setup for other projects and a real
 Claude Code run: [Lockstep for coding agents](docs/agents.md). Queries to try: [Cypher worth trying](docs/cypher.md).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (45 tests, offline, about 10 minutes; they include a check that every
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (48 tests, offline, about 6 minutes on a quiet machine; they include a check that every
 intermediate stack of each example plan is declared compatible, the pin checks with a stand-in resolver, and
 browser/Python planner parity if Node.js is installed).
 **Rebuild from the public sources:** `.venv/bin/lockstep fetch && .venv/bin/lockstep build --plans --until 2027-12-01`
@@ -250,9 +254,10 @@ browser/Python planner parity if Node.js is installed).
   Jinja2, Jinja2 3.1 and itsdangerous 2.1 with Flask 1.x, each checked in the wheels), and `breaking.yml`: 24 releases that
   change an API, each with its migration notes.
 - `data/catalog.yml`: which products the graph covers.
-- `examples/`: the five example stacks. `priya-shop` (a 2020 VM) and `dashboard-2022` (a 2022 VM, with the lockstep
-  step) are illustrative. The other three were scanned from real public repos: `testdrivenio/django-on-docker@19554beaf1`
-  (2020), `wagtail/bakerydemo@7803f451d2` (2021) and `MLH/mlh-hackathon-flask-starter@94ce6a8fb7` (a Flask app).
+- `examples/`: the six example stacks. `priya-shop` (a 2020 VM) and `dashboard-2022` (a 2022 VM, with the lockstep
+  step) are illustrative. The other four were scanned from real public repos: `testdrivenio/django-on-docker@19554beaf1`
+  (2020), `wagtail/bakerydemo@7803f451d2` (2021), and two Flask apps, `MLH/mlh-hackathon-flask-starter@94ce6a8fb7` and a
+  mock judge's `greyli/albumy@dfb591fd50`.
 
 ---
 
@@ -261,7 +266,7 @@ browser/Python planner parity if Node.js is installed).
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges. Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. **CI deploys every planned stack of three real repos and runs it: 13 of 13, 37 of 37 bakerydemo stacks as fresh template sites, and 8 of 8 for a Flask app** (bakerydemo's own 2021 code breaks at 3 steps, now flagged BREAKING; 58 stacks, one CI job each; [proof](proof/RESULTS.md)). The [agent eval](experiments/agent-eval/RESULTS.md) runs on five real 2020–21 repos; [nine more](docs/try-other-repos.md) were scanned and planned cold, with `lockstep check` for your own. A real lockstep step in `dashboard-2022`. Every step is also checked against the project's own pin file: pins outside the graph by their own metadata, and the whole set with `uv pip compile` (a step it can't resolve is BLOCKED, naming the pin; a pin with no release for the step becomes one "replace or remove it first" deploy). 45 tests. |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser. **CI deploys every planned stack of three real repos and runs it: 13 of 13, 37 of 37 bakerydemo stacks as fresh template sites, and 8 of 8 for a Flask app** (bakerydemo's own 2021 code breaks at 3 steps, now flagged BREAKING; 58 stacks, one CI job each; [proof](proof/RESULTS.md)). The [agent eval](experiments/agent-eval/RESULTS.md) runs on five real 2020–21 repos; [nine more](docs/try-other-repos.md) were scanned and planned cold, with `lockstep check` for your own. A real lockstep step in `dashboard-2022`. Every step is also checked against the project's own pin file: pins outside the graph by their own metadata, and the whole set with `uv pip compile` (a step it can't resolve is BLOCKED, naming the pin; a pin with no release for the step becomes one "replace or remove it first" deploy). 48 tests. |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) are flagged with migration notes, versions outside the graph are flagged, never dropped. The graph plans 47% of what 12 real repos pin, 44% on 6 it wasn't tuned on, including the 100 most-downloaded Django and Flask plugins; the rest are checked step by step from their own metadata. Measured: without Lockstep, Claude Code's plans skipped 29 feature releases and 4 of 69 stacks fail `uv pip compile` (1 of 69 before the catalog widened let the grader see their MarkupSafe pin); with it, 0 of 102 ([results](experiments/agent-eval/RESULTS.md), graded against today's graph too). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |
