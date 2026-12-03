@@ -272,6 +272,11 @@ pypi:
     since: "3.4"
     explorer: false
     requires: [python]
+  flask-debugtoolbar:
+    title: "Flask-DebugToolbar"
+    since: "0.10"
+    explorer: false
+    requires: [python, flask, jinja2]
   flask-restx:
     title: "flask-restx"
     since: "0.1"

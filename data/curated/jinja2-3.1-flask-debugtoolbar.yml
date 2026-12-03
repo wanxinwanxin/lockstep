@@ -1,0 +1,11 @@
+# Checked in the wheels: Flask-DebugToolbar 0.11.0 builds its own Jinja2 environment with
+# extensions=['jinja2.ext.i18n', 'jinja2.ext.with_'], unconditionally; 0.12 and later add it only when
+# Jinja2 is 2.x (0.12.x and 0.13.0 are yanked on PyPI: 0.13.1 is the first to install). Jinja2 3.1 removed jinja2.ext.with_ (it had been built in since 2.9), so DebugToolbarExtension(app)
+# raises at startup, not at import (nickjj/build-a-saas-app-with-flask@7283cbadd1 pins 0.11.0 with Jinja2 unpinned).
+product: jinja2
+source: https://jinja.palletsprojects.com/en/stable/changes/#version-3-1-0
+evidence: wheel
+breaks_at: "3.1"
+reason: Jinja2 3.1 removed jinja2.ext.with_, which Flask-DebugToolbar before 0.12 loads into its own environment
+first_supporting:
+  flask-debugtoolbar: {version: "0.13.1", source: "https://github.com/pallets-eco/flask-debugtoolbar/blob/main/CHANGES.rst"}
