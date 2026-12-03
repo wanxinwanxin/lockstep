@@ -134,6 +134,14 @@ part of the 30 s plan budget. For each step it reports:
   An app whose code fails during setup is that app's failure, and the others are set up again without it. On
   justdjango/django-react-ecommerce, top-level imports passed on Django 4.0, while `rest_auth.urls` fails
   (`from django.conf.urls import url`) and so does `rest_auth.views` (`ugettext_lazy`);
+- **Flask apps, started**: verify fetches the project's code (GitHub's tarball of the scanned ref, or a copy of the
+  scanned directory) and, in each step's venv, imports the module a Procfile, Dockerfile or `.flaskenv` names (else
+  `app.py`, `wsgi.py`, `autoapp.py`, a package with `create_app`), calls the factory, counts routes, and on SQLite runs
+  `db.create_all()` in a scratch file. A failure in an installed package's code is that package's (and is raised or
+  recorded like an import failure); one in the app's own code that names a package (`cannot import name 'ImmutableDict'
+  from 'werkzeug'`) fails the step; configuration and database-server errors are "not checked". On
+  tomasrasymas/flask-restful-api-template the app starts with SQLAlchemy 1.3 and fails `db.create_all()` with 1.4
+  (Flask-SQLAlchemy 2.3.2 assigns to SQLAlchemy 1.4's immutable URL);
 - a step whose modules need a configured app, or whose packages this machine can't build, is counted apart in the
   summary ("import with parts not checked"), never as passing;
 - **the stack as it is comes first, as step 0**: what it already fails on is listed as "your current stack already

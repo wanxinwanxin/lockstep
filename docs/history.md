@@ -109,6 +109,11 @@ says where:
   wheel's METADATA instead: 64,095 `COMPATIBLE_WITH`.
 - Dec 2, late: Flask's lines from 0.10, Gunicorn's from 19.0, and four REPLACED_BY: 298 products, 4,294 releases,
   64,988 `COMPATIBLE_WITH`, 29,340 `UNDECLARED`.
+- Dec 3, early: Flask-DebugToolbar and its Jinja2 3.1 break: 299 products, 4,300
+  releases, 65,167 `COMPATIBLE_WITH`, 29,390 `UNDECLARED`.
+- Dec 3, later: Flask-BabelEx, and three curated Flask-ecosystem breaks checked in the wheels (SQLAlchemy 1.4 with
+  Flask-SQLAlchemy before 2.5; Werkzeug 2.1's removed `safe_str_cmp`; Flask 3.0's removed `_app_ctx_stack` and `Markup`): 300 products, 4,301 releases, 65,340
+  `COMPATIBLE_WITH`, 29,374 `UNDECLARED`.
 
 ## The naive baseline, dropped
 
