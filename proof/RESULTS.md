@@ -1,7 +1,7 @@
 # Plan proof: every planned stack, deployed and run
 
 Workflow [`plan-proof.yml`](../.github/workflows/plan-proof.yml), re-run on every push that touches the planner or
-data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/47033610855, **68 of 68 planned stacks**:
+data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/47058421610, **68 of 68 planned stacks**:
 
 | Repo | Planned stacks that deploy and run | What runs |
 |---|---|---|

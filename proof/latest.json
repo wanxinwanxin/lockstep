@@ -1,12 +1,11 @@
 {
- "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/47033610855",
+ "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/47058421610",
  "repos": [
   {
    "stack": "django-on-docker-2020",
    "repo": "testdrivenio/django-on-docker@19554beaf1",
    "deployed": 13,
    "stacks": 13,
-   "naive": "fails to install: install: ERROR: Could not find a version that satisfies the requirement django==5.2.19 (fr",
    "first_run": {
     "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46763491955",
     "deployed": 12,
@@ -19,7 +18,6 @@
    "repo": "wagtail/bakerydemo@7803f451d2",
    "deployed": 37,
    "stacks": 37,
-   "naive": "fails to install: install: ERROR: Could not find a version that satisfies the requirement django==5.2.19 (fr",
    "app": {
     "runs_unchanged": 12,
     "of": 37,
@@ -34,15 +32,13 @@
    "stack": "mlh-flask-starter",
    "repo": "MLH/mlh-hackathon-flask-starter@94ce6a8fb7",
    "deployed": 12,
-   "stacks": 12,
-   "naive": "fails to install: install:   Could not find a version that satisfies the requirement cffi==1.17.1 (from vers"
+   "stacks": 12
   },
   {
    "stack": "albumy",
    "repo": "greyli/albumy@dfb591fd50",
    "deployed": 6,
-   "stacks": 6,
-   "naive": "fails to install: install: ERROR: Could not find a version that satisfies the requirement watchdog==7.1.1 (f"
+   "stacks": 6
   }
  ]
 }
