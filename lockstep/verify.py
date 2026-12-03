@@ -150,12 +150,15 @@ APP_FILES = ("wsgi.py", "autoapp.py", "app.py", "application.py", "run.py", "mai
 REMOVED_STDLIB = {"distutils", "imp", "asynchat", "asyncore", "smtpd", "cgi", "cgitb", "crypt", "pipes", "telnetlib"}
 
 
-def flask_project(source: str | None, work: Path) -> dict | None:
-    # The project's code, for the Flask app check: a GitHub source's tarball (codeload, no API quota), or a copy of the
+def _project_root(source: str | None, work: Path) -> Path | dict | None:
+    # The project's code, for the app check: a GitHub source's tarball (codeload, no API quota), or a copy of the
     # scanned directory, so the app's scratch files never land in the user's checkout. None: nothing to check.
     import tarfile
     import urllib.request
     dest = work / "project"
+    if dest.is_dir() and any(dest.iterdir()):
+        tops = [p for p in dest.iterdir() if p.is_dir()]
+        return tops[0] if len(tops) == 1 else dest
     m = re.match(r"https://github\.com/([^/]+)/([^/]+)/tree/(.+)$", source or "")
     try:
         if m:
@@ -171,15 +174,22 @@ def flask_project(source: str | None, work: Path) -> dict | None:
                            and (x.isfile() or x.isdir())]
                 tf.extractall(dest, members=members, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
             tops = [p for p in dest.iterdir() if p.is_dir()]
-            root = tops[0] if len(tops) == 1 else dest
-        elif source and Path(source).is_dir():
-            root = dest
-            shutil.copytree(source, root, ignore=shutil.ignore_patterns(".git", "node_modules", ".venv", "venv", "env",
-                                                                         "__pycache__", "*.pyc", "*.sqlite*", "*.db"))
-        else:
-            return None
+            return tops[0] if len(tops) == 1 else dest
+        if source and Path(source).is_dir():
+            shutil.copytree(source, dest, ignore=shutil.ignore_patterns(".git", "node_modules", ".venv", "venv", "env",
+                                                                        "__pycache__", "*.pyc", "*.sqlite*", "*.db"))
+            return dest
+        return None
     except Exception as exc:
         return {"skip": f"couldn't fetch the project's code ({type(exc).__name__})"}
+
+
+def flask_project(source: str | None, work: Path) -> dict | None:
+    """The Flask app to start at each step: the modules a Procfile, Dockerfile or .flaskenv names, then app.py,
+    wsgi.py and the like, then a package with create_app. None: nothing to check."""
+    root = _project_root(source, work)
+    if not isinstance(root, Path):
+        return root
     cands: list[list] = []
     for name in ("Procfile", ".flaskenv", ".env", "Dockerfile", "docker-compose.yml", "app.json", "uwsgi.ini",
                  "gunicorn.conf.py", "Makefile"):
@@ -203,21 +213,89 @@ def flask_project(source: str | None, work: Path) -> dict | None:
             if c[0] not in seen:
                 seen.add(c[0])
                 uniq.append(c)
-    return {"root": str(root), "candidates": uniq[:4]} if uniq else {"skip": "found no Flask app module (app.py, wsgi.py, "
-                                                                              "create_app, a Procfile's gunicorn line)"}
+    return {"kind": "flask", "root": str(root), "candidates": uniq[:4]} if uniq else {
+        "skip": "found no Flask app module (app.py, wsgi.py, create_app, a Procfile's gunicorn line)"}
+
+
+def django_project(source: str | None, work: Path) -> dict | None:
+    """The Django project to set up at each step: the settings module its manage.py names (at the top, or one or two
+    folders down, as in src/manage.py). None: nothing to check."""
+    root = _project_root(source, work)
+    if not isinstance(root, Path):
+        return root
+    found = sorted((p for p in list(root.glob("manage.py")) + list(root.glob("*/manage.py")) + list(root.glob("*/*/manage.py"))
+                    if not _skipped_part(p.relative_to(root))), key=lambda p: len(p.parts))
+    for manage in found:
+        m = re.search(r"DJANGO_SETTINGS_MODULE['\"]\s*,\s*['\"]([\w.]+)['\"]", manage.read_text(errors="ignore"))
+        if m:
+            mod = m.group(1)
+            base = manage.parent
+            if (base / (mod.replace(".", "/") + ".py")).is_file() or (base / mod.replace(".", "/") / "__init__.py").is_file():
+                return {"kind": "django", "root": str(base), "settings": mod}
+    return {"skip": "found no manage.py naming a settings module"}
+
+
+def _skipped_part(rel: Path) -> bool:
+    return any(x.lower().startswith(("test", "doc", "example")) or x in ("node_modules", ".venv", "venv") for x in rel.parts[:-1])
+
+
+# The project's own Django code, set up the way its server would: its settings module (from manage.py), django.setup(),
+# then its ROOT_URLCONF, which imports the views, and with them the models, forms and packages they use.
+DJANGO_PROJECT_SCRIPT = r'''
+import importlib, json, os, sys, traceback
+root, settings = sys.argv[1], sys.argv[2]
+sys.path.insert(0, root)
+os.chdir(root)
+os.environ["DJANGO_SETTINGS_MODULE"] = settings
+out = {"tried": [], "app": None}
+stage = "django.setup()"
+try:
+    import django
+    django.setup()
+    stage = "its urls"
+    from django.conf import settings as S
+    importlib.import_module(S.ROOT_URLCONF)
+    from django.urls import get_resolver
+    out["app"] = {"module": settings, "routes": len(get_resolver().url_patterns), "kind": "django"}
+except BaseException as e:
+    out["tried"].append({"module": settings, "stage": stage, "kind": type(e).__name__, "error": f"{type(e).__name__}: {e}"[:400],
+                         "traceback": traceback.format_exc()[-3000:]})
+print("@@JSON@@" + json.dumps(out))
+'''
+
+
+def _app_env(work: Path, label: str) -> dict:
+    """What a deployed app usually gets from its environment, so settings that read it import: a secret, a scratch
+    SQLite database, debug on, any host."""
+    db = f"sqlite:///{work}/app-{label}.db"
+    return {**os.environ, "SECRET_KEY": "lockstep-verify", "DJANGO_SECRET_KEY": "lockstep-verify", "FLASK_ENV": "development",
+            "DATABASE_URL": db, "SQLALCHEMY_DATABASE_URI": db, "DEBUG": "1", "DJANGO_DEBUG": "1",
+            "ALLOWED_HOSTS": "*", "DJANGO_ALLOWED_HOSTS": "*"}
+
+
+def _app_check(py: str, app: dict, work: Path, owner: dict, label: str) -> dict:
+    """Start the project's own app in the step's venv: Flask (_flask_app) or Django (its settings and urls)."""
+    if app.get("kind") == "django":
+        code, out, err = _run([py, "-c", DJANGO_PROJECT_SCRIPT, app["root"], app["settings"]], 90, cwd=app["root"],
+                              env=_app_env(work, label))
+        if "@@JSON@@" not in out:
+            return {"failures": [], "inconclusive": [f"your Django project not checked: {(err or out).strip()[-160:] or 'no output'}"]}
+        return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Django project")
+    return _flask_app(py, app, work, owner, label)
 
 
 def _flask_app(py: str, app: dict, work: Path, owner: dict, label: str) -> dict:
     # Start the project's Flask app in the step's venv. A failure inside an installed package is that package's; one in
     # the app's own code that names a package (cannot import name 'X' from 'werkzeug') or a removed standard module is
     # the step's; configuration, database and missing-module errors are "not checked".
-    env = {**os.environ, "SECRET_KEY": "lockstep-verify", "FLASK_ENV": "development",
-           "DATABASE_URL": f"sqlite:///{work}/app-{label}.db", "SQLALCHEMY_DATABASE_URI": f"sqlite:///{work}/app-{label}.db"}
     code, out, err = _run([py, "-c", FLASK_APP_SCRIPT, app["root"], json.dumps(app["candidates"])], 90,
-                          cwd=app["root"], env=env)
+                          cwd=app["root"], env=_app_env(work, label))
     if "@@JSON@@" not in out:
         return {"failures": [], "inconclusive": [f"your Flask app not checked: {(err or out).strip()[-160:] or 'no output'}"]}
-    data = json.loads(out.split("@@JSON@@", 1)[1])
+    return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Flask app")
+
+
+def _app_result(data: dict, owner: dict, what: str) -> dict:
     failures, inconclusive = [], []
     for t in data["tried"]:
         f = {"module": f"your app ({t['module']}, {t['stage']})", "kind": t["kind"], "error": t["error"],
@@ -235,7 +313,7 @@ def _flask_app(py: str, app: dict, work: Path, owner: dict, label: str) -> dict:
         else:
             inconclusive.append(f"your app ({t['module']}, {t['stage']}): {t['error'][:120]}")
     if data["app"] is None and not data["tried"]:
-        inconclusive.append("your Flask app not checked: no module it tried makes a Flask app")
+        inconclusive.append(f"your {what} not checked: no module it tried makes one")
     return {"app": data["app"], "failures": failures, "inconclusive": inconclusive if data["app"] is None or failures
             or data["app"].get("db_failed") else []}
 
@@ -472,16 +550,17 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         inconclusive += deep["inconclusive"]
         seen = {(f["imported"], f["module"]) for f in failures}
         failures += [f for f in deep["failures"] if (f["imported"], f["module"]) not in seen]
-    flask = _flask_app(py, app, work, data["owner"], label) if app and app.get("candidates") and \
-        any(n.lower() == "flask" for n in names) else None
-    if flask:
-        imported += 1 if flask.get("app") else 0
-        inconclusive += flask["inconclusive"]
-        failures += flask["failures"]
+    lower = {n.lower() for n in names}
+    started = _app_check(py, app, work, data["owner"], label) if app and (
+        app.get("candidates") and "flask" in lower or app.get("settings") and "django" in lower) else None
+    if started:
+        imported += 1 if started.get("app") else 0
+        inconclusive += started["inconclusive"]
+        failures += started["failures"]
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
             "build_constraint": OLD_SETUPTOOLS if build_old else None,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
-            "django_apps": deep and deep["apps"], "flask_app": flask and flask.get("app")}
+            "django_apps": deep and deep["apps"], "app_started": started and started.get("app")}
 
 
 def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: dict) -> dict | None:
@@ -632,7 +711,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
     try:
         with G.open_store(store, read_only=True) as conn:
             st0 = api.load_stack(conn, stack)
-        app = flask_project(st0.source, work) if "flask" in st0.components or "flask" in st0.pins else None
+        app = (django_project(st0.source, work) if "django" in st0.components else
+               flask_project(st0.source, work) if "flask" in st0.components or "flask" in st0.pins else None)
         last_round = 0.0
         prev = None  # the last complete round: (history entry, plan, checks)
         for rnd in range(1, rounds + 1):
@@ -861,7 +941,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             if time.monotonic() - t0 > budget:  # no time for another round: report what this one found
                 break
         return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res, "checks": checks,
-                "caps": [f["cap"] for f in floors if f.get("cap")], "app": app and (app.get("skip") or app["candidates"]),
+                "caps": [f["cap"] for f in floors if f.get("cap")], "app": app,
                 "platform": f"{platform.system()} {platform.machine()}"}
     finally:
         shutil.rmtree(work, ignore_errors=True)

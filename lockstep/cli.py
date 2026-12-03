@@ -508,11 +508,15 @@ def cmd_verify(args) -> None:
         raise SystemExit(2)
     print(bold(f"Verify {res['stack']}") + dim(f"  each step installed in a throwaway venv (uv) and its packages imported, "
                                               f"on {res['platform']}"))
-    if isinstance(res.get("app"), list):
-        print(dim(f"  and your Flask app started at each step: {', '.join(c[0] + (':' + c[1] if c[1] else '') for c in res['app'])} "
+    app = res.get("app") or {}
+    if app.get("candidates"):
+        print(dim(f"  and your Flask app started at each step: {', '.join(c[0] + (':' + c[1] if c[1] else '') for c in app['candidates'])} "
                   "(its code runs, with SECRET_KEY and a scratch SQLite DATABASE_URL)"))
-    elif res.get("app"):
-        print(dim(f"  your Flask app not checked: {res['app']}"))
+    elif app.get("settings"):
+        print(dim(f"  and your Django project set up at each step: {app['settings']}, then its urls (its code runs, with "
+                  "SECRET_KEY and a scratch SQLite DATABASE_URL)"))
+    elif app.get("skip"):
+        print(dim(f"  your app not checked: {app['skip']}"))
     for rnd in res["rounds"]:
         if len(res["rounds"]) > 1:
             print(cyan(f"\n  round {rnd['round']}: a {rnd['plan_steps']}-step plan"))
@@ -556,9 +560,10 @@ def cmd_verify(args) -> None:
             if r.get("capped") and r["n"] == 0:
                 print(f"        {yellow('capped:')} {', '.join(r['capped'])}: dependencies your requirements don't pin moved on; "
                       "with these caps the stack as it is imports, and the next round plans them in")
-            if r.get("flask_app") and not r.get("same_as"):
-                a = r["flask_app"]
-                print(dim(f"        your app: {a['module']} started, {a['routes']} routes"
+            if r.get("app_started") and not r.get("same_as"):
+                a = r["app_started"]
+                print(dim(f"        your app: {a['module']} " + ("set up, its urls imported" if a.get("kind") == "django" else "started")
+                          + f", {a['routes']} {'URL patterns' if a.get('kind') == 'django' else 'routes'}"
                           + (f"; {a['db']} passed" if a.get("db") else "; db.create_all() failed (above)" if a.get("db_failed") else "")))
             if r.get("skipped") and st in ("ok", "fails", "install-failed"):
                 print(dim(f"        left out, can't be built here (the rest was installed and imported): {'; '.join(r['skipped'])}"))

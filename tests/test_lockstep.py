@@ -910,3 +910,28 @@ def test_a_set_aside_pin_is_raised_where_the_graph_says_a_step_breaks_it(tmp_pat
     lines = {"flask-sqlalchemy": "flask-sqlalchemy==2.3.2", "sqlalchemy": "sqlalchemy==1.3.24"}  # 1.3: nothing to raise
     _aside_breaks(3, {"python": "python-3.9", "sqlalchemy": "sqlalchemy-1.3"}, lines, aside, st, set(), {}, {})
     assert lines["flask-sqlalchemy"] == "flask-sqlalchemy==2.3.2"
+
+
+def test_verify_sets_up_the_django_project(tmp_path, monkeypatch):
+    """For Django, verify sets up the project itself: the settings module its manage.py names (one folder down here, as
+    in testdrivenio/django-on-docker's app/manage.py), django.setup(), then its urls. A failure in a package's code is
+    that package's; one the settings raise for want of configuration is not checked."""
+    from lockstep import verify as V
+    proj, work = tmp_path / "proj", tmp_path / "work"
+    (proj / "app" / "shop").mkdir(parents=True)
+    (proj / "tests").mkdir()
+    work.mkdir()
+    (proj / "tests" / "manage.py").write_text("os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'nope.settings')\n")
+    (proj / "app" / "manage.py").write_text("import os\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'shop.settings')\n")
+    (proj / "app" / "shop" / "__init__.py").write_text("")
+    (proj / "app" / "shop" / "settings.py").write_text("ROOT_URLCONF = 'shop.urls'\n")
+    app = V.django_project(str(proj), work)
+    assert app == {"kind": "django", "root": str(work / "project" / "app"), "settings": "shop.settings"}
+    tb = 'Traceback:\n  File "/w/lib/python3.10/site-packages/rest_auth/urls.py", line 1\n'
+    out = {"app": None, "tried": [{"module": "shop.settings", "stage": "its urls", "kind": "ImportError", "traceback": tb,
+                                   "error": "ImportError: cannot import name 'url' from 'django.conf.urls'"}]}
+    monkeypatch.setattr(V, "_run", lambda *a, **k: (0, "@@JSON@@" + json.dumps(out), ""))
+    res = V._app_check("py", app, work, {"rest_auth": "django-rest-auth", "django": "Django"}, "1-1")
+    assert [(f["package"], f["provider"]) for f in res["failures"]] == [("django-rest-auth", "django")]
+    out["tried"][0].update(kind="KeyError", error="KeyError: 'STRIPE_KEY'", traceback="")
+    assert V._app_check("py", app, work, {}, "1-2")["inconclusive"] == ["your app (shop.settings, its urls): KeyError: 'STRIPE_KEY'"]
