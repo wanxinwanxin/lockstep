@@ -15,7 +15,9 @@ a code change, counted apart):
   as it is already has today is not the plan's. "Not checked": the step's Python has no build on this machine, the
   app needs settings or a database server it doesn't have here, or its code imports a package an earlier deploy
   replaced (the code change is the user's).
-- false claim: a claimed deploy whose app fails, or whose packages fail to import, for a cause the plan brought.
+- false claim: a claimed deploy whose app fails, or whose packages fail to install or import, for a cause the plan
+  brought, the first time that failure appears. The same failure at later deploys (markdown 2.6.6 still not building
+  on Python 3.12 two deploys after the flagged Python 3.12 deploy) is counted once, as carried over.
 """
 from __future__ import annotations
 
@@ -72,10 +74,20 @@ def measure(body: dict) -> dict:
     steps = [s for s in plan["steps"] if s.get("action") != "remove"]
     m["deploys"], m["code_changes"] = len(steps), len(plan["steps"]) - len(steps)
     c = {k: 0 for k in ("declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
-                        "false_claims", "unchecked_python")}
+                        "false_claims", "carried_over", "unchecked_python")}
     false = []
-    for s in steps:
+    seen: set = set()  # failures an earlier deploy already had (flagged or not): one false claim at most per failure
+
+    def keys(r: dict) -> set:
+        return {(f.get("package"), f["error"].split(" (/")[0][:120]) for f in r.get("failures") or [] if not f.get("preexisting")} \
+            | ({("install", (r.get("detail") or "")[:120])} if r.get("status") == "install-failed" else set())
+    for s in sorted(plan["steps"], key=lambda s: s["n"]):
         r = rows.get(s["n"], {})
+        new = keys(r) - seen
+        old = keys(r) & seen
+        seen |= keys(r)
+        if s.get("action") == "remove":
+            continue
         tags = [t.split(" (")[0].split(":")[0] for t in _tags(s)]
         declared = not ({"TEST", "UNVERIFIED", "BLOCKED"} & set(tags))
         verified = r.get("status") == "ok"
@@ -94,7 +106,9 @@ def measure(body: dict) -> dict:
         else:
             c["app_not_checked"] += 1
             c["unchecked_python"] += "can't provide Python" in (r.get("detail") or "")
-        if _app_failed(r) or pkg_fail:
+        if (_app_failed(r) or pkg_fail) and not new and old:
+            c["carried_over"] += 1
+        elif _app_failed(r) or pkg_fail:
             c["false_claims"] += 1
             f = next((f for f in r.get("failures") or [] if not f.get("preexisting")), None)
             false.append(f"step {s['n']}: " + (f"{f['module']}: {f['error'].split(' (/')[0][:140]}" if f else (r.get("detail") or "")[:140]))

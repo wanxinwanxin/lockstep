@@ -935,3 +935,49 @@ def test_verify_sets_up_the_django_project(tmp_path, monkeypatch):
     assert [(f["package"], f["provider"]) for f in res["failures"]] == [("django-rest-auth", "django")]
     out["tried"][0].update(kind="KeyError", error="KeyError: 'STRIPE_KEY'", traceback="")
     assert V._app_check("py", app, work, {}, "1-2")["inconclusive"] == ["your app (shop.settings, its urls): KeyError: 'STRIPE_KEY'"]
+
+
+def test_claim_sweep_fixes(tmp_path, monkeypatch, store):
+    """From the claim sweep (proof/claim-sweep): a repo whose folders have spaces crashed the scan (veryacademy/
+    django-ecommerce-project); a Flask app under src/ (antkahn/flask-api-starter-kit) or made by init_app()
+    (hackersandslackers/flask-blueprint-tutorial) wasn't found; requests before 2.25 claimed Python 3.12, where its
+    urllib3 (below 1.26, vendoring six 1.12) fails to import."""
+    from lockstep import scan as S
+    from lockstep import verify as V
+    seen = []
+
+    def http(url, api=False):
+        seen.append(url)
+        if api:
+            return json.dumps({"tree": [{"path": "Part 1 Models/requirements.txt", "type": "blob"}]}).encode()
+        return b"Django==3.2.25\n"
+    monkeypatch.setattr(S, "_http", http)
+    st = S.scan_project("someone/tutorial@abc1234")
+    assert "django" in st.components and any(u.endswith("/abc1234/Part%201%20Models/requirements.txt") for u in seen)
+    proj, work = tmp_path / "proj", tmp_path / "work"
+    (proj / "src").mkdir(parents=True)
+    work.mkdir()
+    (proj / "src" / "server.py").write_text("from flask import Flask\nserver = Flask(__name__)\n")
+    assert V.flask_project(str(proj), work)["candidates"] == [["server", None]]
+    proj2, work2 = tmp_path / "proj2", tmp_path / "work2"
+    (proj2 / "blog").mkdir(parents=True)
+    work2.mkdir()
+    (proj2 / "wsgi.py").write_text("from blog import init_app\napp = init_app()\n")
+    (proj2 / "blog" / "__init__.py").write_text("from flask import Flask\ndef init_app():\n    return Flask(__name__)\n")
+    assert V.flask_project(str(proj2), work2)["candidates"] == [["wsgi", None], ["blog", None]]
+    with G.open_store(store, read_only=True) as conn:
+        ok = {r["a"] for rel in ("COMPATIBLE_WITH", "UNDECLARED") for r in G.rows(
+            conn, f"MATCH (a:Release)-[:{rel}]->(b:Release {{name: 'python-3.12'}}) "
+                  "WHERE a.product IN ['requests', 'urllib3'] RETURN a.name AS a")}
+        why = {r["a"]: r["spec"] for r in G.rows(conn, "MATCH (a:Release)-[q:REQUIRES]->(:Product {name: 'python'}) "
+                                                       "WHERE a.name IN ['requests-2.22', 'urllib3-1.25.11'] RETURN a.name AS a, q.spec AS spec")}
+    assert not {"requests-2.22", "urllib3-1.25.11"} & ok and {"requests-2.25", "urllib3-1.26.20"} <= ok
+    assert all("six" in why[a] for a in ("requests-2.22", "urllib3-1.25.11"))
+    # a setting the app never got fails inside a package without being that package's failure (no database URL)
+    tb = 'Traceback:\n  File "/w/lib/python3.8/site-packages/sqlalchemy/engine/create.py", line 520\n'
+    out = {"app": None, "tried": [{"module": "app", "stage": "create_app", "kind": "AttributeError", "traceback": tb,
+                                   "error": "AttributeError: 'NoneType' object has no attribute '_instantiate_plugins'"}]}
+    monkeypatch.setattr(V, "_run", lambda *a, **k: (0, "@@JSON@@" + json.dumps(out), ""))
+    res = V._flask_app("py", {"root": str(proj), "candidates": [["app", None]]}, work, {"sqlalchemy": "SQLAlchemy"}, "1-1")
+    assert not res["failures"] and res["inconclusive"][0].startswith("your app (app, create_app): AttributeError")
+    assert V._app_env(work, "x")["DEV_DATABASE_URI"].startswith("sqlite:///")
