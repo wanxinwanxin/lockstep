@@ -401,10 +401,9 @@ def cmd_check(args) -> None:
         fix = None
         if ver and ver.get("rounds"):
             rows = [r for r in ver["rounds"][-1]["rows"] if r["n"] != 0]
-            bad = [r for r in rows if r["status"] in ("fails", "install-failed")]
-            row0 = next((r for r in ver["rounds"][-1]["rows"] if r["n"] == 0), {})
-            err = lambda r: ((r.get("failures") or [{}])[0].get("error") or r.get("detail") or "").split(" (/")[0]
-            today = row0.get("status") in ("fails", "install-failed") and any(err(r) == err(row0) for r in bad)
+            bad = [r for r in rows if r["status"] in ("fails", "install-failed") and not r.get("preexisting_only")]
+            already = ver["rounds"][-1].get("already_fails") or []
+            today = False
             if rows and all(r["status"] == "unchecked" and ("no Python packages" in (r.get("detail") or "")
                                                              or "no Python version" in (r.get("detail") or "")) for r in rows):
                 print(f"  {bold('Verify:')}  not run: it installs and imports Python packages, and this app has none; its "
@@ -414,8 +413,11 @@ def cmd_check(args) -> None:
                 _wrapped("Verify:", _plain(_verify_summary(rows))
                          + (" (the stack as it is fails the same way today)" if today else "")
                          + f" ({ver['seconds']:.0f} s, {ver['platform']})")
+            if already:
+                _wrapped("Today:", "your current stack already fails (not caused by this plan): " + "; ".join(already))
             if bad:
-                f = (bad[0].get("failures") or [{}])[0]
+                f = next((x for x in bad[0].get("failures") or [] if not x.get("preexisting")),
+                         (bad[0].get("failures") or [{}])[0])
                 what = f"{f.get('module')}: {f.get('error', '').split(' (/')[0]}" if f else bad[0].get("detail", "")
                 fix = f"step {bad[0]['n']}: {what[:110]}" + (f" → {f['hint']}" if f.get("hint") else "")
         elif ver and ver.get("error"):
@@ -458,17 +460,25 @@ def cmd_verify(args) -> None:
                 print(f"{head}  " + (yellow(f"imports: {r['imported']} modules, {part} not checked") if part else
                                      green(f"imports: {r['imported']} modules")) + dim(f"  ({r.get('seconds', 0):.0f} s)"))
             elif st == "fails":
-                print(f"{head}  " + red("FAILS TO IMPORT"))
+                print(f"{head}  " + (red("ALREADY FAILS, before any step") if r["n"] == 0 else
+                                     yellow("FAILS AS THE CURRENT STACK DOES (not caused by this plan)")
+                                     if r.get("preexisting_only") else red("FAILS TO IMPORT")))
                 for f in r["failures"]:
+                    if f.get("preexisting") and not args.verbose:
+                        continue  # shown at step 0
                     where = f", in {f['package']}'s code" if f.get("imported") and f["package"] != f["imported"] else ""
                     print(f"        {red('import')} {f['module']} ({f.get('imported') or f['package']} {f['version']}{where}): "
                           f"{f['error'].split(' (/')[0]}")
+                    if f.get("unplannable"):
+                        print(f"        {yellow('why the plan can’t route around it:')} {f['unplannable']}")
                     for fact in f.get("facts", []):
                         print(f"        {yellow('recorded in the graph:')} {fact} (the plan is made again around it)")
                     if f.get("hint"):
                         print(f"        {yellow('hint:')} {f['hint']}")
             elif st == "install-failed":
-                print(f"{head}  " + red("DOESN'T INSTALL") + f"  {r['detail'][:300]}")
+                print(f"{head}  " + (red("ALREADY DOESN'T INSTALL, before any step") if r["n"] == 0 else
+                                     yellow("DOESN'T INSTALL, AS THE CURRENT STACK (not caused by this plan)")
+                                     if r.get("preexisting_only") else red("DOESN'T INSTALL")) + f"  {r['detail'][:300]}")
                 if r.get("hint"):
                     print(f"        {yellow('hint:')} {r['hint']}")
                 for fact in r.get("facts", []):
@@ -480,6 +490,11 @@ def cmd_verify(args) -> None:
             for x in r.get("inconclusive", [])[:3]:
                 print(dim(f"        not checked (needs a configured app): {x}"))
     rows = [r for r in res["rounds"][-1]["rows"] if r["n"] != 0]
+    today = res["rounds"][-1].get("already_fails") or []
+    if today:
+        print("\n  " + yellow("Your current stack already fails (not caused by this plan):"))
+        for t in today:
+            print(f"    - {t}")
     print("\n  " + _verify_summary(rows) + dim(f"  ({res['seconds']:.0f} s)"))
 
 
@@ -488,14 +503,17 @@ def _verify_summary(rows: list[dict]) -> str:
     app, packages this machine can't build), counted apart and never as passing; failures; steps not checked at all."""
     full = [r for r in rows if r["status"] == "ok" and not r.get("inconclusive") and not r.get("skipped")]
     part = [r for r in rows if r["status"] == "ok" and r not in full]
-    bad = [r for r in rows if r["status"] in ("fails", "install-failed")]
-    none = len(rows) - len(full) - len(part) - len(bad)
+    today = [r for r in rows if r["status"] in ("fails", "install-failed") and r.get("preexisting_only")]
+    bad = [r for r in rows if r["status"] in ("fails", "install-failed") and not r.get("preexisting_only")]
+    none = len(rows) - len(full) - len(part) - len(bad) - len(today)
     bits = [(green if not bad else str)(f"{len(full)} of {len(rows)} steps install and import everything checked")]
     if part:
         bits.append(yellow(f"{len(part)} import with parts not checked (modules that need a configured app, or "
                            "packages this machine can't build)"))
     if bad:
         bits.append(red(f"{len(bad)} fail"))
+    if today:
+        bits.append(yellow(f"{len(today)} fail only as the current stack already does (not caused by this plan)"))
     if none:
         bits.append(dim(f"{none} not checked here"))
     return "; ".join(bits)
@@ -629,6 +647,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--until", help="goal date for the plan (default: one year from today)")
     p.add_argument("--rounds", type=int, default=3, help="re-plan and re-check after recording failures (default 3)")
     p.add_argument("--budget", type=float, default=900, metavar="SECONDS", help="time for all installs (default 900)")
+    p.add_argument("-v", "--verbose", action="store_true", help="also repeat, at each step, the failures the current stack already has")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_verify)
 

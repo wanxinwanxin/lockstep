@@ -136,6 +136,12 @@ part of the 30 s plan budget. For each step it reports:
   (`from django.conf.urls import url`) and so does `rest_auth.views` (`ugettext_lazy`);
 - a step whose modules need a configured app, or whose packages this machine can't build, is counted apart in the
   summary ("import with parts not checked"), never as passing;
+- **the stack as it is comes first, as step 0**: what it already fails on is listed as "your current stack already
+  fails (not caused by this plan)", and a later step that fails only those ways is counted as such, not as a failure
+  of the plan. Where the failing package declares no requirements in its metadata (alembic 0.9.6, an old sdist), the
+  output says that is why the plan can't route around it: there is no edge to record the failure on.
+  cosmic-byte/flask-restplus-boilerplate: alembic 0.9.6 with its SQLAlchemy, bcrypt 3.1.4, and an unpinned MarkupSafe 3
+  under Jinja2 2.11 fail today; 7 of its 9 steps fail only that way, 2 add failures of their own;
 - each Python gets its own uv cache, so a wheel uv built from an old sdist under Python 3.8 can't stand in
   for the build a fresh Python 3.12 deploy has to do.
 

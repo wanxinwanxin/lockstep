@@ -758,3 +758,21 @@ def test_judge_visible_files_name_repos_not_reviewers():
     hits = [f"{p.relative_to(ROOT)}:{i}" for p in files + [ROOT / "README.md"]
             for i, line in enumerate(p.read_text(errors="replace").splitlines(), 1) if word.search(line)]
     assert not hits, hits
+
+
+def test_failures_the_current_stack_already_has_are_not_the_plans():
+    """cosmic-byte/flask-restplus-boilerplate fails today (alembic 0.9 with its SQLAlchemy). verify checks the stack as it
+    is first; a later step that fails only that way is flagged as the current stack's failure, not the plan's, and a
+    new failure still counts."""
+    from lockstep.verify import _mark_preexisting
+    old = {"package": "alembic", "imported": "alembic", "module": "alembic", "provider": "sqlalchemy",
+           "error": "ImportError: cannot import name '_BindParamClause' from 'sqlalchemy.sql.expression' (/v/x.py)"}
+    new = {"package": "flask-bcrypt", "imported": "flask-bcrypt", "module": "flask_bcrypt", "provider": "werkzeug",
+           "error": "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"}
+    rows = [{"n": 0, "status": "fails", "failures": [dict(old)], "versions": {"alembic": "0.9.6", "sqlalchemy": "1.3.15"}},
+            {"n": 1, "status": "fails", "failures": [dict(old, error=old["error"].replace("/v/x.py", "/w/y.py"))]},
+            {"n": 2, "status": "fails", "failures": [dict(old), dict(new)]}]
+    today = _mark_preexisting(rows)
+    assert today and "alembic 0.9.6 with sqlalchemy 1.3.15" in today[0]
+    assert rows[1].get("preexisting_only") and not rows[2].get("preexisting_only")
+    assert [f["preexisting"] for f in rows[2]["failures"]] == [True, False]

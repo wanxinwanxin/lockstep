@@ -339,6 +339,42 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
     return {"apps": data["apps"], "imported": len(data["imported"]), "failures": failures, "inconclusive": inconclusive}
 
 
+def _key(f: dict) -> tuple:
+    return (f.get("imported") or f.get("package"), f.get("module"), (f.get("error") or "").split(" (/")[0])
+
+
+def _mark_preexisting(rows: list[dict]) -> list[str]:
+    """The stack as it is (step 0) is checked first. A later step's failure that step 0 already has is marked
+    preexisting, and a step with no other failure is flagged preexisting_only: it fails the way the current stack
+    already does, not because of the plan. Returns what the current stack already fails on, one line per cause."""
+    base = next((r for r in rows if r["n"] == 0), None)
+    if not base or base["status"] not in ("fails", "install-failed"):
+        return []
+    keys = {_key(f) for f in base.get("failures") or []}
+    inst = (base.get("package"), base.get("version")) if base["status"] == "install-failed" else None
+    for r in rows:
+        if r["n"] == 0:
+            continue
+        fs = r.get("failures") or []
+        for f in fs:
+            f["preexisting"] = _key(f) in keys
+        if r["status"] == "fails" and fs and all(f["preexisting"] for f in fs):
+            r["preexisting_only"] = True
+        if r["status"] == "install-failed" and inst and (r.get("package"), r.get("version")) == inst:
+            r["preexisting_only"] = True
+    if inst:
+        return [base.get("detail", "")[:200]]
+    vers = base.get("versions") or {}
+    causes = {}
+    for f in base.get("failures") or []:
+        prov = f.get("provider")
+        who = f"{f['package']} {vers.get(f['package'], '')}".strip()
+        cause = (f"{who} with {prov} {vers.get(prov, '')}".strip() if prov and prov not in ("python", f["package"])
+                 else who) + f" ({(f.get('error') or '').split(' (/')[0][:90]})"
+        causes.setdefault((f["package"], prov), cause + (f": {f['unplannable']}" if f.get("unplannable") else ""))
+    return list(causes.values())
+
+
 def _provider(f: dict, owner: dict, importer: str) -> str | None:
     """Which distribution (or "python") the failing import reached for: the module named in the error."""
     err = f["error"]
@@ -520,19 +556,30 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                      f"{f['package']} imports, or move {f['package']}")
                     elif f["package"] not in st["state"] and f["package"] in pinned:
                         f["hint"] = loose_fix(f["package"], st, rnd, f)
-                    if st["n"] == 0:
-                        continue  # it runs today (or so the project says): nothing to learn about the plan
                     a = st["state"].get(f["package"])
                     b = st["state"].get(f["provider"]) if f.get("provider") else None
                     if a and b:
-                        with G.open_store(store) as conn:
+                        with G.open_store(store, read_only=st["n"] == 0) as conn:
                             linked = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(:Product {name: $p}) "
                                                   "RETURN count(*) AS n", {"a": a, "p": f["provider"]})[0]["n"]
-                            if linked:
+                            if not linked:
+                                # no edge to record the failure on, so the plan can't route around it: say why
+                                says = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(p:Product) "
+                                                    "WHERE p.name <> 'python' RETURN count(*) AS n", {"a": a})[0]["n"]
+                                f["unplannable"] = (
+                                    f"{f['package']} {r.get('versions', {}).get(f['package'], '')} declares no requirements in its PyPI metadata "
+                                    f"(an old sdist), so the graph has no edge between it and {f['provider']}: the "
+                                    "failure can't be recorded, and the plan can't route around it"
+                                    if not says else
+                                    f"{f['package']} {r.get('versions', {}).get(f['package'], '')} declares nothing about {f['provider']}, so the "
+                                    "graph has no edge to record the failure on, and the plan can't route around it")
+                            elif st["n"] != 0:
                                 record(conn, a, b, f, st["python"])
                                 f["facts"].append(f"{a} FAILS_WITH {b}")
                                 recorded.append((a, b))
+            today = _mark_preexisting(rows)
             history.append({"round": rnd, "plan_steps": len(res["steps"]), "rows": rows, "recorded": recorded,
+                            "already_fails": today,
                             "raised": [f"{f['package']}=={f['version']}" for f in new_floors],
                             "notes": res["notes"], "problems": res["problems"]})
             floors += new_floors
