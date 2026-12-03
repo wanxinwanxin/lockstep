@@ -19,8 +19,7 @@ FastAPI Poetry app), or ends on the last-resort plan (CTFd). Re-run on Dec 2 eve
 ## How long planning takes
 
 `lockstep plan <name> --until 2027-12-01`, timed as you would run it (pin checks on, default 30 s budget), on the 12 repos
-of the coverage measurement, the 6 holdout repos, justdjango/django-ecommerce, the MLH Flask starter, knboard, and mock
-judge 5's greyli/bluelog and 18F/calc and cburmeister/flask-bones, one at a time. Timed Dec 2 evening on a shared 4-core
+of the coverage measurement, the 6 holdout repos, justdjango/django-ecommerce, the MLH Flask starter, knboard, and greyli/bluelog, 18F/calc and cburmeister/flask-bones, one at a time. Timed Dec 2 evening on a shared 2-core
 ARM VM at a load average of 2 to 5 from other projects: on a quiet machine the short ones take about half as long. The
 "spine first" rows take about a minute: 30 s for the full search, then up to 20 s for the spine and up to 10 s of
 per-step checks.
