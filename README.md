@@ -5,7 +5,7 @@
 Dependabot and the pip/npm resolvers pick an end state. Lockstep plans the path, **the order of deploys in which every
 stack in between still works**, and the Relate graph explains each step.
 
-| [![Demo video, 1 min 52 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=2) |
+| [![Demo video, 1 min 49 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=2) |
 |---|---|
 
 > **Judge in 60 seconds**
