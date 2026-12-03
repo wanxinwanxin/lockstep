@@ -175,8 +175,9 @@ PYTHON_CAUSES = ("No module named 'distutils'", "No module named 'imp'", "No mod
 # ...and these because this machine lacks a system library or a compiler: not a fact about the versions
 MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or directory: 'gcc'", "fatal error:",
                   "mysql_config", "libpq-fe.h", "Microsoft Visual C++", "Unable to locate a Java", "cargo", "rustc",
-                  # Pillow from source wants zlib and libjpeg headers
-                  "required dependency when compiling Pillow", "headers or library files could not be found")
+                  # Pillow from source wants zlib and libjpeg headers; lxml, libxml2 and libxslt
+                  "required dependency when compiling Pillow", "headers or library files could not be found",
+                  "development packages are installed", "libxml2", "xslt-config")
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
