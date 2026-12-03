@@ -189,14 +189,16 @@ graph before Dec 2's stricter rules), instead of 14 deploys with every Django st
 6.0 (70 and 30 components) still run out of budget and say so. The browser planner keeps the last-resort message.
 
 **Spine first.** When even that finds no order of deploys in the budget, `plan_spine` plans the spine on its own: the
-OS, runtimes, databases and frameworks, the components older than the graph (which only move in), and every component
-on another track. It then adds the spine's libraries back: those whose release in use declares what it runs on today
+OS, runtimes, databases and frameworks (Django, Wagtail; Flask is a library in the catalog), the components older than
+the graph (which only move in), and every component on another track. It then adds the spine's libraries back: those whose release in use declares what it runs on today
 and whose newest declares the spine's end state, as one group (split in halves if the group doesn't fit), then the rest
 one at a time while its 20 s last. What doesn't fit is set aside with the same `TEST (set aside)` note; a library none of
 whose releases declares the end state is set aside without a trial. On 18F/calc (Django 1.11 and Python 3.6, 2019; 18
 components, 27 pins): Django 1.11 → 5.2 and Python 3.6 → 3.12 in 30 deploys, with defusedxml (no release declares
-Python 3.10+) and dj-database-url 0.4 (declares nothing, and 1.0 drops Python 3.6) set aside, in about 50 s; before,
-the 30 s budget ended with no Django or Python path at all.
+Python 3.10+) and dj-database-url 0.4 (declares nothing, and 1.0 drops Python 3.6) set aside, in about a minute; before,
+the 30 s budget ended with no Django or Python path at all. On the biggest stacks no library fits in the time left
+(PostHog 1.10: 0 of 35; wger 2.0: 0 of 15; taiga-back 6.0: 0 of 24): the plan is the spine alone, with a note for each
+library, and says so. That beats no plan, but it is the place where a longer budget (`--budget 180`) helps.
 
 **Oversized lockstep steps.** A faster search can put many packages in one lockstep step. Each such step of 5 or more
 moves that crosses a breaking release is split: one breaking product is held on its newest line before that release,

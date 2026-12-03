@@ -150,7 +150,7 @@ offline. Online, `lockstep plan` also checks each step against your own pins (Py
 installed with the package); offline, or with `--no-check`, it says those checks didn't run.
 
 ```bash
-git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep   # 98 MB; the full history is 186 MB
+git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep   # about 100 MB; the full history is over 200 MB
 python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Relate's Python package)
 
 .venv/bin/lockstep stacks                                # five example stacks are in the store
@@ -202,10 +202,11 @@ says where:
 
 - **Only what the graph covers is planned:** about half of what real repos pin (47% on 12 repos, 44% on 6 it wasn't
   tuned on). The rest stay at your pins, checked at each step against their own PyPI metadata and by uv, not moved.
-- **Big stacks run out of the 30 s budget.** The plan then says so and plans the spine first (OS, runtimes, databases,
-  Django or Flask), adding back the libraries that fit and setting the rest aside, each with a note naming the release
+- **Big stacks run out of the 30 s budget.** The plan then says so and plans the spine first (OS, runtimes, databases and
+  Django; Flask counts as a library), adding back the libraries that fit and setting the rest aside, each with a note naming the release
   that runs with the end state. 18F/calc (Django 1.11, 27 pins): Django 1.11 → 5.2 and Python 3.6 → 3.12 in 30 deploys,
-  2 libraries set aside, in about 50 s. When the shortest-plan search runs out of states, a faster search's plan is used,
+  2 libraries set aside, in about a minute. On the biggest stacks (PostHog, wger) no library fits in the time left:
+  the plan is the spine alone, with a note for each library. When the shortest-plan search runs out of states, a faster search's plan is used,
   and its big lockstep steps are split at breaking releases (greyli/bluelog: SQLAlchemy 2.0 gets its own deploy).
 - **A pin with no release for the line a step needs** becomes one "Replace or remove X first" deploy before that step
   (calc's cg-django-uaa, which requires Django < 2.1; Flask-Script before Flask 2.0), and the steps after it are checked
