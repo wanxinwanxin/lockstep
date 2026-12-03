@@ -176,11 +176,11 @@ exclude: [eslint, jest, typescript]
 ### What to expect on repos it hasn't seen
 
 The example stacks are planned in full and proven in CI. Your repo gets a rougher plan, and the plan says where.
-[Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. On 17 more
-repos nobody tuned on, run on the final code, the app started at 95% of the deploys the plan calls safe, where verify
-could start it (41 of 43; both failures carry over from a deploy the plan flagged), and none of the 115 deploys it
-called safe failed for a reason the plan brought; 72 couldn't have their app started here, mostly because the repo's
-own stack doesn't install today. A first run on all 20, before fixes, had 2 false claims in 93 (2.2%):
+[Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. On 20 more
+repos nobody tuned on, run on the final code, the app started at 96% of the deploys the plan calls safe, where verify
+could start it (43 of 45; both failures carry over from a deploy the plan flagged), and none of the 119 deploys it
+called safe failed for a reason the plan brought; 74 couldn't have their app started here, mostly because the repo's
+own stack doesn't install today. A first run, before fixes, had 2 false claims in 93 (2.2%):
 [claim sweep](docs/try-other-repos.md#claim-sweep).
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
