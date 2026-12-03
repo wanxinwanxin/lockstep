@@ -15,6 +15,12 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-shell-ipython/0.2.2/
     target: "[[Release/click-6.7]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-shell-ipython/0.2.2/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-shell-ipython/0.2.2/
+    target: "[[Release/flask-0.12]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-shell-ipython/0.2.2/
     target: "[[Release/python-3.10]]"
@@ -56,7 +62,7 @@ REQUIRES:
     target: "[[Product/click]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-shell-ipython/0.2.2/
-    spec: Flask none (>=0.11)
+    spec: Flask 0.11–0.12 (>=0.11)
     target: "[[Product/flask]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-shell-ipython/0.2.2/

@@ -16,6 +16,15 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-compress/1.22/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.22/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.22/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-compress/1.22/
     target: "[[Release/flask-1.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-compress/1.22/
@@ -63,7 +72,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-compress/1.22/
-    spec: Flask 1.0–3.1 (any)
+    spec: Flask 0.10–3.1 (any)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-compress/1.22/

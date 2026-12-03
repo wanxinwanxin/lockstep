@@ -12,6 +12,15 @@ released:
   __type: date
   value: 2017-06-26
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-socketio/2.9.6/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-socketio/2.9.6/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-socketio/2.9.6/
+    target: "[[Release/flask-0.12]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-socketio/2.9.6/
     target: "[[Release/python-3.10]]"
@@ -49,7 +58,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-socketio/2.9.6/
-    spec: Flask none (>=0.9)
+    spec: Flask 0.10–0.12 (>=0.9)
     target: "[[Product/flask]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-socketio/2.9.6/

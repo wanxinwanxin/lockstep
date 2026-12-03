@@ -14,6 +14,15 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-socketio/5.5.1/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-socketio/5.5.1/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-socketio/5.5.1/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-socketio/5.5.1/
     target: "[[Release/flask-1.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-socketio/5.5.1/
@@ -73,7 +82,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-socketio/5.5.1/
-    spec: Flask 1.0–3.1 (>=0.9)
+    spec: Flask 0.10–3.1 (>=0.9)
     target: "[[Product/flask]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-socketio/5.5.1/

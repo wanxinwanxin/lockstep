@@ -129,7 +129,7 @@ before Django 4, doesn't declare. Lockstep's own plan for it moves Channels inst
 
   | Node | What it is |
   |---|---|
-  | `Product` | 294 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 286 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,236 releases, 64,095 `COMPATIBLE_WITH`, 29,201 `UNDECLARED` and 86 `FAILS_WITH` edges (68,713 and 22,069 before a requirement with no upper bound counted only for the majors that had shipped when it was written; `FAILS_WITH` pairs failed to import when installed together). Requirements come from PyPI's JSON API, or, for the 178 release lines where it shows none because an sdist was uploaded first (alembic 1.4–1.12), from the wheel's own METADATA. The browser explorer loads the 46 core products (795 releases) so it opens in about 4 s (median 3.9 s, 3.6 to 5.2 s, five cold loads from GitHub Pages on a quiet machine); the CLI and MCP use all of them |
+  | `Product` | 298 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 290 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,294 releases, 64,988 `COMPATIBLE_WITH`, 29,340 `UNDECLARED` and 86 `FAILS_WITH` edges (68,713 and 22,069 before a requirement with no upper bound counted only for the majors that had shipped when it was written; `FAILS_WITH` pairs failed to import when installed together). Requirements come from PyPI's JSON API, or, for the 178 release lines where it shows none because an sdist was uploaded first (alembic 1.4–1.12), from the wheel's own METADATA. The browser explorer loads the 46 core products (795 releases) so it opens in about 4 s (median 3.9 s, 3.6 to 5.2 s, five cold loads from GitHub Pages on a quiet machine); the CLI and MCP use all of them |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -140,7 +140,7 @@ before Django 4, doesn't declare. Lockstep's own plan for it moves Channels inst
   | `(Release)-[:COMPATIBLE_WITH {evidence, source}]->(Release)` | the constraint holds for that concrete release | derived from the line above |
   | `(OS Release)-[:SHIPS {package}]->(Release)` | Ubuntu 22.04 ships Python 3.10, PostgreSQL 14, MySQL 8.0 and MariaDB 10.6 | Launchpad, sources.debian.org |
   | `(Release)-[:NEXT]->(Release)` | the next release line of the same product | endoflife.date, registries |
-  | `(Product)-[:REPLACED_BY]->(Product)` | node-sass is deprecated in favour of sass | npm, project README |
+  | `(Product)-[:REPLACED_BY]->(Product)` | node-sass → sass, flask-restplus → flask-restx, django-rest-auth → dj-rest-auth, PyCrypto → PyCryptodome: each unmaintained, each with a cited successor | npm, project README, PyPI |
   | `(Release)-[:UNDECLARED {declared, source}]->(Release)` | allowed by the release's requirements, but newer than anything its classifiers declare | PyPI metadata |
   | `(Stack)-[:USES {provided_by}]->(Release)` | what an app runs on | `lockstep scan` |
 
@@ -214,10 +214,22 @@ says where:
   without it. A pin that a newer release fixes is raised in the step instead.
 - **"Declared" is the packages' word, not a test.** `lockstep check` (or `verify`) installs and imports each step. A
   package that can't be built on your machine (no wheel, and no compiler or `pg_config`) is named "not checked" and the
-  rest of the step is still imported. A package outside the graph that fails gets a tested fix (raise flask-moment
+  rest of the step is still imported. For a Django app, every pinned Django app goes into `INSTALLED_APPS` of a minimal
+  project, `django.setup()` runs, and each app's `models`, `urls` and `views` are imported (justdjango/django-react-ecommerce:
+  `rest_auth.urls` fails on Django 4.0, `from django.conf.urls import url`). Steps with modules that need a configured
+  app are counted apart, never as passing. A package outside the graph that fails gets a tested fix (raise flask-moment
   0.9 to 1.0.6; drop pathtools by raising the watchdog that needs it), and the next round's plan carries it in that
   step's pin line, then installs and imports again: on greyli/albumy, all 5 steps by round 3, and CI runs its
   `create_app()` at every step. verify imports; only CI's example checks run an app.
+- **Deploys stay small, and development tools stay out.** A deploy upgrades at most 5 unrelated packages (a lockstep
+  takes what it needs); linters, formatters and test runners (pylint, isort, black, flake8, pytest, coverage, mypy,
+  pre-commit, …) are set aside by name even when `requirements.txt` pins them; and no fix ever lowers a pin.
+- **Flask apps get a framework plan.** Flask's lines from 0.10 are in the graph, and Flask anchors a plan as Django
+  does. Flask has no end-of-life dates (Pallets fixes only its latest feature line), so when the plan for the stack as
+  it is can only come from the last resort, it aims Flask at its newest line and searches again
+  (cosmic-byte/flask-restplus-boilerplate: Flask 0.12 → 3.1, with Flask-Script replaced or removed first). Dead
+  packages with a cited successor are replaced in a step of their own (django-rest-auth → dj-rest-auth, before Django
+  4.0, which breaks every release of it).
 - **A package a deploy drags along takes the oldest release that fits**, the bridge principle of DRF 3.15.1 applied to
   every rider: greyli/albumy's Flask 2.2 step takes Jinja2 3.0 and itsdangerous 2.0, not 3.1 and 2.2, which no longer
   have what its Flask extensions import. A kept pin a moved package needs a newer patch of is raised in that step's pin

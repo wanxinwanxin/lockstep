@@ -10,6 +10,15 @@ released:
   __type: date
   value: 2017-09-28
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
+    target: "[[Release/flask-0.12]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/python-3.6]]"
@@ -32,7 +41,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    spec: Flask none (>=0.10)
+    spec: Flask 0.10–0.12 (>=0.10)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/

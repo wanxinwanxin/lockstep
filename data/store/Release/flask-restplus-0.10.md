@@ -14,6 +14,15 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restplus/0.10.1/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.10.1/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.10.1/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restplus/0.10.1/
     target: "[[Release/jsonschema-2.3.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restplus/0.10.1/
@@ -85,7 +94,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restplus/0.10.1/
-    spec: Flask none (>=0.8)
+    spec: Flask 0.10–0.12 (>=0.8)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restplus/0.10.1/

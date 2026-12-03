@@ -12,6 +12,15 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/0.10.0/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/0.10.0/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/0.10.0/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/pytest-flask/0.10.0/
     target: "[[Release/werkzeug-0.14]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/0.10.0/
@@ -26,7 +35,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/0.10.0/
-    spec: Flask none (any)
+    spec: Flask 0.10–0.12 (any)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/pytest-flask/0.10.0/

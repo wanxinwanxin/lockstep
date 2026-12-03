@@ -12,6 +12,15 @@ released:
   __type: date
   value: 2017-05-28
 COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-marshmallow/0.8.0/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-marshmallow/0.8.0/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-marshmallow/0.8.0/
+    target: "[[Release/flask-0.12]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-marshmallow/0.8.0/
     target: "[[Release/python-3.6]]"
@@ -43,7 +52,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-marshmallow/0.8.0/
-    spec: Flask none (any)
+    spec: Flask 0.10–0.12 (any)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-marshmallow/0.8.0/

@@ -9,6 +9,16 @@ registry_source: https://pypi.org/project/flask-caching/1.4.0/
 released:
   __type: date
   value: 2018-04-16
+COMPATIBLE_WITH:
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-caching/1.4.0/
+    target: "[[Release/flask-0.12]]"
 NEXT:
   - "[[Release/flask-caching-1.5]]"
 RELEASE_OF:
@@ -16,7 +26,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-caching/1.4.0/
-    spec: Flask none (any)
+    spec: Flask 0.10–0.12 (any)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-caching/1.4.0/

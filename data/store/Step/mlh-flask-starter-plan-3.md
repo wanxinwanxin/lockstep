@@ -4,13 +4,12 @@ action: upgrade
 breaking: []
 bumps: []
 edits:
-  - gunicorn==23.0.0
-  - psycopg2==2.9.9
-  - werkzeug==1.0.1
+  - requests==2.27.1
+  - six==1.17.0
+  - sqlalchemy==1.4.54
+  - werkzeug==0.16.1
 lockstep: false
-major:
-  - gunicorn-23.0
-  - werkzeug-1.0
+major: []
 n: 3
 name: mlh-flask-starter-plan-3
 outside_test: []
@@ -19,70 +18,83 @@ resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: |-
-  Upgrade: Gunicorn 21.2 → 23.0, psycopg2 (source build) 2.9.8 → 2.9.9, Werkzeug 0.16 → 1.0
+  Upgrade: Requests 2.21 → 2.27, six 1.12 → 1.17, SQLAlchemy 1.3.15 → 1.4, Werkzeug 0.14 → 0.16
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 7: Gunicorn 21.2.0 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier). Why not Gunicorn 24.0.0: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier). Must happen before step 7: psycopg2 (source build) 2.9.8 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier). Why not psycopg2 (source build) 2.9.10: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier). Must happen before step 4: Flask 2.2.5 does not support Werkzeug 0.16 (declares Werkzeug 2.2–2.3 (>=2.2.2); evidence: requires_dist). Why not Werkzeug 2.0.3: Flask 1.1.4, which the stack runs at this step, does not support it (it declares Werkzeug 0.15–1.0 (<2.0,>=0.15); evidence: requires_dist). Major version: Gunicorn 21.2 → Gunicorn 23.0 crosses major versions 22, 23, and the graph has no migration notes for it: read the changelog and test this step. Major version: Werkzeug 0.16 → Werkzeug 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 4: Requests 2.21.0 does not support idna 3.10 (declares idna 2.6–2.8 (<2.9,>=2.5); evidence: requires_dist). Why not Requests 2.28.2: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.11; evidence: classifier). Must happen before step 11: six 1.12.0 does not support Python 3.12 (declares Python 3.6–3.11 (Python 3.12 removed the find_module() fallback that six's six.moves importer relies on before 1.16.0; six 1.16.0 is the first release for Python 3.12); evidence: changelog). Must happen before step 7: Flask-SQLAlchemy 3.0.5 does not support SQLAlchemy 1.3.15 (declares SQLAlchemy 1.4–2.1 (>=1.4.18); evidence: requires_dist). Why not SQLAlchemy 2.0.44: alembic 1.7.7, which the stack runs at this step, does not support it (it declares SQLAlchemy 1.3.15–1.4 (>=1.3.0); evidence: requires_dist). Must happen before step 5: Werkzeug 0.14.1 does not support Python 3.7 (declares Python 3.6 (Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others), which it imports; Werkzeug 0.15.0 is the first release for Python 3.10); evidence: changelog). Why not Werkzeug 1.0.1: Flask 1.0.4, which the stack runs at this step, does not support it (it declares Werkzeug 0.14–0.16 (>=0.14); evidence: requires_dist).
 BECAUSE:
-  - reason: Flask 2.2 does not support Werkzeug 0.16
-    source: https://pypi.org/project/flask/2.2.5/
-    target: "[[Release/flask-2.2]]"
-  - reason: Gunicorn 24.0 does not support Python 3.7
-    source: https://pypi.org/project/gunicorn/24.0.0/
-    target: "[[Release/gunicorn-24.0]]"
-  - reason: psycopg2 (source build) 2.9.10 does not support Python 3.7
-    source: https://pypi.org/project/psycopg2/2.9.10/
-    target: "[[Release/psycopg2-2.9.10]]"
-  - reason: Gunicorn 21.2 does not support Python 3.12
-    source: https://pypi.org/project/gunicorn/21.2.0/
+  - reason: Flask-SQLAlchemy 3.0 does not support SQLAlchemy 1.3.15
+    source: https://pypi.org/project/flask-sqlalchemy/3.0.5/
+    target: "[[Release/flask-sqlalchemy-3.0]]"
+  - reason: Requests 2.21 does not support idna 3.10
+    source: https://pypi.org/project/requests/2.21.0/
+    target: "[[Release/idna-3.10]]"
+  - reason: six 1.12 does not support Python 3.12
+    source: https://github.com/benjaminp/six/blob/main/CHANGES
     target: "[[Release/python-3.12]]"
-  - reason: psycopg2 (source build) 2.9.8 does not support Python 3.12
-    source: https://pypi.org/project/psycopg2/2.9.8/
-    target: "[[Release/python-3.12]]"
-  - reason: Flask 1.1 does not support Werkzeug 2.0
-    source: https://pypi.org/project/flask/1.1.4/
-    target: "[[Release/werkzeug-2.0]]"
-FROM:
-  - "[[Release/gunicorn-21.2]]"
-  - "[[Release/psycopg2-2.9.8]]"
-  - "[[Release/werkzeug-0.16]]"
-MOVES:
-  - from: gunicorn-21.2
-    lockstep: false
-    target: "[[Release/gunicorn-23.0]]"
-  - from: psycopg2-2.9.8
-    lockstep: false
-    target: "[[Release/psycopg2-2.9.9]]"
-  - from: werkzeug-0.16
-    lockstep: false
+  - reason: Werkzeug 0.14 does not support Python 3.7
+    source: https://pypi.org/project/Werkzeug/0.15.0/
+    target: "[[Release/python-3.7]]"
+  - reason: Requests 2.28 does not support Python 3.6
+    source: https://pypi.org/project/requests/2.28.2/
+    target: "[[Release/requests-2.28]]"
+  - reason: alembic 1.7 does not support SQLAlchemy 2.0.44
+    source: https://pypi.org/project/alembic/1.7.7/
+    target: "[[Release/sqlalchemy-2.0.44]]"
+  - reason: Flask 1.0 does not support Werkzeug 1.0
+    source: https://pypi.org/project/flask/1.0.4/
     target: "[[Release/werkzeug-1.0]]"
+FROM:
+  - "[[Release/requests-2.21]]"
+  - "[[Release/six-1.12]]"
+  - "[[Release/sqlalchemy-1.3.15]]"
+  - "[[Release/werkzeug-0.14]]"
+MOVES:
+  - from: requests-2.21
+    lockstep: false
+    target: "[[Release/requests-2.27]]"
+  - from: six-1.12
+    lockstep: false
+    target: "[[Release/six-1.17]]"
+  - from: sqlalchemy-1.3.15
+    lockstep: false
+    target: "[[Release/sqlalchemy-1.4]]"
+  - from: werkzeug-0.14
+    lockstep: false
+    target: "[[Release/werkzeug-0.16]]"
 THEN:
   - "[[Step/mlh-flask-starter-plan-4]]"
 ---
 
 Pin:
-- gunicorn==23.0.0
-- psycopg2==2.9.9
-- werkzeug==1.0.1
+- requests==2.27.1
+- six==1.17.0
+- sqlalchemy==1.4.54
+- werkzeug==0.16.1
 
 Why now:
-- Must happen before step 7: Gunicorn 21.2.0 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier).
-- Why not Gunicorn 24.0.0: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.10–3.13; evidence: classifier).
-- Must happen before step 7: psycopg2 (source build) 2.9.8 does not support Python 3.12 (declares Python 3.6–3.11; evidence: classifier).
-- Why not psycopg2 (source build) 2.9.10: it does not support Python 3.7, which the stack runs at this step (it declares Python 3.8–3.13; evidence: classifier).
-- Must happen before step 4: Flask 2.2.5 does not support Werkzeug 0.16 (declares Werkzeug 2.2–2.3 (>=2.2.2); evidence: requires_dist).
-- Why not Werkzeug 2.0.3: Flask 1.1.4, which the stack runs at this step, does not support it (it declares Werkzeug 0.15–1.0 (<2.0,>=0.15); evidence: requires_dist).
-- Major version: Gunicorn 21.2 → Gunicorn 23.0 crosses major versions 22, 23, and the graph has no migration notes for it: read the changelog and test this step.
-- Major version: Werkzeug 0.16 → Werkzeug 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+- Must happen before step 4: Requests 2.21.0 does not support idna 3.10 (declares idna 2.6–2.8 (<2.9,>=2.5); evidence: requires_dist).
+- Why not Requests 2.28.2: it does not support Python 3.6, which the stack runs at this step (it declares Python 3.7–3.11; evidence: classifier).
+- Must happen before step 11: six 1.12.0 does not support Python 3.12 (declares Python 3.6–3.11 (Python 3.12 removed the find_module() fallback that six's six.moves importer relies on before 1.16.0; six 1.16.0 is the first release for Python 3.12); evidence: changelog).
+- Must happen before step 7: Flask-SQLAlchemy 3.0.5 does not support SQLAlchemy 1.3.15 (declares SQLAlchemy 1.4–2.1 (>=1.4.18); evidence: requires_dist).
+- Why not SQLAlchemy 2.0.44: alembic 1.7.7, which the stack runs at this step, does not support it (it declares SQLAlchemy 1.3.15–1.4 (>=1.3.0); evidence: requires_dist).
+- Must happen before step 5: Werkzeug 0.14.1 does not support Python 3.7 (declares Python 3.6 (Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others), which it imports; Werkzeug 0.15.0 is the first release for Python 3.10); evidence: changelog).
+- Why not Werkzeug 1.0.1: Flask 1.0.4, which the stack runs at this step, does not support it (it declares Werkzeug 0.14–0.16 (>=0.14); evidence: requires_dist).
 
 Declared compatible:
-- Gunicorn 23.0.0 supports Python 3.7 (classifier).
-- psycopg2 (source build) 2.9.9 supports Python 3.7 (classifier).
-- Werkzeug 1.0.1 supports Python 3.7 (classifier).
-- Flask 1.1.4 supports Werkzeug 1.0 (requires_dist).
+- Requests 2.27.1 supports certifi 2025.4.26 (requires_dist).
+- Requests 2.27.1 supports idna 2.8 (requires_dist).
+- Requests 2.27.1 supports Python 3.6 (classifier).
+- Requests 2.27.1 supports urllib3 1.24 (requires_dist).
+- six 1.17.0 supports Python 3.6 (requires_python).
+- SQLAlchemy 1.4.54 supports Python 3.6 (wheel).
+- alembic 1.7.7 supports SQLAlchemy 1.4 (requires_dist).
+- Flask-SQLAlchemy 2.5.1 supports SQLAlchemy 1.4 (requires_dist).
+- Werkzeug 0.16.1 supports Python 3.6 (classifier).
+- Flask 1.0.4 supports Werkzeug 0.16 (requires_dist).
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

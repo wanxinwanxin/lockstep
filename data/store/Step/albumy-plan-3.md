@@ -1,27 +1,20 @@
 ---
 type: Step
-action: lockstep
-breaking:
-  - |-
-    flask-2.0: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name) (https://flask.palletsprojects.com/en/stable/changes/#version-2-0-0)
-  - |-
-    markupsafe-2.1: MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports (https://markupsafe.palletsprojects.com/en/stable/changes/#version-2-1-0)
+action: upgrade
+breaking: []
 bumps: []
 edits:
-  - click==8.0.4
-  - flask-sqlalchemy==3.0.5
-  - flask==2.2.5
-  - itsdangerous==2.0.1
-  - jinja2==3.0.3
-  - markupsafe==2.1.5
-  - werkzeug==2.2.3
-lockstep: true
+  - flask-wtf==1.2.1
+  - pillow==9.5.0
+  - python-dateutil==3.0.0
+  - python-dotenv==1.0.1
+  - six==1.17.0
+lockstep: false
 major:
-  - flask-sqlalchemy-3.0
-  - click-8.0
-  - itsdangerous-2.0
-  - jinja2-3.0
-  - werkzeug-2.2
+  - flask-wtf-1.2.1
+  - pillow-9.5
+  - python-dateutil-3.0
+  - python-dotenv-1.0
 n: 3
 name: albumy-plan-3
 outside_test: []
@@ -30,132 +23,99 @@ resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: |-
-  Upgrade: Flask-SQLAlchemy 2.4 → 3.0 — in lockstep with Flask 1.1 → 2.2, click 7.1 → 8.0, itsdangerous 1.1 → 2.0, Jinja2 2.11 → 3.0, Werkzeug 1.0 → 2.2, MarkupSafe 1.1 → 2.1
+  Upgrade: Flask-WTF 0.15 → 1.2.1, Pillow 7.1 → 9.5, python-dateutil 2.8 → 3.0, python-dotenv 0.12 → 1.0, six 1.14 → 1.17
 track: server
-unchecked_pins:
-  - Flask-Mail 0.9 says nothing about which Flask versions it supports
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Why not Flask-SQLAlchemy 3.1.1: it does not support SQLAlchemy 1.4, which the stack runs at this step (it declares SQLAlchemy 2.0.44–2.1 (>=2.0.16); evidence: requires_dist). Lockstep: Flask-SQLAlchemy 3.0.5 does not support Flask 1.1 (declares Flask 2.2–2.3 (>=2.2.5); requires_dist) — so both change in one deploy. Lockstep: click 7.1 cannot run next to the new releases — so both change in one deploy. Lockstep: itsdangerous 1.1 cannot run next to the new releases — so both change in one deploy. Lockstep: Jinja2 2.11 cannot run next to the new releases — so both change in one deploy. Lockstep: Werkzeug 1.0 cannot run next to the new releases — so both change in one deploy. Lockstep: MarkupSafe 1.1 cannot run next to the new releases — so both change in one deploy. Breaking release: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name). The packages declare it compatible, but your code may have to change; test this step. Breaking release: MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports. The packages declare it compatible, but your code may have to change; test this step. Major version: Flask-SQLAlchemy 2.4 → Flask-SQLAlchemy 3.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: click 7.1 → click 8.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: itsdangerous 1.1 → itsdangerous 2.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: Jinja2 2.11 → Jinja2 3.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: Werkzeug 1.0 → Werkzeug 2.2 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+  Must happen before step 5: Flask-WTF 0.15.1 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Why not Flask-WTF 1.2.2: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.15; evidence: requires_python). Must happen before step 5: Pillow 7.1.2 does not support Python 3.12 (declares Python 3.6–3.8; evidence: wheel). Why not Pillow 10.0.1: it is a breaking release (Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS), and the goal doesn't need it. Must happen before step 5: python-dateutil 2.8.2 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier). Why not python-dateutil 4.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.11–3.15; evidence: classifier). Must happen before step 5: python-dotenv 0.12.0 does not support Python 3.12 (declares Python 3.6–3.8; evidence: classifier). Why not python-dotenv 1.1.1: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier). Must happen before step 5: six 1.14.0 does not support Python 3.12 (declares Python 3.6–3.11 (Python 3.12 removed the find_module() fallback that six's six.moves importer relies on before 1.16.0; six 1.16.0 is the first release for Python 3.12); evidence: changelog). Major version: Flask-WTF 0.15 → Flask-WTF 1.2.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: Pillow 7.1 → Pillow 9.5 crosses major versions 8, 9, and the graph has no migration notes for it: read the changelog and test this step. Major version: python-dateutil 2.8 → python-dateutil 3.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step. Major version: python-dotenv 0.12 → python-dotenv 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
+  - reason: Flask-WTF 1.2.2 does not support Python 3.8
+    source: https://pypi.org/project/flask-wtf/1.2.2/
+    target: "[[Release/flask-wtf-1.2.2]]"
   - reason: |-
-      Lockstep: click 7.1 cannot run next to the new releases — so both change in one deploy.
-    source: ""
-    target: "[[Release/click-7.1]]"
-  - reason: |-
-      Lockstep: Flask-SQLAlchemy 3.0.5 does not support Flask 1.1 (declares Flask 2.2–2.3 (>=2.2.5); requires_dist) — so both change in one deploy.
-    source: https://pypi.org/project/flask-sqlalchemy/3.0.5/
-    target: "[[Release/flask-1.1]]"
-  - reason: |-
-      breaking release: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name)
-    source: https://flask.palletsprojects.com/en/stable/changes/#version-2-0-0
-    target: "[[Release/flask-2.0]]"
-  - reason: Flask-SQLAlchemy 3.1 does not support SQLAlchemy 1.4
-    source: https://pypi.org/project/flask-sqlalchemy/3.1.1/
-    target: "[[Release/flask-sqlalchemy-3.1]]"
-  - reason: |-
-      Lockstep: itsdangerous 1.1 cannot run next to the new releases — so both change in one deploy.
-    source: ""
-    target: "[[Release/itsdangerous-1.1]]"
-  - reason: |-
-      Lockstep: Jinja2 2.11 cannot run next to the new releases — so both change in one deploy.
-    source: ""
-    target: "[[Release/jinja2-2.11]]"
-  - reason: |-
-      Lockstep: MarkupSafe 1.1 cannot run next to the new releases — so both change in one deploy.
-    source: ""
-    target: "[[Release/markupsafe-1.1]]"
-  - reason: |-
-      breaking release: MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports
-    source: https://markupsafe.palletsprojects.com/en/stable/changes/#version-2-1-0
-    target: "[[Release/markupsafe-2.1]]"
-  - reason: |-
-      Lockstep: Werkzeug 1.0 cannot run next to the new releases — so both change in one deploy.
-    source: ""
-    target: "[[Release/werkzeug-1.0]]"
+      breaking release: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS
+    source: https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html
+    target: "[[Release/pillow-10.0]]"
+  - reason: Flask-WTF 0.15 does not support Python 3.12
+    source: https://pypi.org/project/flask-wtf/0.15.1/
+    target: "[[Release/python-3.12]]"
+  - reason: Pillow 7.1 does not support Python 3.12
+    source: https://pypi.org/project/pillow/7.1.2/
+    target: "[[Release/python-3.12]]"
+  - reason: python-dateutil 2.8 does not support Python 3.12
+    source: https://pypi.org/project/python-dateutil/2.8.2/
+    target: "[[Release/python-3.12]]"
+  - reason: python-dotenv 0.12 does not support Python 3.12
+    source: https://pypi.org/project/python-dotenv/0.12.0/
+    target: "[[Release/python-3.12]]"
+  - reason: six 1.14 does not support Python 3.12
+    source: https://github.com/benjaminp/six/blob/main/CHANGES
+    target: "[[Release/python-3.12]]"
+  - reason: python-dateutil 4.0 does not support Python 3.8
+    source: https://pypi.org/project/python-dateutil/4.0.0/
+    target: "[[Release/python-dateutil-4.0]]"
+  - reason: python-dotenv 1.1 does not support Python 3.8
+    source: https://pypi.org/project/python-dotenv/1.1.1/
+    target: "[[Release/python-dotenv-1.1]]"
 FROM:
-  - "[[Release/click-7.1]]"
-  - "[[Release/flask-1.1]]"
-  - "[[Release/flask-sqlalchemy-2.4]]"
-  - "[[Release/itsdangerous-1.1]]"
-  - "[[Release/jinja2-2.11]]"
-  - "[[Release/markupsafe-1.1]]"
-  - "[[Release/werkzeug-1.0]]"
+  - "[[Release/flask-wtf-0.15]]"
+  - "[[Release/pillow-7.1]]"
+  - "[[Release/python-dateutil-2.8]]"
+  - "[[Release/python-dotenv-0.12]]"
+  - "[[Release/six-1.14]]"
 MOVES:
-  - from: click-7.1
-    lockstep: true
-    target: "[[Release/click-8.0]]"
-  - from: flask-1.1
-    lockstep: true
-    target: "[[Release/flask-2.2]]"
-  - from: flask-sqlalchemy-2.4
+  - from: flask-wtf-0.15
     lockstep: false
-    target: "[[Release/flask-sqlalchemy-3.0]]"
-  - from: itsdangerous-1.1
-    lockstep: true
-    target: "[[Release/itsdangerous-2.0]]"
-  - from: jinja2-2.11
-    lockstep: true
-    target: "[[Release/jinja2-3.0]]"
-  - from: markupsafe-1.1
-    lockstep: true
-    target: "[[Release/markupsafe-2.1]]"
-  - from: werkzeug-1.0
-    lockstep: true
-    target: "[[Release/werkzeug-2.2]]"
+    target: "[[Release/flask-wtf-1.2.1]]"
+  - from: pillow-7.1
+    lockstep: false
+    target: "[[Release/pillow-9.5]]"
+  - from: python-dateutil-2.8
+    lockstep: false
+    target: "[[Release/python-dateutil-3.0]]"
+  - from: python-dotenv-0.12
+    lockstep: false
+    target: "[[Release/python-dotenv-1.0]]"
+  - from: six-1.14
+    lockstep: false
+    target: "[[Release/six-1.17]]"
 THEN:
   - "[[Step/albumy-plan-4]]"
 ---
 
 Pin:
-- click==8.0.4
-- flask-sqlalchemy==3.0.5
-- flask==2.2.5
-- itsdangerous==2.0.1
-- jinja2==3.0.3
-- markupsafe==2.1.5
-- werkzeug==2.2.3
+- flask-wtf==1.2.1
+- pillow==9.5.0
+- python-dateutil==3.0.0
+- python-dotenv==1.0.1
+- six==1.17.0
 
 Why now:
-- Why not Flask-SQLAlchemy 3.1.1: it does not support SQLAlchemy 1.4, which the stack runs at this step (it declares SQLAlchemy 2.0.44–2.1 (>=2.0.16); evidence: requires_dist).
-- Lockstep: Flask-SQLAlchemy 3.0.5 does not support Flask 1.1 (declares Flask 2.2–2.3 (>=2.2.5); requires_dist) — so both change in one deploy.
-- Lockstep: click 7.1 cannot run next to the new releases — so both change in one deploy.
-- Lockstep: itsdangerous 1.1 cannot run next to the new releases — so both change in one deploy.
-- Lockstep: Jinja2 2.11 cannot run next to the new releases — so both change in one deploy.
-- Lockstep: Werkzeug 1.0 cannot run next to the new releases — so both change in one deploy.
-- Lockstep: MarkupSafe 1.1 cannot run next to the new releases — so both change in one deploy.
-- Breaking release: Flask 2.0 drops Python 2 and 3.5, moves to Werkzeug 2 and Jinja 3, and renames send_file parameters (attachment_filename becomes download_name). The packages declare it compatible, but your code may have to change; test this step.
-- Breaking release: MarkupSafe 2.1 removed soft_unicode (use soft_str), which Jinja2 before 3.0 imports. The packages declare it compatible, but your code may have to change; test this step.
-- Major version: Flask-SQLAlchemy 2.4 → Flask-SQLAlchemy 3.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
-- Major version: click 7.1 → click 8.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
-- Major version: itsdangerous 1.1 → itsdangerous 2.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
-- Major version: Jinja2 2.11 → Jinja2 3.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
-- Major version: Werkzeug 1.0 → Werkzeug 2.2 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+- Must happen before step 5: Flask-WTF 0.15.1 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier).
+- Why not Flask-WTF 1.2.2: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.15; evidence: requires_python).
+- Must happen before step 5: Pillow 7.1.2 does not support Python 3.12 (declares Python 3.6–3.8; evidence: wheel).
+- Why not Pillow 10.0.1: it is a breaking release (Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS), and the goal doesn't need it.
+- Must happen before step 5: python-dateutil 2.8.2 does not support Python 3.12 (declares Python 3.6–3.9; evidence: classifier).
+- Why not python-dateutil 4.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.11–3.15; evidence: classifier).
+- Must happen before step 5: python-dotenv 0.12.0 does not support Python 3.12 (declares Python 3.6–3.8; evidence: classifier).
+- Why not python-dotenv 1.1.1: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: classifier).
+- Must happen before step 5: six 1.14.0 does not support Python 3.12 (declares Python 3.6–3.11 (Python 3.12 removed the find_module() fallback that six's six.moves importer relies on before 1.16.0; six 1.16.0 is the first release for Python 3.12); evidence: changelog).
+- Major version: Flask-WTF 0.15 → Flask-WTF 1.2.1 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+- Major version: Pillow 7.1 → Pillow 9.5 crosses major versions 8, 9, and the graph has no migration notes for it: read the changelog and test this step.
+- Major version: python-dateutil 2.8 → python-dateutil 3.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+- Major version: python-dotenv 0.12 → python-dotenv 1.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 
 Declared compatible:
-- Flask-SQLAlchemy 3.0.5 supports Flask 2.2 (requires_dist).
-- Flask-SQLAlchemy 3.0.5 supports Python 3.8 (requires_python).
-- Flask-SQLAlchemy 3.0.5 supports SQLAlchemy 1.4 (requires_dist).
-- Flask 2.2.5 supports click 8.0 (requires_dist).
-- Flask 2.2.5 supports itsdangerous 2.0 (requires_dist).
-- Flask 2.2.5 supports Jinja2 3.0 (requires_dist).
-- Flask 2.2.5 supports Python 3.8 (requires_python).
-- Flask 2.2.5 supports Werkzeug 2.2 (requires_dist).
-- Flask-Login 0.6.3 supports Flask 2.2 (requires_dist).
 - Flask-WTF 1.2.1 supports Flask 2.2 (requires_dist).
-- click 8.0.4 supports Python 3.8 (requires_python).
-- itsdangerous 2.0.1 supports Python 3.8 (requires_python).
 - Flask-WTF 1.2.1 supports itsdangerous 2.0 (requires_dist).
-- Jinja2 3.0.3 supports MarkupSafe 2.1 (requires_dist).
-- Jinja2 3.0.3 supports Python 3.8 (requires_python).
-- Werkzeug 2.2.3 supports MarkupSafe 2.1 (requires_dist).
-- Werkzeug 2.2.3 supports Python 3.8 (requires_python).
-- Flask-Login 0.6.3 supports Werkzeug 2.2 (requires_dist).
-- MarkupSafe 2.1.5 supports Python 3.8 (wheel).
-
-Not checked (pins outside the graph):
-- Flask-Mail 0.9 says nothing about which Flask versions it supports
+- Flask-WTF 1.2.1 supports Python 3.8 (requires_python).
+- Pillow 9.5.0 supports Python 3.8 (wheel).
+- python-dateutil 3.0.0 supports Python 3.8 (classifier).
+- python-dateutil 3.0.0 supports six 1.17 (requires_dist).
+- python-dotenv 1.0.1 supports Python 3.8 (classifier).
+- six 1.17.0 supports Python 3.8 (requires_python).
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

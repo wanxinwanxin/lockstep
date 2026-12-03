@@ -78,6 +78,15 @@ COMPATIBLE_WITH:
     target: "[[Release/alembic-1.9]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-migrate/2.3.1/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-migrate/2.3.1/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-migrate/2.3.1/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-migrate/2.3.1/
     target: "[[Release/flask-1.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-migrate/2.3.1/
@@ -132,7 +141,7 @@ REQUIRES:
     target: "[[Product/alembic]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-migrate/2.3.1/
-    spec: Flask 1.0–1.1 (>=0.9)
+    spec: Flask 0.10–1.1 (>=0.9)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-migrate/2.3.1/

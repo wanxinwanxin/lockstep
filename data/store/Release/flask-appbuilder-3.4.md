@@ -50,6 +50,9 @@ COMPATIBLE_WITH:
     target: "[[Release/click-8.5]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-appbuilder/3.4.5/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-appbuilder/3.4.5/
     target: "[[Release/flask-1.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-appbuilder/3.4.5/
@@ -158,7 +161,7 @@ REQUIRES:
     target: "[[Product/click]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-appbuilder/3.4.5/
-    spec: Flask 1.0–1.1 (<2,>=0.12)
+    spec: Flask 0.12–1.1 (<2,>=0.12)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-appbuilder/3.4.5/

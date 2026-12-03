@@ -12,6 +12,15 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-httpauth/4.7.0/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-httpauth/4.7.0/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-httpauth/4.7.0/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-httpauth/4.7.0/
     target: "[[Release/flask-1.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-httpauth/4.7.0/
@@ -65,7 +74,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-httpauth/4.7.0/
-    spec: Flask 1.0–2.3 (any)
+    spec: Flask 0.10–2.3 (any)
     target: "[[Product/flask]]"
   - evidence: requires_python
     source: https://pypi.org/project/flask-httpauth/4.7.0/

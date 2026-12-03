@@ -69,7 +69,7 @@ Declared compatible:
 - Flask 2.2.5 supports Python 3.12 (requires_python).
 - Flask-Login 0.6.3 supports Python 3.12 (requires_python).
 - Flask-Mail 0.9.1 supports Python 3.12 (requires_python).
-- Flask-SQLAlchemy 3.1.1 supports Python 3.12 (requires_python).
+- Flask-SQLAlchemy 3.0.5 supports Python 3.12 (requires_python).
 - Flask-WTF 1.2.1 supports Python 3.12 (requires_python).
 - itsdangerous 2.0.1 supports Python 3.12 (requires_python).
 - Jinja2 3.0.3 supports Python 3.12 (requires_python).
@@ -78,7 +78,7 @@ Declared compatible:
 - python-dateutil 3.0.0 supports Python 3.12 (classifier).
 - python-dotenv 1.0.1 supports Python 3.12 (classifier).
 - six 1.17.0 supports Python 3.12 (requires_python).
-- SQLAlchemy 2.0.44 supports Python 3.12 (wheel).
+- SQLAlchemy 1.4.54 supports Python 3.12 (wheel).
 - Werkzeug 2.2.3 supports Python 3.12 (requires_python).
 
 Test (pins outside the graph):

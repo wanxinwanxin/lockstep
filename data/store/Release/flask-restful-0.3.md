@@ -14,6 +14,15 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restful/0.3.10/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restful/0.3.10/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restful/0.3.10/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-restful/0.3.10/
     target: "[[Release/flask-1.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restful/0.3.10/
@@ -98,7 +107,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-restful/0.3.10/
-    spec: Flask 1.0–2.3 (>=0.8)
+    spec: Flask 0.10–2.3 (>=0.8)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-restful/0.3.10/

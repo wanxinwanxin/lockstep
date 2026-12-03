@@ -14,6 +14,15 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/0.11.2/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-babel/0.11.2/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-babel/0.11.2/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-babel/0.11.2/
     target: "[[Release/jinja2-2.10.1]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/0.11.2/
@@ -58,7 +67,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/0.11.2/
-    spec: Flask none (any)
+    spec: Flask 0.10–0.12 (any)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-babel/0.11.2/

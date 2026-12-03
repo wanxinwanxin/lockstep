@@ -12,6 +12,15 @@ released:
 COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-cors/3.0.10/
+    target: "[[Release/flask-0.10]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-cors/3.0.10/
+    target: "[[Release/flask-0.11]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-cors/3.0.10/
+    target: "[[Release/flask-0.12]]"
+  - evidence: requires_dist
+    source: https://pypi.org/project/flask-cors/3.0.10/
     target: "[[Release/flask-1.0]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-cors/3.0.10/
@@ -50,7 +59,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-cors/3.0.10/
-    spec: Flask 1.0–1.1 (>=0.9)
+    spec: Flask 0.10–1.1 (>=0.9)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-cors/3.0.10/

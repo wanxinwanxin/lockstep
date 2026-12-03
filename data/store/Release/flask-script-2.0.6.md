@@ -12,6 +12,15 @@ released:
 COMPATIBLE_WITH:
   - evidence: import-check
     source: https://flask.palletsprojects.com/en/stable/cli/
+    target: "[[Release/flask-0.10]]"
+  - evidence: import-check
+    source: https://flask.palletsprojects.com/en/stable/cli/
+    target: "[[Release/flask-0.11]]"
+  - evidence: import-check
+    source: https://flask.palletsprojects.com/en/stable/cli/
+    target: "[[Release/flask-0.12]]"
+  - evidence: import-check
+    source: https://flask.palletsprojects.com/en/stable/cli/
     target: "[[Release/flask-1.0]]"
   - evidence: import-check
     source: https://flask.palletsprojects.com/en/stable/cli/
@@ -21,7 +30,7 @@ RELEASE_OF:
 REQUIRES:
   - evidence: import-check
     source: https://github.com/smurfix/flask-script
-    spec: Flask 1.0–1.1 (Flask 2.0 removed flask._compat, which Flask-Script imports; Flask's own CLI (flask run, app.cli.command) replaces it; Flask-Script has no release for Flask 2.0)
+    spec: Flask 0.10–1.1 (Flask 2.0 removed flask._compat, which Flask-Script imports; Flask's own CLI (flask run, app.cli.command) replaces it; Flask-Script has no release for Flask 2.0)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-script/2.0.6/
