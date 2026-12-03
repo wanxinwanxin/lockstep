@@ -145,11 +145,12 @@ def _support(meta: dict, product: str, target: dict) -> tuple[str, str]:
 PY_PATCH: dict[str, str] = {}
 
 
-def _uv(uv: str, lines: list[str], python: str) -> tuple[int, str, str]:
+def _uv(uv: str, lines: list[str], python: str, lowest: bool = False) -> tuple[int, str, str]:
     python = PY_PATCH.get(python, python)
     try:
         res = subprocess.run([uv, "pip", "compile", "-", "--python-version", python, "--python-platform", PLATFORM,
-                              "--no-header", "--annotation-style", "line", "--quiet"],
+                              "--no-header", "--annotation-style", "line", "--quiet"]
+                             + (["--resolution", "lowest-direct"] if lowest else []),
                              input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=300)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 99, "", f"could not run uv ({type(exc).__name__})"
@@ -160,16 +161,17 @@ _BUILD = re.compile(r"Failed to (?:download and )?build `([^`=]+)==")
 _NET = re.compile(r"Failed to fetch|error sending request|dns error|Could not connect|timed out|Network unreachable", re.I)
 
 
-def resolve(uv: str, lines: list[str], python: str, skip: set[str]) -> dict:
+def resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: bool = False) -> dict:
     """uv pip compile the lines (minus skip), cached on disk by the exact pin set and Python: a pinned set resolves the
     same way until a pin's release is yanked, so a re-run of the same plan is instant."""
-    key = hashlib.sha256(json.dumps([sorted(lines), PY_PATCH.get(python, python), sorted(skip), PLATFORM]).encode()).hexdigest()[:32]
+    key = hashlib.sha256(json.dumps([sorted(lines), PY_PATCH.get(python, python), sorted(skip), PLATFORM]
+                                    + (["lowest"] if lowest else [])).encode()).hexdigest()[:32]
     path = CACHE.parent / "resolve" / f"{key}.json"
     try:
         return json.loads(path.read_text())
     except (OSError, ValueError):
         pass
-    res = _resolve(uv, lines, python, skip)
+    res = _resolve(uv, lines, python, skip, lowest)
     if res["status"] in ("ok", "blocked"):  # never cache "couldn't run"
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -179,13 +181,13 @@ def resolve(uv: str, lines: list[str], python: str, skip: set[str]) -> dict:
     return res
 
 
-def _resolve(uv: str, lines: list[str], python: str, skip: set[str]) -> dict:
+def _resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: bool = False) -> dict:
     """Packages whose metadata can only come from a build that fails today (an old sdist) are left out and listed;
     anything else that fails is a real conflict."""
     left_out = []
     for _ in range(6):
         use = [x for x in lines if _norm(Requirement(x).name) not in skip]
-        code, out, err = _uv(uv, use, python)
+        code, out, err = _uv(uv, use, python, lowest)
         if code == 0:
             resolved, via = {}, {}
             for line in out.splitlines():
@@ -290,15 +292,17 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     step_lines = []
     removed: set[str] = set()   # replaced or removed by a "remove" step of the plan, from that step on
     removed_at = []
+    raised: dict[str, str] = {}  # raised by a step (fixes): {name: version}, from that step on
     for i, st in enumerate(states):
         step = plan.steps[i - 1] if i else None
         if step is not None:
             removed |= set(step.removes)
-            for n, v in step.raises.items():  # an outside pin raised so this step installs (fixes, below)
-                bumps.setdefault(i, []).append({"package": n, "from": current.get(n), "to": f"=={v}", "by": "",
-                                                "text": f"{n} {current.get(n) or '(unpinned)'} → {v}: the release you pin "
-                                                        "doesn't install with this step, and uv finds this one does"})
-                current[n] = v
+            for n, v in step.raises.items():  # a pin raised so this step installs (fixes, below)
+                was = current.get(n) or raised.get(n) or (pins.get(n) or "").split("==")[-1] or "(unpinned)"
+                bumps.setdefault(i, []).append({"package": n, "from": was, "to": f"=={v}", "by": "",
+                                                "text": f"{n} {was} → {v}: the release you pin doesn't install with "
+                                                        f"this step; {v} is the smallest release uv finds that does"})
+                current[n] = raised[n] = v
         removed_at.append(set(removed))
         for b in bumps.get(i, []):
             spec_now[b["package"]] = f"{b['package']}{b['to']}"
@@ -311,6 +315,9 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         for p in list(stack.unknown) + list(stack.components):
             if p not in st and p in pins and p not in removed:
                 lines[p] = pins[p]  # outside the graph, or set aside by the plan: as the project pins it
+        for n, v in raised.items():
+            if n not in removed and not (n in st and states[0].get(n) != st.get(n)):
+                lines[n] = f"{n}=={v}"  # raised by an earlier step (fixes), unless the plan has moved it since
         py = rels[st["python"]]["cycle"] if st.get("python") in rels else None
         step_lines.append((sorted(lines.values(), key=str.lower), py))
     online = (resolver or metadata) and pypi_reachable()
@@ -338,8 +345,10 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
 
             def one(x):
                 r = resolve(uv, x[0], x[1], skip)
-                # a pin found only in a lock file (perhaps a stale one) never blocks a step: check again without it
-                stale = set(r.get("mentioned", [])) & lock_only if r["status"] == "blocked" else set()
+                # a pin found only in a lock file (perhaps a stale one) never blocks a step: check again without it,
+                # as long as the line is the lock file's own (not one the plan moved or raised)
+                stale = {m for m in set(r.get("mentioned", [])) & lock_only
+                         if _pin_text(m, x[0]) == pins.get(m)} if r["status"] == "blocked" else set()
                 if stale:
                     r = dict(resolve(uv, x[0], x[1], skip | stale))
                     r["left_out"] = sorted(set(r.get("left_out", [])) | stale)
@@ -450,25 +459,45 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
         r = results[i]
         if r["status"] != "blocked":
             continue
-        cands = [m for m in r.get("mentioned", []) if m not in moved[i - 1] and m not in removed_at[i]
-                 and (m in outside or (m in graph_side and m not in states[i]))]
-        for c in cands:
-            lines, py = step_lines[i]
-            rest = [x for x in lines if _req_name(x) != c]
-            loose = resolve(uv, rest + [c], py, skip)
-            pin = _pin_text(c, lines)
-            if loose["status"] == "ok" and c in loose.get("resolved", {}):
-                return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": loose["resolved"][c],
-                         "pin": pin}]
-            # no release allows the step, or only one whose old source release doesn't build today
-            if (loose["status"] == "blocked" and c in loose.get("mentioned", [])) or c in loose.get("left_out", []):
-                m = re.search(rf"{re.escape(pin)} depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", r["detail"]) or \
-                    re.search(rf"{re.escape(c)}\S* depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", loose.get("detail", ""), re.I)
-                return [{"n": plan.steps[i - 1].n, "package": c, "action": "remove", "pin": pin,
-                         "needs": m.group(1) if m else "", "detail": loose.get("detail") or r["detail"]}]
-        if cands:
-            return []
+        lines, py = step_lines[i]
+        eligible = lambda m: m not in moved[i - 1] and m not in removed_at[i] and \
+            (m in outside or (m in graph_side and m not in states[i]))
+        # Unpin the blockers one after another (starlette, then aiosql) until uv resolves or nothing eligible is left
+        loose_names, cur, res = [], list(lines), r
+        for _ in range(5):
+            cands = [m for m in res.get("mentioned", []) if eligible(m) and m not in loose_names]
+            if res["status"] != "blocked" or not cands:
+                break
+            c = cands[0]
+            loose_names.append(c)
+            cur = [x for x in cur if _req_name(x) != c] + [c]
+            res = resolve(uv, cur, py, skip)
+        if not loose_names:
+            continue
+        c = loose_names[0]
+        pin = _pin_text(c, lines)
+        if res["status"] == "ok" and c in res.get("resolved", {}):
+            # the smallest release that installs: every other line is pinned, so lowest-direct moves only this one
+            low = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}" if _pin_version(pin) else c],
+                          py, skip, lowest=True)
+            ver = low.get("resolved", {}).get(c) if low["status"] == "ok" else None
+            return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver or res["resolved"][c],
+                     "pin": pin}]
+        # no release allows the step, or only one whose old source release doesn't build today
+        if (res["status"] == "blocked" and c in res.get("mentioned", [])) or c in res.get("left_out", []):
+            m = re.search(rf"{re.escape(pin)} depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", r["detail"]) or \
+                re.search(rf"{re.escape(c)}\S* depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", res.get("detail", ""), re.I)
+            return [{"n": plan.steps[i - 1].n, "package": c, "action": "remove", "pin": pin,
+                     "needs": m.group(1) if m else "", "detail": res.get("detail") or r["detail"]}]
+        return []
     return []
+
+
+def _pin_version(line: str) -> str | None:
+    try:
+        return _exact(Requirement(line))
+    except InvalidRequirement:
+        return None
 
 
 def _title(r: str, rels: dict) -> str:

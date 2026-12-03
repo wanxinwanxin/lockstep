@@ -270,6 +270,13 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             recorded, rows = [], []
             last_key, last_row = None, None
             fixed: dict = {}
+            start_lines = set(checks.get("start_lines") or [])
+
+            def as_locked(st: dict) -> set[str]:
+                """Pins found only in a lock file, where the step still has the lock file's own line (not one the plan
+                moved): those may be left out when they alone conflict."""
+                return {_norm(Requirement(x).name) for x in st["lines"] if x in start_lines
+                        and _norm(Requirement(x).name) in {_norm(n) for n in res.get("lock_only") or []}}
 
             def loose_fix(pkg: str, st: dict, rnd: int) -> str:
                 """A package outside the graph fails to import: install the step again with it unpinned. Does uv's pick
@@ -278,8 +285,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     return fixed[pkg]
                 old = next((x for x in st["lines"] if _norm(Requirement(x).name) == pkg), pkg)
                 lines = [x for x in st["lines"] if _norm(Requirement(x).name) != pkg] + [pkg]
-                r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-{pkg}",
-                                lock_only={_norm(n) for n in res.get("lock_only") or []})
+                r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-{pkg}", lock_only=as_locked(st))
                 new = r2.get("versions", {}).get(pkg)
                 if r2["status"] in ("ok", "fails") and new and not any(x.get("package") == pkg for x in r2.get("failures", [])):
                     fixed[pkg] = (f"{pkg} is outside the graph, so the plan doesn't move it. Raise {old} to {pkg}=={new} "
@@ -305,8 +311,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     rows.append({**last_row, "n": st["n"], "summary": st["summary"], "same_as": last_row["n"],
                                  "failures": [{**f, "facts": []} for f in last_row.get("failures", [])]})
                     continue
-                r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}",
-                               lock_only={_norm(n) for n in res.get("lock_only") or []})
+                r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}", lock_only=as_locked(st))
                 r.update({"n": st["n"], "summary": st["summary"], "python": st["python"]})
                 rows.append(r)
                 last_key, last_row = key, r
