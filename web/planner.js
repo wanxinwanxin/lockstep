@@ -1077,8 +1077,10 @@ export class Planner {
         if (blocker) {
           const [j, other, req] = blocker;
           const [who, whom] = req.a === a ? [a, other] : [other, a];
-          step.why.push(`Must happen before step ${j + 1}: ${this.exact(who)} does not support ${this.title(whom)} (declares ${req.spec}; evidence: ${req.evidence}).`);
-          step.because.push({ release: other, reason: `${this.title(who)} does not support ${this.title(whom)}`, source: req.source || "" });
+          // undeclared (its requirements allow it, its classifiers never named it), not unsupported (lockstep/planner.py)
+          const verb = this.sub.undeclared.has(who + "|" + whom) ? "does not declare" : "does not support";
+          step.why.push(`Must happen before step ${j + 1}: ${this.exact(who)} ${verb} ${this.title(whom)} (declares ${req.spec}; evidence: ${req.evidence}).`);
+          step.because.push({ release: other, reason: `${this.title(who)} ${verb} ${this.title(whom)}`, source: req.source || "" });
         }
         if (p in plan.targets && b === end[p]) step.why.push(`You asked for ${this.rel(b).title} ${plan.targets[p]} or later.`);
         const whyNot = this.whyNotNext(p, b, after);

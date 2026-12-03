@@ -1444,11 +1444,14 @@ class Planner:
                 if blocker:
                     j, other, req = blocker
                     who, whom = (a, other) if req.get("a") == a else (other, a)
+                    # a pair its requirements allow but its classifiers never named (certifi 2017 and Python 3.7, which
+                    # didn't exist yet) is undeclared, not unsupported: moving first keeps the step declared
+                    verb = "does not declare" if (who, whom) in self.sub.undeclared else "does not support"
                     step.why.append(
-                        f"Must happen before step {j + 1}: {self.exact(who)} does not support {self.title(whom)} "
+                        f"Must happen before step {j + 1}: {self.exact(who)} {verb} {self.title(whom)} "
                         f"(declares {req['spec']}; evidence: {req['evidence']})."
                     )
-                    step.because.append({"release": other, "reason": f"{self.title(who)} does not support {self.title(whom)}",
+                    step.because.append({"release": other, "reason": f"{self.title(who)} {verb} {self.title(whom)}",
                                          "source": req.get("source") or ""})
                 if p in plan.targets and b == end.get(p):
                     step.why.append(f"You asked for {self.rel(b)['title']} {plan.targets[p]} or later.")
