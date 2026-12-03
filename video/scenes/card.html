@@ -39,6 +39,9 @@
   .big { font-size: 40px; font-weight: 700; margin: 8px 0 10px; }
   .repo { font-size: 22px; font-weight: 600; color: #9aa4b2; margin-top: 14px; font-family: ui-monospace, Menlo, monospace; }
   .big b { color: #7ee2a8; }
+  /* four or more repos: smaller rows, so the card's notes stay above the caption */
+  #prepos.compact .big { font-size: 30px; margin: 2px 0 6px; }
+  #prepos.compact .repo { font-size: 0.85em; }
   .pline { font-size: 25px; color: #cfd5de; margin: 12px 0; }
   .pline.dim { color: #9aa4b2; }
 </style>
@@ -111,6 +114,7 @@
     document.getElementById("title").hidden = true;
     document.getElementById("proof").hidden = false;
     fetch("/proof/latest.json").then((r) => r.json()).then((p) => {
+      document.getElementById("prepos").classList.toggle("compact", p.repos.length > 3);
       document.getElementById("prepos").innerHTML = p.repos.map((r) =>
         `<div class="repo">${r.repo.split("@")[0]}</div><div class="big"><b>${r.deployed} of ${r.stacks}</b> planned stacks run${r.app ? `<span style="font-size:0.5em;font-weight:400;color:#9aa4b2"> as fresh sites from its Wagtail template</span>` : ""}</div>`).join("");
     });

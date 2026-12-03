@@ -8,7 +8,8 @@ from pathlib import Path
 
 REPOS = {"django-on-docker-2020": "testdrivenio/django-on-docker@19554beaf1",
          "bakerydemo-2021": "wagtail/bakerydemo@7803f451d2",
-         "mlh-flask-starter": "MLH/mlh-hackathon-flask-starter@94ce6a8fb7"}
+         "mlh-flask-starter": "MLH/mlh-hackathon-flask-starter@94ce6a8fb7",
+         "albumy": "greyli/albumy@dfb591fd50"}
 # What earlier runs found, kept with the result they led to
 FOUND = {"django-on-docker-2020": {
     "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/46763491955", "deployed": 12, "stacks": 13,

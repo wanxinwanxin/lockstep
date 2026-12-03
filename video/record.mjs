@@ -199,7 +199,7 @@ await waitSpeech();
 await page.goto(`${base}/video/scenes/card.html?mode=proof`);
 const proof = JSON.parse(fs.readFileSync(path.join(root, "proof", "latest.json")));
 const ran = proof.repos.reduce((n, r) => n + r.deployed, 0), planned = proof.repos.reduce((n, r) => n + r.stacks, 0);
-const words = { 50: "fifty", 51: "fifty one", 49: "forty nine", 58: "fifty eight" };
+const words = { 50: "fifty", 51: "fifty one", 49: "forty nine", 58: "fifty eight", 64: "sixty four", 65: "sixty five" };
 const nRepos = ["no", "one", "two", "three", "four"][proof.repos.length] || String(proof.repos.length);
 await say(`Proof by installing: CI deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${planned}` : `${ran} of ${planned}`} install and run; bakerydemo's own old code breaks at three steps, now flagged.`,
           `Proof by installing: C I deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${words[planned] || planned}` : `${ran} of ${planned}`} install and run.`);

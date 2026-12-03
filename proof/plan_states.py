@@ -49,6 +49,7 @@ def main() -> None:
 def states(stack: str, until: str) -> list[dict]:
     meta = dict(REPOS[stack])
     all_pins = meta.pop("all_pins", False)
+    naive_expect = meta.pop("naive", "fail")
     if meta.pop("verify", False):  # install and import each step first; its tested raises go into the plan
         from lockstep.verify import verify
         v = verify(stack, dt.date.fromisoformat(until), progress=lambda t: print(t, file=sys.stderr))
@@ -86,7 +87,7 @@ def states(stack: str, until: str) -> list[dict]:
                          lines=(checks["steps"].get(s["n"]) or {}).get("lines")))
     out.append(entry("naive", "naive: the end state in one deploy, on Python "
                      f"{rel[plan['start']['python']]['cycle']}", state, python=rel[plan["start"]["python"]]["cycle"],
-                     expect="fail", lines=(checks["steps"].get(plan["steps"][-1]["n"]) or {}).get("lines")
+                     expect=naive_expect, lines=(checks["steps"].get(plan["steps"][-1]["n"]) or {}).get("lines")
                      if plan["steps"] else None))
     return out
 
