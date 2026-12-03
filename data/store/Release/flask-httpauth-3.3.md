@@ -55,6 +55,21 @@ COMPATIBLE_WITH:
   - evidence: requires_python
     source: https://pypi.org/project/flask-httpauth/3.3.0/
     target: "[[Release/python-3.9]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-0.14]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-0.15]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-0.16]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-1.0]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-2.0]]"
 NEXT:
   - "[[Release/flask-httpauth-4.0]]"
 RELEASE_OF:
@@ -68,6 +83,10 @@ REQUIRES:
     source: https://pypi.org/project/flask-httpauth/3.3.0/
     spec: Python 3.6–3.15
     target: "[[Product/python]]"
+  - evidence: wheel
+    source: https://github.com/miguelgrinberg/Flask-HTTPAuth/blob/main/CHANGES.md
+    spec: Werkzeug 0.14–2.0 (Werkzeug 2.1 removed werkzeug.security.safe_str_cmp, which this release imports; Flask-HTTPAuth 4.4.0 is the first release for Werkzeug 2.1)
+    target: "[[Product/werkzeug]]"
 UNDECLARED:
   - declared: Flask any, written when 1.x was the newest
     source: https://pypi.org/project/flask-httpauth/3.3.0/

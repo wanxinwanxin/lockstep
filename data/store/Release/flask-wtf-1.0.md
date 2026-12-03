@@ -100,9 +100,9 @@ NEXT:
 RELEASE_OF:
   - "[[Product/flask-wtf]]"
 REQUIRES:
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/1.0.1/
-    spec: Flask 0.10–2.3 (any)
+  - evidence: wheel
+    source: https://flask-wtf.readthedocs.io/en/stable/changes/#version-1-1-2
+    spec: Flask 0.10–2.3 (Flask 3.0 removed _app_ctx_stack and flask.Markup, which this release imports; Flask-WTF 1.1.2 is the first release for Flask 3.0)
     target: "[[Product/flask]]"
   - evidence: requires_dist
     source: https://pypi.org/project/flask-wtf/1.0.1/

@@ -48,9 +48,9 @@ NEXT:
 RELEASE_OF:
   - "[[Product/flask-sqlalchemy]]"
 REQUIRES:
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.5.1/
-    spec: Flask 0.10–1.1 (>=0.10)
+  - evidence: wheel
+    source: https://flask-sqlalchemy.readthedocs.io/en/stable/changes/#version-3-0-0
+    spec: Flask 0.10–1.1 (Flask 3.0 removed _app_ctx_stack and flask.Markup, which this release imports; Flask-SQLAlchemy 3.0.0 is the first release for Flask 3.0)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-sqlalchemy/2.5.1/
@@ -73,12 +73,6 @@ UNDECLARED:
   - declared: Flask >=0.10, written when 1.x was the newest
     source: https://pypi.org/project/flask-sqlalchemy/2.5.1/
     target: "[[Release/flask-2.3]]"
-  - declared: Flask >=0.10, written when 1.x was the newest
-    source: https://pypi.org/project/flask-sqlalchemy/2.5.1/
-    target: "[[Release/flask-3.0]]"
-  - declared: Flask >=0.10, written when 1.x was the newest
-    source: https://pypi.org/project/flask-sqlalchemy/2.5.1/
-    target: "[[Release/flask-3.1]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7
     source: https://pypi.org/project/flask-sqlalchemy/2.5.1/
     target: "[[Release/python-3.10]]"

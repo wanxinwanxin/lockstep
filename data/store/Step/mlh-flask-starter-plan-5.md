@@ -2,8 +2,14 @@
 type: Step
 action: upgrade
 breaking: []
-bumps: []
-edits: []
+bumps:
+  - |-
+    Flask 1.0: 1.0.2 → 1.0.4, the line's newest patch: the graph judges Flask 1.0 by it, and that is what runs with this step; 1.0.2 may not
+  - |-
+    MarkupSafe 1.1: 1.1.0 → 1.1.1, the line's newest patch: the graph judges MarkupSafe 1.1 by it, and that is what runs with this step; 1.1.0 may not
+edits:
+  - flask==1.0.4
+  - markupsafe==1.1.1
 lockstep: false
 major: []
 n: 5
@@ -43,6 +49,10 @@ THEN:
   - "[[Step/mlh-flask-starter-plan-6]]"
 ---
 
+Pin:
+- flask==1.0.4
+- markupsafe==1.1.1
+
 Why now:
 - Python 3.6 is past end of life (2021-12-23).
 - Must happen before step 7: Flask 2.2.5 does not support Python 3.6 (declares Python 3.7–3.15; evidence: requires_python).
@@ -67,6 +77,10 @@ Declared compatible:
 - SQLAlchemy 1.4.54 supports Python 3.7 (wheel).
 - urllib3 1.26.20 supports Python 3.7 (classifier).
 - Werkzeug 0.16.1 supports Python 3.7 (classifier).
+
+Raises pins outside the graph:
+- Flask 1.0: 1.0.2 → 1.0.4, the line's newest patch: the graph judges Flask 1.0 by it, and that is what runs with this step; 1.0.2 may not
+- MarkupSafe 1.1: 1.1.0 → 1.1.1, the line's newest patch: the graph judges MarkupSafe 1.1 by it, and that is what runs with this step; 1.1.0 may not
 
 Test (pins outside the graph):
 - chardet 3.0.4 declares Python 3.3, 3.4, 3.5, 3.6 (classifier): 3.7 is newer than it says

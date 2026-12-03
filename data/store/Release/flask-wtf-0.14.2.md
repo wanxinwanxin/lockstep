@@ -22,6 +22,21 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/flask-wtf/0.14.2/
     target: "[[Release/python-3.6]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-0.14]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-0.15]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-0.16]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-1.0]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-2.0]]"
 FAILS_WITH:
   - checked: 2026-12-02
     error: "ImportError: cannot import name 'safe_str_cmp' from 'werkzeug.security'"
@@ -52,14 +67,18 @@ NEXT:
 RELEASE_OF:
   - "[[Product/flask-wtf]]"
 REQUIRES:
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-wtf/0.14.2/
-    spec: Flask 0.10–0.12 (any)
+  - evidence: wheel
+    source: https://flask-wtf.readthedocs.io/en/stable/changes/#version-1-1-2
+    spec: Flask 0.10–0.12 (Flask 3.0 removed _app_ctx_stack and flask.Markup, which this release imports; Flask-WTF 1.1.2 is the first release for Flask 3.0)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-wtf/0.14.2/
     spec: Python 3.6
     target: "[[Product/python]]"
+  - evidence: wheel
+    source: https://flask-wtf.readthedocs.io/en/stable/changes/#version-0-15-0
+    spec: Werkzeug 0.14–2.0 (Werkzeug 2.1 removed werkzeug.security.safe_str_cmp, which this release imports; Flask-WTF 0.15.0 is the first release for Werkzeug 2.1)
+    target: "[[Product/werkzeug]]"
 UNDECLARED:
   - declared: Flask any, written when 0.x was the newest
     source: https://pypi.org/project/flask-wtf/0.14.2/

@@ -31,25 +31,22 @@ COMPATIBLE_WITH:
   - evidence: requires_dist
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/sqlalchemy-1.3.24]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/sqlalchemy-1.4]]"
 NEXT:
   - "[[Release/flask-sqlalchemy-2.4]]"
 RELEASE_OF:
   - "[[Product/flask-sqlalchemy]]"
 REQUIRES:
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    spec: Flask 0.10–0.12 (>=0.10)
+  - evidence: wheel
+    source: https://flask-sqlalchemy.readthedocs.io/en/stable/changes/#version-3-0-0
+    spec: Flask 0.10–0.12 (Flask 3.0 removed _app_ctx_stack and flask.Markup, which this release imports; Flask-SQLAlchemy 3.0.0 is the first release for Flask 3.0)
     target: "[[Product/flask]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     spec: Python 3.6
     target: "[[Product/python]]"
-  - evidence: requires_dist
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    spec: SQLAlchemy 1.2–1.4 (>=0.8.0)
+  - evidence: wheel
+    source: https://flask-sqlalchemy.readthedocs.io/en/stable/changes/#version-2-5-0
+    spec: SQLAlchemy 1.2–1.3.24 (SQLAlchemy 1.4 made URL objects immutable, and Flask-SQLAlchemy before 2.5 assigns to them; Flask-SQLAlchemy 2.5.0 is the first release for SQLAlchemy 1.4)
     target: "[[Product/sqlalchemy]]"
 UNDECLARED:
   - declared: Flask >=0.10, written when 0.x was the newest
@@ -70,12 +67,6 @@ UNDECLARED:
   - declared: Flask >=0.10, written when 0.x was the newest
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/flask-2.3]]"
-  - declared: Flask >=0.10, written when 0.x was the newest
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-3.0]]"
-  - declared: Flask >=0.10, written when 0.x was the newest
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/flask-3.1]]"
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/python-3.10]]"
@@ -103,15 +94,6 @@ UNDECLARED:
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
     target: "[[Release/python-3.9]]"
-  - declared: SQLAlchemy >=0.8.0, written when 1.x was the newest
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/sqlalchemy-2.0.44]]"
-  - declared: SQLAlchemy >=0.8.0, written when 1.x was the newest
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/sqlalchemy-2.0.58]]"
-  - declared: SQLAlchemy >=0.8.0, written when 1.x was the newest
-    source: https://pypi.org/project/flask-sqlalchemy/2.3.2/
-    target: "[[Release/sqlalchemy-2.1]]"
 ---
 
 Flask-SQLAlchemy 2.3, latest patch 2.3.2, released 2017-09-28.

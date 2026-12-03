@@ -908,6 +908,7 @@
 - [[Release/pycryptodome-4.5]]
 - [[Release/pycryptodome-4.6]]
 - [[Release/pycryptodome-4.7]]
+- [[Release/flask-babelex-0.9]]
 - [[Release/flask-debugtoolbar-0.10]]
 - [[Release/flask-debugtoolbar-0.11]]
 - [[Release/flask-debugtoolbar-0.13]]

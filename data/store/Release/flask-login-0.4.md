@@ -13,6 +13,21 @@ COMPATIBLE_WITH:
   - evidence: classifier
     source: https://pypi.org/project/flask-login/0.4.1/
     target: "[[Release/python-3.6]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-0.14]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-0.15]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-0.16]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-1.0]]"
+  - evidence: wheel
+    source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
+    target: "[[Release/werkzeug-2.0]]"
 NEXT:
   - "[[Release/flask-login-0.5]]"
 RELEASE_OF:
@@ -22,6 +37,10 @@ REQUIRES:
     source: https://pypi.org/project/flask-login/0.4.1/
     spec: Python 3.6
     target: "[[Product/python]]"
+  - evidence: wheel
+    source: https://github.com/maxcountryman/flask-login/blob/main/CHANGES.md
+    spec: Werkzeug 0.14–2.0 (Werkzeug 2.1 removed werkzeug.security.safe_str_cmp, which this release imports; Flask-Login 0.6.0 is the first release for Werkzeug 2.1)
+    target: "[[Product/werkzeug]]"
 UNDECLARED:
   - declared: Python 3.3, 3.4, 3.5, 3.6
     source: https://pypi.org/project/flask-login/0.4.1/
