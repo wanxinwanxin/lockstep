@@ -266,7 +266,7 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
                               + ", ".join(f"{pl.rel(pl.sub.by_product[q][-1])['title']} at {v}" for q, v in behind.items())
                               + ", its newest line (Pallets fixes only the latest feature line), and the search finds "
                               "an order without the last resort.")
-                p, targets = aimed, {**targets, **behind}
+                before_aim, p, targets = p, aimed, {**targets, **behind}
     if p.problems and getattr(p, "blockers", None) and getattr(p, "planner", None):
         # a package with no release for a line the goal needs (Flask-Script and Flask 2): plan without it, and give it
         # one "replace or remove it first" deploy before the step that needs it gone
@@ -277,6 +277,10 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
                      pins=dict(stack.pins), dev=list(stack.dev), lock_only=list(stack.lock_only))
         p2 = make_plan(conn, rest, until, targets, step_releases=not jump,
                        seconds=budget if aimed_note else max(5.0, budget - (time.monotonic() - t0)))
+        if p2.problems and any("ran out of budget" in x for x in p2.problems):
+            # without the blocker the stack still outgrows the search (hack4impact/flask-base): plan its spine first
+            from .aside import plan_spine
+            p2 = plan_spine(conn, rest, until, targets, not jump) or p2
         if not p2.problems and getattr(p2, "planner", None):
             removals = []
             for a, q, spec in p.blockers:
@@ -301,6 +305,8 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
                        f"in that time. For a longer search: lockstep plan {stack.name} --budget {max(180, int(budget * 4))}")
     if aimed_note and not p.problems:
         p.notes.insert(0, aimed_note)
+    elif aimed_note:  # aiming made it worse (a blocker it couldn't plan around): the last-resort plan stands
+        p = before_aim
     if full.dev:
         from .aside import dev_note
         p.dev = list(full.dev)  # their pins stay out of the per-step checks too

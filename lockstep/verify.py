@@ -509,12 +509,15 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     if not (parts[0].isdigit() and len(parts) > 1 and parts[1].isdigit()):
                         continue
                     major, minor = int(parts[0]), int(parts[1])
-                    steps_down[prov] = [f"{prov}<{major}.{m}" for m in range(minor, 0, -1)][:3] + [f"{prov}<{major}.0"]
+                    # one minor line down at a time, then below this major, then below the one before (Werkzeug
+                    # 3.1.9 under Flask 1.1: <3.1, <3.0, <2.0)
+                    steps_down[prov] = ([f"{prov}<{major}.{m}" for m in range(minor, 0, -1)][:3] + [f"{prov}<{major}.0"]
+                                        + ([f"{prov}<{major - 1}.0"] if major > 1 else []))
                 if not steps_down:
                     return []
                 at = {p: 0 for p in steps_down}
                 first = {_key(f) for f in r.get("failures") or []}
-                for k in range(5):
+                for k in range(6):
                     caps = {p: steps_down[p][at[p]] for p in steps_down}
                     r2 = check_step(uv, st["lines"] + sorted(caps.values()), st["python"], work, f"{rnd}-0-caps{k}",
                                     lock_only=as_locked(st))
