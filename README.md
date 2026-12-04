@@ -180,11 +180,14 @@ exclude: [eslint, jest, typescript]
 
 The example stacks are planned in full and proven in CI. Your repo gets a rougher plan, and the plan says where.
 [Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. On 20 more
-repos nobody tuned on, run on the final code, none of the 118 deploys the plan calls safe failed for a reason the plan
-didn't flag: the app started at 55 of the 67 where verify could start it, and each of the other 12 fails for a reason a
-badge gave first (the app's own code at a deploy flagged BREAKING, or a failure carried from a deploy flagged TEST);
-51 couldn't have their app started here, mostly because the repo's own stack doesn't install today. A first run,
-before fixes, had 2 false claims in 93 (2.2%): [claim sweep](docs/try-other-repos.md#claim-sweep).
+repos nobody tuned on, run on the final code (Django apps through `manage.py check` and their template tags), none of
+the 105 deploys the plan calls safe failed for a reason the plan didn't flag: the app started at 55 of the 67 where
+verify could start it, and each of the other 12 fails for a reason a badge gave first (the app's own code at a deploy
+flagged BREAKING, or a failure carried from a deploy flagged TEST); 38 couldn't have their app started here, mostly
+because the repo's own stack doesn't install today. A first run, before fixes, had 2 false claims in 93 (2.2%). A
+mock judge's first repo, babybuddy, then broke at a deploy with no badge, which the 20 didn't show: every pin a
+deploy installs is now checked, and that repo is reported apart:
+[claim sweep](docs/try-other-repos.md#claim-sweep).
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
   first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes
