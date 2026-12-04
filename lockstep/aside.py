@@ -82,6 +82,16 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
     return better
 
 
+def _declared(spec: str) -> str:
+    """A REQUIRES spec as words: "Python none" (classifiers naming no version the graph covers) is "no Python version";
+    "Pillow none (<6.0,>=4.0.0)" (a range no release line in the graph falls in) is the range itself."""
+    import re
+    m = re.match(r"^(.+?) none(?: \((.*)\))?$", spec)
+    if not m:
+        return spec
+    return f"{m.group(1)} {m.group(2)}" if m.group(2) else f"no {m.group(1)} version"
+
+
 def _aside_notes(pl: Planner, sub: Subgraph, stack: Stack, aside: list[str], end: dict, stepwise: set[str]) -> list[str]:
     """One TEST note per set-aside component: what it doesn't declare, and the release that runs with the end state."""
     notes = []
@@ -92,7 +102,7 @@ def _aside_notes(pl: Planner, sub: Subgraph, stack: Stack, aside: list[str], end
         short = [q for q in sub.requires.get(a, {}) if q in end and not pl.declared_ok(a, end[q])]
         missing = [pl.title(end[q]) for q in short]
         # the range it does declare, as its metadata says it (django-import-export 2.4: Django 2.0, 2.1, 2.2, 3.0, 3.1)
-        ranges = [sub.requires[a][q].get("spec") or "" for q in short]
+        ranges = [_declared(sub.requires[a][q].get("spec") or "") for q in short]
         evs = sorted({{"classifier": "classifiers"}.get(sub.requires[a][q].get("evidence") or "", sub.requires[a][q].get("evidence") or "")
                       for q in short} - {""})
         fits = [r for r in sub.by_product.get(p, [])

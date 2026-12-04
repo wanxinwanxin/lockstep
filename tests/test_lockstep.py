@@ -362,6 +362,8 @@ def test_set_aside_plugins_get_their_own_test_notes(store, monkeypatch):
     # the range it does declare, not only what it doesn't (mock judging 11: the footnote read as if it ran up to 5.1)
     assert "it declares Django 2.2, 3.0, 3.1" in note and "(classifiers), not Django 5.2" in note
     assert "runs with Django REST framework" in note
+    from lockstep.aside import _declared  # babybuddy's dj-database-url 0.5 "declares Python none": no version, in words
+    assert _declared("Python none") == "no Python version" and _declared("Pillow none (<6.0,>=4.0.0)") == "Pillow <6.0,>=4.0.0"
     assert plan.notes[0].startswith("Set aside so the rest could be planned as one")
 
 

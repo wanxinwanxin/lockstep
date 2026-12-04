@@ -849,7 +849,9 @@ def _aside_tests(i: int, st: dict, prev: dict, step_lines: list, aside: dict, re
             if (cur["name"], rq) in aside["fails"]:
                 text = f"{pin} fails with {what}: {aside['fails'][(cur['name'], rq)]}"
             else:
-                text = f"{pin} declares {spec}" + (f" ({ev})" if ev else "") + f", not {what}"
+                from .aside import _declared
+                declared = _declared(spec)
+                text = f"{pin} declares {declared}" + (f" ({ev})" if ev else "") + f", not {what}"
             out.append({"pin": pin, "product": q, "text": text, "source": src, "aside": True})
     return out
 
