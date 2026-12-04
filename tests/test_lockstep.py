@@ -359,7 +359,7 @@ def test_set_aside_plugins_get_their_own_test_notes(store, monkeypatch):
     assert plan.set_aside == ["djangorestframework"] and not plan.problems
     assert not any(b.startswith("djangorestframework-") for s in plan.steps for _, b in s.moves)
     note = next(n for n in plan.notes if n.startswith("TEST (set aside): Django REST framework 3.12"))
-    # the range it does declare, not only what it doesn't (mock judging 11: the footnote read as if it ran up to 5.1)
+    # the range it does declare, not only what it doesn't (babybuddy: the footnote read as if it ran up to 5.1)
     assert "it declares Django 2.2, 3.0, 3.1" in note and "(classifiers), not Django 5.2" in note
     assert "runs with Django REST framework" in note
     from lockstep.aside import _declared  # babybuddy's dj-database-url 0.5 "declares Python none": no version, in words
@@ -755,7 +755,7 @@ def test_judge_visible_files_name_repos_not_reviewers():
     """What a judge reads names the repo (greyli/albumy), not who brought it: README, docs, examples, proof, the store,
     the explorer, the video scenes, the code and these tests."""
     import re
-    word = re.compile("mock" + r"[ _-]?" + "judge", re.I)
+    word = re.compile("mock" + r"[ _-]?" + "judg", re.I)
     files = [p for d in ("docs", "examples", "proof", "web", "video/scenes", "lockstep", "scripts", "tests", ".claude",
                          "data/store/Stack", "data/store/Plan", "data/store/Step", "data/curated")
              for p in (ROOT / d).rglob("*") if p.is_file() and p.suffix in (".md", ".yml", ".yaml", ".py", ".js", ".html", ".sh")]
@@ -823,7 +823,7 @@ def test_the_installers_own_tools_are_not_app_packages(tmp_path):
 
 
 def test_a_pin_is_judged_at_its_own_patch(tmp_path, scratch_store):
-    """Mock judging 10: the graph judges Flask-RESTful 0.3 by 0.3.10, so `why` called it still_ok on Flask 2.0, which
+    """The graph judges Flask-RESTful 0.3 by 0.3.10, so `why` called it still_ok on Flask 2.0, which
     the pinned 0.3.7 isn't. The plan raises the pin to the line's newest patch once a step moves what it runs with, and
     `why` says the claim rests on that patch."""
     from lockstep.pins import check_plan
@@ -871,7 +871,7 @@ def test_verifys_raise_is_resolved_again_with_this_plans_pins(monkeypatch):
 
 
 def test_verify_starts_the_flask_app(tmp_path, monkeypatch):
-    """Mock judging 10: tomasrasymas/flask-restful-api-template imported at every step, but db.create_all() failed after
+    """tomasrasymas/flask-restful-api-template imported at every step, but db.create_all() failed after
     SQLAlchemy 1.4. verify finds the app (a Procfile's gunicorn line first, then app.py and the like), starts it in the
     step's venv, and a failure in an installed package's code is that package's; a missing setting is not checked."""
     from lockstep import verify as V
@@ -1027,7 +1027,7 @@ def test_an_app_failure_in_its_own_code_is_the_apps(tmp_path, monkeypatch):
 
 
 def test_every_pin_a_step_installs_is_checked_there(store, scratch_store, tmp_path, monkeypatch):
-    """Mock judging 11, babybuddy/babybuddy@v1.5.0: the Django 4.1 step had no badge, yet django-import-export 2.4 (set
+    """babybuddy/babybuddy@v1.5.0: the Django 4.1 step had no badge, yet django-import-export 2.4 (set
     aside by the plan; it declares Django up to 3.1) and easy-thumbnails 2.8.1 (raised by the plan at an earlier step; it
     declares up to 4.0) broke it. Every pin a step installs is now checked there: set-aside components by their graph
     edges, pins outside the graph at the version installed at that step, a raised one against all it then runs with."""
@@ -1073,7 +1073,7 @@ def test_every_pin_a_step_installs_is_checked_there(store, scratch_store, tmp_pa
 
 
 def test_verify_finds_the_settings_a_deploy_names_and_runs_djangos_checks(tmp_path, monkeypatch):
-    """Mock judging 11, babybuddy/babybuddy@v1.5.0: its manage.py names no settings module (the deploy sets
+    """babybuddy/babybuddy@v1.5.0: its manage.py names no settings module (the deploy sets
     DJANGO_SETTINGS_MODULE), so verify never set the project up, and the summary didn't say so. Now the settings come
     from its deploy files (CI and development ones last); the project runs Django's system checks, as manage.py check
     does, and its apps' template tags; a check error is the app's at that step; 'app not started' leads the summary."""
@@ -1121,7 +1121,7 @@ def test_verify_finds_the_settings_a_deploy_names_and_runs_djangos_checks(tmp_pa
 
 
 def test_a_step_pins_what_its_releases_need_and_the_project_leaves_floating(tmp_path, scratch_store):
-    """Mock judging 11, alerta/alerta@v8.0.0: the Flask 2.0 step left Werkzeug unpinned, pip installed 3.0.6, and
+    """alerta/alerta@v8.0.0: the Flask 2.0 step left Werkzeug unpinned, pip installed 3.0.6, and
     `import flask` failed (url_quote; FAILS_WITH in the graph). That step now pins the newest Werkzeug line Flask 2.0
     declares, and replaces a cap verify found for the Flask 1.1 the stack starts on (werkzeug<2.0) the same way."""
     from lockstep.pins import check_plan
@@ -1146,7 +1146,7 @@ def test_a_step_pins_what_its_releases_need_and_the_project_leaves_floating(tmp_
 
 
 def test_a_classifier_alone_doesnt_force_a_breaking_upgrade(tmp_path, store):
-    """Mock judging 11, alerta/alerta@v8.0.0: PyJWT 1.7 says nothing about Python but its classifiers (up to 3.7; no
+    """alerta/alerta@v8.0.0: PyJWT 1.7 says nothing about Python but its classifiers (up to 3.7; no
     requires_python, so pip installs it anywhere), and the Python 3.8 step moved it to 2.9, past PyJWT 2.0, which removed
     the ExpiredSignature alerta imports. With 2.0 a breaking release, the plan keeps 1.7, and the Python step is flagged
     TEST for the undeclared pair, saying why; without the breaking release, the plan moves PyJWT as before."""

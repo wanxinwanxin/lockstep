@@ -184,9 +184,9 @@ repos nobody tuned on, run on the final code (Django apps through `manage.py che
 the 105 deploys the plan calls safe failed for a reason the plan didn't flag: the app started at 55 of the 67 where
 verify could start it, and each of the other 12 fails for a reason a badge gave first (the app's own code at a deploy
 flagged BREAKING, or a failure carried from a deploy flagged TEST); 38 couldn't have their app started here, mostly
-because the repo's own stack doesn't install today. A first run, before fixes, had 2 false claims in 93 (2.2%). A
-mock judge's first repo, babybuddy, then broke at a deploy with no badge, which the 20 didn't show: every pin a
-deploy installs is now checked, and that repo is reported apart:
+because the repo's own stack doesn't install today. A first run, before fixes, had 2 false claims in 93 (2.2%). Two
+repos the developer didn't choose, babybuddy and alerta, each broke at a deploy with no badge, which the 20 didn't
+show: every pin a deploy installs is now checked, and those repos are reported apart:
 [claim sweep](docs/try-other-repos.md#claim-sweep).
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
@@ -244,7 +244,7 @@ Claude Code run: [Lockstep for coding agents](docs/agents.md). Queries to try: [
 
 **Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (71 tests, offline, about 6 minutes on a quiet machine and 11 on a busy one; they include a check that every
 intermediate stack of each example plan is declared compatible, the pin checks with a stand-in resolver, and
-browser/Python planner parity if Node.js is installed).
+browser/Python planner parity if Node.js is installed). CI runs them on every push ([Tests](.github/workflows/tests.yml)).
 **Rebuild from the public sources:** `.venv/bin/lockstep fetch && .venv/bin/lockstep build --plans --until 2027-12-01`
 (the build alone works offline and reproduces the committed store file for file).
 

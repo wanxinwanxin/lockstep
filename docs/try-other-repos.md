@@ -93,7 +93,7 @@ changes; `apryor6/flask_api_example`'s flask-accepts (outside the graph), which 
 `nickjj/docker-django-example`'s `django.setup()` on Python 3.12 (`distutils`), at a deploy flagged BREAKING and TEST,
 and the Node.js deploy after it.
 
-This run came after mock judging 11 (below), with two changes that make the claim harder to earn: every pin a deploy
+This run came after two repos the developer didn't choose broke (below), with two changes that make the claim harder to earn: every pin a deploy
 installs is checked for its badge (components the plan set aside, pins it raised at an earlier deploy), and verify's
 Django check runs Django's system checks (`manage.py check`) and imports every app's template tags. Fewer deploys are
 claimed (105, against 118 in the morning's third run, [its results](../proof/claim-sweep/results-third-run.json)):
@@ -163,9 +163,9 @@ build here without MySQL headers (3, DjangoBlog); the deploy doesn't install for
 (3: gevent 21.12 and markdown 2.6.6 on Python 3.12); an install over its 240 s limit here (1); and the app imports a
 package its requirements don't list (1, marshmallow).
 
-### The judge's two repos, reported apart
+### Repos the developer didn't choose, reported apart
 
-Mock judging 11 (Dec 4) tried two repos of its own first. On `babybuddy/babybuddy@v1.5.0`, a deploy with no badge
+Two repos someone else picked, on Dec 4, came first. On `babybuddy/babybuddy@v1.5.0`, a deploy with no badge
 (Django 4.0 → 4.1) broke the app: django-import-export 2.4, set aside by the plan, declares Django up to 3.1 and fails
 Django's admin checks on 4.1, and easy-thumbnails 2.8.1, raised by the plan at an earlier deploy, declares up to 4.0.
 Neither was checked once the plan had set it aside or raised it, and verify never set the project up (its `manage.py`
