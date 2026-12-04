@@ -18,6 +18,8 @@ breaking:
      note: "pandas 2.0 removed the APIs deprecated in 1.x"}
   - {product: pillow, at: "10.0", source: "https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html",
      note: "Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS"}
+  - {product: pyjwt, at: "2.0", source: "https://pyjwt.readthedocs.io/en/stable/changelog.html#v2-0-0",
+     note: "PyJWT 2.0 removed ExpiredSignature, InvalidAudience and InvalidIssuer (use the ...Error names), jwt.encode() returns str, not bytes, and jwt.decode() needs an explicit algorithms list"}
   - {product: celery, at: "5.0", source: "https://docs.celeryq.dev/en/stable/history/whatsnew-5.0.html",
      note: "Celery 5 has a new command-line interface, so worker and beat commands change"}
   - {product: flask, at: "2.0", source: "https://flask.palletsprojects.com/en/stable/changes/#version-2-0-0",

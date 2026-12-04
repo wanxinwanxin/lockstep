@@ -152,6 +152,7 @@ export class Planner {
     }
     this.fitsMemo = new Map();
     this.breaksMemo = new Map();
+    this.tolerated = this.classifierGaps(); // needs sub, kindOf and breaks; before any pairOk
     // When no release of a product is supported until the goal date, aim for its longest-supported one
     this.bestEol = {};
     this.notes = [];
@@ -214,9 +215,24 @@ export class Planner {
     return out;
   }
   product(n) { return this.sub.releases[n].product; }
+  classifierGaps() {
+    // (library, Python) pairs a strict plan keeps rather than cross a breaking release for (lockstep/planner.py
+    // _classifier_gaps): its only statement about Python is its classifiers, and every release declaring it is past a break
+    const out = new Set();
+    for (const k of this.sub.undeclared.keys()) {
+      const [a, b] = k.split("|");
+      const ra = this.sub.releases[a], rb = this.sub.releases[b];
+      if (!ra || !rb || rb.product !== "python" || ((this.sub.requires[a] || {}).python || {}).evidence !== "classifier" ||
+          !["library", "tool"].includes(this.kindOf(ra.product))) continue;
+      const rs = this.sub.byProduct[ra.product] || [];
+      const declaring = rs.includes(a) ? rs.slice(rs.indexOf(a) + 1).filter((r) => this.sub.compat.has(r + "|" + b)) : [];
+      if (declaring.length && declaring.every((r) => this.breaks(a, r).length)) out.add(k);
+    }
+    return out;
+  }
   pairOk(a, b) {
     const k = a + "|" + b;
-    if (this.sub.compat.has(k) || this.observed.has(k)) return true;
+    if (this.sub.compat.has(k) || this.observed.has(k) || this.tolerated.has(k)) return true;
     if (!this.relaxed || !this.sub.undeclared.has(k)) return false;
     // In relaxed mode, undeclared support is used only between the products the end state needs it for
     return this.allowedUndeclared === null || this.allowedUndeclared.has(this.product(a) + "|" + this.product(b));
@@ -1146,7 +1162,13 @@ export class Planner {
       for (const [a, b] of newPairs) {
         const u = this.sub.undeclared.get(a + "|" + b);
         step.untested.push([a, b]);
-        step.why.push(`Test this step: ${this.exact(a)} does not declare ${this.title(b)} (it declares ${u.declared}), but its requirements allow it. No declared plan reaches the goal.`);
+        if (this.tolerated.has(a + "|" + b)) {
+          const rs = this.sub.byProduct[this.product(a)];
+          const nxt = rs.slice(rs.indexOf(a) + 1).find((r) => this.sub.compat.has(r + "|" + b));
+          step.why.push(`Test this step: ${this.exact(a)} declares ${u.declared} by its classifiers only, not ${this.title(b)}; it sets no requires_python, so pip installs it there. Every release that declares ${this.title(b)} is past a breaking release (${this.title(this.breaks(a, nxt)[0])}), so the plan keeps it rather than make that change for a classifier.`);
+        } else {
+          step.why.push(`Test this step: ${this.exact(a)} does not declare ${this.title(b)} (it declares ${u.declared}), but its requirements allow it. No declared plan reaches the goal.`);
+        }
         step.because.push({ release: b, reason: `${this.title(a)} does not declare ${this.title(b)}; untested`, source: u.source || "" });
       }
       if (!step.why.length) {

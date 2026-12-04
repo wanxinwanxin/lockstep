@@ -198,6 +198,7 @@ class Planner:
         self._fits_memo: dict = {}
         self._partner_list: dict = {}
         self._breaks_memo: dict = {}
+        self.tolerated = self._classifier_gaps()  # needs sub, kind and breaks; before any pair_ok
         # Versions older than the graph covers: the plan's first steps move each into the graph (flagged UNVERIFIED),
         # so every later step is checked. Never dropped silently.
         self.entries: list[tuple[str, str, str]] = []  # (product, version outside the graph, entry release)
@@ -280,7 +281,27 @@ class Planner:
                 self.notes.append(f"No {self.sub.releases[rel]['title']} release is supported until {until.isoformat()} yet; "
                                   f"aiming for {self.sub.releases[rel]['title']} {self.sub.releases[rel]['cycle']}, supported until {best.isoformat()}.")
 
+
     # ------------------------------------------------------------------ rules
+
+    def _classifier_gaps(self) -> set[tuple[str, str]]:
+        """(library, Python) pairs a strict plan keeps rather than crossing a breaking release for. The library's only
+        statement about Python is its classifiers (no requires_python, so pip installs it on any Python), they stop
+        short of this Python, and every release that declares it is past a breaking release: alerta/alerta's PyJWT 1.7
+        (classifiers up to 3.7) moved to 2.9 with Python 3.8, and 2.0 removed the ExpiredSignature it imports. Kept,
+        the pair stays undeclared, so the step that brings it is flagged TEST (a classifier is not a requirement)."""
+        out = set()
+        for a, b in self.sub.undeclared:
+            ra = self.sub.releases.get(a)
+            if not ra or self.sub.releases.get(b, {}).get("product") != "python" or \
+                    (self.sub.requires.get(a, {}).get("python") or {}).get("evidence") != "classifier" or \
+                    self.kind(ra["product"]) not in ("library", "tool"):
+                continue
+            rs = self.sub.by_product.get(ra["product"], [])
+            declaring = [r for r in rs[rs.index(a) + 1:] if (r, b) in self.sub.compat] if a in rs else []
+            if declaring and all(self.breaks(a, r) for r in declaring):
+                out.add((a, b))
+        return out
 
     def rel(self, name: str) -> dict:
         return self.sub.releases[name]
@@ -302,7 +323,7 @@ class Planner:
         return self.sub.releases[name]["product"]
 
     def pair_ok(self, a: str, b: str) -> bool:
-        if (a, b) in self.sub.compat or (a, b) in self.observed:
+        if (a, b) in self.sub.compat or (a, b) in self.observed or (a, b) in self.tolerated:
             return True
         if not self.relaxed or (a, b) not in self.sub.undeclared:
             return False
@@ -1522,8 +1543,16 @@ class Planner:
             for a, b in sorted(self.undeclared_pairs(after) - self.undeclared_pairs(before)):
                 u = self.sub.undeclared[(a, b)]
                 step.untested.append((a, b))
-                step.why.append(f"Test this step: {self.exact(a)} does not declare {self.title(b)} (it declares {u['declared']}), "
-                                f"but its requirements allow it. No declared plan reaches the goal.")
+                if (a, b) in self.tolerated:
+                    nxt = next(r for r in self.sub.by_product[self.product(a)] if (r, b) in self.sub.compat
+                               and self.sub.by_product[self.product(a)].index(r) > self.sub.by_product[self.product(a)].index(a))
+                    step.why.append(f"Test this step: {self.exact(a)} declares {u['declared']} by its classifiers only, not "
+                                    f"{self.title(b)}; it sets no requires_python, so pip installs it there. Every release that "
+                                    f"declares {self.title(b)} is past a breaking release ({self.title(self.breaks(a, nxt)[0])}), "
+                                    "so the plan keeps it rather than make that change for a classifier.")
+                else:
+                    step.why.append(f"Test this step: {self.exact(a)} does not declare {self.title(b)} (it declares {u['declared']}), "
+                                    f"but its requirements allow it. No declared plan reaches the goal.")
                 step.because.append({"release": b, "reason": f"{self.title(a)} does not declare {self.title(b)}; untested",
                                      "source": u.get("source") or ""})
             if not step.why:

@@ -1141,3 +1141,30 @@ def test_a_step_pins_what_its_releases_need_and_the_project_leaves_floating(tmp_
         later = [s for s in plan.steps if s.n > step.n]
         assert not any(b["package"] == "werkzeug" for s in later for b in checks["steps"][s.n]["bumps"]
                        if not any(m.startswith("flask-") for _, m in s.moves))  # kept, not moved again for nothing
+
+
+def test_a_classifier_alone_doesnt_force_a_breaking_upgrade(tmp_path, store):
+    """Mock judging 11, alerta/alerta@v8.0.0: PyJWT 1.7 says nothing about Python but its classifiers (up to 3.7; no
+    requires_python, so pip installs it anywhere), and the Python 3.8 step moved it to 2.9, past PyJWT 2.0, which removed
+    the ExpiredSignature alerta imports. With 2.0 a breaking release, the plan keeps 1.7, and the Python step is flagged
+    TEST for the undeclared pair, saying why; without the breaking release, the plan moves PyJWT as before."""
+    from lockstep.planner import Planner, Subgraph
+    path = tmp_path / "jw.yml"
+    path.write_text("name: jw\ncomponents: {python: '3.7', pyjwt: '1.7'}\n")
+    st = load_stack(path)
+    with G.open_store(store, read_only=True) as conn:
+        sub = Subgraph.load(conn, ["python", "pyjwt"])
+    for breaking in (False, True):
+        sub.releases["pyjwt-2.0"]["breaking"] = "PyJWT 2.0 removed ExpiredSignature" if breaking else None
+        sub.releases["pyjwt-2.0"]["breaking_source"] = "https://pyjwt.readthedocs.io/en/stable/changelog.html#v2-0-0"
+        pl = Planner(sub, st, UNTIL, {})
+        plan = pl.search(seconds=20)
+        assert not plan.problems
+        moved = [b for s in plan.steps for _, b in s.moves if b.startswith("pyjwt-")]
+        if not breaking:
+            assert moved and not pl.tolerated
+            continue
+        assert not moved and ("pyjwt-1.7", "python-3.8") in pl.tolerated
+        step = next(s for s in plan.steps if any(b.startswith("python-") for _, b in s.moves))
+        assert [a for a, _ in step.untested] == ["pyjwt-1.7"]
+        assert any("by its classifiers only" in w and "past a breaking release (PyJWT 2.0)" in w for w in step.why)
