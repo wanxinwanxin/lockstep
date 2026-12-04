@@ -433,7 +433,11 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     out["start_lines"], out["start_python"] = step_lines[0]
     out["states"] = states  # {product: release} before and after each step (lockstep verify)
 
-    # 3. Each outside pin against what a step moves, from the pin's own metadata
+    # 3. Every pin a step installs against what the step moves: pins outside the graph by their own metadata, at the
+    #    version installed there (the project's pin, a raise by this or an earlier step, or what uv resolved), and
+    #    components the plan set aside by their graph edges. babybuddy/babybuddy: easy-thumbnails, raised to 2.8.1 at
+    #    step 6 (Django <= 4.0), and django-import-export 2.4, set aside (Django <= 3.1), broke the Django 4.1 step,
+    #    which had no badge because neither was checked after the plan raised or set it aside.
     resolved0 = results[0].get("resolved", {})
     versions = {}
     for n, t in outside.items():
@@ -443,38 +447,73 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             v = None
         if v:
             versions[n] = v
+    # set aside or older than the graph covers, at a release line the graph doesn't have: judged by metadata too
+    aside_lines = (aside or {}).get("lines", {})
+    loose = {p for p in set(stack.components) | set(stack.unknown)
+             if p in pins and p != "python" and p not in states[0] and index.get(p, {}).get("ecosystem") == "pypi"
+             and _line_of(aside_lines.get(p, []), _pin_version(pins[p])) is None}
+
+    def installed(i: int, n: str) -> str | None:
+        return next((x for x in step_lines[i][0] if _req_name(x) == n), None)
+
+    def ver_at(i: int, n: str) -> str | None:
+        line = installed(i, n)
+        if line is None or n in removed_at[i]:
+            return None
+        return _pin_version(line) or results[i].get("resolved", {}).get(n) or \
+            (versions.get(n) if line == outside.get(n) else None)
+    meta_names = sorted(set(outside) | loose)
+    vers = [{n: ver_at(i, n) for n in meta_names} for i in range(len(states))]
+    wanted = sorted({(n, v) for row in vers for n, v in row.items() if v})
     metas = {}
-    if metadata and versions:
+    if metadata and wanted:
         with ThreadPoolExecutor(max_workers=16) as pool:
-            metas = dict(zip(versions, pool.map(lambda n: _fetch_meta(n, versions[n]), versions)))
-    bumped: set[str] = set()
+            metas = dict(zip(wanted, pool.map(lambda nv: _fetch_meta(*nv), wanted)))
+    raised_at: dict[str, int] = {}
     for i, s in enumerate(plan.steps, 1):
         st, r = states[i], results[i]
-        bumped |= {b["package"] for b in bumps.get(i, [])}
         via = r.get("via") or results[0].get("via") or {}
         test, silent = [], []
-        for p in moved[i - 1]:
+        changed = {n for n in meta_names if vers[i][n] and vers[i][n] != vers[i - 1][n] and vers[i - 1][n]}
+        raised_at.update({n: s.n for n in changed})
+
+        def pin_of(n: str) -> str:
+            v = vers[i][n]
+            if v is None:
+                return f"{n} (unpinned)"
+            return f"{n} {v}" + (f" (raised at step {raised_at[n]})" if n in raised_at else
+                                 " (set aside)" if n in loose and n in stack.components else "")
+        for p in sorted(set(moved[i - 1]) | ({q for q in st if q in pypi_products or q == "python"} if changed else set())):
             target = {"cycle": rels[st[p]]["cycle"], "latest": rels[st[p]]["latest"]}
-            for n in sorted(outside):
-                if n in bumped or n in removed_at[i]:
-                    continue  # raised to a range (the resolver picks the version), or removed by an earlier step
-                pin = f"{n} {versions.get(n, '(unpinned)')}"
-                meta = metas.get(n)
+            for n in meta_names:
+                if n in removed_at[i] or n == p or (n in loose and n in st):
+                    continue
+                if p not in moved[i - 1] and n not in changed:
+                    continue  # a pin this step raises runs with everything here for the first time; the rest, with what moved
+                v = vers[i][n]
+                if v is None and installed(i, n) is not None and installed(i, n) != outside.get(n):
+                    continue  # raised to a range and the resolver didn't run: the version isn't known
+                if v is None and installed(i, n) is None:
+                    continue
+                pin = pin_of(n)
+                meta = metas.get((n, v)) if v else None
                 if meta is None:
-                    if p == "python" or n in via.get(p, []):
+                    if p in moved[i - 1] and (p == "python" or n in via.get(p, [])):
                         silent.append(f"{pin}: its metadata couldn't be read")
                     continue
                 verdict, text = _support(meta, p, target)
                 if verdict == "test":
                     test.append({"pin": pin, "product": p, "text": f"{pin} {text}", "source": meta["source"]})
-                elif verdict == "silent":
+                elif verdict == "silent" and p in moved[i - 1]:
                     silent.append(f"{pin} {text}")
             # components in the graph that plug into p (the catalog says they constrain it) but whose release here
             # declares nothing about it: no edge to check, so say so
-            for q, rq in sorted(st.items()):
+            for q, rq in sorted(st.items()) if p in moved[i - 1] else []:
                 if q != p and p in (index.get(q, {}).get("requires") or []) and (rq, p) not in says \
                         and p in ("python", "django", "flask", "wagtail"):
                     silent.append(f"{_title(rq, rels)} says nothing about which {index[p]['title']} versions it supports")
+        test += _aside_tests(i, st, states[i - 1], step_lines, aside, removed_at[i], stack,
+                             set(getattr(plan, "dev", []) or []))
         status, detail, conflict = r["status"], r.get("detail", ""), []
         if status == "ok" and not bumps.get(i) and not any(p in pypi_products or p == "python" for p in moved[i - 1]):
             # an npm, database or OS step: the Python pins are the ones the step before resolved
@@ -589,26 +628,32 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
 def _aside_graph(conn, stack, pins: dict) -> dict:
     """For components the plan may set aside (planned separately, kept as pinned): their release lines, and what each
     line requires and runs with, so a step that breaks one can raise it (_aside_breaks)."""
-    names = sorted(p for p in stack.components if p in pins and p != "python")
+    names = sorted(p for p in stack.components if p != "python")  # pinned or not: set aside, it stays as it is
     if not names:
         return {}
     lines = {}
     for r in G.rows(conn, "MATCH (r:Release) WHERE r.product IN $p RETURN r.name AS name, r.product AS product, "
                           "r.cycle AS cycle, r.latest AS latest", {"p": names}):
         lines.setdefault(r["product"], []).append(r)
-    req = {}
+    req, evidence = {}, {}
     for r in G.rows(conn, "MATCH (r:Release)-[q:REQUIRES]->(p:Product) WHERE r.product IN $p "
-                          "RETURN r.name AS r, p.name AS p, q.spec AS spec", {"p": names}):
+                          "RETURN r.name AS r, p.name AS p, q.spec AS spec, q.evidence AS ev, q.source AS source",
+                    {"p": names}):
         req.setdefault(r["r"], {})[r["p"]] = r["spec"]
-    ok = set()
+        evidence[(r["r"], r["p"])] = (r["ev"] or "", r["source"] or "")
+    edges = {}
     for rel in ("COMPATIBLE_WITH", "UNDECLARED"):
-        ok |= {(r["a"], r["b"]) for r in G.rows(conn, f"MATCH (a:Release)-[:{rel}]->(b:Release) WHERE a.product IN $p "
-                                                       "RETURN a.name AS a, b.name AS b", {"p": names})}
+        edges[rel] = {(r["a"], r["b"]) for r in G.rows(conn, f"MATCH (a:Release)-[:{rel}]->(b:Release) WHERE a.product IN $p "
+                                                              "RETURN a.name AS a, b.name AS b", {"p": names})}
+    fails = {(r["a"], r["b"]): r["error"] or "" for r in G.rows(
+        conn, "MATCH (a:Release)-[f:FAILS_WITH]->(b:Release) WHERE a.product IN $p OR b.product IN $p "
+              "RETURN a.name AS a, b.name AS b, f.error AS error", {"p": names})}
     every = {}  # every product's lines, for the versions a step pins outside the plan (raised SQLAlchemy 1.4.0)
     for r in G.rows(conn, "MATCH (r:Release) WHERE r.product IN $p RETURN r.name AS name, r.product AS product, "
                           "r.cycle AS cycle", {"p": sorted({q for d in req.values() for q in d} | set(names))}):
         every.setdefault(r["product"], []).append(r)
-    return {"lines": lines, "req": req, "ok": ok, "every": every}
+    return {"lines": lines, "req": req, "evidence": evidence, "ok": edges["COMPATIBLE_WITH"] | edges["UNDECLARED"],
+            "compat": edges["COMPATIBLE_WITH"], "undeclared": edges["UNDECLARED"], "fails": fails, "every": every}
 
 
 def _line_of(rels: list[dict], version: str | None) -> dict | None:
@@ -662,6 +707,52 @@ def _aside_breaks(i: int, st: dict, lines: dict, aside: dict, stack, removed: se
             "package": p, "from": was, "to": f"=={to['latest']}", "by": to["name"],
             "text": f"{title(p)}: {was} → {to['latest']}: the plan set it aside, but this step runs with {what}, and "
                     f"{title(p)} {cur['cycle']} doesn't. {why}. {to['cycle']} is the first line that does"})
+
+
+def _aside_tests(i: int, st: dict, prev: dict, step_lines: list, aside: dict, removed: set, stack,
+                 dev: set = frozenset()) -> list[dict]:
+    """Components the plan set aside stay installed as pinned (or as a step raised them), so each step that moves what
+    one of them runs with is judged by its graph edges, as the plan's own components are: an undeclared, failing or
+    missing pair is TEST, with the range the release declares (django-import-export 2.4: Django 2.0–3.1). A step that
+    raises one is judged against everything it then runs with."""
+    if not aside:
+        return []
+    index = product_index()
+    title = lambda q: index.get(q, {}).get("title", q)
+
+    def line_at(k: int, p: str) -> str | None:
+        return next((x for x in step_lines[k][0] if _req_name(x) == p), None)
+
+    def rel_at(k: int, q: str, state: dict) -> str | None:
+        if q in state:
+            return state[q]
+        hit = _line_of(aside["every"].get(q, []), _pin_version(line_at(k, q) or ""))
+        return hit and hit["name"]
+    out = []
+    for p, plines in sorted(aside["lines"].items()):
+        now = line_at(i, p)
+        if p in st or p in removed or p in dev or (now is None and p in stack.pins) or p not in stack.components:
+            continue
+        # pinned: the line its pin is on; not pinned (a stack described by release lines): the line it is on
+        cur = _line_of(plines, _pin_version(now)) if now else \
+            next((r for r in plines if r["name"] == f"{p}-{stack.components[p].cycle}"), None)
+        if cur is None:
+            continue  # older than the graph covers: judged by its own metadata (check_plan)
+        changed = now != line_at(i - 1, p)
+        for q, spec in sorted(aside["req"].get(cur["name"], {}).items()):
+            rq = rel_at(i, q, st)
+            if not rq or (not changed and rq == rel_at(i - 1, q, prev)) or (cur["name"], rq) in aside["compat"]:
+                continue
+            ev, src = aside["evidence"].get((cur["name"], q), ("", ""))
+            ev = {"classifier": "classifiers"}.get(ev, ev)
+            what = f"{title(q)} {rq.rsplit('-', 1)[1]}"
+            pin = f"{p} {(_pin_version(now) if now else None) or cur['latest'] or cur['cycle']} (set aside)"
+            if (cur["name"], rq) in aside["fails"]:
+                text = f"{pin} fails with {what}: {aside['fails'][(cur['name'], rq)]}"
+            else:
+                text = f"{pin} declares {spec}" + (f" ({ev})" if ev else "") + f", not {what}"
+            out.append({"pin": pin, "product": q, "text": text, "source": src, "aside": True})
+    return out
 
 
 def _v(text: str):

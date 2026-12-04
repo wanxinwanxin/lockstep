@@ -296,7 +296,10 @@ def cmd_plan(args) -> None:
 # One badge vocabulary, the explorer's too (web/app.js): LOCKSTEP, BREAKING, MAJOR, TEST (reasons), UNVERIFIED, BLOCKED
 def _tags(s: dict) -> list[str]:
     r = s.get("resolver") or {}
-    test = [w for w, on in (("undeclared pair", s.get("untested")), ("pins outside the graph", s.get("outside_test"))) if on]
+    texts = [t["text"] if isinstance(t, dict) else t for t in s.get("outside_test") or []]
+    test = [w for w, on in (("undeclared pair", s.get("untested")),
+                            ("pins outside the graph", any("(set aside)" not in t for t in texts)),
+                            ("set-aside pins", any("(set aside)" in t for t in texts))) if on]
     return [t for t, on in (
         ("BLOCKED: " + (", ".join(r.get("conflict") or []) or "see below"), r.get("status") == "blocked"),
         ("LOCKSTEP", s.get("lockstep")), ("BREAKING", s.get("breaking")), ("MAJOR", s.get("major")),
@@ -334,8 +337,8 @@ def _print_pin_lines(s: dict, seen: dict, verbose: bool) -> None:
         tests = list(dict.fromkeys(t["text"].split(" ")[0] for t in s.get("outside_test", [])))
         silent = list(dict.fromkeys(u.split(" ")[0] for u in s.get("unchecked_pins", [])))
         if tests:
-            print(f"      {red('test:')} {len(tests)} pin{'s' if len(tests) > 1 else ''} outside the graph {'don' if len(tests) > 1 else 'doesn'}'t declare "
-                  f"what this step moves to: {', '.join(tests[:6])}{' …' if len(tests) > 6 else ''} (-v for each)")
+            print(f"      {red('test:')} {len(tests)} pin{'s' if len(tests) > 1 else ''} the plan doesn't move {'don' if len(tests) > 1 else 'doesn'}'t declare "
+                  f"what this step runs with: {', '.join(tests[:6])}{' …' if len(tests) > 6 else ''} (-v for each)")
         if silent:
             print(f"      {dim('not checked:')} {len(silent)} pin{'s say' if len(silent) > 1 else ' says'} nothing about it: "
                   f"{', '.join(silent[:6])}{' …' if len(silent) > 6 else ''}")

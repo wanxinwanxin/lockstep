@@ -279,7 +279,7 @@ def _save_plan(conn, plan, checks: dict | None = None) -> str:
         body = "\n".join((["Pin:"] + [f"- {x}" for x in c["edits"]] + [""] if c.get("edits") else [])
                          + ["Why now:"] + [f"- {w}" for w in s.why] + ["", "Declared compatible:"] + [f"- {w}" for w in s.safe]
                          + (["", "Raises pins outside the graph:"] + [f"- {b['text']}" for b in c["bumps"]] if c.get("bumps") else [])
-                         + (["", "Test (pins outside the graph):"] + [f"- {t['text']}" for t in c["outside_test"]] if c.get("outside_test") else [])
+                         + (["", "Test (pins outside the graph, or set aside):"] + [f"- {t['text']}" for t in c["outside_test"]] if c.get("outside_test") else [])
                          + (["", "Not checked (pins outside the graph):"] + [f"- {u}" for u in c["unchecked"]] if c.get("unchecked") else [])
                          + ["", "Resolver:", f"- {_resolver_text(r)}"])
         steps.append({"n": s.n, "action": s.action, "summary": s.summary, "why": " ".join(s.why), "body": body,
@@ -528,11 +528,17 @@ def check_notes(p, checks: dict) -> list[str]:
                      f"change{'' if len(skipped) > 1 else 's'} no Python package, so uv has nothing new to resolve there"
                      + ("; the npm packages' peer ranges aren't checked (ESLint against Create React App's, say)" if npm else "")
                      + ".")
+    aside = sorted({s.n for s in p.steps if any(t.get("aside") for t in steps.get(s.n, {}).get("outside_test", []))})
+    if aside:
+        notes.append("Components set aside stay installed as pinned, so each step is checked against them too, by their "
+                     f"graph edges: flagged TEST at step{'s' if len(aside) > 1 else ''} {', '.join(map(str, aside))}, "
+                     "where one doesn't declare what the step moves to.")
     if checks["outside"]:
-        test = sorted({s.n for s in p.steps if steps.get(s.n, {}).get("outside_test")})
+        test = sorted({s.n for s in p.steps if any(not t.get("aside") for t in steps.get(s.n, {}).get("outside_test", []))})
         silent = sorted({s.n for s in p.steps if steps.get(s.n, {}).get("unchecked")})
         notes.append(f"{len(checks['outside'])} pins are outside the graph. At each step that moves what they plug into, "
-                     "their own PyPI metadata is read with the graph's rules"
+                     "their own PyPI metadata is read with the graph's rules, at the version installed there (a pin a "
+                     "step raises is read at its new version, against everything that step runs with)"
                      + (f"; flagged TEST at step{'s' if len(test) > 1 else ''} {', '.join(map(str, test))}" if test else "")
                      + (f"; listed as not checked at step{'s' if len(silent) > 1 else ''} {', '.join(map(str, silent))}, "
                         "where they don't say which versions they support" if silent else "") + ".")

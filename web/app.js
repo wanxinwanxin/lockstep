@@ -275,7 +275,9 @@ function badges(st, sep) {
   if (st.breaking) b.push(`<span class="testbadge" title="crosses a release that changes an API: your code may have to change">BREAKING</span>`);
   if (st.major) b.push(`<span class="testbadge" title="a new major version with no migration notes in the graph">MAJOR</span>`);
   // one vocabulary with the CLI (lockstep/cli.py _tags): TEST, with its reasons
-  const test = [st.untested && "an undeclared pair", st.outside_test && st.outside_test.length && "pins outside the graph"].filter(Boolean);
+  const tests = st.outside_test || [];
+  const test = [st.untested && "an undeclared pair", tests.some((t) => !t.includes("(set aside)")) && "pins outside the graph",
+                tests.some((t) => t.includes("(set aside)")) && "set-aside pins"].filter(Boolean);
   if (test.length) b.push(`<span class="testbadge" title="relies on support nobody declared: ${test.join(", ")}">TEST</span>`);
   if (st.unverified) b.push(`<span class="testbadge" title="moves a version older than the graph covers">UNVERIFIED</span>`);
   return b.map((x) => sep + x).join("");

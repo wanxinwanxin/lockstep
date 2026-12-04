@@ -359,7 +359,9 @@ def test_set_aside_plugins_get_their_own_test_notes(store, monkeypatch):
     assert plan.set_aside == ["djangorestframework"] and not plan.problems
     assert not any(b.startswith("djangorestframework-") for s in plan.steps for _, b in s.moves)
     note = next(n for n in plan.notes if n.startswith("TEST (set aside): Django REST framework 3.12"))
-    assert "doesn't declare Django 5.2" in note and "runs with Django REST framework" in note
+    # the range it does declare, not only what it doesn't (mock judging 11: the footnote read as if it ran up to 5.1)
+    assert "it declares Django 2.2, 3.0, 3.1" in note and "(classifiers), not Django 5.2" in note
+    assert "runs with Django REST framework" in note
     assert plan.notes[0].startswith("Set aside so the rest could be planned as one")
 
 
@@ -1020,3 +1022,49 @@ def test_an_app_failure_in_its_own_code_is_the_apps(tmp_path, monkeypatch):
     assert [(f["package"], f["provider"]) for f in res["failures"]] == [("your app", "django")]
     env = V._app_env(tmp_path, "x")
     assert env["FLASK_ENV"] == "production" and env["DEBUG"] == "0"
+
+
+def test_every_pin_a_step_installs_is_checked_there(store, scratch_store, tmp_path, monkeypatch):
+    """Mock judging 11, babybuddy/babybuddy@v1.5.0: the Django 4.1 step had no badge, yet django-import-export 2.4 (set
+    aside by the plan; it declares Django up to 3.1) and easy-thumbnails 2.8.1 (raised by the plan at an earlier step; it
+    declares up to 4.0) broke it. Every pin a step installs is now checked there: set-aside components by their graph
+    edges, pins outside the graph at the version installed at that step, a raised one against all it then runs with."""
+    from lockstep import aside, pins as P
+    from lockstep.cli import _tags
+    monkeypatch.setattr(aside, "_trial", lambda sub, st, keep, *a: "djangorestframework" not in keep)
+    with G.open_store(store, read_only=True) as conn:
+        st = api.load_stack(conn, "priya-shop")
+        first = api.plan_object(conn, st, UNTIL, {})
+        first.struggled = True
+        plan = aside.plan_with_set_aside(conn, st, UNTIL, {}, True, first)
+        checks = P.check_plan(conn, plan, st, resolver=False, metadata=False)
+    assert plan.set_aside == ["djangorestframework"]
+    for s in plan.steps:
+        texts = [t["text"] for t in checks["steps"][s.n]["outside_test"] if t.get("aside")]
+        if any(b.startswith("django-") for _, b in s.moves):
+            assert any(t.startswith("djangorestframework 3.12") and "(set aside) declares Django 2.2, 3.0, 3.1 "
+                       "(classifiers), not Django " in t for t in texts), (s.n, texts)
+            assert "TEST (set-aside pins)" in _tags({"outside_test": checks["steps"][s.n]["outside_test"]})
+        elif not any(b.startswith("python-") for _, b in s.moves):
+            assert not texts, (s.n, texts)  # a step that moves nothing it runs with: nothing new to say
+
+    _add(scratch_store, tmp_path, "name: bb\ncomponents: {python: '3.8', django: '3.1'}\n"
+                                  "pins: [Django==3.1.4, easy-thumbnails==2.7.1]\n")
+    declares = {"2.7.1": ["2.2", "3.0", "3.1"], "2.8.1": ["2.2", "3.0", "3.1", "3.2", "4.0"]}
+    monkeypatch.setattr(P, "_fetch_meta", lambda n, v: {
+        "requires_python": ">=3.6", "requires_dist": [], "python_classifiers": [], "django_classifiers": declares[v],
+        "wheel_tags": [], "abi3": False, "frameworks": ["django"], "source": f"https://pypi.org/project/{n}/{v}/"})
+    monkeypatch.setenv("LOCKSTEP_UV", str(tmp_path / "no-uv"))  # PyPI "reachable"; the resolver itself is off
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "bb")
+        plan = api.plan_object(conn, st, UNTIL, {})
+        k = next(s for s in plan.steps if any(b == "django-3.2" for _, b in s.moves))
+        k.raises["easy-thumbnails"] = "2.8.1"
+        checks = P.check_plan(conn, plan, st, resolver=False, metadata=True)
+    flagged = {}
+    for s in plan.steps:
+        flagged.update({b: [t["text"] for t in checks["steps"][s.n]["outside_test"]] for _, b in s.moves if b.startswith("django-")})
+    assert flagged["django-3.2"] == [] and flagged["django-4.0"] == []
+    for d in ("django-4.1", "django-4.2", "django-5.0"):
+        assert flagged[d] == [f"easy-thumbnails 2.8.1 (raised at step {k.n}) declares Django 2.2, 3.0, 3.1, 3.2, 4.0 "
+                              f"(classifier): {d[7:]} is newer than it says"], (d, flagged[d])

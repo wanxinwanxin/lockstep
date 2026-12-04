@@ -89,7 +89,12 @@ def _aside_notes(pl: Planner, sub: Subgraph, stack: Stack, aside: list[str], end
         a = f"{p}-{stack.components[p].cycle}"
         if a not in sub.releases:
             continue
-        missing = [pl.title(end[q]) for q in sub.requires.get(a, {}) if q in end and not pl.declared_ok(a, end[q])]
+        short = [q for q in sub.requires.get(a, {}) if q in end and not pl.declared_ok(a, end[q])]
+        missing = [pl.title(end[q]) for q in short]
+        # the range it does declare, as its metadata says it (django-import-export 2.4: Django 2.0, 2.1, 2.2, 3.0, 3.1)
+        ranges = [sub.requires[a][q].get("spec") or "" for q in short]
+        evs = sorted({{"classifier": "classifiers"}.get(sub.requires[a][q].get("evidence") or "", sub.requires[a][q].get("evidence") or "")
+                      for q in short} - {""})
         fits = [r for r in sub.by_product.get(p, [])
                 if all(pl.declared_ok(r, end[q]) for q in sub.requires.get(r, {}) if q in end)
                 and all(pl.declared_ok(c, r) for c in end.values() if p in sub.requires.get(c, {}))]
@@ -98,7 +103,10 @@ def _aside_notes(pl: Planner, sub: Subgraph, stack: Stack, aside: list[str], end
                       f"{', '.join(movers) or 'its partners'}, and test it." if fits else
                       "No release of it declares the plan's end state: test it, or replace it.")
         notes.append(f"TEST (set aside): {pl.title(a)} was planned separately: with it in, no order of deploys fit the "
-                     "search budget. " + (f"As it is, it doesn't declare {', '.join(missing)}. " if missing else "")
+                     "search budget. " + (f"As it is, it declares {' and '.join(x for x in ranges if x)}"
+                                           + (f" ({', '.join(evs)})" if evs else "") + f", not {' or '.join(missing)}. "
+                                           if missing and any(ranges) else
+                                           f"As it is, it doesn't declare {', '.join(missing)}. " if missing else "")
                      + suggestion)
     return notes
 
