@@ -60,12 +60,12 @@ is the spine alone: none of their libraries fit in the time left, so every one i
 ## Claim sweep
 
 Does a deploy the plan calls safe actually start the app? `lockstep check owner/repo@ref`, as a judge runs it, on 20
-repos nobody tuned on (a first run, then all 20 again on the final code, below): none was used before by the coverage measurement, the holdout, the crash sweep or any review.
+repos nobody tuned on (three runs; the table is the last, on the final code): none was used before by the coverage measurement, the holdout, the crash sweep or any review.
 They are what a judge finds first: GitHub's most-starred results for "flask app", "django tutorial" and similar
 searches, apps and tutorials only (no libraries), 15–45 pins, each at its last commit before 2022-07-01 (so from
 2018–2022), 10 Flask and 10 Django ([the list](../proof/claim-sweep/repos.txt), [the script](../scripts/claim_sweep.py),
-[per-repo results](../proof/claim-sweep/results.json), [first run](../proof/claim-sweep/results-first-run.json)). Run on Dec 3, one at a time, on a 2-core ARM64 VM shared with
-other projects (load 1 to 4).
+[per-repo results](../proof/claim-sweep/results.json), [first run](../proof/claim-sweep/results-first-run.json)). Run on Dec 3 and 4, one at a time, on a 2-core ARM64 VM
+shared with other projects (load 1 to 4), each run only with more than 3 GB of memory available.
 
 For each deploy (a "replace or remove" deploy is a code change, counted apart):
 
@@ -77,45 +77,51 @@ For each deploy (a "replace or remove" deploy is a code change, counted apart):
 - **false claim**: a claimed deploy that fails to install, import or start the app for a cause the plan brought,
   counted where that failure first appears. **Carried over**: the same failure, first seen at an earlier deploy that was
   flagged, still there at a later claimed one (markdown 2.6.6 doesn't build on Python 3.12: the Python 3.12 deploy says
-  TEST, and the WhiteNoise bump after it has no badge of its own).
+  TEST, and the WhiteNoise bump after it has no badge of its own). **Your code**: the app's own code fails at a
+  deploy flagged BREAKING, the change the badge says to make (`veryacademy/django-ecommerce-project`'s views import
+  `force_text`, which Django 4.0 removed).
 
-**Result, on the final code (all 20 repos): of 119 claimed deploys (111 of them installed by verify; the rest are on
-Python 3.6–3.7, which this ARM machine can't run), 0 false claims; the app started at 43 of the 45 where verify could
-start it (96%).** On the first run's code: 2 false claims in 93 claimed deploys verify could judge (2.2%), and one
-crash (below).
-Both app failures are carried over: `apryor6/flask_api_example`'s Python 3.12 deploy is flagged TEST (flask-accepts,
-outside the graph, imports Werkzeug's removed `cached_property`), and the two deploys after it still fail the same way.
+**Result, on the final code (all 20 repos): of 118 claimed deploys (110 of them installed by verify; the rest are on
+Python 3.6–3.7, which this ARM machine can't run), 0 false claims. The app started at 55 of the 67 where verify could
+start it (82%), and every one of the other 12 fails for a reason a badge gave first**: veryacademy's own code at its
+Django 4.0 deploy, flagged BREAKING (1), and the 8 deploys after it, until that code changes; `apryor6/flask_api_example`'s
+Python 3.12 deploy, flagged TEST (flask-accepts, outside the graph, imports Werkzeug's removed `cached_property`), and
+the 2 after it; one cfgov deploy after a flagged one. On the first run's code: 2 false claims in 93 claimed deploys
+verify could judge (2.2%), and one crash (below).
 
-| Repo, at | App | `check` | Deploys | Declared | Verified | Claimed | App starts | App fails | Not checked | False claims | Carried over |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `miguelgrinberg/microblog-api@505fc1608d` | Flask | 174 s | 5 | 4 | 5 | 5 | 5 | 0 | 0 | 0 | 0 |
-| `liangliangyy/DjangoBlog@f59d739de5` | Django | 123 s | 13 | 4 | 3 | 5 | 0 | 0 | 5 | 0 | 2 |
-| `toddbirchard/flasklogin-tutorial@bb3141d200` | Flask | 45 s | 3 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 |
-| `nickjj/docker-django-example@b87f4654da` | Django | 301 s | 14 | 11 | 11 | 11 | 11 | 0 | 0 | 0 | 0 |
-| `hackersandslackers/flask-blueprint-tutorial@d7d2e5a7b0` | Flask | 50 s | 3 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 |
-| `stacklens/django_blog_tutorial@5e9579037e` | Django | 454 s | 13 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 |
-| `JackStouffer/Flask-Foundation@8504bb5c50` | Flask | 22 s | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `practical-recommender-systems/moviegeek@e945305e03` | Django | 86 s | 17 | 13 | 0 | 13 | 0 | 0 | 13 | 0 | 0 |
-| `antkahn/flask-api-starter-kit@4a9bcbb37c` | Flask | 255 s | 7 (+1 code) | 6 | 4 | 6 | 4 | 0 | 2 (2 old Python) | 0 | 0 |
-| `veryacademy/django-ecommerce-project@85d194eab6` | Django | 490 s | 18 | 17 | 18 | 18 | 0 | 0 | 18 | 0 | 0 |
-| `apryor6/flask_api_example@25bc34a38f` | Flask | 225 s | 7 (+2 code) | 6 | 0 | 6 | 0 | 2 | 4 | 0 | 2 |
-| `hermanTenuki/ASCII-Generator.site@92f0149041` | Django | 71 s | 17 | 9 | 0 | 9 | 0 | 0 | 9 | 0 | 0 |
-| `miguelgrinberg/two-factor-auth-flask@462d64a1a6` | Flask | 41 s | 6 | 0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 |
-| `cfpb/consumerfinance.gov@483a5a9404` | Django | 445 s | 30 | 8 | 0 | 8 | 0 | 0 | 8 | 0 | 0 |
-| `qzq1111/flask-restful-example@7e61b15eb7` | Flask | 123 s | 10 | 7 | 5 | 9 | 5 | 0 | 4 (4 old Python) | 0 | 0 |
-| `shyam999/Django-ecommerce@7bb9687cc1` | Django | 214 s | 15 | 6 | 9 | 11 | 9 | 0 | 2 (1 old Python) | 0 | 1 |
-| `nuvic/flask_for_startups@cddd828b75` | Flask | 213 s | 6 (+1 code) | 4 | 6 | 6 | 5 | 0 | 1 | 0 | 0 |
-| `Django-CRM/Django-CRM@52d972be3e` | Django | 453 s | 10 (+1 code) | 2 | 2 | 3 | 2 | 0 | 1 (1 old Python) | 0 | 0 |
-| `MaxHalford/flask-boilerplate@a170e7cec6` | Flask | 182 s | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` | Django | 103 s | 8 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
-| **Total** | | | 203 (+5 code) | 104 | 65 | 119 | 43 | 2 | 74 | 0 | 5 |
+| Repo, at | App | `check` | Deploys | Declared | Verified | Claimed | App starts | App fails | Not checked | False claims | Your code (BREAKING) | Carried over |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `miguelgrinberg/microblog-api@505fc1608d` | Flask | 82 s | 5 | 4 | 5 | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
+| `liangliangyy/DjangoBlog@f59d739de5` | Django | 62 s | 13 | 4 | 3 | 5 | 0 | 0 | 5 | 0 | 0 | 2 |
+| `toddbirchard/flasklogin-tutorial@bb3141d200` | Flask | 32 s | 3 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `nickjj/docker-django-example@b87f4654da` | Django | 227 s | 14 | 11 | 11 | 11 | 11 | 0 | 0 | 0 | 0 | 0 |
+| `hackersandslackers/flask-blueprint-tutorial@d7d2e5a7b0` | Flask | 31 s | 3 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `stacklens/django_blog_tutorial@5e9579037e` | Django | 380 s | 13 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 0 |
+| `JackStouffer/Flask-Foundation@8504bb5c50` | Flask | 15 s | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `practical-recommender-systems/moviegeek@e945305e03` | Django | 79 s | 17 | 13 | 0 | 13 | 0 | 0 | 13 | 0 | 0 | 0 |
+| `antkahn/flask-api-starter-kit@4a9bcbb37c` | Flask | 211 s | 7 (+1 code) | 6 | 4 | 6 | 4 | 0 | 2 (2 old Python) | 0 | 0 | 0 |
+| `veryacademy/django-ecommerce-project@85d194eab6` | Django | 252 s | 18 | 17 | 8 | 17 | 8 | 9 | 0 | 0 | 1 | 8 |
+| `apryor6/flask_api_example@25bc34a38f` | Flask | 203 s | 7 (+2 code) | 6 | 0 | 6 | 0 | 2 | 4 | 0 | 0 | 2 |
+| `hermanTenuki/ASCII-Generator.site@92f0149041` | Django | 76 s | 17 | 9 | 0 | 9 | 0 | 0 | 9 | 0 | 0 | 0 |
+| `miguelgrinberg/two-factor-auth-flask@462d64a1a6` | Flask | 39 s | 6 | 0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `cfpb/consumerfinance.gov@483a5a9404` | Django | 534 s | 31 | 8 | 0 | 8 | 0 | 1 | 7 | 0 | 0 | 1 |
+| `qzq1111/flask-restful-example@7e61b15eb7` | Flask | 76 s | 10 | 7 | 5 | 9 | 5 | 0 | 4 (4 old Python) | 0 | 0 | 0 |
+| `shyam999/Django-ecommerce@7bb9687cc1` | Django | 84 s | 15 | 6 | 9 | 11 | 9 | 0 | 2 (1 old Python) | 0 | 0 | 1 |
+| `nuvic/flask_for_startups@cddd828b75` | Flask | 121 s | 6 (+1 code) | 4 | 6 | 6 | 5 | 0 | 1 | 0 | 0 | 0 |
+| `Django-CRM/Django-CRM@52d972be3e` | Django | 487 s | 10 (+1 code) | 2 | 2 | 3 | 2 | 0 | 1 (1 old Python) | 0 | 0 | 0 |
+| `MaxHalford/flask-boilerplate@a170e7cec6` | Flask | 189 s | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` | Django | 105 s | 8 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
+| **Total** | | | 204 (+5 code) | 104 | 55 | 118 | 55 | 12 | 51 | 0 | 1 | 14 |
 
-The second run was stopped after 17 repos by the VM's memory limit (other projects share it). The last three
-(Django-CRM, MaxHalford/flask-boilerplate, the Vivify-Ideas boilerplate) ran later the same day, one at a time, once
-more than 4.7 GB was available, on the code with the fix below; their results match their first run. Reading the
-second run's results found that one more bug, now fixed: verify extracted the repo without its stylesheets and scripts, and
-`toddbirchard/flasklogin-tutorial` rebuilds missing bundles when it starts (it needs `cssmin`, which it doesn't
-install), so its 2 claimed deploys show "not checked" here; in the first run its app started at both.
+**The second run** (Dec 3; stopped after 17 repos by the VM's memory limit, the last three run later that day) had 0
+false claims in 119 claimed deploys and reached the app at 45 of them (43 started). Reading it found three things
+verify did that a deployed app doesn't, all fixed for the third run, the table above (Dec 4): it extracted the repo
+without its stylesheets and scripts (`toddbirchard/flasklogin-tutorial` rebuilds missing bundles at start); it started
+apps in development mode (`DEBUG=1`, `FLASK_ENV=development`: two Flask tutorials then compile assets with a `cssmin`
+they don't install), where the plan is for production deploys; and it left out the packages the plan sets aside as
+development-only even when the app imports one when it starts (veryacademy's urls `import debug_toolbar`
+unconditionally): verify now installs the project's own pin of such a package for the app's start, and says so.
+Those three reached the app at 22 more claimed deploys.
 
 **What the first run found, and what changed** (first run: 2 false claims in 93 claimed deploys verify could judge,
 2.2%, and one crash):
@@ -136,14 +142,12 @@ install), so its 2 claimed deploys show "not checked" here; in the first run its
   a setting the app never got (`'NoneType' object has no attribute ...` inside SQLAlchemy) is "not checked", never the
   package's failure.
 
-**Why 74 claimed deploys weren't app-checked** (final code): the repo's own stack doesn't install today, so nothing after it can be
-judged (26: moviegeek, ASCII-Generator, flask_api_example); `veryacademy/django-ecommerce-project` imports
-`debug_toolbar` in its urls when `DEBUG` is on, and the plan sets development tools aside (18: verify sets `DEBUG=1`;
-running the check as production would reach them); the stack as it is already fails the same way (11, among them
-`cfpb/consumerfinance.gov`, whose settings name a CFPB package its requirements don't install); Python 3.6 or 3.7,
-which uv has no build of on ARM (8; on x86 they run); a package the app needs isn't installed here (7: `cssmin`,
-MySQLdb, whose mysqlclient doesn't build without MySQL headers); the step doesn't install for a reason flagged at an
-earlier deploy (3); and the app imports a package its requirements don't list (1).
+**Why 51 claimed deploys weren't app-checked** (final code): the repo's own stack doesn't install today, so nothing
+after it can be judged (26: moviegeek, ASCII-Generator, flask_api_example); the stack as it is already fails the same
+way (10, among them `cfpb/consumerfinance.gov`, whose settings name a CFPB package its requirements don't install);
+Python 3.6 or 3.7, which uv has no build of on ARM (8; on x86 they run); MySQLdb, whose mysqlclient doesn't build here
+without MySQL headers (3); the step doesn't install for a reason flagged at an earlier deploy (3); and the app imports
+a package its requirements don't list (1).
 
 ## Crash sweep
 

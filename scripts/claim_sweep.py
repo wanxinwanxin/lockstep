@@ -16,7 +16,9 @@ a code change, counted apart):
   app needs settings or a database server it doesn't have here, or its code imports a package an earlier deploy
   replaced (the code change is the user's).
 - false claim: a claimed deploy whose app fails, or whose packages fail to install or import, for a cause the plan
-  brought, the first time that failure appears. The same failure at later deploys (markdown 2.6.6 still not building
+  brought, the first time that failure appears. A failure in the app's own code at a deploy flagged BREAKING
+  (veryacademy's views import `force_text`, gone in Django 4.0) is the code change the badge warns about: counted as
+  "your code" instead. The same failure at later deploys (markdown 2.6.6 still not building
   on Python 3.12 two deploys after the flagged Python 3.12 deploy) is counted once, as carried over.
 """
 from __future__ import annotations
@@ -53,6 +55,14 @@ def run(listing: Path, raw: Path) -> None:
         print(f"{target}: {body['seconds']} s" + (f"  CRASH {body['crash'][:200]}" if body.get("crash") else ""), flush=True)
 
 
+def _own_code(f: dict) -> bool:
+    """The failing line is the app's own (the traceback's innermost frame is outside site-packages and the stdlib)."""
+    import re
+    frames = re.findall(r'File "([^"]+)"', f.get("traceback") or "")
+    return bool(frames) and "site-packages" not in frames[-1] and "/lib/python3" not in frames[-1] \
+        and not frames[-1].startswith("<")
+
+
 def _app_failed(row: dict) -> bool:
     return any(f["module"].startswith("your app") and not f.get("preexisting") for f in row.get("failures") or [])
 
@@ -74,7 +84,7 @@ def measure(body: dict) -> dict:
     steps = [s for s in plan["steps"] if s.get("action") != "remove"]
     m["deploys"], m["code_changes"] = len(steps), len(plan["steps"]) - len(steps)
     c = {k: 0 for k in ("declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
-                        "false_claims", "carried_over", "unchecked_python", "judged")}
+                        "false_claims", "carried_over", "your_code", "unchecked_python", "judged")}
     false = []
     seen: set = set()  # failures an earlier deploy already had (flagged or not): one false claim at most per failure
 
@@ -108,8 +118,12 @@ def measure(body: dict) -> dict:
         else:
             c["app_not_checked"] += 1
             c["unchecked_python"] += "can't provide Python" in (r.get("detail") or "")
+        own = [f for f in r.get("failures") or [] if not f.get("preexisting") and f["module"].startswith("your app")
+               and _own_code(f)]
         if (_app_failed(r) or pkg_fail) and not new and old:
             c["carried_over"] += 1
+        elif _app_failed(r) and own and "BREAKING" in tags and not pkg_fail:
+            c["your_code"] += 1  # the app's own code at a BREAKING deploy: the change the badge says to make
         elif _app_failed(r) or pkg_fail:
             c["false_claims"] += 1
             f = next((f for f in r.get("failures") or [] if not f.get("preexisting")), None)
@@ -123,25 +137,25 @@ def table(raw: Path) -> None:
     res = [measure(bodies[t]) for t in order if t in bodies]
     (ROOT / "proof" / "claim-sweep" / "results.json").write_text(json.dumps(res, indent=1) + "\n")
     keys = ("deploys", "code_changes", "declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
-            "unchecked_python", "judged", "false_claims", "carried_over")
+            "unchecked_python", "judged", "false_claims", "your_code", "carried_over")
     tot = {k: sum(r.get(k, 0) for r in res) for k in keys}
     print("| Repo, at | App | `check` | Deploys | Declared | Verified | Claimed | App starts | App fails | Not checked | "
-          "False claims | Carried over |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+          "False claims | Your code (BREAKING) | Carried over |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in res:
         name = f"`{r['repo']}`" + (" (first pass)" if r.get("pass") == 1 else "")
         if r.get("crash"):
-            print(f"| {name} | | {r['seconds']} s | crash: {r['crash'][-120:]} | | | | | | | | |")
+            print(f"| {name} | | {r['seconds']} s | crash: {r['crash'][-120:]} | | | | | | | | | |")
             continue
         print(f"| {name} | {r['framework'].title()} | {r['seconds']} s | {r['deploys']}"
               + (f" (+{r['code_changes']} code)" if r["code_changes"] else "")
               + f" | {r['declared']} | {r['verified']} | {r['claimed']} | {r['app_started']} | {r['app_fails']} | "
               f"{r['app_not_checked']}" + (f" ({r['unchecked_python']} old Python)" if r["unchecked_python"] else "")
-              + f" | {r['false_claims']}" + (f": {r['false'][0][:150]}" if r["false"] else "") + f" | {r['carried_over']} |")
+              + f" | {r['false_claims']}" + (f": {r['false'][0][:150]}" if r["false"] else "") + f" | {r['your_code']} | {r['carried_over']} |")
     checked = tot["app_started"] + tot["app_fails"]
     print(f"| **Total** | | | {tot['deploys']} (+{tot['code_changes']} code) | {tot['declared']} | {tot['verified']} | "
           f"{tot['claimed']} | {tot['app_started']} | {tot['app_fails']} | {tot['app_not_checked']} | {tot['false_claims']} | "
-          f"{tot['carried_over']} |")
+          f"{tot['your_code']} | {tot['carried_over']} |")
     print(json.dumps({**tot, "app_checked": checked,
                       "app_start_rate": round(100 * tot["app_started"] / checked) if checked else None,
                       "false_claim_rate_of_judged": round(100 * tot["false_claims"] / tot["judged"], 1) if tot["judged"] else None}))
