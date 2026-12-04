@@ -72,8 +72,12 @@ def run(listing: Path, raw: Path) -> None:
                 time.sleep(60)
             print(f"{time.strftime('%H:%M')} {target}: start ({_available_mb()} MB available)", flush=True)
             t0 = time.monotonic()
-            proc = subprocess.Popen([str(ROOT / ".venv" / "bin" / "lockstep"), "check", target, "--json"],
-                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+            # to files, not pipes: a result is often bigger than a pipe holds (babybuddy's: 460 KB), and a check
+            # writing into a full pipe nobody reads until it exits waits forever
+            out_f, err_f = out.with_suffix(".stdout"), out.with_suffix(".stderr")
+            with open(out_f, "w") as so, open(err_f, "w") as se:
+                proc = subprocess.Popen([str(ROOT / ".venv" / "bin" / "lockstep"), "check", target, "--json"],
+                                        stdout=so, stderr=se, text=True, start_new_session=True)
             stopped = None
             while proc.poll() is None:
                 try:
@@ -87,7 +91,9 @@ def run(listing: Path, raw: Path) -> None:
                         proc.wait(timeout=60)
                     except subprocess.TimeoutExpired:
                         os.killpg(proc.pid, signal.SIGKILL)
-            stdout, stderr = proc.communicate()
+            stdout, stderr = out_f.read_text(), err_f.read_text()
+            out_f.unlink(missing_ok=True)
+            err_f.unlink(missing_ok=True)
             if stopped == "memory":
                 print(f"{time.strftime('%H:%M')} {target}: stopped, memory under {STOP_MB} MB; again when there is room",
                       flush=True)
