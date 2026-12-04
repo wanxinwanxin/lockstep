@@ -294,6 +294,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     # 2. The resolver, on the whole pin set with each step applied
     spec_now = dict(outside)
     aside = _aside_graph(conn, stack, pins)
+    floating = _floating_graph(conn, says, stack, pins, pypi_products)
     step_lines = []
     patch_raised: set[str] = set()  # pins raised to their line's newest patch (_stale_patch), once
     removed: set[str] = set()   # replaced or removed by a "remove" step of the plan, from that step on
@@ -328,6 +329,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                                                 "text": f"{n} {was} → {v}: {why}"})
                 current[n] = raised[n] = v
         removed_at.append(set(removed))
+        if i:
+            _pin_floating(i, st, floating, spec_now, raised, removed, bumps)
         for b in bumps.get(i, []):
             spec_now[b["package"]] = f"{b['package']}{b['to']}"
         lines = {n: x for n, x in spec_now.items() if n not in removed}
@@ -623,6 +626,78 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
                      "needs": m.group(1) if m else "", "detail": res.get("detail") or r["detail"]}]
         return []
     return []
+
+
+def _floating_graph(conn, says: set, stack, pins: dict, pypi_products: set) -> dict:
+    """Products in the graph that the stack's releases require but the project doesn't pin to a version (Werkzeug under
+    a Flask it pins, or capped by lockstep verify): their release lines, and which of the stack's releases declare them
+    (COMPATIBLE_WITH) or fail with them (FAILS_WITH)."""
+    qs = sorted({q for _, q in says if q in pypi_products and q not in stack.components and q != "python"
+                 and not _pin_version(pins.get(q) or "")})
+    if not qs:
+        return {}
+    rs = sorted({r for r, q in says if q in qs})
+    lines = {}
+    for r in G.rows(conn, "MATCH (r:Release) WHERE r.product IN $q RETURN r.name AS name, r.product AS product, "
+                          "r.cycle AS cycle, r.latest AS latest", {"q": qs}):
+        if r["latest"]:
+            lines.setdefault(r["product"], []).append(r)
+    for q in lines:
+        lines[q].sort(key=lambda r: _v(r["cycle"]))
+    edges = {rel: {(r["a"], r["b"]) for r in G.rows(conn, f"MATCH (a:Release)-[:{rel}]->(b:Release) WHERE a.name IN $r "
+                                                         "AND b.product IN $q RETURN a.name AS a, b.name AS b",
+                                                    {"r": rs, "q": qs})} for rel in ("COMPATIBLE_WITH", "UNDECLARED")}
+    fails = {(r["a"], r["b"]): r["error"] or "" for r in G.rows(
+        conn, "MATCH (a:Release)-[f:FAILS_WITH]->(b:Release) WHERE a.name IN $r AND b.product IN $q "
+              "RETURN a.name AS a, b.name AS b, f.error AS error", {"r": rs, "q": qs})}
+    # what a release's requirements let pip install: declared, undeclared (allowed, never named), or failing (allowed,
+    # and an import check found it broken); a line with none of these, its requirements rule out
+    allows = edges["COMPATIBLE_WITH"] | edges["UNDECLARED"] | set(fails)
+    return {"lines": lines, "says": {(r, q) for r, q in says if q in qs}, "compat": edges["COMPATIBLE_WITH"],
+            "allows": allows, "fails": fails}
+
+
+def _pin_floating(i: int, st: dict, floating: dict, spec_now: dict, raised: dict, removed: set, bumps: dict) -> None:
+    """A product the project leaves floating resolves to its newest release, which the releases this step runs with
+    may not run with: alerta/alerta's Flask 2.0 step left Werkzeug unpinned, pip installed 3.0.6, and `import flask`
+    failed (url_quote). Pin it, in this step, to the newest line that every release here requiring it declares; a cap
+    that rules those out (werkzeug<2.0, found for the Flask 1.1 the stack starts on) is replaced the same way."""
+    if not floating:
+        return
+    index = product_index()
+    title = lambda q: index.get(q, {}).get("title", q)
+    for q, qlines in sorted(floating["lines"].items()):
+        if q in raised or q in removed:
+            continue
+        need = sorted(r for r in st.values() if (r, q) in floating["says"])
+        if not need:
+            continue
+        ok = [x for x in qlines if all((r, x["name"]) in floating["compat"] for r in need)]
+        now = spec_now.get(q) or ""
+        try:
+            spec = Requirement(now).specifier if now else SpecifierSet()
+        except InvalidRequirement:
+            continue
+        gets = [x for x in qlines if spec.contains(x["latest"], prereleases=True)
+                and all((r, x["name"]) in floating["allows"] for r in need)]  # what pip can install with all of them
+        if not ok or (gets and gets[-1] in ok):
+            continue  # what pip installs runs with all of them (or no line does: the resolver and verify say so)
+        to = ok[-1]
+        was = _pin_version(now) or (now[len(q):] if now else "(unpinned)")
+        who = ", ".join(f"{title(r.rsplit('-', 1)[0])} {r.rsplit('-', 1)[1]}" for r in need)
+        rng = f"{ok[0]['cycle']}–{ok[-1]['cycle']}" if len(ok) > 1 else ok[0]["cycle"]
+        if gets:
+            bad = gets[-1]
+            failing = next((f"{title(r.rsplit('-', 1)[0])} {r.rsplit('-', 1)[1]} fails with it ({floating['fails'][(r, bad['name'])][:120]})"
+                            for r in need if (r, bad["name"]) in floating["fails"]), None)
+            why = (f"left {'unpinned' if not now else 'as ' + now}, pip installs {title(q)} {bad['latest']}, and "
+                   + (failing or f"not every one of them declares {bad['cycle']}"))
+        else:
+            why = f"{now} rules every one of those out"
+        bumps.setdefault(i, []).append({
+            "package": q, "from": was, "to": f"=={to['latest']}", "by": need[0],
+            "text": f"{q}{'' if was[:1] in '<>=!~' else ' '}{was} → {to['latest']}: {who} run{'s' if len(need) == 1 else ''} with {title(q)} {rng} (the graph); "
+                    f"{why}"})
 
 
 def _aside_graph(conn, stack, pins: dict) -> dict:
