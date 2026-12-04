@@ -913,6 +913,11 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 return {_norm(Requirement(x).name) for x in st["lines"] if x in start_lines
                         and _norm(Requirement(x).name) in {_norm(n) for n in res.get("lock_only") or []}}
 
+            def room(need: float = 60) -> bool:
+                """Time left for another install: a fix attempt is one too (babybuddy's fixes ran check 5 min past its
+                limit), so none starts within a minute of the budget."""
+                return budget - (time.monotonic() - t0) > need
+
             def floating_caps(st: dict, r: dict) -> list[str]:
                 """The current stack fails because a dependency it doesn't pin moved on (nickjj/build-a-saas-app-with-flask:
                 Jinja2 3.1 and WTForms 3 break it today). Cap each such dependency below the release uv picked (jinja2<3.1,
@@ -936,7 +941,10 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     return []
                 at = {p: 0 for p in steps_down}
                 first = {_key(f) for f in r.get("failures") or []}
+                r2 = None
                 for k in range(6):
+                    if not room():
+                        break
                     caps = {p: steps_down[p][at[p]] for p in steps_down}
                     r2 = check_step(uv, st["lines"] + sorted(caps.values()), st["python"], work, f"{rnd}-0-caps{k}",
                                     lock_only=as_locked(st))
@@ -950,6 +958,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                             moved = True
                     if not moved:
                         break
+                if r2 is None:
+                    return []
                 gone = first - {_key(f) for f in r2.get("failures") or []}
                 return sorted(c for p, c in caps.items() if p not in still) if gone else []
 
@@ -969,6 +979,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 if pkg in pinned_names and not needs:
                     return what + f": replace or remove it first"
                 lines = [x for x in st["lines"] if _norm(Requirement(x).name) not in {pkg, *needs}] + needs
+                if not room():
+                    return what + ": replace or remove it first (dropping it wasn't tried: the time limit ran out)"
                 r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-drop-{pkg}", lock_only=as_locked(st))
                 got = r2.get("versions", {})
                 olds = {_norm(Requirement(x).name): (x.split("==")[1] if "==" in x else None) for x in st["lines"]}
@@ -993,6 +1005,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     return fixed[pkg]
                 old = next((x for x in st["lines"] if _norm(Requirement(x).name) == pkg), pkg)
                 lines = [x for x in st["lines"] if _norm(Requirement(x).name) != pkg] + [pkg]
+                if not room():
+                    return f"{pkg} is {where(pkg)}: a newer release of it may import here (not tried: the time limit ran out)"
                 r2 = check_step(uv, lines, st["python"], work, f"{rnd}-{st['n']}-{pkg}", lock_only=as_locked(st), app=app)
                 new = r2.get("versions", {}).get(pkg)
                 was = (old.split("==")[1] if "==" in old else None)

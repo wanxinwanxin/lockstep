@@ -49,7 +49,9 @@ def _available_mb() -> int:
 
 
 def _busy() -> bool:
-    """Another project's sweep is running (it has the machine first)."""
+    """Another project's sweep is running (it has the machine first), or this sweep is paused (a .sweep-pause file)."""
+    if (ROOT / ".sweep-pause").exists():
+        return True
     res = subprocess.run(["pgrep", "-f", "sweep-random"], capture_output=True, text=True)
     return bool(res.stdout.strip())
 
