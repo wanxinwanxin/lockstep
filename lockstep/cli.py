@@ -171,7 +171,9 @@ def cmd_prove(args) -> None:
             + ([f"{s['undeclared_flagged']} UNDECLARED, flagged TEST"] if s["undeclared_flagged"] else [])
         ok = s["edges"] - len(s["unmet"])
         line = f"  {s['n']:>3}. {s['summary']}"
-        line = line[:70] + "…" if len(line) > 71 else line
+        if len(line) > 71:  # a long summary whole on its own line, the result under it, never cut
+            print(line)
+            line = ""
         print(f"{line:<72} " + (green(f"{ok} of {s['edges']} met") if not s["unmet"] else red(f"{ok} of {s['edges']} met"))
               + dim(f"  ({', '.join(parts)}; {s['ms']:.0f} ms)"))
         for u in s["unmet"]:
@@ -406,8 +408,7 @@ def cmd_check(args) -> None:
             print(bold(f"Check {args.target}") + dim(f"  goal: {pl['goal']}"))
             for s in steps:
                 tags = [t.split(":")[0] for t in _tags(s)]
-                line = f"  {s['n']:>3}. {s['summary']}"
-                print((line[:110] + "…" if len(line) > 111 else line) + (red("  " + "  ".join(tags)) if tags else ""))
+                print(f"  {s['n']:>3}. {s['summary']}" + (red("  " + "  ".join(tags)) if tags else ""))  # whole, never cut
             flags = {}
             for s in steps:
                 for t in [t.split(" (")[0].split(":")[0] for t in _tags(s)] + (["to replace or remove"] if s["action"] == "remove" else []):
@@ -470,8 +471,7 @@ def cmd_check(args) -> None:
             for s in pl["steps"]:
                 tags = [t.split(":")[0] for t in _tags(s)]
                 mark = " " if key(s) in before else "*"
-                line = f" {mark}{s['n']:>3}. {s['summary']}"
-                print((line[:110] + "…" if len(line) > 111 else line) + (red("  " + "  ".join(tags)) if tags else ""))
+                print(f" {mark}{s['n']:>3}. {s['summary']}" + (red("  " + "  ".join(tags)) if tags else ""))
                 if mark == "*":
                     print(f"        {green('do:')} {_do_line(s)}")
             print()
