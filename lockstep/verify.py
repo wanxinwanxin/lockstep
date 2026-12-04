@@ -287,13 +287,14 @@ print("@@JSON@@" + json.dumps(out))
 
 def _app_env(work: Path, label: str) -> dict:
     """What a deployed app usually gets from its environment, so settings that read it import: a secret, a scratch
-    SQLite database, debug on, any host."""
+    SQLite database, any host, and production mode, as the plan's deploys are (debug on, toddbirchard's Flask tutorials
+    compile their assets at start, and need a cssmin they don't install)."""
     db = f"sqlite:///{work}/app-{label}.db"
     # the names tutorials read their database from (flasky's DEV_DATABASE_URL, nuvic/flask_for_startups's DEV_DATABASE_URI)
     dbs = {f"{p}{n}": db for p in ("", "DEV_", "TEST_", "PROD_") for n in ("DATABASE_URL", "DATABASE_URI")}
     return {**os.environ, **dbs, "SECRET_KEY": "lockstep-verify", "DJANGO_SECRET_KEY": "lockstep-verify",
-            "FLASK_ENV": "development", "SQLALCHEMY_DATABASE_URI": db, "DEBUG": "1", "DJANGO_DEBUG": "1",
-            "ALLOWED_HOSTS": "*", "DJANGO_ALLOWED_HOSTS": "*"}
+            "FLASK_ENV": "production", "FLASK_DEBUG": "0", "SQLALCHEMY_DATABASE_URI": db, "DEBUG": "0",
+            "DJANGO_DEBUG": "0", "ALLOWED_HOSTS": "*", "DJANGO_ALLOWED_HOSTS": "*"}
 
 
 def _app_check(py: str, app: dict, work: Path, owner: dict, label: str) -> dict:
@@ -324,6 +325,11 @@ def _app_result(data: dict, owner: dict, what: str) -> dict:
         f = {"module": f"your app ({t['module']}, {t['stage']})", "kind": t["kind"], "error": t["error"],
              "traceback": t["traceback"]}
         importer = _importer(f, owner)
+        # the failing line is the app's own (veryacademy's views: `from django.utils.encoding import force_text`): the
+        # last package frame is only Django importing its urls, so the failure is the app's, the provider Django's
+        frames = re.findall(r'File "([^"]+)"', t["traceback"])
+        if frames and "site-packages" not in frames[-1] and "/lib/python3" not in frames[-1] and not frames[-1].startswith("<"):
+            importer = None
         prov = _provider(f, owner, importer or "")
         named = re.search(r"No module named '([\w.]+)'", t["error"])
         # a setting the app didn't get, passed on as None ('NoneType' object has no attribute '_instantiate_plugins':
@@ -610,12 +616,28 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     lower = {n.lower() for n in names}
     started = _app_check(py, app, work, data["owner"], label) if app and (
         app.get("candidates") and "flask" in lower or app.get("settings") and "django" in lower) else None
+    dev_installed = []
+    if started and not started.get("app") and app.get("dev_pins"):
+        # the plan set a package aside as development-only, but the app imports it when it starts (veryacademy's urls:
+        # `import debug_toolbar`, unconditionally): install the project's own pin of it, and start the app once more
+        missing = {m.group(1).split(".")[0] for x in started["inconclusive"]
+                   for m in [re.search(r"No module named '([\w.]+)'", x)] if m and x.startswith("your app")}
+        want = [pin for name, pin in app["dev_pins"].items() for mod in missing
+                if _norm(name).replace("-", "_").endswith(mod.lower())]
+        if want:
+            from .pins import CACHE
+            code, _, _ = _run([uv, "pip", "install", "--quiet", "--python", py] + want, timeout,
+                              env={**os.environ, "UV_CACHE_DIR": str(CACHE.parent / f"uv-py{python}")})
+            if code == 0:
+                again = _app_check(py, app, work, data["owner"], label + "-dev")
+                dev_installed = want
+                started = again
     if started:
         imported += 1 if started.get("app") else 0
         inconclusive += started["inconclusive"]
         failures += started["failures"]
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
-            "substituted": substituted,
+            "substituted": substituted, "dev_installed": dev_installed,
             "build_constraint": OLD_SETUPTOOLS if build_old else None,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
             "django_apps": deep and deep["apps"], "app_started": started and started.get("app")}
@@ -781,6 +803,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 progress(f"round {rnd}: planning")
             res = api.plan(stack, until, store=store, check=None, checks_out=True, budget=budget_plan, floors=floors)
             checks = res.pop("_checks")
+            if app and not app.get("skip"):  # the pins the plan set aside as development-only, for the app's start
+                app["dev_pins"] = {n: st0.pins[n] for n in res.get("dev") or [] if n in st0.pins}
             if on_plan and rnd == 1:
                 on_plan(res)
             states = checks.get("states") or [{}]

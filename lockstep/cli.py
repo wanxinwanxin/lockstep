@@ -597,6 +597,9 @@ def cmd_verify(args) -> None:
                 print(dim(f"        your app: {a['module']} " + ("set up, its urls imported" if a.get("kind") == "django" else "started")
                           + f", {a['routes']} {'URL patterns' if a.get('kind') == 'django' else 'routes'}"
                           + (f"; {a['db']} passed" if a.get("db") else "; db.create_all() failed (above)" if a.get("db_failed") else "")))
+            if r.get("dev_installed") and not r.get("same_as"):
+                print(dim(f"        installed for your app's start: {', '.join(r['dev_installed'])} (set aside as "
+                          "development-only, but your app imports it when it starts)"))
             if r.get("substituted") and not r.get("same_as"):
                 print(dim(f"        installed in its place: {'; '.join(r['substituted'])}"))
             if r.get("skipped") and st in ("ok", "fails", "install-failed"):

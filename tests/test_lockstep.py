@@ -1002,3 +1002,21 @@ def test_prove_finds_a_step_the_graph_does_not_hold(scratch_store):
     assert not res["holds"]
     bad = {(u["release"], u["requires"]) for u in res["steps"][0]["unmet"]}
     assert ("djangorestframework-3.12", "django-5.2") in bad and ("django-5.2", "python-3.8") in bad
+
+
+def test_an_app_failure_in_its_own_code_is_the_apps(tmp_path, monkeypatch):
+    """veryacademy/django-ecommerce-project: at Django 4.0 its own views import force_text. The last package frame is
+    Django importing the urls, but the failing line is the app's: "your app", with Django as the provider (the BREAKING
+    badge's migration notes cover it), never a failure of Django's. And verify starts apps in production mode."""
+    from lockstep import verify as V
+    tb = ('Traceback (most recent call last):\n  File "/w/venv/lib/python3.9/site-packages/django/urls/resolvers.py", '
+          'line 1, in urlconf_module\n  File "/w/project/account/views.py", line 9, in <module>\n'
+          '    from django.utils.encoding import force_bytes, force_text\n')
+    out = {"app": None, "tried": [{"module": "core.settings", "stage": "its urls", "kind": "ImportError", "traceback": tb,
+                                   "error": "ImportError: cannot import name 'force_text' from 'django.utils.encoding'"}]}
+    monkeypatch.setattr(V, "_run", lambda *a, **k: (0, "@@JSON@@" + json.dumps(out), ""))
+    res = V._app_check("py", {"kind": "django", "root": str(tmp_path), "settings": "core.settings"}, tmp_path,
+                       {"django": "Django"}, "1-9")
+    assert [(f["package"], f["provider"]) for f in res["failures"]] == [("your app", "django")]
+    env = V._app_env(tmp_path, "x")
+    assert env["FLASK_ENV"] == "production" and env["DEBUG"] == "0"
