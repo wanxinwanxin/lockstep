@@ -1170,3 +1170,19 @@ def test_a_classifier_alone_doesnt_force_a_breaking_upgrade(tmp_path, store):
         step = next(s for s in plan.steps if any(b.startswith("python-") for _, b in s.moves))
         assert [a for a, _ in step.untested] == ["pyjwt-1.7"]
         assert any("by its classifiers only" in w and "past a breaking release (PyJWT 2.0)" in w for w in step.why)
+
+
+def test_an_import_of_a_package_the_plan_removed_is_the_users_change():
+    """babybuddy: once a deploy replaces or removes django-import-export, the app's settings still list import_export
+    (the code change that deploy asks for); verify can't make it, so that failure is not checked, not the step's."""
+    from lockstep.verify import _yours
+    steps = [{"n": 0, "lines": ["django==4.2.30", "django-import-export==2.4.0"]}]
+    st = {"n": 15, "lines": ["django==5.0.14"]}
+    r = {"status": "fails", "failures": [
+        {"module": "your app (baby.settings.base, django.setup())", "package": "django",
+         "error": "ModuleNotFoundError: No module named 'import_export'"}]}
+    _yours(r, st, steps)
+    assert r["status"] == "ok" and not r["failures"] and "which an earlier deploy replaces or removes" in r["inconclusive"][0]
+    r = {"status": "fails", "failures": [{"module": "x", "package": "x", "error": "ModuleNotFoundError: No module named 'six'"}]}
+    _yours(r, st, steps)
+    assert r["status"] == "fails"  # a module no removed package provided: still the step's failure

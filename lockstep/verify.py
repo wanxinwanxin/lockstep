@@ -770,6 +770,33 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
     return {"apps": data["apps"], "imported": len(data["imported"]), "failures": failures, "inconclusive": inconclusive}
 
 
+def _yours(r: dict, st: dict, steps: list[dict]) -> None:
+    """A failure to find a module that a package this plan removed provided (babybuddy: `No module named 'import_export'`
+    once a deploy replaces or removes django-import-export) is the code change that deploy asks for, which verify
+    can't make: not checked, never a failure of the step."""
+    if r.get("status") != "fails" or not st["n"]:
+        return
+    names = lambda lines: {_norm(Requirement(x).name) for x in lines}
+    gone = names(steps[0]["lines"]) - names(st["lines"])
+    if not gone:
+        return
+    keep = []
+    for f in r.get("failures") or []:
+        m = re.search(r"No module named '([\w.]+)'", f.get("error") or "")
+        top = m.group(1).split(".")[0].lower() if m else ""
+        hit = next((d for d in sorted(gone) if top and (d.replace("-", "_") == top or d.replace("-", "_").endswith("_" + top))), None)
+        if hit and not f.get("preexisting"):
+            r.setdefault("inconclusive", []).append(
+                f"{f['module']}: imports {top}, from {hit}, which an earlier deploy replaces or removes: that code "
+                "change is yours")
+        else:
+            keep.append(f)
+    if len(keep) < len(r.get("failures") or []):
+        r["failures"] = keep
+        if not keep:
+            r["status"] = "ok"
+
+
 def _floor_text(f: dict) -> str:
     """One fix verify hands the next round: a raise (stripe==17.1.0), a drop (pathtools: version None), a cap on a
     floating dependency (jinja2<3.1), or a removal with no version at all (django-rest-auth). DjangoGirls@22f1d8093f
@@ -1046,6 +1073,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                      "failures": [{**f, "facts": []} for f in last_row.get("failures", [])]})
                         continue
                     r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}", lock_only=as_locked(st), app=app)
+                    _yours(r, st, steps)
                     if st["n"] == 0 and r["status"] == "fails":
                         caps = floating_caps(st, r)
                         if caps:
