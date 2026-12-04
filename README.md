@@ -197,7 +197,10 @@ before fixes, had 2 false claims in 93 (2.2%): [claim sweep](docs/try-other-repo
 - **When something won't install.** A pin with no release for a step becomes one "replace or remove X first" deploy
   (or "replace X with Y", when the graph knows the successor); a pin a newer release fixes is raised, never lowered.
 - **What verify checks.** It installs each step and imports every package. For Django, each app's models, urls and
-  views in a minimal project. For Flask, it starts your app: it fetches your repo's code (or copies the scanned
+  views in a minimal project, then your own project: the settings module your `manage.py` or deploy files name
+  (`wsgi.py`, Dockerfile, docker-compose, Procfile, `app.json`), `django.setup()`, its urls, Django's system checks
+  (what `manage.py check --settings=<module>` runs: admin classes, fields, urls) and every app's template tags. If it
+  can't start your app, the summary says so first. For Flask, it starts your app: it fetches your repo's code (or copies the scanned
   directory), imports the module your Procfile, Dockerfile or `.flaskenv` names (else `app.py`, `wsgi.py` and the
   like), calls `create_app()`, counts the routes, and on SQLite runs `db.create_all()` in a scratch file. So your app's
   code runs in the throwaway venv, with `SECRET_KEY` and a scratch SQLite `DATABASE_URL` set: run it on code you trust.

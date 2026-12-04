@@ -246,24 +246,85 @@ def django_project(source: str | None, work: Path) -> dict | None:
         return root
     found = sorted((p for p in list(root.glob("manage.py")) + list(root.glob("*/manage.py")) + list(root.glob("*/*/manage.py"))
                     if not _skipped_part(p.relative_to(root))), key=lambda p: len(p.parts))
+    exists = lambda base, mod: (base / (mod.replace(".", "/") + ".py")).is_file() or \
+        (base / mod.replace(".", "/") / "__init__.py").is_file()
     for manage in found:
         m = re.search(r"DJANGO_SETTINGS_MODULE['\"]\s*,\s*['\"]([\w.]+)['\"]", manage.read_text(errors="ignore"))
-        if m:
-            mod = m.group(1)
-            base = manage.parent
-            if (base / (mod.replace(".", "/") + ".py")).is_file() or (base / mod.replace(".", "/") / "__init__.py").is_file():
-                return {"kind": "django", "root": str(base), "settings": mod}
-    return {"skip": "found no manage.py naming a settings module"}
+        if m and exists(manage.parent, m.group(1)):
+            return {"kind": "django", "root": str(manage.parent), "settings": m.group(1)}
+    # manage.py names none: the deploy sets it (babybuddy/babybuddy: its docker-compose files and app.json do), else the
+    # project's settings module, a production one first. Passed as --settings would be (DJANGO_SETTINGS_MODULE).
+    for manage in found:
+        base = manage.parent
+        for mod, where in _deploy_settings(root, base):
+            if exists(base, mod):
+                return {"kind": "django", "root": str(base), "settings": mod, "from": where}
+        mods = _settings_modules(base)
+        if mods:
+            return {"kind": "django", "root": str(base), "settings": mods[0], "from": "the project's settings modules"}
+    if found:
+        return {"skip": "found no settings module: manage.py, the deploy files and the project name none"}
+    return {"skip": "found no manage.py"}
+
+
+_SETTINGS_RE = re.compile(r"DJANGO_SETTINGS_MODULE['\"]?\s*[,:=]\s*['\"]?([A-Za-z_][\w.]*\w)")
+# settings meant for tests or CI, a developer's machine, or examples: tried only when nothing else names one
+_NOT_DEPLOY = re.compile(r"(^|[._])(test|tests|testing|travis|ci|local|dev|development|example|sample)($|[._])")
+
+
+def _deploy_settings(root: Path, base: Path) -> list[tuple[str, str]]:
+    """Settings modules the project's deploy files set (wsgi.py, Dockerfile, docker-compose, Procfile, app.json, .env
+    examples), deploy-like names first, then the rest: [(module, file)]."""
+    files = sorted({p for d in {root, base} for pat in ("Dockerfile*", "docker-compose*.y*ml", "compose*.y*ml", "Procfile",
+                                                       "app.json", "*.env*", ".env*", "env.*", "*/wsgi.py", "*/asgi.py",
+                                                       "*/*/wsgi.py", "*/*/asgi.py")
+                    for p in d.glob(pat) if p.is_file() and not _skipped_part(p.relative_to(root))},
+                   key=lambda p: (next(k for k, w in enumerate(("wsgi.py", "asgi.py", "Dockerfile", "docker-compose", "compose",
+                                                                  "Procfile", "")) if w in p.name), str(p)))
+    found = []
+    for f in files:
+        text = f.read_text(errors="ignore")[:200_000]
+        for m in _SETTINGS_RE.finditer(text):
+            found.append((m.group(1), str(f.relative_to(root))))
+        for m in re.finditer(r'"DJANGO_SETTINGS_MODULE"\s*:\s*\{[^}]*?"value"\s*:\s*"([\w.]+)"', text):  # app.json
+            found.append((m.group(1), str(f.relative_to(root))))
+    seen, out = set(), []
+    for mod, where in sorted(found, key=lambda x: bool(_NOT_DEPLOY.search(x[0].lower()))):
+        if mod not in seen:
+            seen.add(mod)
+            out.append((mod, where))
+    return out
+
+
+def _settings_modules(base: Path) -> list[str]:
+    """The project's settings modules (a settings.py, or a settings/ package's modules), production-like first."""
+    mods = []
+    for p in list(base.glob("*/settings.py")) + list(base.glob("*/*/settings.py")):
+        if not _skipped_part(p.relative_to(base)):
+            mods.append(".".join(p.relative_to(base).with_suffix("").parts))
+    for pkg in list(base.glob("*/settings/__init__.py")) + list(base.glob("*/*/settings/__init__.py")):
+        if _skipped_part(pkg.relative_to(base)):
+            continue
+        for p in sorted(pkg.parent.glob("*.py")):
+            if p.name != "__init__.py":
+                mods.append(".".join(p.relative_to(base).with_suffix("").parts))
+    rank = lambda m: (bool(_NOT_DEPLOY.search(m.lower())),
+                      next((k for k, w in enumerate(("production", "prod", "base", "common", "settings"))
+                            if m.lower().endswith(w)), 9), m)
+    return sorted(mods, key=rank)
 
 
 def _skipped_part(rel: Path) -> bool:
     return any(x.lower().startswith(("test", "doc", "example")) or x in ("node_modules", ".venv", "venv") for x in rel.parts[:-1])
 
 
-# The project's own Django code, set up the way its server would: its settings module (from manage.py), django.setup(),
-# then its ROOT_URLCONF, which imports the views, and with them the models, forms and packages they use.
+# The project's own Django code, set up the way its server would: its settings module (from manage.py or its deploy
+# files), django.setup() (which imports every app's admin), its ROOT_URLCONF (the views, and with them the models,
+# forms and packages they use), then Django's system checks, as `manage.py check --settings=<module>` runs them (the
+# admin classes, fields, urls), and every app's template tags. babybuddy/babybuddy: django-import-export 2.4's admin
+# fails the checks on Django 4.1; easy-thumbnails 2.8.1's template tags don't import on 5.1.
 DJANGO_PROJECT_SCRIPT = r'''
-import importlib, json, os, sys, traceback
+import importlib, json, os, pkgutil, sys, traceback
 root, settings = sys.argv[1], sys.argv[2]
 sys.path.insert(0, root)
 os.chdir(root)
@@ -278,8 +339,29 @@ try:
     importlib.import_module(S.ROOT_URLCONF)
     from django.urls import get_resolver
     out["app"] = {"module": settings, "routes": len(get_resolver().url_patterns), "kind": "django"}
+    stage = "manage.py check"
+    from django.core.management import call_command
+    call_command("check", verbosity=0)
+    out["app"]["check"] = True
+    from django.apps import apps
+    tags = 0
+    for cfg in apps.get_app_configs():
+        stage = f"{cfg.name}'s template tags"
+        try:
+            pkg = importlib.import_module(cfg.name + ".templatetags")
+        except ModuleNotFoundError as e:
+            if e.name in (cfg.name + ".templatetags", cfg.name):
+                continue
+            raise
+        for m in pkgutil.iter_modules(getattr(pkg, "__path__", [])):
+            stage = f"{cfg.name}'s template tags ({m.name})"
+            importlib.import_module(f"{cfg.name}.templatetags.{m.name}")
+            tags += 1
+    out["app"]["template_tags"] = tags
+    out["app"]["complete"] = True
 except BaseException as e:
-    out["tried"].append({"module": settings, "stage": stage, "kind": type(e).__name__, "error": f"{type(e).__name__}: {e}"[:400],
+    text = str(e) if str(e).startswith(type(e).__name__ + ":") else f"{type(e).__name__}: {e}"  # SystemCheckError's own
+    out["tried"].append({"module": settings, "stage": stage, "kind": type(e).__name__, "error": text[:400],
                          "traceback": traceback.format_exc()[-3000:]})
 print("@@JSON@@" + json.dumps(out))
 '''
@@ -332,6 +414,9 @@ def _app_result(data: dict, owner: dict, what: str) -> dict:
             importer = None
         prov = _provider(f, owner, importer or "")
         named = re.search(r"No module named '([\w.]+)'", t["error"])
+        if t["kind"] == "SystemCheckError":  # Django's checks found errors: in the app as it runs with this step
+            failures.append({"package": "your app", "imported": "your app", "version": "", **f, "provider": "django"})
+            continue
         # a setting the app didn't get, passed on as None ('NoneType' object has no attribute '_instantiate_plugins':
         # SQLAlchemy given no database URL), fails inside a package without being that package's failure
         unset = "'NoneType' object" in t["error"] or "NoneType" in t["error"] and t["kind"] == "TypeError"
@@ -346,8 +431,9 @@ def _app_result(data: dict, owner: dict, what: str) -> dict:
             inconclusive.append(f"your app ({t['module']}, {t['stage']}): {t['error'][:120]}")
     if data["app"] is None and not data["tried"]:
         inconclusive.append(f"your {what} not checked: no module it tried makes one")
+    partial = data["app"] is not None and data["app"].get("kind") == "django" and not data["app"].get("complete")
     return {"app": data["app"], "failures": failures, "inconclusive": inconclusive if data["app"] is None or failures
-            or data["app"].get("db_failed") else []}
+            or data["app"].get("db_failed") or partial else []}
 
 
 # Django apps, checked the way a project uses them: every pinned package with an apps.py or models.py (allauth.account,

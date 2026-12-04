@@ -134,6 +134,14 @@ part of the 30 s plan budget. For each step it reports:
   An app whose code fails during setup is that app's failure, and the others are set up again without it. On
   justdjango/django-react-ecommerce, top-level imports passed on Django 4.0, while `rest_auth.urls` fails
   (`from django.conf.urls import url`) and so does `rest_auth.views` (`ugettext_lazy`);
+- **Django projects, set up and checked**: the project's own settings module (the one its `manage.py` names, else the
+  one its deploy files set: `wsgi.py`, Dockerfile, docker-compose, Procfile, `app.json`, `.env` examples, CI and
+  development ones last; else its settings package, a production module first), `django.setup()` (which imports every
+  app's admin), its `ROOT_URLCONF`, Django's system checks as `manage.py check --settings=<module>` runs them, and every
+  installed app's template tags. babybuddy/babybuddy@v1.5.0's `manage.py` names no settings module; its
+  docker-compose file does. With it, django-import-export 2.4's admin fails the checks on Django 4.1, and
+  easy-thumbnails 2.8.1's template tags don't import on Django 5.1 (`get_storage_class`). A check error is the app's
+  failure at that step. When verify can't start the app, the summary's first words say so ("your app not started");
 - **Flask apps, started**: verify fetches the project's code (GitHub's tarball of the scanned ref, or a copy of the
   scanned directory) and, in each step's venv, imports the module a Procfile, Dockerfile or `.flaskenv` names (else
   `app.py`, `wsgi.py`, `autoapp.py`, a package with `create_app`), calls the factory, counts routes, and on SQLite runs

@@ -491,7 +491,7 @@ def cmd_check(args) -> None:
                 _wrapped("ARM:", f"steps on Python {', '.join(arm)} can't be checked on this machine (uv has no such build "
                          "for it); on x86 they can")
             if rows:
-                _wrapped("Verify:", _plain(_verify_summary(rows))
+                _wrapped("Verify:", _plain(_verify_summary(rows, ver.get("app")))
                          + (" (the stack as it is fails the same way today)" if today else "")
                          + f" ({ver['seconds']:.0f} s, {ver['platform']})")
             if ver.get("caps"):
@@ -548,10 +548,12 @@ def cmd_verify(args) -> None:
         print(dim(f"  and your Flask app started at each step: {', '.join(c[0] + (':' + c[1] if c[1] else '') for c in app['candidates'])} "
                   "(its code runs, with SECRET_KEY and a scratch SQLite DATABASE_URL)"))
     elif app.get("settings"):
-        print(dim(f"  and your Django project set up at each step: {app['settings']}, then its urls (its code runs, with "
-                  "SECRET_KEY and a scratch SQLite DATABASE_URL)"))
+        print(dim(f"  and your Django project set up at each step: {app['settings']}"
+                  + (f" (named in {app['from']})" if app.get("from") else "")
+                  + ", then its urls, Django's system checks (manage.py check) and its apps' template tags (its code "
+                  "runs, with SECRET_KEY and a scratch SQLite DATABASE_URL)"))
     elif app.get("skip"):
-        print(dim(f"  your app not checked: {app['skip']}"))
+        print(yellow(f"  your app not started: {app['skip']}"))
     for rnd in res["rounds"]:
         if len(res["rounds"]) > 1:
             print(cyan(f"\n  round {rnd['round']}: a {rnd['plan_steps']}-step plan"))
@@ -599,6 +601,8 @@ def cmd_verify(args) -> None:
                 a = r["app_started"]
                 print(dim(f"        your app: {a['module']} " + ("set up, its urls imported" if a.get("kind") == "django" else "started")
                           + f", {a['routes']} {'URL patterns' if a.get('kind') == 'django' else 'routes'}"
+                          + (f"; manage.py check passed, {a.get('template_tags', 0)} template tag modules imported"
+                             if a.get("complete") else "")
                           + (f"; {a['db']} passed" if a.get("db") else "; db.create_all() failed (above)" if a.get("db_failed") else "")))
             if r.get("dev_installed") and not r.get("same_as"):
                 print(dim(f"        installed for your app's start: {', '.join(r['dev_installed'])} (set aside as "
@@ -618,12 +622,28 @@ def cmd_verify(args) -> None:
         print("\n  " + yellow("Your current stack already fails (not caused by this plan):"))
         for t in today:
             print(f"    - {t}")
-    print("\n  " + _verify_summary(rows) + dim(f"  ({res['seconds']:.0f} s)"))
+    print("\n  " + _verify_summary(rows, res.get("app")) + dim(f"  ({res['seconds']:.0f} s)"))
 
 
-def _verify_summary(rows: list[dict]) -> str:
+def _app_summary(rows: list[dict], app: dict | None) -> str | None:
+    """Whether verify started the project's own app, for the first words of the summary: a step that installs and
+    imports its packages may still break the app, which only starting it shows."""
+    if not app:
+        return None
+    if app.get("skip"):
+        return f"your app not started ({app['skip']})"
+    started = [r for r in rows if r.get("app_started")]
+    if not started:
+        return "your app not started at any step (each step's reason is above)"
+    if len(started) < len(rows):
+        return f"your app started at {len(started)} of {len(rows)} steps"
+    return None
+
+
+def _verify_summary(rows: list[dict], app: dict | None = None) -> str:
     """Steps that install and import everything checked; those with parts not checked (modules that need a configured
-    app, packages this machine can't build), counted apart and never as passing; failures; steps not checked at all."""
+    app, packages this machine can't build), counted apart and never as passing; failures; steps not checked at all.
+    First, when verify didn't start the project's own app at every step, that."""
     full = [r for r in rows if r["status"] == "ok" and not r.get("inconclusive") and not r.get("skipped")]
     part = [r for r in rows if r["status"] == "ok" and r not in full]
     today = [r for r in rows if r["status"] in ("fails", "install-failed") and r.get("preexisting_only")]
@@ -639,7 +659,8 @@ def _verify_summary(rows: list[dict]) -> str:
         bits.append(yellow(f"{len(today)} fail only as the current stack already does (not caused by this plan)"))
     if none:
         bits.append(dim(f"{none} not checked here"))
-    return "; ".join(bits)
+    head = _app_summary(rows, app)
+    return "; ".join(([yellow(head)] if head else []) + bits)
 
 
 def cmd_steps(args) -> None:

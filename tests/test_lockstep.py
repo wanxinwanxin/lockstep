@@ -1068,3 +1068,51 @@ def test_every_pin_a_step_installs_is_checked_there(store, scratch_store, tmp_pa
     for d in ("django-4.1", "django-4.2", "django-5.0"):
         assert flagged[d] == [f"easy-thumbnails 2.8.1 (raised at step {k.n}) declares Django 2.2, 3.0, 3.1, 3.2, 4.0 "
                               f"(classifier): {d[7:]} is newer than it says"], (d, flagged[d])
+
+
+def test_verify_finds_the_settings_a_deploy_names_and_runs_djangos_checks(tmp_path, monkeypatch):
+    """Mock judging 11, babybuddy/babybuddy@v1.5.0: its manage.py names no settings module (the deploy sets
+    DJANGO_SETTINGS_MODULE), so verify never set the project up, and the summary didn't say so. Now the settings come
+    from its deploy files (CI and development ones last); the project runs Django's system checks, as manage.py check
+    does, and its apps' template tags; a check error is the app's at that step; 'app not started' leads the summary."""
+    from lockstep import verify as V
+    from lockstep.cli import _verify_summary
+    proj, work = tmp_path / "proj", tmp_path / "work"
+    (proj / "baby" / "settings").mkdir(parents=True)
+    work.mkdir()
+    (proj / "manage.py").write_text("from django.core.management import execute_from_command_line\n")
+    for m in ("__init__", "base", "development", "heroku", "travis"):
+        (proj / "baby" / "settings" / f"{m}.py").write_text("")
+    (proj / "baby" / "__init__.py").write_text("")
+    (proj / ".travis.yml").write_text("env:\n  - DJANGO_SETTINGS_MODULE=baby.settings.travis\n")
+    (proj / "docker-compose.dev.yml").write_text("environment:\n  - DJANGO_SETTINGS_MODULE=baby.settings.development\n")
+    (proj / "docker-compose.yml").write_text("environment:\n  - DJANGO_SETTINGS_MODULE=baby.settings.base\n")
+    (proj / "app.json").write_text('{"env": {"DJANGO_SETTINGS_MODULE": {"description": "x", "value": "baby.settings.heroku"}}}')
+    app = V.django_project(str(proj), work)
+    assert app == {"kind": "django", "root": str(work / "project"), "settings": "baby.settings.base", "from": "docker-compose.yml"}
+    (proj / "docker-compose.yml").unlink()
+    assert V.django_project(str(proj), tmp_path / "w2")["settings"] == "baby.settings.heroku"  # app.json's "value"
+    (proj / "app.json").unlink()
+    (proj / "docker-compose.dev.yml").unlink()
+    (proj / ".travis.yml").unlink()
+    assert V.django_project(str(proj), tmp_path / "w3")["settings"] == "baby.settings.base"  # the project's own, base first
+    assert "call_command(\"check\"" in V.DJANGO_PROJECT_SCRIPT and "templatetags" in V.DJANGO_PROJECT_SCRIPT
+
+    tb = 'Traceback:\n  File "/w/lib/python3.10/site-packages/django/core/management/base.py", line 1\n'
+    out = {"app": {"module": "baby.settings.base", "routes": 3, "kind": "django"},
+           "tried": [{"module": "baby.settings.base", "stage": "manage.py check", "kind": "SystemCheckError", "traceback": tb,
+                      "error": "SystemCheckError: System check identified some issues: ERRORS: <class 'core.admin.ChildAdmin'>: (admin.E035)"}]}
+    monkeypatch.setattr(V, "_run", lambda *a, **k: (0, "@@JSON@@" + json.dumps(out), ""))
+    res = V._app_check("py", app, work, {"django": "Django"}, "9-1")
+    assert [(f["package"], f["provider"]) for f in res["failures"]] == [("your app", "django")]
+    out["tried"][0].update(stage="core's template tags (thumbs)", kind="KeyError", error="KeyError: 'X'", traceback="")
+    res = V._app_check("py", app, work, {}, "9-2")
+    assert res["app"] and res["inconclusive"]  # set up, but not every part checked: never a full pass
+
+    rows = [{"n": 1, "status": "ok"}, {"n": 2, "status": "ok"}]
+    assert _verify_summary(rows, {"skip": "found no manage.py"}).startswith(
+        "your app not started (found no manage.py); 2 of 2 steps install and import everything checked")
+    assert _verify_summary(rows, app).startswith("your app not started at any step")
+    rows[0]["app_started"] = {"module": "baby.settings.base"}
+    assert _verify_summary(rows, app).startswith("your app started at 1 of 2 steps; ")
+    assert _verify_summary(rows, None).startswith("2 of 2 steps")
