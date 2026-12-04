@@ -82,7 +82,7 @@ Raises pins outside the graph:
 - Flask 1.0: 1.0.2 → 1.0.4, the line's newest patch: the graph judges Flask 1.0 by it, and that is what runs with this step; 1.0.2 may not
 - MarkupSafe 1.1: 1.1.0 → 1.1.1, the line's newest patch: the graph judges MarkupSafe 1.1 by it, and that is what runs with this step; 1.1.0 may not
 
-Test (pins outside the graph):
+Test (pins outside the graph, or set aside):
 - chardet 3.0.4 declares Python 3.3, 3.4, 3.5, 3.6 (classifier): 3.7 is newer than it says
 - flask-misaka 1.0.0 declares Python 3.3 (classifier): 3.7 is newer than it says
 - python-editor 1.0.3 declares Python 3.3, 3.4, 3.5 (classifier): 3.7 is newer than it says

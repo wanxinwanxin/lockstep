@@ -77,7 +77,7 @@ Declared compatible:
 - urllib3 1.26.20 supports Python 3.12 (classifier).
 - Werkzeug 2.2.3 supports Python 3.12 (requires_python).
 
-Test (pins outside the graph):
+Test (pins outside the graph, or set aside):
 - chardet 3.0.4 declares Python 3.3, 3.4, 3.5, 3.6 (classifier): 3.12 is newer than it says
 - flask-misaka 1.0.0 declares Python 3.3 (classifier): 3.12 is newer than it says
 - misaka 2.1.1 declares Python 3.4, 3.5, 3.6, 3.7 (classifier): 3.12 is newer than it says

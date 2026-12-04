@@ -67,7 +67,7 @@ Declared compatible:
 - Wagtail 5.2.8 supports Django 5.0 (classifier).
 - WhiteNoise 6.12.0 supports Django 5.0 (classifier).
 
-Test (pins outside the graph):
+Test (pins outside the graph, or set aside):
 - django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.0 is newer than it says
 
 Not checked (pins outside the graph):

@@ -81,7 +81,7 @@ Declared compatible:
 - SQLAlchemy 1.4.54 supports Python 3.12 (wheel).
 - Werkzeug 2.2.3 supports Python 3.12 (requires_python).
 
-Test (pins outside the graph):
+Test (pins outside the graph, or set aside):
 - blinker 1.4 declares Python 3.0, 3.1, 3.2, 3.3, 3.4 (classifier): 3.12 is newer than it says
 - faker 4.0.2 declares Python 3.5, 3.6, 3.7, 3.8 (classifier): 3.12 is newer than it says
 - flask-avatars 0.2.2 declares Python 3.3, 3.4, 3.5, 3.6 (classifier): 3.12 is newer than it says

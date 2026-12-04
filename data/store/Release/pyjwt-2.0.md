@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: PyJWT 2.0 removed ExpiredSignature, InvalidAudience and InvalidIssuer (use the ...Error names), jwt.encode() returns str, not bytes, and jwt.decode() needs an explicit algorithms list
+breaking_source: https://pyjwt.readthedocs.io/en/stable/changelog.html#v2-0-0
 cycle: "2.0"
 latest: 2.0.1
 lts: false
@@ -52,4 +54,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-PyJWT 2.0, latest patch 2.0.1, released 2020-12-22.
+PyJWT 2.0, latest patch 2.0.1, released 2020-12-22. Breaking release: PyJWT 2.0 removed ExpiredSignature, InvalidAudience and InvalidIssuer (use the ...Error names), jwt.encode() returns str, not bytes, and jwt.decode() needs an explicit algorithms list (https://pyjwt.readthedocs.io/en/stable/changelog.html#v2-0-0).

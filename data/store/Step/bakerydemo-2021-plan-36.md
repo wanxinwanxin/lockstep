@@ -66,7 +66,7 @@ Declared compatible:
 - Wagtail 7.4.4 supports Python 3.12 (classifier).
 - WhiteNoise 6.12.0 supports Python 3.12 (classifier).
 
-Test (pins outside the graph):
+Test (pins outside the graph, or set aside):
 - boto3 1.9.189 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.12 is newer than it says
 - botocore 1.12.253 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.12 is newer than it says
 - dj-database-url 0.4.1 declares Python 3.2, 3.3, 3.4, 3.5 (classifier): 3.12 is newer than it says
