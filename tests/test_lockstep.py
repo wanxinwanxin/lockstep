@@ -1116,3 +1116,28 @@ def test_verify_finds_the_settings_a_deploy_names_and_runs_djangos_checks(tmp_pa
     rows[0]["app_started"] = {"module": "baby.settings.base"}
     assert _verify_summary(rows, app).startswith("your app started at 1 of 2 steps; ")
     assert _verify_summary(rows, None).startswith("2 of 2 steps")
+
+
+def test_a_step_pins_what_its_releases_need_and_the_project_leaves_floating(tmp_path, scratch_store):
+    """Mock judging 11, alerta/alerta@v8.0.0: the Flask 2.0 step left Werkzeug unpinned, pip installed 3.0.6, and
+    `import flask` failed (url_quote; FAILS_WITH in the graph). That step now pins the newest Werkzeug line Flask 2.0
+    declares, and replaces a cap verify found for the Flask 1.1 the stack starts on (werkzeug<2.0) the same way."""
+    from lockstep.pins import check_plan
+    for name, extra in (("al", ""), ("al2", ", 'werkzeug<2.0'")):
+        _add(scratch_store, tmp_path, f"name: {name}\ncomponents: {{python: '3.8', flask: '1.1'}}\n"
+                                      f"pins: [Flask==1.1.2{extra}]\n")
+        with G.open_store(scratch_store, read_only=True) as conn:
+            st = api.load_stack(conn, name)
+            plan = api.plan_object(conn, st, UNTIL, {"flask": "2.0"})
+            checks = check_plan(conn, plan, st, resolver=False, metadata=False)
+        step = next(s for s in plan.steps if any(b == "flask-2.0" for _, b in s.moves))
+        bump = next(b for b in checks["steps"][step.n]["bumps"] if b["package"] == "werkzeug")
+        assert bump["to"].startswith("==2.3.") and "Flask 2.0 runs with Werkzeug 2.0–2.3 (the graph)" in bump["text"]
+        assert any(e.startswith("werkzeug==2.3.") for e in checks["steps"][step.n]["edits"])
+        if not extra:
+            assert bump["from"] == "(unpinned)" and "pip installs Werkzeug 3.1" in bump["text"] and "url_quote" in bump["text"]
+        else:
+            assert bump["from"] == "<2.0" and "werkzeug<2.0 rules every one of those out" in bump["text"]
+        later = [s for s in plan.steps if s.n > step.n]
+        assert not any(b["package"] == "werkzeug" for s in later for b in checks["steps"][s.n]["bumps"]
+                       if not any(m.startswith("flask-") for _, m in s.moves))  # kept, not moved again for nothing
