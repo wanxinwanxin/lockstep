@@ -55,8 +55,11 @@ notes), **TEST** (support nobody declared), **UNVERIFIED** (older than the graph
 bound counts only for the majors that existed when it was written, and known breaks are curated facts with sources.
 Three checks go past the graph:
 
-- **Your other pins.** A step raises a pin it needs raised (Django 4.2 needs `sqlparse>=0.3.1`); pins outside the graph
-  are read from their own PyPI metadata; a lock file's indirect pins (Werkzeug under Flask) are planned too.
+- **Your other pins.** A step raises a pin it needs raised (Django 4.2 needs `sqlparse>=0.3.1`), and pins what its
+  releases need but you leave floating when pip would install a line they don't run with (Werkzeug 2.3 with Flask 2.0,
+  not 3.0); every pin a step installs is checked there, at the version installed there: pins outside the graph by
+  their own PyPI metadata, components the plan set aside by their graph edges; a lock file's indirect pins are planned
+  too.
 - **A resolver.** `uv pip compile` finds a version for every pin at every step, or the step is **BLOCKED**, naming the
   pin. That rules out conflicting pins only: nothing is installed.
 - **An install-and-import check, `lockstep verify <stack>`** (minutes, so its own command): each step installed in a

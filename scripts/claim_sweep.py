@@ -2,6 +2,10 @@
 
   .venv/bin/python scripts/claim_sweep.py run proof/claim-sweep/repos.txt <raw dir>    # lockstep check, one at a time
   .venv/bin/python scripts/claim_sweep.py table <raw dir>                              # proof/claim-sweep/results.json
+  .venv/bin/python scripts/claim_sweep.py table <raw dir> proof/claim-sweep/judge-repos.txt proof/claim-sweep/results-judge.json
+
+`run` waits for more than 3.5 GB of available memory (and no other project's sweep) before each repo, and stops one
+cleanly if memory drops under 3 GB, to run it again later: the machine is shared.
 
 `run` calls `lockstep check <repo> --json` for each repo (its own 10-minute limit; the store is copied, never
 changed) and keeps each raw result. `table` counts, per repo, over the plan's deploys (a "replace or remove" deploy is
@@ -11,7 +15,8 @@ a code change, counted apart):
 - verified: lockstep verify installed the step and every package imported;
 - claimed: declared or verified;
 - app started / app fails / app not checked, from verify's start of the project's own app (Flask: its app or
-  create_app(), and db.create_all() on SQLite; Django: its settings, django.setup(), its urls). A failure the stack
+  create_app(), and db.create_all() on SQLite; Django: its settings, django.setup(), its urls, Django's system checks
+  as manage.py check runs them, and its apps' template tags). A failure the stack
   as it is already has today is not the plan's. "Not checked": the step's Python has no build on this machine, the
   app needs settings or a database server it doesn't have here, or its code imports a package an earlier deploy
   replaced (the code change is the user's).
@@ -33,26 +38,63 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 
+START_MB, STOP_MB = 3500, 3000  # this VM is shared: start a repo only with room, stop it if room runs out
+
+
+def _available_mb() -> int:
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1]) // 1024
+    return 1 << 20
+
+
+def _busy() -> bool:
+    """Another project's sweep is running (it has the machine first)."""
+    res = subprocess.run(["pgrep", "-f", "sweep-random"], capture_output=True, text=True)
+    return bool(res.stdout.strip())
+
+
 def run(listing: Path, raw: Path) -> None:
+    import os
+    import signal
     raw.mkdir(parents=True, exist_ok=True)
     for line in listing.read_text().splitlines():
         target = line.split("#")[0].strip()
         if not target:
             continue
         out = raw / (target.replace("/", "__").replace("@", "__") + ".json")
-        if out.exists():
-            continue
-        t0 = time.monotonic()
-        try:
-            res = subprocess.run([str(ROOT / ".venv" / "bin" / "lockstep"), "check", target, "--json"],
-                                 capture_output=True, text=True, timeout=900)
-            body = json.loads(res.stdout) if res.stdout.strip().startswith("{") else {
-                "crash": (res.stderr or res.stdout).strip()[-600:], "code": res.returncode}
-        except subprocess.TimeoutExpired:
-            body = {"crash": "no result within 15 minutes"}
-        body["target"], body["seconds"] = target, round(time.monotonic() - t0)
-        out.write_text(json.dumps(body))
-        print(f"{target}: {body['seconds']} s" + (f"  CRASH {body['crash'][:200]}" if body.get("crash") else ""), flush=True)
+        while not out.exists():
+            while _available_mb() < START_MB or _busy():
+                time.sleep(60)
+            print(f"{time.strftime('%H:%M')} {target}: start ({_available_mb()} MB available)", flush=True)
+            t0 = time.monotonic()
+            proc = subprocess.Popen([str(ROOT / ".venv" / "bin" / "lockstep"), "check", target, "--json"],
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+            stopped = None
+            while proc.poll() is None:
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
+                if proc.poll() is None and (_available_mb() < STOP_MB or time.monotonic() - t0 > 900):
+                    stopped = "memory" if _available_mb() < STOP_MB else "time"
+                    os.killpg(proc.pid, signal.SIGINT)  # lets check remove its throwaway store and venvs
+                    try:
+                        proc.wait(timeout=60)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(proc.pid, signal.SIGKILL)
+            stdout, stderr = proc.communicate()
+            if stopped == "memory":
+                print(f"{time.strftime('%H:%M')} {target}: stopped, memory under {STOP_MB} MB; again when there is room",
+                      flush=True)
+                continue
+            body = {"crash": "no result within 15 minutes"} if stopped else \
+                json.loads(stdout) if stdout.strip().startswith("{") else \
+                {"crash": (stderr or stdout).strip()[-600:], "code": proc.returncode}
+            body["target"], body["seconds"] = target, round(time.monotonic() - t0)
+            out.write_text(json.dumps(body))
+            print(f"{time.strftime('%H:%M')} {target}: {body['seconds']} s"
+                  + (f"  CRASH {body['crash'][:200]}" if body.get("crash") else ""), flush=True)
 
 
 def _own_code(f: dict) -> bool:
@@ -131,11 +173,12 @@ def measure(body: dict) -> dict:
     return {**m, **c, "false": false}
 
 
-def table(raw: Path) -> None:
-    order = [line.split("#")[0].strip() for line in (ROOT / "proof" / "claim-sweep" / "repos.txt").read_text().splitlines()]
+def table(raw: Path, listing: Path | None = None, results: Path | None = None) -> None:
+    listing = listing or ROOT / "proof" / "claim-sweep" / "repos.txt"
+    order = [line.split("#")[0].strip() for line in listing.read_text().splitlines()]
     bodies = {json.loads(p.read_text())["target"]: json.loads(p.read_text()) for p in raw.glob("*.json")}
     res = [measure(bodies[t]) for t in order if t in bodies]
-    (ROOT / "proof" / "claim-sweep" / "results.json").write_text(json.dumps(res, indent=1) + "\n")
+    (results or ROOT / "proof" / "claim-sweep" / "results.json").write_text(json.dumps(res, indent=1) + "\n")
     keys = ("deploys", "code_changes", "declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
             "unchecked_python", "judged", "false_claims", "your_code", "carried_over")
     tot = {k: sum(r.get(k, 0) for r in res) for k in keys}
@@ -164,5 +207,5 @@ def table(raw: Path) -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "run":
         run(Path(sys.argv[2]), Path(sys.argv[3]))
-    else:
-        table(Path(sys.argv[2]))
+    else:  # table <raw dir> [<repo list> <results file>]: the judge's repos are tabled apart from the held-out 20
+        table(Path(sys.argv[2]), *(Path(x) for x in sys.argv[3:5]))

@@ -11,14 +11,20 @@ enough:
 
 - **LOCKSTEP:** no order of single upgrades works, so the step moves several components in one deploy, and says why.
 - **BREAKING:** the step crosses a release that changes an API ([`data/curated/breaking.yml`](../data/curated/breaking.yml):
-  Django 3.0, 4.0 and 5.0, NumPy 1.24 and 2.0, pydantic 2, SQLAlchemy 2.0, pandas 2.0, Pillow 10, Celery 5, Flask 2.0,
+  Django 3.0, 4.0 and 5.0, NumPy 1.24 and 2.0, pydantic 2, SQLAlchemy 2.0, pandas 2.0, Pillow 10, PyJWT 2.0, Celery 5, Flask 2.0,
   2.3 and 3, Channels 4, Wagtail 3, 5 and 6, Python 3.12, Express 5, webpack 5, Create React App 5, ESLint 9), with its
   migration notes. Your code may have to change.
 - **MAJOR:** the step moves a library to a new major version that `breaking.yml` has no notes for (semver: the API may
   change; not for runtimes, databases, OS releases or calendar versions). Read the changelog.
 - **TEST:** the step relies on support nobody declared, with the reasons in parentheses: an *undeclared pair* (the
-  package's requirements allow it, its classifiers never declared it), or *pins outside the graph* that don't declare
-  what the step moves to (below).
+  package's requirements allow it, its classifiers never declared it), *pins outside the graph* that don't declare
+  what the step moves to (below), or *set-aside pins*: a component the plan set aside stays installed as pinned, and
+  its graph edges don't declare what the step moves to. Every pin a step installs is checked there, at the version
+  installed there: one the plan raised at an earlier step is read at its new version (babybuddy's easy-thumbnails 2.8.1,
+  raised for Django 3.2, declares up to Django 4.0, so the Django 4.1 step says TEST). A library whose only statement
+  about Python is its classifiers (no `requires_python`: pip installs it anywhere) is kept on a newer Python, with this
+  TEST, when every release that declares that Python is past a breaking release (alerta's PyJWT 1.7, which imports what
+  PyJWT 2.0 removed): a classifier is not a requirement.
 
 The CLI, `lockstep check` and the explorer use these same six words. Each step in `lockstep plan` ends with one
 `do:` line, what to change for that deploy (`do: move to Python 3.12; pin django==4.2.30 sqlparse>=0.3.1; then test
@@ -231,8 +237,9 @@ interleaving of many plugins' moves with each Django stepping stone can outgrow 
 resort (undeclared support anywhere, with every Django step flagged TEST), [`lockstep/aside.py`](../lockstep/aside.py)
 plans the core (OS, runtimes, databases, frameworks, and the libraries not tied to the framework), adds the plugins
 back one at a time with a quick trial search, and sets aside the ones that don't fit. The rest is one plan; each
-set-aside plugin gets a `TEST (set aside)` note naming the release that runs with the plan's end state, and the resolver
-still checks its pin as written. On wger 2.0 (22 components, with `--budget 180`): 20 deploys with 2 TEST steps and 2 of its
+set-aside plugin gets a `TEST (set aside)` note giving the range it declares and naming the release that runs with the
+plan's end state, the resolver still checks its pin as written, and each step that moves what it doesn't declare is
+flagged TEST (set-aside pins). On wger 2.0 (22 components, with `--budget 180`): 20 deploys with 2 TEST steps and 2 of its
 8 Django plugins set aside, in 93 s on the store as committed (26 deploys, 1 TEST step and 4 set aside in 105 s on the
 graph before Dec 2's stricter rules), instead of 14 deploys with every Django step TEST. It doesn't rescue every stack: PostHog 1.10 and taiga-back
 6.0 (70 and 30 components) still run out of budget and say so. The browser planner keeps the last-resort message.
