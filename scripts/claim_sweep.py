@@ -5,7 +5,7 @@
   .venv/bin/python scripts/claim_sweep.py table <raw dir> proof/claim-sweep/judge-repos.txt proof/claim-sweep/results-judge.json
 
 `run` waits for more than 3.5 GB of available memory (and no other project's sweep) before each repo, and stops one
-cleanly if memory drops under 3 GB, to run it again later: the machine is shared.
+cleanly if memory drops under 2 GB, to run it again later: the machine is shared.
 
 `run` calls `lockstep check <repo> --json` for each repo (its own 10-minute limit; the store is copied, never
 changed) and keeps each raw result. `table` counts, per repo, over the plan's deploys (a "replace or remove" deploy is
@@ -38,7 +38,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 
-START_MB, STOP_MB = 3500, 3000  # this VM is shared: start a repo only with room, stop it if room runs out
+# This VM is shared: start a repo only with 3.5 GB available, and stop it (to run again later) under 2 GB. A check
+# itself takes 1 to 1.5 GB, so a stop line just under the start line (3 GB) made it stop itself.
+START_MB, STOP_MB = 3500, 2000
 
 
 def _available_mb() -> int:
