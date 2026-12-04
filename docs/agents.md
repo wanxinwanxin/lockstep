@@ -11,7 +11,8 @@
 
 `lockstep_plan` checks each step against the project's own pins (needs the network; pass `check: false` to skip): it
 returns `edits` (the exact requirement lines each step changes, such as `django==4.2.30, sqlparse>=0.3.1`),
-`bumps` (pins outside the graph a moved release needs, to raise in the same deploy), `outside_test`,
+`bumps` (pins a moved release needs, to raise or add in the same deploy), `outside_test` (pins outside the graph,
+or components set aside, that don't declare what the step moves to),
 `unchecked_pins`, and `resolver` (`uv pip compile` on the whole pin set: `ok`, `blocked` with the conflicting pin, or
 `unchecked`). See [How Lockstep plans](planner.md#checked-against-your-own-pins).
 

@@ -28,8 +28,8 @@ checkout: `<lockstep>/.venv/bin/lockstep ...` (same names: `scan`, `status`, `wh
    migration notes and change the code before or with the version bump. Steps with `untested` rely on support nobody
    declared, `major` steps move a library to a new major version with no migration notes in the graph (read its
    changelog), and `unverified` steps move a version older than the graph covers: tell the person, and test these.
-   Each step is also checked against the project's own pins: apply its `bumps` (pins outside the graph that a moved
-   release needs, such as sqlparse for Django 4.2) in the **same** deploy; treat `outside_test` like `untested`; and
+   Each step is also checked against the project's own pins: apply its `bumps` (pins a moved release needs, such as
+   sqlparse for Django 4.2, or Werkzeug 2.3 for Flask 2.0) in the **same** deploy; treat `outside_test` like `untested`; and
    if `resolver.status` is `blocked`, the step won't install as planned: fix the pin it names first, and tell the
    person. `unchecked_pins` lists pins nothing could check at that step: say so rather than calling the step safe.
    Before you change anything, run `lockstep_verify(stack)` (minutes): it installs and imports every step in a
