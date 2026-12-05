@@ -6,8 +6,9 @@
 - `lockstep`: ten domain tools: `lockstep_scan`, `lockstep_stacks`, `lockstep_status`, `lockstep_why`,
   `lockstep_plan`, `lockstep_steps`, `lockstep_mark_done`, `lockstep_verify`, `lockstep_prove` and `lockstep_cypher`.
 - `relate`: Relate's own MCP server (`relate serve --mcp stdio --database data/store --read-only`) for raw Cypher.
-  It needs the `relate` CLI: `curl -sSfL https://relatedb.ai/install.sh | bash` (installs to `~/.local/bin`), or a
-  binary from github.com/relatedb/relate/releases. The `lockstep` server needs only `pip install -e .`.
+  It needs the `relate` CLI, v1.5.0: `sh scripts/install_relate_cli.sh` installs the release binary to `~/.local/bin`,
+  sha256 checked (Relate's own `install.sh` always takes the newest release). The `lockstep` server needs only
+  `pip install -e .`.
 
 `lockstep_plan` checks each step against the project's own pins (needs the network; pass `check: false` to skip): it
 returns `edits` (the exact requirement lines each step changes, such as `django==4.2.30, sqlparse>=0.3.1`),

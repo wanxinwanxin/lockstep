@@ -131,13 +131,15 @@ How these numbers moved, run by run: [history](docs/history.md).
 
 ## Setup and run
 
+Built and tested with Relate 1.5.0 (pinned).
+
 Prerequisites: Python 3.10+ and git. No API keys, no LLM, no server: the graph is in the repo, and planning works
 offline. Online, `lockstep plan` also checks each step against your own pins (PyPI metadata and `uv pip compile`,
 installed with the package); offline, or with `--no-check`, it says those checks didn't run.
 
 ```bash
 git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep   # about 100 MB; the full history is over 200 MB
-python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db (Relate's Python package)
+python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db 1.5.0 (Relate's Python package, pinned)
 
 .venv/bin/lockstep stacks                                # six example stacks are in the store
 .venv/bin/lockstep status priya-shop                     # what is past end of life
@@ -242,14 +244,15 @@ sweep](docs/try-other-repos.md#claim-sweep)).
   Relate); the browser explorer holds a subset of the graph.
 
 **In the browser:** https://wanxinwanxin.github.io/lockstep/ (or `python3 -m http.server -d web 8000`). Relate's
-WebAssembly build loads the graph (`web/graph.json`, from `lockstep export-web`) and everything after that is Cypher in
+WebAssembly build (`@relate/relate-wasm` 1.5.0, vendored in `web/vendor/relate-wasm/`, so the page never fetches a newer
+one) loads the graph (`web/graph.json`, from `lockstep export-web`) and everything after that is Cypher in
 the tab: the plan chart, each step's reasons and `BECAUSE` edges, the graph behind each step drawn as SVG, "why can't
 this stack move to…", a Cypher console, and **Plan in this tab** for your own versions (`web/planner.js`, a port of the
 Python planner; a parity test keeps them identical).
 
 **For coding agents:** `.mcp.json` registers two MCP servers. Lockstep's ten tools (scan, stacks, status, why, plan,
 steps, mark done, verify, prove, Cypher) work after `pip install -e .`. Relate's own (`relate serve --mcp`, read-only) needs the separate `relate` CLI,
-which `pip install` does not provide: `curl -sSfL https://relatedb.ai/install.sh | bash` (below); without it, that
+which `pip install` does not provide: `sh scripts/install_relate_cli.sh` (below); without it, that
 server just fails to start and Lockstep's still works. The skill in
 `.claude/skills/lockstep/` says when to use it and
 how: plan, one step at a time, lockstep steps in one deploy, flagged steps tested. Setup for other projects and a real
@@ -265,8 +268,9 @@ browser/Python planner parity if Node.js is installed). CI runs them on every pu
 
 - **`data/store/`**: the persistent Relate store, a markdown-vault directory. `Release/`, `Product/`, `Stack/`, `Plan/` and
   `Step/` hold one file per node. `.relate/` holds Relate's manifest, schema and write-ahead log. Open it in Python with
-  `relate.connect("data/store")` (installed above), or with the `relate` CLI: install it with
-  `curl -sSfL https://relatedb.ai/install.sh | bash` (or a binary from github.com/relatedb/relate/releases), then
+  `relate.connect("data/store")` (installed above), or with the `relate` CLI: install v1.5.0 with
+  `sh scripts/install_relate_cli.sh` (the release binary for your machine, checked against the release's sha256s in
+  `scripts/relate-v1.5.0.SHA256SUMS`; Relate's own `install.sh` always takes the newest release), then
   `relate -d data/store --read-only "MATCH (r:Release) RETURN count(r)"`. `.mcp.json` runs the same CLI as an MCP server.
 - `data/raw/`: the cited extracts of every public API response the graph is built from, with retrieval timestamps.
 - `data/curated/`: cited facts the registries get wrong (node-sass's real Node.js matrix, webpack 4's and react-scripts

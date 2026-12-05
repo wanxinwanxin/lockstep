@@ -316,7 +316,7 @@ catalog … not read"* and saves nothing. A repo that doesn't exist is one line 
 Query the same store with Cypher, from Python (`lockstep query`) or with the Relate CLI:
 
 ```bash
-curl -sSfL https://relatedb.ai/install.sh | bash        # the relate CLI (or: download a binary from github.com/relatedb/relate/releases)
+sh scripts/install_relate_cli.sh                        # the relate CLI v1.5.0, sha256 checked, to ~/.local/bin
 relate -d data/store --read-only "
   MATCH (t:Release {name:'django-5.2'})-[req:REQUIRES]->(p:Product)<-[:RELEASE_OF]-(cur:Release)<-[:USES]-(:Stack {name:'priya-shop'})
   WHERE NOT (t)-[:COMPATIBLE_WITH]->(cur)
