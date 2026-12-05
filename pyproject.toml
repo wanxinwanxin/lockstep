@@ -6,7 +6,7 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
-  "relate-db>=1.5.0",
+  "relate-db==1.5.0",  # pinned: the release Lockstep is built and tested with (Relate ships about weekly)
   "packaging>=23",
   "semantic_version>=2.10",
   "pyyaml>=6",
