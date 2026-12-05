@@ -499,6 +499,11 @@ MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or director
                   "development packages are installed", "libxml2", "xslt-config",
                   # an archive uv can't unpack (pypdf2 1.26.0): the tool's limit here, not the stack's failure
                   "Invalid tar file", "Failed to extract archive")
+# how a cause reads in a report ("lxml 6.2.1 (no libxml2 or libxslt headers here: ...)")
+MACHINE_SAID = {"development packages are installed": "no libxml2 or libxslt headers", "libxml2": "no libxml2 headers",
+                "xslt-config": "no libxslt headers", "fatal error:": "a C header is missing",
+                "headers or library files could not be found": "no zlib or libjpeg headers",
+                "required dependency when compiling Pillow": "no zlib or libjpeg headers"}
 PREBUILT = {"psycopg2": "psycopg2-binary"}  # a package's prebuilt twin: same code, same module, wheels everywhere
 OLD_SETUPTOOLS = "setuptools<60"  # the build backend old sdists still build with (django-allauth 0.41-0.43)
 # in verify venvs below Python 3.12, as python images have one (with pkg_resources): python:3.9-3.11 images shipped
@@ -636,11 +641,17 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             substituted.append(f"{pkg} {ver} as {alt} {ver} ({machine}: no wheel of {pkg} here; the same code prebuilt)")
             todo = [x for x in todo if _norm(Requirement(x).name) != _norm(pkg)] + [f"{alt}=={ver}"]
             continue
+        if pkg and machine and _norm(pkg) not in {_norm(Requirement(x).name) for x in todo}:
+            # a dependency of a pin, not a pin: leaving it out changes nothing, uv pulls it in again (babybuddy's
+            # lxml 6.2.1 on Python 3.8 here: six tries, then "too many packages this machine can't build")
+            return {"status": "unchecked", "skipped": skipped, "seconds": time.monotonic() - t0,
+                    "detail": f"{pkg} {ver}, which a pin here needs, doesn't build on this machine "
+                              f"({MACHINE_SAID.get(machine, machine)}, and no wheel for this platform)"}
         # leave that one out and install the rest (a prebuilt twin with no wheel here either: not installed after all)
         twin = [x for x in substituted if pkg and x.split(" as ")[-1].startswith(f"{_norm(pkg)} ")]
         substituted[:] = [x for x in substituted if x not in twin]
         skipped.append((f"{twin[0].split(' as ')[0]} (nor {pkg}, its prebuilt twin)" if twin else f"{pkg} {ver}") + ("" if cause else " (uv can't unpack its archive)" if "archive" in machine or "tar" in machine
-                                         else f" ({machine}: no wheel here and this machine can't build it)"))
+                                         else f" ({MACHINE_SAID.get(machine, machine)}: no wheel here and this machine can't build it)"))
         todo = [x for x in todo if _norm(Requirement(x).name) != _norm(pkg)] if pkg else todo
         if not todo:
             break

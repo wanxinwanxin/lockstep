@@ -1299,6 +1299,18 @@ def test_what_this_machine_cant_run_is_never_the_stacks_failure():
         V._run = orig
     assert [f["module"] for f in deep["failures"]] == ["django_extensions.mongodb"]
     assert "an optional part" in _not_here(deep["failures"][0], owner, [])
+    # a dependency of a pin that doesn't build here is named once, not left out six times (babybuddy's lxml)
+    import tempfile
+    calls = iter([(0, "", ""), (1, "", "error: Failed to build `lxml==6.2.1`\n  Error: Please make sure the libxml2 "
+                                       "and libxslt development packages are installed.")])
+    V._run = lambda *a, **k: next(calls)
+    try:
+        res = V.check_step("uv", ["django==4.0.10", "django-import-export==2.4.0"], "3.8", Path(tempfile.mkdtemp()), "t")
+    finally:
+        V._run = orig
+    assert res["status"] == "unchecked" and res["detail"] == (
+        "lxml 6.2.1, which a pin here needs, doesn't build on this machine (no libxml2 or libxslt headers, and no "
+        "wheel for this platform)")
     rows = [{"n": 0, "status": "install-failed", "package": "psycopg2", "version": "2.8.6",
              "detail": "psycopg2 2.8.6 doesn't build: pg_config executable not found"},
             {"n": 1, "status": "install-failed", "package": "psycopg2", "version": "2.8.6", "detail": "same"}]
