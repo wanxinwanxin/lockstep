@@ -504,6 +504,8 @@ def cmd_check(args) -> None:
             if rows and arm:  # first: judges use Macs, where uv has no Python 3.6 or 3.7
                 _wrapped("ARM:", f"steps on Python {', '.join(arm)} can't be checked on this machine (uv has no such build "
                          "for it); on x86 they can")
+            if rows and (ver.get("app") or {}).get("instead_of"):
+                _wrapped("Settings:", f"your app was started with {ver['app']['settings']}: {_instead_of(ver['app'])}")
             if rows:
                 _wrapped("Verify:", _plain(_verify_summary(rows, ver.get("app"), ver.get("here")))
                          + (" (the stack as it is fails the same way today)" if today else "")
@@ -563,7 +565,8 @@ def cmd_verify(args) -> None:
                   "(its code runs, with SECRET_KEY and a scratch SQLite DATABASE_URL)"))
     elif app.get("settings"):
         print(dim(f"  and your Django project set up at each step: {app['settings']}"
-                  + (f" (named in {app['from']})" if app.get("from") else "")
+                  + (f" ({_instead_of(app)})" if app.get("instead_of") else
+                     f" (named in {app['from']})" if app.get("from") else "")
                   + ", then its urls, Django's system checks (manage.py check) and its apps' template tags (its code "
                   "runs, with SECRET_KEY and a scratch SQLite DATABASE_URL)"))
     elif app.get("skip"):
@@ -638,6 +641,14 @@ def cmd_verify(args) -> None:
         for t in today:
             print(f"    - {t}")
     print("\n  " + _verify_summary(rows, res.get("app"), res.get("here")) + dim(f"  ({res['seconds']:.0f} s)"))
+
+
+def _instead_of(app: dict) -> str:
+    """Why verify started the app with another settings module than the one the project names."""
+    was = app["instead_of"]
+    return (f"{was['settings']}, {'named in ' + app['from'] if app.get('from') else 'which manage.py names'}, imports "
+            f"{', '.join(was['absent'])}, which the requirements verify installed don't provide (a development "
+            "requirements file's, perhaps)")
 
 
 def _steps_text(ns: list[int]) -> str:

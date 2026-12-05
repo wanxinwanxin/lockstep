@@ -791,7 +791,7 @@ def test_verify_survives_a_removal_fix_and_contains_a_steps_error(scratch_store,
         G.save_stack(conn, load_stack(ROOT / "tests" / "fixtures" / "djangogirls.yml"))
     ok = {"status": "ok", "failures": [], "imported": 10, "skipped": [], "inconclusive": [], "versions": {}, "seconds": 0}
 
-    def fake(uv, lines, python, work, label, timeout=240, lock_only=None, app=None):
+    def fake(uv, lines, python, work, label, timeout=240, lock_only=None, app=None, had=None, probe=None):
         rnd, n = label.split("-")[:2]
         if label == "1-2":
             raise RuntimeError("boom")
@@ -930,7 +930,7 @@ def test_verify_sets_up_the_django_project(tmp_path, monkeypatch):
     (proj / "app" / "shop" / "__init__.py").write_text("")
     (proj / "app" / "shop" / "settings.py").write_text("ROOT_URLCONF = 'shop.urls'\n")
     app = V.django_project(str(proj), work)
-    assert app == {"kind": "django", "root": str(work / "project" / "app"), "settings": "shop.settings"}
+    assert app == {"kind": "django", "root": str(work / "project" / "app"), "settings": "shop.settings", "alternatives": []}
     tb = 'Traceback:\n  File "/w/lib/python3.10/site-packages/rest_auth/urls.py", line 1\n'
     out = {"app": None, "tried": [{"module": "shop.settings", "stage": "its urls", "kind": "ImportError", "traceback": tb,
                                    "error": "ImportError: cannot import name 'url' from 'django.conf.urls'"}]}
@@ -1091,7 +1091,8 @@ def test_verify_finds_the_settings_a_deploy_names_and_runs_djangos_checks(tmp_pa
     (proj / "docker-compose.yml").write_text("environment:\n  - DJANGO_SETTINGS_MODULE=baby.settings.base\n")
     (proj / "app.json").write_text('{"env": {"DJANGO_SETTINGS_MODULE": {"description": "x", "value": "baby.settings.heroku"}}}')
     app = V.django_project(str(proj), work)
-    assert app == {"kind": "django", "root": str(work / "project"), "settings": "baby.settings.base", "from": "docker-compose.yml"}
+    assert app == {"kind": "django", "root": str(work / "project"), "settings": "baby.settings.base", "from": "docker-compose.yml",
+                   "alternatives": ["baby.settings.heroku", "baby.settings.travis", "baby.settings.development"]}
     (proj / "docker-compose.yml").unlink()
     assert V.django_project(str(proj), tmp_path / "w2")["settings"] == "baby.settings.heroku"  # app.json's "value"
     (proj / "app.json").unlink()
@@ -1380,3 +1381,49 @@ def test_a_rate_limited_github_api_reads_the_repos_archive_instead(tmp_path, mon
     monkeypatch.setattr(P, "root", lambda: "couldn't fetch the project's code (URLError)")
     with pytest.raises(S.ScanError, match="rate limit"):
         S.collect_files("TabbycatDebate/tabbycat@0a3fe08ae")
+
+
+def test_a_settings_module_that_needs_a_development_package_is_not_the_stacks_failure(tmp_path):
+    """feldroy/everycheese: manage.py names config.settings.local, which imports debug_toolbar, a development-only pin
+    the plan set aside. verify said "your current stack already fails: No module named 'debug_toolbar'", which was
+    false, and hid the real breaks. A module the step doesn't install at all is now "not checked" (unless the stack as it
+    is had it: then the plan dropped it), and the project's other settings modules are there to try, deploy-like first."""
+    from lockstep import verify as V
+    proj, work = tmp_path / "proj", tmp_path / "work"
+    (proj / "config" / "settings").mkdir(parents=True)
+    work.mkdir()
+    (proj / "manage.py").write_text("os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.local')\n")
+    for m in ("__init__", "base", "local", "production", "test"):
+        (proj / "config" / "settings" / f"{m}.py").write_text("")
+    app = V.django_project(str(proj), work)
+    assert app["settings"] == "config.settings.local"
+    assert app["alternatives"] == ["config.settings.production", "config.settings.base", "config.settings.test"]
+    tried = {"module": "config.settings.local", "stage": "django.setup()", "kind": "ModuleNotFoundError",
+             "error": "ModuleNotFoundError: No module named 'debug_toolbar'", "absent": "debug_toolbar",
+             "traceback": 'File "/w/lib/python3.8/site-packages/django/apps/config.py", line 1\n'}
+    res = V._app_result({"app": None, "tried": [tried]}, {"django": "Django"}, "Django project")
+    assert res["failures"] == [] and res["absent"] == ["debug_toolbar"]
+    assert res["inconclusive"] == ["your app (config.settings.local, django.setup()): imports debug_toolbar, which the "
+                                   "requirements verify installed don't provide"]
+    # the stack as it is had it (a dependency an upgrade dropped): the plan's failure, as before
+    had = V._app_result({"app": None, "tried": [tried]}, {"django": "Django"}, "Django project", had={"debug_toolbar"})
+    assert [f["package"] for f in had["failures"]] == ["django"]
+
+
+def test_a_configuration_error_a_step_brings_is_the_steps_failure():
+    """feldroy/everycheese: django-allauth 0.56+ raises ImproperlyConfigured until settings.MIDDLEWARE has its
+    AccountMiddleware. Where the step before started the app with the same settings, that is the step's failure; with
+    no step before it started, still "not checked"."""
+    from lockstep import verify as V
+    cfg = {"package": "django-allauth", "imported": "django-allauth", "version": "", "provider": None,
+           "module": "your app (config.settings.test, django.setup())", "kind": "ImproperlyConfigured",
+           "error": "ImproperlyConfigured: allauth.account.middleware.AccountMiddleware must be added to settings.MIDDLEWARE"}
+    row = lambda: {"status": "ok", "app_started": None, "app_config": [dict(cfg)], "failures": [],
+                   "inconclusive": [cfg["module"] + ": " + cfg["error"][:120]]}
+    r = row()
+    V._config_brought(r, {"app_started": {"module": "config.settings.test"}})
+    assert r["status"] == "fails" and r["inconclusive"] == [] and "app_config" not in r
+    assert "same settings and environment" in r["failures"][0]["hint"]
+    r = row()
+    V._config_brought(r, {"app_started": None})
+    assert r["status"] == "ok" and r["failures"] == [] and len(r["inconclusive"]) == 1

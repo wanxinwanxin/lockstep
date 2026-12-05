@@ -95,6 +95,17 @@ root, cands = sys.argv[1], json.loads(sys.argv[2])
 sys.path.insert(0, root)
 os.chdir(root)
 out = {"tried": [], "app": None}
+def absent(e):
+    # a module the venv doesn't have at all (no installed package, the standard library nor the project provides it):
+    # its top-level name. A missing submodule of an installed package (django.utils.six) is not absent: an API removal
+    name = getattr(e, "name", None) if isinstance(e, ImportError) else None
+    if not name:
+        return None
+    import importlib.util
+    try:
+        return name.split(".")[0] if importlib.util.find_spec(name.split(".")[0]) is None else None
+    except BaseException:
+        return None
 def is_app(obj):
     try:
         import flask
@@ -103,7 +114,7 @@ def is_app(obj):
         return False
 def failed(mod, stage, e):
     out["tried"].append({"module": mod, "stage": stage, "kind": type(e).__name__, "error": f"{type(e).__name__}: {e}"[:400],
-                         "traceback": traceback.format_exc()[-3000:]})
+                         "traceback": traceback.format_exc()[-3000:], "absent": absent(e)})
 for mod, attr in cands:
     try:
         m = importlib.import_module(mod)
@@ -217,17 +228,20 @@ def django_project(source: str | None, work: Path) -> dict | None:
     for manage in found:
         m = re.search(r"DJANGO_SETTINGS_MODULE['\"]\s*,\s*['\"]([\w.]+)['\"]", manage.read_text(errors="ignore"))
         if m and exists(manage.parent, m.group(1)):
-            return {"kind": "django", "root": str(manage.parent), "settings": m.group(1)}
+            return {"kind": "django", "root": str(manage.parent), "settings": m.group(1),
+                    "alternatives": _fallbacks(manage.parent, m.group(1))}
     # manage.py names none: the deploy sets it (babybuddy/babybuddy: its docker-compose files and app.json do), else the
     # project's settings module, a production one first. Passed as --settings would be (DJANGO_SETTINGS_MODULE).
     for manage in found:
         base = manage.parent
         for mod, where in _deploy_settings(root, base):
             if exists(base, mod):
-                return {"kind": "django", "root": str(base), "settings": mod, "from": where}
+                return {"kind": "django", "root": str(base), "settings": mod, "from": where,
+                        "alternatives": _fallbacks(base, mod)}
         mods = _settings_modules(base)
         if mods:
-            return {"kind": "django", "root": str(base), "settings": mods[0], "from": "the project's settings modules"}
+            return {"kind": "django", "root": str(base), "settings": mods[0], "from": "the project's settings modules",
+                    "alternatives": _fallbacks(base, mods[0])}
     if found:
         return {"skip": "found no settings module: manage.py, the deploy files and the project name none"}
     return {"skip": "found no manage.py"}
@@ -280,6 +294,17 @@ def _settings_modules(base: Path) -> list[str]:
     return sorted(mods, key=rank)
 
 
+def _fallbacks(base: Path, chosen: str) -> list[str]:
+    """The project's other settings modules, for when the chosen one imports what the requirements don't install:
+    deploy-like ones first (production, base), then those for tests or CI (made to run without a developer's tools),
+    then the rest (local, dev). Only modules in the same package as the chosen one, when it has one."""
+    pkg = chosen.rsplit(".", 1)[0] if "." in chosen else ""
+    mods = [m for m in _settings_modules(base) if m != chosen and (not pkg or m.rsplit(".", 1)[0] == pkg)]
+    ci = re.compile(r"(^|[._])(test|tests|testing|ci|travis)($|[._])")
+    return sorted(mods, key=lambda m: (2 if _NOT_DEPLOY.search(m.lower()) and not ci.search(m.lower()) else
+                                       1 if ci.search(m.lower()) else 0))  # stable: _settings_modules' order within
+
+
 def _skipped_part(rel: Path) -> bool:
     return any(x.lower().startswith(("test", "doc", "example")) or x in ("node_modules", ".venv", "venv") for x in rel.parts[:-1])
 
@@ -296,6 +321,17 @@ sys.path.insert(0, root)
 os.chdir(root)
 os.environ["DJANGO_SETTINGS_MODULE"] = settings
 out = {"tried": [], "app": None}
+def absent(e):
+    # a module the venv doesn't have at all (no installed package, the standard library nor the project provides it):
+    # its top-level name. A missing submodule of an installed package (django.utils.six) is not absent: an API removal
+    name = getattr(e, "name", None) if isinstance(e, ImportError) else None
+    if not name:
+        return None
+    import importlib.util
+    try:
+        return name.split(".")[0] if importlib.util.find_spec(name.split(".")[0]) is None else None
+    except BaseException:
+        return None
 stage = "django.setup()"
 try:
     import django
@@ -328,7 +364,7 @@ try:
 except BaseException as e:
     text = str(e) if str(e).startswith(type(e).__name__ + ":") else f"{type(e).__name__}: {e}"  # SystemCheckError's own
     out["tried"].append({"module": settings, "stage": stage, "kind": type(e).__name__, "error": text[:400],
-                         "traceback": traceback.format_exc()[-3000:]})
+                         "traceback": traceback.format_exc()[-3000:], "absent": absent(e)})
 print("@@JSON@@" + json.dumps(out))
 '''
 
@@ -345,18 +381,18 @@ def _app_env(work: Path, label: str) -> dict:
             "DJANGO_DEBUG": "0", "ALLOWED_HOSTS": "*", "DJANGO_ALLOWED_HOSTS": "*"}
 
 
-def _app_check(py: str, app: dict, work: Path, owner: dict, label: str) -> dict:
+def _app_check(py: str, app: dict, work: Path, owner: dict, label: str, had: set | None = None) -> dict:
     """Start the project's own app in the step's venv: Flask (_flask_app) or Django (its settings and urls)."""
     if app.get("kind") == "django":
         code, out, err = _run([py, "-c", DJANGO_PROJECT_SCRIPT, app["root"], app["settings"]], 90, cwd=app["root"],
                               env=_app_env(work, label))
         if "@@JSON@@" not in out:
             return {"failures": [], "inconclusive": [f"your Django project not checked: {(err or out).strip()[-160:] or 'no output'}"]}
-        return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Django project")
-    return _flask_app(py, app, work, owner, label)
+        return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Django project", had)
+    return _flask_app(py, app, work, owner, label, had)
 
 
-def _flask_app(py: str, app: dict, work: Path, owner: dict, label: str) -> dict:
+def _flask_app(py: str, app: dict, work: Path, owner: dict, label: str, had: set | None = None) -> dict:
     # Start the project's Flask app in the step's venv. A failure inside an installed package is that package's; one in
     # the app's own code that names a package (cannot import name 'X' from 'werkzeug') or a removed standard module is
     # the step's; configuration, database and missing-module errors are "not checked".
@@ -364,14 +400,24 @@ def _flask_app(py: str, app: dict, work: Path, owner: dict, label: str) -> dict:
                           cwd=app["root"], env=_app_env(work, label))
     if "@@JSON@@" not in out:
         return {"failures": [], "inconclusive": [f"your Flask app not checked: {(err or out).strip()[-160:] or 'no output'}"]}
-    return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Flask app")
+    return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Flask app", had)
 
 
-def _app_result(data: dict, owner: dict, what: str) -> dict:
-    failures, inconclusive = [], []
+def _app_result(data: dict, owner: dict, what: str, had: set | None = None) -> dict:
+    """The app check's failures, and what it couldn't check. `had`: the modules the stack as it is installed (step 0),
+    when known. A module the step doesn't install at all, which the stack as it is didn't have either, is something
+    the app's start needs from outside the requirements (feldroy/everycheese's config.settings.local imports
+    debug_toolbar, a development-only pin): verify couldn't start the app, never a failure of the stack or the step."""
+    failures, inconclusive, absent, config = [], [], [], []
     for t in data["tried"]:
         f = {"module": f"your app ({t['module']}, {t['stage']})", "kind": t["kind"], "error": t["error"],
              "traceback": t["traceback"]}
+        gone = t.get("absent")
+        if gone and gone not in REMOVED_STDLIB and gone not in ("pkg_resources", "six") and (had is None or gone not in had):
+            absent.append(gone)
+            inconclusive.append(f"your app ({t['module']}, {t['stage']}): imports {gone}, which the requirements "
+                                "verify installed don't provide")
+            continue
         importer = _importer(f, owner)
         # the failing line is the app's own (veryacademy's views: `from django.utils.encoding import force_text`): the
         # last package frame is only Django importing its urls, so the failure is the app's, the provider Django's
@@ -395,11 +441,14 @@ def _app_result(data: dict, owner: dict, what: str) -> dict:
             failures.append({"package": "your app", "imported": "your app", "version": "", **f, "provider": "python"})
         else:
             inconclusive.append(f"your app ({t['module']}, {t['stage']}): {t['error'][:120]}")
+            if t["kind"] in STEP_CONFIG and not unset:
+                config.append({"package": importer or "your app", "imported": importer or "your app", "version": "",
+                               **f, "provider": None})
     if data["app"] is None and not data["tried"]:
         inconclusive.append(f"your {what} not checked: no module it tried makes one")
     partial = data["app"] is not None and data["app"].get("kind") == "django" and not data["app"].get("complete")
     return {"app": data["app"], "failures": failures, "inconclusive": inconclusive if data["app"] is None or failures
-            or data["app"].get("db_failed") or partial else []}
+            or data["app"].get("db_failed") or partial else [], "absent": absent, "config": config}
 
 
 # Django apps, checked the way a project uses them: every pinned package with an apps.py or models.py (allauth.account,
@@ -513,6 +562,10 @@ ENV_SETUPTOOLS = "setuptools<66"
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
+# Of those, the ones a package can raise because it changed, with the same settings and environment (django-allauth
+# 0.56 raises ImproperlyConfigured until settings.MIDDLEWARE has its AccountMiddleware; Flask-SQLAlchemy 3.0 a
+# RuntimeError outside an app context): where the step before started the app, they are the step's (verify())
+STEP_CONFIG = {"ImproperlyConfigured", "AppRegistryNotReady", "RuntimeError"}
 
 
 def _norm(name: str) -> str:
@@ -556,9 +609,11 @@ def _wheels_elsewhere(pkg: str, ver: str, python: str) -> bool:
 
 
 def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, timeout: float = 240,
-               lock_only: set[str] | None = None, app: dict | None = None) -> dict:
+               lock_only: set[str] | None = None, app: dict | None = None, had: set | None = None,
+               probe: dict | None = None) -> dict:
     """Make a venv with `python`, install `lines`, import every pinned package. Returns
-    {status: ok | fails | install-failed | unchecked, detail, failures: [...], imported: n}."""
+    {status: ok | fails | install-failed | unchecked, detail, failures: [...], imported: n}. `had`: the modules the
+    stack as it is installed (step 0), when known; `probe` gets this step's ("owner": its installed modules)."""
     names = _names(lines)
     if not names:
         return {"status": "unchecked", "detail": "no Python packages"}
@@ -696,14 +751,29 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             keep.append(f)
     failures = keep
     lower = {n.lower() for n in names}
-    started = _app_check(py, app, work, data["owner"], label) if app and (
+    if probe is not None:
+        probe["owner"] = set(data["owner"])
+    started = _app_check(py, app, work, data["owner"], label, had) if app and (
         app.get("candidates") and "flask" in lower or app.get("settings") and "django" in lower) else None
     dev_installed = []
+    if started and not started.get("app") and started.get("absent") and app.get("kind") == "django":
+        # the settings module manage.py names imports what the requirements don't install (feldroy/everycheese's
+        # config.settings.local: debug_toolbar, from requirements/local.txt): the project's other settings modules
+        # whose imports are installed, deploy-like first, then test or CI ones. The first that starts the app is kept
+        # for every later step, so each step is checked the same way.
+        for alt in [m for m in app.get("alternatives") or [] if m != app["settings"]][:4]:
+            again = _app_check(py, {**app, "settings": alt}, work, data["owner"], label + "-alt", had)
+            if again.get("app"):
+                app["instead_of"] = {"settings": app["settings"], "absent": started["absent"]}
+                app["settings"] = alt
+                started = again
+                break
     if started and not started.get("app") and app.get("dev_pins"):
         # the plan set a package aside as development-only, but the app imports it when it starts (veryacademy's urls:
         # `import debug_toolbar`, unconditionally): install the project's own pin of it, and start the app once more
-        missing = {m.group(1).split(".")[0] for x in started["inconclusive"]
-                   for m in [re.search(r"No module named '([\w.]+)'", x)] if m and x.startswith("your app")}
+        missing = set(started.get("absent") or []) | {
+            m.group(1).split(".")[0] for x in started["inconclusive"]
+            for m in [re.search(r"No module named '([\w.]+)'", x)] if m and x.startswith("your app")}
         want = [pin for name, pin in app["dev_pins"].items() for mod in missing
                 if _norm(name).replace("-", "_").endswith(mod.lower())]
         if want:
@@ -711,7 +781,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             code, _, _ = _run([uv, "pip", "install", "--quiet", "--python", py] + want, timeout,
                               env={**os.environ, "UV_CACHE_DIR": str(CACHE.parent / f"uv-py{python}")})
             if code == 0:
-                again = _app_check(py, app, work, data["owner"], label + "-dev")
+                again = _app_check(py, app, work, data["owner"], label + "-dev", had)
                 dev_installed = want
                 started = again
     if started:
@@ -727,7 +797,8 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             "substituted": substituted, "dev_installed": dev_installed,
             "build_constraint": OLD_SETUPTOOLS if build_old else None,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
-            "django_apps": deep and deep["apps"], "app_started": started and started.get("app")}
+            "django_apps": deep and deep["apps"], "app_started": started and started.get("app"),
+            "app_config": (started.get("config") or []) if started and not started.get("app") else []}
 
 
 # a package's import name where it differs from the distribution's (mysqlclient: MySQLdb)
@@ -829,6 +900,22 @@ def _yours(r: dict, st: dict, steps: list[dict]) -> None:
         r["failures"] = keep
         if not keep:
             r["status"] = "ok"
+
+
+def _config_brought(r: dict, before: dict | None) -> None:
+    """The app's start raised a configuration error (ImproperlyConfigured, RuntimeError) where the step before started
+    it with the same settings, environment and code: only packages changed, so the step brought it (feldroy/everycheese:
+    django-allauth 0.55 -> 65 needs its AccountMiddleware in settings.MIDDLEWARE). A failure of the step, not "not
+    checked"."""
+    config = r.pop("app_config", None) or []
+    if not config or r.get("app_started") or r.get("status") not in ("ok", "fails") or not (before or {}).get("app_started"):
+        return
+    for c in config:
+        c["hint"] = ("the step before started your app with the same settings and environment: this step's packages "
+                     "need a change to them (their release notes say which)")
+        r["inconclusive"] = [x for x in r.get("inconclusive") or [] if not x.startswith(c["module"])]
+    r["failures"] = (r.get("failures") or []) + config
+    r["status"] = "fails"
 
 
 def _floor_text(f: dict) -> str:
@@ -1108,6 +1195,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                            "why": ((fail or {}).get("module", pkg) + ": "
                                                    + (fail or {}).get("error", "").split(" (/")[0])[:200]})
                 return fixed[pkg]
+            base_tops = None  # the modules the stack as it is installed (step 0), for the app check's absent modules
             for st in steps:
                 try:
                     if time.monotonic() - t0 > budget:
@@ -1125,8 +1213,13 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                         rows.append({**last_row, "n": st["n"], "summary": st["summary"], "same_as": last_row["n"],
                                      "failures": [{**f, "facts": []} for f in last_row.get("failures", [])]})
                         continue
-                    r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}", lock_only=as_locked(st), app=app)
+                    probe: dict = {}
+                    r = check_step(uv, st["lines"], st["python"], work, f"{rnd}-{st['n']}", lock_only=as_locked(st), app=app,
+                                   had=base_tops, probe=probe)
+                    if st["n"] == 0:
+                        base_tops = probe.get("owner")
                     _yours(r, st, steps)
+                    _config_brought(r, last_row)
                     if st["n"] == 0 and r["status"] == "fails":
                         caps = floating_caps(st, r)
                         if caps:
@@ -1156,7 +1249,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                             f["hint"] = (f"{prov} isn't one of your pins, so uv installed its newest "
                                          f"({r.get('versions', {}).get(prov, '?')}): pin a release that still has what "
                                          f"{f['package']} imports, or move {f['package']}")
-                        elif f["package"] not in st["state"] and f["package"] in pinned:
+                        elif f["package"] not in st["state"] and f["package"] in pinned and not f.get("hint"):
                             f["hint"] = loose_fix(f["package"], st, rnd, f)
                         a = st["state"].get(f["package"])
                         b = st["state"].get(f["provider"]) if f.get("provider") else None
