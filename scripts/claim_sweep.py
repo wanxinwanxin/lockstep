@@ -2,7 +2,7 @@
 
   .venv/bin/python scripts/claim_sweep.py run proof/claim-sweep/repos.txt <raw dir>    # lockstep check, one at a time
   .venv/bin/python scripts/claim_sweep.py table <raw dir>                              # proof/claim-sweep/results.json
-  .venv/bin/python scripts/claim_sweep.py table <raw dir> proof/claim-sweep/judge-repos.txt proof/claim-sweep/results-judge.json
+  .venv/bin/python scripts/claim_sweep.py table <raw dir> proof/claim-sweep/outside-repos.txt proof/claim-sweep/results-outside.json
 
 `run` waits for more than 3.5 GB of available memory (and no other project's sweep) before each repo, and stops one
 cleanly if memory drops under 2 GB, to run it again later: the machine is shared.
