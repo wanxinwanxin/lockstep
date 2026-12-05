@@ -1447,3 +1447,18 @@ def test_flask_apps_inside_their_package_or_a_deploy_folder_are_found(tmp_path):
     (b / "services" / "web" / "project" / "__init__.py").write_text("from flask import Flask\napp = Flask(__name__)\n")
     found = V.flask_project(str(b), tmp_path / "wb")
     assert Path(found["root"]).name == "web" and found["candidates"] == [["manage", None], ["project", None]]
+
+
+def test_check_calls_a_step_safe_only_where_verify_started_the_app():
+    """A deploy is safe only with no badge where verify installed it, imported everything and started the app; with no
+    badge and no app start it is unverified, never safe; a badge (MAJOR too) says test it."""
+    from lockstep.cli import step_verdicts
+    steps = [{"n": n, "action": "upgrade", **extra} for n, extra in
+             ((1, {}), (2, {}), (3, {"major": True}), (4, {}), (5, {"lockstep": True}))] + [{"n": 6, "action": "remove"}]
+    django = {"kind": "django", "complete": True}
+    rows = [{"n": 1, "status": "ok", "app_started": django},
+            {"n": 2, "status": "ok", "app_started": None},
+            {"n": 3, "status": "ok", "app_started": django},
+            {"n": 4, "status": "fails", "app_started": None},
+            {"n": 5, "status": "ok", "app_started": {"kind": "django"}}]  # urls imported, manage.py check didn't finish
+    assert step_verdicts(steps, rows) == {1: "safe", 2: "unverified", 3: "flagged", 4: "fails", 5: "unverified", 6: "code"}

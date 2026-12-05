@@ -10,22 +10,24 @@ machine is shared.
 
 `run` calls `lockstep check <repo> --json` for each repo (its own 10-minute limit; the store is copied, never
 changed) and keeps each raw result. `table` counts, per repo, over the plan's deploys (a "replace or remove" deploy is
-a code change, counted apart):
+a code change, counted apart), as `check` itself labels them (lockstep/cli.py step_verdicts):
 
-- declared: no TEST, UNVERIFIED or BLOCKED badge (every pair a step changes is declared compatible, pins resolve);
-- verified: lockstep verify installed the step and every package imported;
-- claimed: declared or verified;
-- app started / app fails / app not checked, from verify's start of the project's own app (Flask: its app or
-  create_app(), and db.create_all() on SQLite; Django: its settings, django.setup(), its urls, Django's system checks
-  as manage.py check runs them, and its apps' template tags). A failure the stack
-  as it is already has today is not the plan's. "Not checked": the step's Python has no build on this machine, the
-  app needs settings or a database server it doesn't have here, or its code imports a package an earlier deploy
-  replaced (the code change is the user's).
-- false claim: a claimed deploy whose app fails, or whose packages fail to install or import, for a cause the plan
-  brought, the first time that failure appears. A failure in the app's own code at a deploy flagged BREAKING
-  (veryacademy's views import `force_text`, gone in Django 4.0) is the code change the badge warns about: counted as
-  "your code" instead. The same failure at later deploys (markdown 2.6.6 still not building
-  on Python 3.12 two deploys after the flagged Python 3.12 deploy) is counted once, as carried over.
+- no badge: what the plan calls safe (no BREAKING, MAJOR, TEST, UNVERIFIED or BLOCKED badge; LOCKSTEP is an order);
+  every other deploy is flagged, its badge saying test it;
+- safe: no badge, and verify installed it, imported every package and started the project's own app there (Flask: its
+  app or create_app(), and db.create_all() on SQLite; Django: its settings, django.setup(), its urls, Django's system
+  checks as manage.py check runs them, and its apps' template tags);
+- unverified: no badge, but verify couldn't start the app there (no build of the step's Python on this machine, the
+  stack as it is already failing or not installing here, a pin that doesn't build here);
+- false claim: a deploy with no badge whose app fails, or whose packages fail to install or import, for a cause the
+  plan brought, the first time that failure appears. The same failure first seen at an earlier, flagged deploy is
+  carried over (markdown 2.6.6 still not building on Python 3.12 two deploys after the flagged Python 3.12 deploy; or
+  veryacademy's views importing `force_text` after its Django 4.0 deploy, flagged BREAKING, until that code changes);
+- at the deploys with a MAJOR badge alone: app starts, app fails, app not checked.
+
+Each results file also keeps the count used until Dec 5, for comparison: "claimed" (no TEST, UNVERIFIED or BLOCKED
+badge, or installed by verify, so MAJOR and BREAKING deploys and those verify couldn't check were in it), its app
+starts and false claims.
 """
 from __future__ import annotations
 
@@ -132,7 +134,7 @@ def _app_failed(row: dict) -> bool:
 
 
 def measure(body: dict) -> dict:
-    from lockstep.cli import _tags
+    from lockstep.cli import HEDGES, _tags, step_verdicts
     m = {"repo": body["target"], "seconds": body["seconds"], "pass": body.get("pass", 2)}
     if body.get("crash") or not body.get("plan"):
         return {**m, "crash": body.get("crash") or "no plan"}
@@ -148,7 +150,10 @@ def measure(body: dict) -> dict:
     steps = [s for s in plan["steps"] if s.get("action") != "remove"]
     m["deploys"], m["code_changes"] = len(steps), len(plan["steps"]) - len(steps)
     c = {k: 0 for k in ("declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
-                        "false_claims", "carried_over", "your_code", "unchecked_python", "judged")}
+                        "false_claims", "carried_over", "your_code", "unchecked_python", "judged",
+                        "unbadged", "safe", "unverified", "unbadged_fails", "unbadged_carried", "flagged",
+                        "major", "major_app_started", "major_app_fails", "major_not_checked")}
+    verdict = step_verdicts(plan["steps"], list(rows.values())) if rows else {}
     false = []
     seen: set = set()  # failures an earlier deploy already had (flagged or not): one false claim at most per failure
 
@@ -168,6 +173,26 @@ def measure(body: dict) -> dict:
         verified = r.get("status") == "ok"
         c["declared"] += declared
         c["verified"] += verified
+        # what the plan calls safe: no badge (LOCKSTEP aside). Safe once verify started the app there; unverified where
+        # it couldn't; a false claim where the app or a package fails for a cause the plan brought (first seen there)
+        hedged = bool(set(HEDGES) & set(tags))
+        app_fails, new_fail = _app_failed(r), bool(new)
+        pkg_bad = r.get("status") in ("fails", "install-failed") and not r.get("preexisting_only")
+        if not hedged:
+            c["unbadged"] += 1
+            c["safe"] += verdict.get(s["n"]) == "safe"
+            c["unverified"] += verdict.get(s["n"]) == "unverified"
+            if (app_fails or pkg_bad) and not new_fail and old:
+                c["unbadged_carried"] += 1
+            elif app_fails or pkg_bad:
+                c["unbadged_fails"] += 1
+        else:
+            c["flagged"] += 1
+        if "MAJOR" in tags and not {"TEST", "UNVERIFIED", "BLOCKED", "BREAKING"} & set(tags):
+            c["major"] += 1  # a MAJOR badge alone: "read the changelog"
+            c["major_app_fails"] += app_fails
+            c["major_app_started"] += bool(r.get("app_started")) and not app_fails
+            c["major_not_checked"] += not app_fails and not r.get("app_started")
         if not (declared or verified):
             continue
         c["claimed"] += 1
@@ -202,28 +227,28 @@ def table(raw: Path, listing: Path | None = None, results: Path | None = None) -
     res = [measure(bodies[t]) for t in order if t in bodies]
     (results or ROOT / "proof" / "claim-sweep" / "results.json").write_text(json.dumps(res, indent=1) + "\n")
     keys = ("deploys", "code_changes", "declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
-            "unchecked_python", "judged", "false_claims", "your_code", "carried_over")
+            "unchecked_python", "judged", "false_claims", "your_code", "carried_over", "unbadged", "safe", "unverified",
+            "unbadged_fails", "unbadged_carried", "flagged", "major", "major_app_started", "major_app_fails",
+            "major_not_checked")
     tot = {k: sum(r.get(k, 0) for r in res) for k in keys}
-    print("| Repo, at | App | `check` | Deploys | Declared | Verified | Claimed | App starts | App fails | Not checked | "
-          "False claims | Your code (BREAKING) | Carried over |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| Repo, at | App | `check` | Deploys | No badge | Safe | Unverified | False claims | Carried over | Flagged | "
+          "MAJOR alone: app starts / fails / not checked |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     for r in res:
         name = f"`{r['repo']}`" + (" (first pass)" if r.get("pass") == 1 else "")
         if r.get("crash"):
-            print(f"| {name} | | {r['seconds']} s | crash: {r['crash'][-120:]} | | | | | | | | | |")
+            print(f"| {name} | | {r['seconds']} s | crash: {r['crash'][-120:]} | | | | | | | |")
             continue
         print(f"| {name} | {r['framework'].title()} | {r['seconds']} s | {r['deploys']}"
               + (f" (+{r['code_changes']} code)" if r["code_changes"] else "")
-              + f" | {r['declared']} | {r['verified']} | {r['claimed']} | {r['app_started']} | {r['app_fails']} | "
-              f"{r['app_not_checked']}" + (f" ({r['unchecked_python']} old Python)" if r["unchecked_python"] else "")
-              + f" | {r['false_claims']}" + (f": {r['false'][0][:150]}" if r["false"] else "") + f" | {r['your_code']} | {r['carried_over']} |")
-    checked = tot["app_started"] + tot["app_fails"]
-    print(f"| **Total** | | | {tot['deploys']} (+{tot['code_changes']} code) | {tot['declared']} | {tot['verified']} | "
-          f"{tot['claimed']} | {tot['app_started']} | {tot['app_fails']} | {tot['app_not_checked']} | {tot['false_claims']} | "
-          f"{tot['your_code']} | {tot['carried_over']} |")
-    print(json.dumps({**tot, "app_checked": checked,
-                      "app_start_rate": round(100 * tot["app_started"] / checked) if checked else None,
-                      "false_claim_rate_of_judged": round(100 * tot["false_claims"] / tot["judged"], 1) if tot["judged"] else None}))
+              + f" | {r['unbadged']} | {r['safe']} | {r['unverified']} | {r['unbadged_fails']}"
+              + (f": {r['false'][0][:150]}" if r["unbadged_fails"] and r["false"] else "")
+              + f" | {r['unbadged_carried']} | {r['flagged']} | {r['major_app_started']} / {r['major_app_fails']} / "
+              f"{r['major_not_checked']} |")
+    print(f"| **Total** | | | {tot['deploys']} (+{tot['code_changes']} code) | {tot['unbadged']} | {tot['safe']} | "
+          f"{tot['unverified']} | {tot['unbadged_fails']} | {tot['unbadged_carried']} | {tot['flagged']} | "
+          f"{tot['major_app_started']} / {tot['major_app_fails']} / {tot['major_not_checked']} |")
+    print(json.dumps(tot))
 
 
 if __name__ == "__main__":

@@ -185,16 +185,18 @@ exclude: [eslint, jest, typescript]
 ### What to expect on repos it hasn't seen
 
 The example stacks are planned in full and proven in CI. Your repo gets a rougher plan, and the plan says where.
-[Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. On 20 more
-repos nobody tuned on, run on the final code (Django apps through `manage.py check` and their template tags), **0
-false claims**: none of the 105 deploys the plan calls safe failed for a reason the plan didn't flag. The app started
-at 56 of the 68 where verify could start it, and each of the other 12 fails for a reason a badge gave first (the
-app's own code at a deploy flagged BREAKING, or a failure carried from a deploy flagged TEST); 37 couldn't have their
-app started here, mostly because the repo's own stack doesn't install today. A first run, before fixes, had 2 false
-claims in 93 (2.2%). That "0 false claims" covers those 20 repos only. Four repos other people chose did worse at
-first: on babybuddy, alerta and flaskbb a deploy with no badge broke the app, and on tabbycat the plan fell short.
-They are fixed and tuned on now, so they are reported apart: 0 false claims in their 29 claimed deploys, the app
-started at 15 of 19 ([claim sweep](docs/try-other-repos.md#claim-sweep)).
+[Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. `check`
+calls a deploy **safe** only when it has no badge and verify installed it, imported every package and started your app
+there; a deploy with no badge where verify couldn't start the app is listed as **unverified**, and any badge (MAJOR
+too) means test it. On 20 more repos nobody tuned on, the plan called 37 of 220 deploys safe (no badge): verify
+started the app at 14, none failed for a cause the plan brought (**0 false claims**), 13 fail the way an earlier
+flagged deploy already did, and 10 are unverified: on Python 3.6–3.7, which this ARM machine can't run (3), where the
+stack as it is already fails or doesn't install here (6), or a pin doesn't build here (1). The other 183 carry a
+badge, mostly TEST. Starting the app isn't running its
+tests: a reviewer who ran one repo's tests found a break at a MAJOR deploy where the app starts, which is what MAJOR
+warns about. Those 20 were run before the fixes of Dec 5. Six repos other people chose are reported apart, four of
+them tuned on since: 0 false claims among their 12 deploys with no badge, 3 safe and 4 unverified ([claim
+sweep](docs/try-other-repos.md#claim-sweep)).
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
   first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes

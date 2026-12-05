@@ -308,6 +308,35 @@ def _tags(s: dict) -> list[str]:
         (f"TEST ({', '.join(test)})", test), ("UNVERIFIED", s.get("unverified"))) if on]
 
 
+HEDGES = ("BREAKING", "MAJOR", "TEST", "UNVERIFIED", "BLOCKED")
+
+
+def step_verdicts(steps: list[dict], rows: list[dict]) -> dict[int, str]:
+    """Each deploy's verdict once verify ran. "safe" only with no badge (LOCKSTEP aside) where verify installed it,
+    imported every package and started the app (Django: through manage.py check and its template tags; Flask:
+    db.create_all() too, on SQLite); "fails" where verify found a failure the plan brought; "flagged" where a badge says
+    to test it (MAJOR: a major release can break what starting the app doesn't reach); "unverified" with no badge where
+    verify couldn't start the app (or check the step at all): not safe until tested. A "replace or remove" deploy is a
+    code change: "code"."""
+    by = {r["n"]: r for r in rows}
+    out = {}
+    for s in steps:
+        r = by.get(s["n"]) or {}
+        a = r.get("app_started") or {}
+        tags = {t.split(" (")[0].split(":")[0] for t in _tags(s)}
+        if s.get("action") == "remove":
+            out[s["n"]] = "code"
+        elif r.get("status") in ("fails", "install-failed") and not r.get("preexisting_only"):
+            out[s["n"]] = "fails"
+        elif tags & set(HEDGES):
+            out[s["n"]] = "flagged"
+        elif r.get("status") == "ok" and a and not a.get("db_failed") and (a.get("kind") != "django" or a.get("complete")):
+            out[s["n"]] = "safe"
+        else:
+            out[s["n"]] = "unverified"
+    return out
+
+
 def _do_line(s: dict) -> str:
     """What to change for this deploy, in one line: the OS, runtime and database moves, then the requirement lines."""
     from .catalog import product_index
@@ -374,7 +403,7 @@ def _wrapped(label: str, text: str) -> None:
     """A summary line, wrapped under its label instead of cut mid-sentence."""
     import textwrap
     lines = textwrap.wrap(text, width=104) or [""]
-    print(f"  {bold(label):<{len(bold(label)) + 9 - len(label)}}{lines[0]}")
+    print(f"  {bold(label):<{len(bold(label)) + max(1, 9 - len(label))}}{lines[0]}")
     for x in lines[1:]:
         print(" " * 11 + x)
 
@@ -474,7 +503,9 @@ def cmd_check(args) -> None:
         if sys.stderr.isatty():
             sys.stderr.write("\r\033[K")
         if args.json:
-            return _print_json({"scan": sc, "plan": pl, "verify": ver})
+            rows = [r for r in (ver or {}).get("rounds", [{}])[-1].get("rows", []) if r["n"] != 0] if (ver or {}).get("rounds") else []
+            return _print_json({"scan": sc, "plan": pl, "verify": ver,
+                                "verdicts": {str(n): v for n, v in step_verdicts(pl["steps"], rows).items()} if rows else None})
         first = shown[0] if shown and isinstance(shown[0], dict) else None
         key = lambda s: (s["summary"], tuple(s.get("edits") or []))
         if first is not None and [key(s) for s in first["steps"]] != [key(s) for s in pl["steps"]]:
@@ -520,6 +551,18 @@ def cmd_check(args) -> None:
                             f"--rounds {len(ver['rounds']) + 1}"))
             if already:
                 _wrapped("Today:", "your current stack already fails (not caused by this plan): " + "; ".join(already))
+            if rows:
+                verdict = step_verdicts(pl["steps"], rows)
+                safe = [n for n, v in verdict.items() if v == "safe"]
+                unsure = [n for n, v in verdict.items() if v == "unverified"]
+                _wrapped("Safe:", (_steps_text(safe) + f" (no badge; verify installed {'it' if len(safe) == 1 else 'each'}, "
+                                   "imported every package and started your app there)") if safe else "no step: a step is safe only with no badge "
+                         "where verify installed it, imported every package and started your app")
+                if unsure:
+                    one = len(unsure) == 1
+                    _wrapped("Unverified:", f"{_steps_text(unsure)}: no badge, but verify didn't start your app there "
+                             f"(reasons above), so not safe until you test {'it' if one else 'them'} as you would a "
+                             "flagged step")
             if bad:
                 f = next((x for x in bad[0].get("failures") or [] if not x.get("preexisting")),
                          (bad[0].get("failures") or [{}])[0])
