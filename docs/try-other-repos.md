@@ -252,7 +252,7 @@ step as well.
 What the scanner can't use, it names in one line instead of guessing: a range or an unpinned package (a committed
 `poetry.lock`, `Pipfile.lock`, `package-lock.json` or `yarn.lock` settles it), an image or a base OS outside the
 catalog, and other ecosystems. `neo4j/neo4j-java-driver@5.0` gives *"bundle/pom.xml: Java (Maven) is outside the
-catalog … not read"* and saves nothing. A repo that doesn't exist, or GitHub's rate limit, is one line too.
+catalog … not read"* and saves nothing. A repo that doesn't exist is one line too; past GitHub's rate limit, the files come from the repository's archive.
 
 Query the same store with Cypher, from Python (`lockstep query`) or with the Relate CLI:
 

@@ -161,7 +161,8 @@ cp -r data/store /tmp/lockstep-store && export LOCKSTEP_STORE=/tmp/lockstep-stor
 .venv/bin/lockstep done dod 1        # after step 1 is deployed and tested
 ```
 
-Scanning GitHub uses its API (60 requests an hour without a token; set `GITHUB_TOKEN` for more).
+Scanning GitHub uses its API (60 requests an hour without a token; set `GITHUB_TOKEN` for more). Past that limit, it
+reads the same files from the repository's archive, and says so.
 
 **Tuning a scan.** A `lockstep.yml` in the project folder overrides what the scan reads: `exclude:` leaves packages out
 of the plan (transitive pins from pip-compile, tools you don't deploy), `components:` sets a version the scan couldn't

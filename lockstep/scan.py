@@ -117,12 +117,26 @@ def collect_files(target: str) -> tuple[dict[str, str], str, str, list[str]]:
                 raise ScanError(f"{owner}/{repo}@{ref}: not found on GitHub. Check the repository and the branch, tag "
                                 "or commit; for a private repository, clone it and scan the directory") from None
             if exc.code in (403, 429):
-                raise ScanError("GitHub API rate limit reached (60 requests an hour without a token). Set GITHUB_TOKEN, "
-                                "or clone the repository and scan the directory") from None
-            raise ScanError(f"GitHub answered HTTP {exc.code} for {owner}/{repo}@{ref}; clone it and scan the directory") from None
+                tree = None  # the API's 60 an hour without a token: read the repository's archive instead
+            else:
+                raise ScanError(f"GitHub answered HTTP {exc.code} for {owner}/{repo}@{ref}; clone it and scan the directory") from None
         except (urllib.error.URLError, TimeoutError) as exc:
             raise ScanError(f"could not reach GitHub ({getattr(exc, 'reason', exc)}); clone the repository and scan "
                             "the directory") from None
+        if tree is None:
+            # codeload, which has no API quota (verify fetches the project's code from it too): the same files
+            from .project import root, use
+            source = f"https://github.com/{owner}/{repo}/tree/{ref}"
+            use(source)
+            got = root()
+            if isinstance(got, str):
+                raise ScanError("GitHub API rate limit reached (60 requests an hour without a token), and the "
+                                f"repository's archive couldn't be read either ({got}). Set GITHUB_TOKEN, or clone the "
+                                "repository and scan the directory")
+            files = _read_dir(got, other, notes)
+            notes.append("GitHub's API is at its limit for this machine (60 requests an hour without a token), so the "
+                         "files were read from the repository's archive")
+            return _done(files, repo, source, other, notes)
         if tree.get("truncated"):
             notes.append("the repository is too big for one GitHub file listing, so some files may be missing; "
                          "clone it and scan the directory")
@@ -148,21 +162,30 @@ def collect_files(target: str) -> tuple[dict[str, str], str, str, list[str]]:
         root = Path(target).resolve()
         if not root.is_dir():
             raise ScanError(f"{target}: not a directory, and not a GitHub owner/repo@ref")
-        files = {}
-        for path in root.rglob("*"):
-            rel = path.relative_to(root).as_posix()
-            if path.is_dir() or rel.count("/") >= MAX_DEPTH or _skipped_dir(rel):
-                continue
-            if path.name in OTHER_ECOSYSTEMS:
-                other.setdefault(OTHER_ECOSYSTEMS[path.name], rel)
-                continue
-            if not INTERESTING.search(rel):
-                continue
-            try:
-                files[rel] = path.read_text()
-            except (UnicodeDecodeError, OSError):
-                notes.append(f"{rel}: not readable as text; skipped")
+        files = _read_dir(root, other, notes)
         name, source = root.name, str(root)
+    return _done(files, name, source, other, notes)
+
+
+def _read_dir(root: Path, other: dict[str, str], notes: list[str]) -> dict[str, str]:
+    files = {}
+    for path in root.rglob("*"):
+        rel = path.relative_to(root).as_posix()
+        if path.is_dir() or rel.count("/") >= MAX_DEPTH or _skipped_dir(rel):
+            continue
+        if path.name in OTHER_ECOSYSTEMS:
+            other.setdefault(OTHER_ECOSYSTEMS[path.name], rel)
+            continue
+        if not INTERESTING.search(rel):
+            continue
+        try:
+            files[rel] = path.read_text()
+        except (UnicodeDecodeError, OSError):
+            notes.append(f"{rel}: not readable as text; skipped")
+    return files
+
+
+def _done(files: dict[str, str], name: str, source: str, other: dict[str, str], notes: list[str]):
     for eco, path in sorted(other.items()):
         notes.append(f"{path}: {eco} is outside the catalog (Python and Node.js projects, their OS, runtimes and "
                      "databases); not read")

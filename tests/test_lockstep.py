@@ -1317,3 +1317,27 @@ def test_a_plan_that_falls_back_is_searched_for_again_with_a_longer_budget(monke
     full = 10
     api.plan_object(None, None, UNTIL, {}, budget=30, retry=180)
     assert calls == [30]  # a full plan the first time: no second search
+
+
+def test_a_rate_limited_github_api_reads_the_repos_archive_instead(tmp_path, monkeypatch):
+    """The GitHub API allows 60 requests an hour without a token, per machine: another project on a shared machine
+    used them up, and `lockstep check owner/repo` stopped before scanning. The files now come from the repository's
+    archive (codeload, no API quota), as verify's copy of the project's code already does."""
+    import urllib.error
+    from lockstep import project as P
+    from lockstep import scan as S
+    def refuse(url, api=False):
+        raise urllib.error.HTTPError(url, 403, "rate limit exceeded", None, None)
+    archive = tmp_path / "tabbycat-0a3fe08ae"
+    (archive / "config").mkdir(parents=True)
+    (archive / "config" / "requirements_core.txt").write_text("Django==3.2.4\n")
+    (archive / "node_modules").mkdir()
+    monkeypatch.setattr(S, "_http", refuse)
+    monkeypatch.setattr(P, "root", lambda: archive)
+    files, name, source, notes = S.collect_files("TabbycatDebate/tabbycat@0a3fe08ae")
+    assert files == {"config/requirements_core.txt": "Django==3.2.4\n"} and name == "tabbycat"
+    assert source == "https://github.com/TabbycatDebate/tabbycat/tree/0a3fe08ae" and P.SOURCE[0] == source
+    assert any("read from the repository's archive" in n for n in notes)
+    monkeypatch.setattr(P, "root", lambda: "couldn't fetch the project's code (URLError)")
+    with pytest.raises(S.ScanError, match="rate limit"):
+        S.collect_files("TabbycatDebate/tabbycat@0a3fe08ae")
