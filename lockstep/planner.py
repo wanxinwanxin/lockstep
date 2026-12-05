@@ -28,11 +28,11 @@ import datetime as dt
 import heapq
 import itertools
 import re
-import time
 from dataclasses import dataclass, field
 
 from packaging.version import InvalidVersion, Version
 
+from . import clock
 from . import graph as G
 from .stack import OS_PRODUCTS, Stack
 
@@ -63,7 +63,7 @@ FAST_SECONDS = 5.0
 LAST_RESORT_SECONDS = 6.0  # kept back from the budget, so the last-resort search always gets to run  # each faster (weighted) attempt hands over after this; the plans it finds take well under a second
 MOVES_MAX = 5       # unrelated upgrades per deploy: a bigger plain deploy is cut into stacks that each keep every edge
 SPLIT_MIN = 5       # a faster search's lockstep step this big, crossing a breaking release, is split if it can be
-PLAN_SECONDS = 30   # the whole plan, set-aside included (lockstep plan --budget); past it, the best plan found so far  # wall-clock cap for one plan; small stacks finish long before it, so their results stay deterministic
+PLAN_SECONDS = 30   # the whole plan, set-aside included (lockstep plan --budget); past it, the best plan found so far. Every budget here is on the work clock (lockstep/clock.py), so a plan doesn't depend on the machine's load
 
 
 def _v(s: str) -> Version:
@@ -152,12 +152,14 @@ class Plan:
     # api.plan_object then tries setting a few components aside (lockstep/aside.py)
     struggled: bool = False
     out_of_time: bool = False  # the whole plan's time budget ran out during a search
+    wall_cut: bool = False  # a search stopped on the wall-clock guard (a much slower machine): it may plan otherwise elsewhere
 
 
 class Planner:
     def __init__(self, sub: Subgraph, stack: Stack, until: dt.date, targets: dict[str, str] | None = None,
                  step_releases: bool = True):
         self.sub = sub
+        clock.tick(clock.PLANNER_UNITS)
         # Follow each project's documented upgrade path (Django, Wagtail: one feature release at a time)
         self.step_releases = step_releases
         self.stack = stack
@@ -178,7 +180,9 @@ class Planner:
         self.allowed_undeclared: set[tuple[str, str]] | None = None
         self.risk_scale = 1.0
         self.prune = False
-        self.deadline = float("inf")
+        self.deadline = float("inf")  # on the work clock (lockstep/clock.py), like every planning budget
+        self.wall_deadline = float("inf")  # real seconds: only a much slower machine reaches it (clock.WALL_FACTOR)
+        self.wall_cut = False  # a search stopped at wall_deadline: the plan may differ on a faster machine
         self.out_of_time = False  # the whole plan's budget ran out during a search
         self.fast_slices = 1  # FAST_SECONDS slices for a weighted search (2 after a too-slow exact search)
         self.too_slow = False
@@ -986,9 +990,10 @@ class Planner:
             self.prune = False
 
     def _a_star(self, start: dict[str, str], track: set[str], max_states: int, weight: float, max_work: int):
-        exact_deadline = time.monotonic() + (EXACT_SECONDS if weight == 1.0 else FAST_SECONDS * self.fast_slices)
+        now = clock.now
+        exact_deadline = now() + (EXACT_SECONDS if weight == 1.0 else FAST_SECONDS * self.fast_slices)
         self.too_slow = False
-        exact_ceiling = time.monotonic() + EXACT_MAX_SECONDS
+        exact_ceiling = now() + EXACT_MAX_SECONDS
         key = lambda s: tuple(sorted(s.items()))
         counter = itertools.count()
         k0 = key(start)
@@ -1003,6 +1008,7 @@ class Planner:
                 continue
             state = dict(k)
             explored += 1
+            clock.tick(clock.STATE_UNITS)
             if not self.unmet(state, track):
                 chain = []
                 while came_from[k] is not None:
@@ -1012,16 +1018,20 @@ class Planner:
                 chain.reverse()
                 return chain, explored
             if explored > max_states or work > max_work or (explored % 256 == 0 and (
-                    time.monotonic() > self.deadline or (weight == 1.0 and (explored > EXACT_FLOOR or explored < EXACT_SLOW)
-                                                         and time.monotonic() > exact_deadline)
-                    or (weight == 1.0 and time.monotonic() > exact_ceiling)
-                    or (weight != 1.0 and time.monotonic() > exact_deadline))):
-                if time.monotonic() > self.deadline:
+                    now() > self.deadline or (weight == 1.0 and (explored > EXACT_FLOOR or explored < EXACT_SLOW)
+                                              and now() > exact_deadline)
+                    or (weight == 1.0 and now() > exact_ceiling)
+                    or (weight != 1.0 and now() > exact_deadline)
+                    or clock.wall() > self.wall_deadline)):
+                if clock.wall() > self.wall_deadline:
+                    self.wall_cut = self.out_of_time = True
+                if now() > self.deadline:
                     self.out_of_time = True
                 self.too_slow = weight == 1.0 and explored < EXACT_SLOW
                 break
             for action, moved, new, cost, n_primary in self.moves(state, track):
                 work += 1
+                clock.tick(1)
                 nk = key(new)
                 ng = g + cost
                 if ng < g_cost.get(nk, float("inf")):
@@ -1069,7 +1079,8 @@ class Planner:
     def search(self, max_states: int = EXACT_STATES, seconds: float = PLAN_SECONDS, fast_states: int = FAST_STATES,
                last_resort: bool = True) -> Plan:
         """seconds, fast_states and last_resort=False make a quick trial (used to pick components to set aside)."""
-        self.deadline = time.monotonic() + seconds
+        self.deadline = clock.now() + seconds
+        self.wall_deadline = clock.wall() + clock.WALL_FACTOR * seconds + 30
         self.fast_states = fast_states
         self.last_resort = last_resort
         return self._search(max_states)
@@ -1186,6 +1197,7 @@ class Planner:
                     state if not problems else None, steps, problems, explored, notes=list(self.notes))
         plan.struggled = open_relaxed or budget_failed
         plan.out_of_time = self.out_of_time
+        plan.wall_cut = self.wall_cut
         plan.planner, plan.states, plan.flags = self, states, (approximate, open_relaxed)
         plan.blockers = list(self.blockers)  # (release, product, spec): no release of it runs on a line the goal needs
         return self._wrap_up(plan)

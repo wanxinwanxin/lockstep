@@ -330,10 +330,9 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
 def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jump: bool, budget: float):
     """Plan within a time budget (the set-aside fallback included). Past it: the best plan found so far, a note saying
     which part was cut short, and the command for a longer search."""
-    import time
-
+    from . import clock
     from .planner import make_plan
-    t0 = time.monotonic()
+    t0 = clock.now()  # the work clock (lockstep/clock.py): the same stack gets the same plan under any load
     full, dev = stack, [p for p in (stack.dev or []) if p in stack.components or p in stack.unknown]
     if dev:  # development-only requirements don't run in production: plan the rest, then say what fits its end state
         stack = Stack(name=stack.name, components={p: c for p, c in stack.components.items() if p not in dev},
@@ -378,7 +377,7 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
                      description=stack.description, source=stack.source, unknown=dict(stack.unknown),
                      pins=dict(stack.pins), dev=list(stack.dev), lock_only=list(stack.lock_only))
         p2 = make_plan(conn, rest, until, targets, step_releases=not jump,
-                       seconds=budget if aimed_note else max(5.0, budget - (time.monotonic() - t0)))
+                       seconds=budget if aimed_note else max(5.0, budget - (clock.now() - t0)))
         if p2.problems and any("ran out of budget" in x for x in p2.problems):
             # without the blocker the stack still outgrows the search (hack4impact/flask-base): plan its spine first
             from .aside import plan_spine
@@ -402,6 +401,9 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
         if spine is not None:
             p, cut = spine, []
             p.fell_back = True
+    if any(getattr(x, "wall_cut", False) for x in (p,)):
+        p.notes.append("A search stopped on the wall-clock guard (this machine is much slower than the one the budgets "
+                       "were measured on), so this plan may differ on a faster machine.")
     if cut:
         p.fell_back = True
         what = cut[0] + " was" if len(cut) == 1 else ", ".join(cut[:-1]) + " and " + cut[-1] + " were"

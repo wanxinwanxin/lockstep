@@ -241,6 +241,12 @@ turns it into a `FAILS_WITH` edge.
 
 ### Time budget
 
+Every budget below is counted in work, not wall-clock time (`lockstep/clock.py`): states the search expands and
+successors it generates, turned into seconds at the rate of the machine the budgets were set on (a 2-core ARM64 VM,
+where a second of budget takes from half a second to a second). So the same stack gets the same plan on a busy
+machine or a fast one: on wall-clock seconds, `feldroy/everycheese` planned 15 deploys in one run and 17 in the next.
+A wall-clock guard at four times the budget stops a search on a much slower machine, and the plan's notes say so.
+
 A plan gets 30 s (`lockstep plan --budget SECONDS`; MCP `budget`), the set-aside fallback below included. Inside it the
 exact search hands over to the faster one after 4 s once past 8,000 states, or with fewer than 2,000 (too slow to
 finish: the faster searches then get 10 s each instead of 5), and after 12 s in any case. The server track (OS, Python,

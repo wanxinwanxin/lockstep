@@ -1462,3 +1462,17 @@ def test_check_calls_a_step_safe_only_where_verify_started_the_app():
             {"n": 4, "status": "fails", "app_started": None},
             {"n": 5, "status": "ok", "app_started": {"kind": "django"}}]  # urls imported, manage.py check didn't finish
     assert step_verdicts(steps, rows) == {1: "safe", 2: "unverified", 3: "flagged", 4: "fails", 5: "unverified", 6: "code"}
+
+
+def test_the_plan_is_the_same_on_a_busy_machine(store, monkeypatch):
+    """feldroy/everycheese planned 15 deploys in one run and 17 in the next: the budgets were wall-clock seconds on a
+    busy machine. They are work now (lockstep/clock.py), so a machine ten times slower plans the same."""
+    import time as T
+    from lockstep import clock
+    before = [s["summary"] for s in api.plan("bakerydemo-2021", UNTIL, store=store, check=False)["steps"]]
+    real = T.monotonic
+    start = real()
+    monkeypatch.setattr(clock, "wall", lambda: start + (real() - start) * 10)  # every second reads as ten
+    monkeypatch.setattr(clock, "WALL_FACTOR", 1000.0)
+    after = [s["summary"] for s in api.plan("bakerydemo-2021", UNTIL, store=store, check=False)["steps"]]
+    assert after == before and len(after) == 36

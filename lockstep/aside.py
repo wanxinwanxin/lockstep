@@ -10,7 +10,7 @@ TEST note naming the release that runs with the plan's end state.
 from __future__ import annotations
 
 import datetime as dt
-import time
+from . import clock
 
 from .catalog import product_index
 from .planner import OS_PRODUCTS, Plan, Planner, Subgraph
@@ -33,7 +33,7 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
                         deadline: float = float("inf")) -> Plan:
     """plan came from the full search and struggled. Return a better plan with a few components set aside, or plan
     (with plan.aside_cut set when the deadline stopped the trials)."""
-    t0 = time.monotonic()
+    t0 = clock.now()
     sub = Subgraph.load(conn, list(stack.components) + list(stack.unknown))
     pl = Planner(sub, stack, until, targets, step_releases=step_releases)
     stepwise = {p for p in stack.components if pl.stepwise(p)}
@@ -49,7 +49,7 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
         return plan
     core = set(stack.components) - set(plugins)
     def out_of_time() -> bool:  # room for one more trial and the final plan?
-        if time.monotonic() + QUICK_SECONDS + 10 > deadline:
+        if clock.now() + QUICK_SECONDS + 10 > deadline:
             plan.aside_cut = True
             return True
         return False
@@ -71,14 +71,14 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
     rest = Stack(name=stack.name, components={p: c for p, c in stack.components.items() if p in kept},
                  description=stack.description, source=stack.source, unknown=dict(stack.unknown), pins=dict(stack.pins))
     better = Planner(sub, rest, until, targets, step_releases=step_releases).search(
-        seconds=max(5.0, deadline - time.monotonic()))
+        seconds=max(5.0, deadline - clock.now()))
     if better.problems or better.struggled:
         return plan
     better.set_aside = sorted(aside)
     notes = _aside_notes(pl, sub, stack, aside, dict(better.end or {}), stepwise)
     better.notes = [f"Set aside so the rest could be planned as one: {', '.join(pl.title(f'{p}-{stack.components[p].cycle}') for p in sorted(aside))} "
                     f"({len(aside)} of {len(plugins)} {', '.join(sorted(product_index()[q]['title'] for q in stepwise))} "
-                    f"plugins; chosen in {time.monotonic() - t0:.0f} s). Each has its own note below."] + better.notes + notes
+                    f"plugins; chosen in {clock.now() - t0:.0f} s). Each has its own note below."] + better.notes + notes
     return better
 
 
@@ -131,7 +131,7 @@ def plan_spine(conn, stack: Stack, until: dt.date, targets: dict, step_releases:
     add the spine's libraries back: those whose release declares what it runs on today and whose newest declares the
     spine's end state as one group, the rest one at a time while time remains. What doesn't fit is set aside, each with
     a TEST note naming the release that runs with the end state. None: even the spine doesn't plan quickly."""
-    t0 = time.monotonic()
+    t0 = clock.now()
     deadline = t0 + seconds
     sub = Subgraph.load(conn, list(stack.components) + list(stack.unknown))
     pl = Planner(sub, stack, until, targets, step_releases=step_releases)
@@ -149,7 +149,7 @@ def plan_spine(conn, stack: Stack, until: dt.date, targets: dict, step_releases:
         return None
 
     def trial(keep: set[str]) -> Plan | None:
-        secs = min(QUICK_SECONDS, deadline - time.monotonic())
+        secs = min(QUICK_SECONDS, deadline - clock.now())
         if secs < 1:
             return None
         st = Stack(name=stack.name, components={p: c for p, c in stack.components.items() if p in keep},
@@ -176,7 +176,7 @@ def plan_spine(conn, stack: Stack, until: dt.date, targets: dict, step_releases:
 
     def add(group: list[str]) -> None:
         nonlocal best, kept
-        if not group or time.monotonic() + 1 > deadline:
+        if not group or clock.now() + 1 > deadline:
             return
         got = trial(kept | set(group))
         if got is not None:
@@ -198,7 +198,7 @@ def plan_spine(conn, stack: Stack, until: dt.date, targets: dict, step_releases:
     best.notes = [f"Planned the spine first: the full search found no order of deploys for all {len(stack.components)} "
                   f"components in its budget, so {names} and what moves with them were planned first "
                   f"({len(candidates) - len(aside)} of {len(candidates)} of their libraries added back, "
-                  f"{time.monotonic() - t0:.0f} s more)"
+                  f"{clock.now() - t0:.0f} s more)"
                   + (f"; set aside: {', '.join(pl.title(f'{q}-{stack.components[q].cycle}') for q in aside)}, each with a note below."
                      if aside else ".")] + best.notes + notes
     return best
