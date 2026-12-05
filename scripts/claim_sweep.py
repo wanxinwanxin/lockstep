@@ -23,7 +23,8 @@ a code change, counted apart), as `check` itself labels them (lockstep/cli.py st
   plan brought, the first time that failure appears. The same failure first seen at an earlier, flagged deploy is
   carried over (markdown 2.6.6 still not building on Python 3.12 two deploys after the flagged Python 3.12 deploy; or
   veryacademy's views importing `force_text` after its Django 4.0 deploy, flagged BREAKING, until that code changes);
-- at the deploys with a MAJOR badge alone: app starts, app fails, app not checked.
+- at the deploys with a MAJOR badge alone: the app starts; it fails, or a package fails to install or import (not the
+  way the stack as it is already does); or neither was checked.
 
 Each results file also keeps the count used until Dec 5, for comparison: "claimed" (no TEST, UNVERIFIED or BLOCKED
 badge, or installed by verify, so MAJOR and BREAKING deploys and those verify couldn't check were in it), its app
@@ -216,9 +217,10 @@ def measure(body: dict) -> dict:
             c["flagged"] += 1
         if "MAJOR" in tags and not {"TEST", "UNVERIFIED", "BLOCKED", "BREAKING"} & set(tags):
             c["major"] += 1  # a MAJOR badge alone: "read the changelog"
-            c["major_app_fails"] += app_fails
-            c["major_app_started"] += bool(r.get("app_started")) and not app_fails
-            c["major_not_checked"] += not app_fails and not r.get("app_started")
+            broke = app_fails or pkg_bad  # the app, or a package it installs: either is the deploy failing
+            c["major_app_fails"] += broke
+            c["major_app_started"] += bool(r.get("app_started")) and not broke
+            c["major_not_checked"] += not broke and not r.get("app_started")
         if not (declared or verified):
             continue
         c["claimed"] += 1

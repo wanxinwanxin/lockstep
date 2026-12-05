@@ -92,6 +92,9 @@ For each deploy (a "replace or remove" deploy is a code change, counted apart):
   Python 3.12 deploy says TEST, and the WhiteNoise bump after it has no badge of its own; or the app's own code at a
   deploy flagged BREAKING, as `veryacademy/django-ecommerce-project`'s views import `force_text`, which Django 4.0
   removed, until that code changes).
+- **MAJOR alone**: the deploys whose only badge is MAJOR ("read the changelog"). There, the app starts; or it
+  **fails**: the app, or a package the deploy installs, fails to install, import or start, not the way the stack as
+  it is already does (carried-over failures included); or it **wasn't checked**.
 
 **Result (the fifth run, all 20 repos, Dec 4 night to Dec 5, recounted Dec 5 as above):** of 220 deploys, the plan
 called **37 safe** (no badge). Verify started the app at **14** of them, and **none failed for a cause the plan
@@ -204,10 +207,10 @@ change they led to: `feldroy/everycheese` (Django 3.1; base, local and productio
 | `babybuddy/babybuddy@v1.5.0` | Django | 326 s | 19 | 4 | 1 | 2 | 0 | 1 | 15 | 2 / 1 / 2 |
 | `alerta/alerta@v8.0.0` | Flask | 219 s | 7 | 2 | 0 | 0 | 0 | 2 | 5 | 0 / 0 / 2 |
 | `flaskbb/flaskbb@354bebc` | Flask | 160 s | 10 (+1 code) | 1 | 1 | 0 | 0 | 0 | 9 | 2 / 0 / 0 |
-| `TabbycatDebate/tabbycat@0a3fe08ae` | Django | 644 s | 17 (+1 code) | 3 | 1 | 0 | 0 | 2 | 14 | 3 / 0 / 2 |
+| `TabbycatDebate/tabbycat@0a3fe08ae` | Django | 644 s | 17 (+1 code) | 3 | 1 | 0 | 0 | 2 | 14 | 3 / 2 / 0 |
 | `feldroy/everycheese@4ecd09fb0a` | Django | 672 s | 17 | 2 | 0 | 2 | 0 | 0 | 15 | 0 / 0 / 4 |
 | `spiral-project/ihatemoney@f389c56259` | Flask | 45 s | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 / 0 / 1 |
-| **Total** | | | 72 (+2 code) | 12 | 3 | 4 | 0 | 5 | 60 | 7 / 1 / 11 |
+| **Total** | | | 72 (+2 code) | 12 | 3 | 4 | 0 | 5 | 60 | 7 / 3 / 9 |
 
 - **babybuddy**: its Django 4.0, 4.1, 4.2 and 5.x deploys say TEST (set-aside pins, and easy-thumbnails, outside
   the graph). verify sets the project up with `babybuddy.settings.base` (from `docker-compose.example.sqlite.yml`):
