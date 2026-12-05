@@ -1,14 +1,14 @@
 # Plan proof: every planned stack, deployed and run
 
 Workflow [`plan-proof.yml`](../.github/workflows/plan-proof.yml), re-run on every push that touches the planner or
-data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/47159117296, **68 of 68 planned stacks**:
+data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/47463481768, **69 of 69 planned stacks**:
 
 | Repo | Planned stacks that deploy and run | What runs |
 |---|---|---|
 | [testdrivenio/django-on-docker@19554beaf1](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020) | **13 of 13** | the 2020 app's own code: checks, migrations, two pages |
 | [wagtail/bakerydemo@7803f451d2](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021) | **37 of 37** | a fresh site from each Wagtail's own template, with the plan's pins; the 2021 app's own code, run separately and not counted, breaks at 3 steps (flagged BREAKING) |
 | [MLH/mlh-hackathon-flask-starter@94ce6a8fb7](https://github.com/MLH/mlh-hackathon-flask-starter/tree/94ce6a8fb7) (2019) | **12 of 12** | the app's own code: its home page through Flask's test client |
-| [greyli/albumy@dfb591fd50](https://github.com/greyli/albumy/tree/dfb591fd50) (2021) | **6 of 6** | the app's own code: `create_app('testing')`, its tables, three pages; planned through `lockstep verify`, so its pins carry what verify found by installing |
+| [greyli/albumy@dfb591fd50](https://github.com/greyli/albumy/tree/dfb591fd50) (2021) | **7 of 7** | the app's own code: `create_app('testing')`, its tables, three pages; planned through `lockstep verify`, so its pins carry what verify found by installing |
 
 Earlier runs, what each found and what changed (psycopg2 2.9 with Django 3.0, misaka's cffi, pathtools on Python 3.12),
 and the "naive" end-state job dropped on Dec 3 (it kept the old Python): [history](#history) below and
@@ -146,5 +146,11 @@ https://github.com/wanxinwanxin/lockstep/actions/runs/47033610855, 74 of 74 jobs
 bakerydemo **37 of 37** (fresh template sites; its own 2021 code still breaks at 3 steps), the MLH Flask starter **12 of
 12** (its 17-package first deploy is now four), and albumy **6 of 6**: 68 planned stacks, plus the plan job, a summary and
 4 naive upgrades, all failing to install, as expected.
+
+Latest run (Dec 4, night, SQLAlchemy 1.4 a breaking release):
+https://github.com/wanxinwanxin/lockstep/actions/runs/47463481768, 71 of 71 jobs: albumy **7 of 7** (SQLAlchemy 1.3.15 →
+1.3.24 is now its own deploy, before the Flask 2.2 lockstep that takes it to 1.4), the MLH Flask starter **12 of 12** (its
+Flask 1.1 lockstep now takes SQLAlchemy straight to 1.4, flagged BREAKING), django-on-docker **13 of 13** and
+bakerydemo **37 of 37**: 69 planned stacks, plus the plan job and a summary.
 
 (The tables above come from the 38-stack run, when a "naive" job still ran.)
