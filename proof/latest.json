@@ -1,5 +1,5 @@
 {
- "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/47159117296",
+ "run": "https://github.com/wanxinwanxin/lockstep/actions/runs/47463481768",
  "repos": [
   {
    "stack": "django-on-docker-2020",
@@ -37,8 +37,8 @@
   {
    "stack": "albumy",
    "repo": "greyli/albumy@dfb591fd50",
-   "deployed": 6,
-   "stacks": 6
+   "deployed": 7,
+   "stacks": 7
   }
  ]
 }
