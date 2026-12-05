@@ -4,7 +4,7 @@
   .venv/bin/python scripts/claim_sweep.py table <raw dir>                              # proof/claim-sweep/results.json
   .venv/bin/python scripts/claim_sweep.py table <raw dir> proof/claim-sweep/outside-repos.txt proof/claim-sweep/results-outside.json
 
-`run` waits for more than 3.5 GB of available memory (and no other project's sweep) before each repo, and stops one
+`run` waits for more than 3.5 GB of available memory (and no other project's sweep: any `sweep-` process) before each repo, and stops one
 cleanly if memory drops under 2 GB, to run it again later: the machine is shared.
 
 `run` calls `lockstep check <repo> --json` for each repo (its own 10-minute limit; the store is copied, never
@@ -54,8 +54,9 @@ def _busy() -> bool:
     """Another project's sweep is running (it has the machine first), or this sweep is paused (a .sweep-pause file)."""
     if (ROOT / ".sweep-pause").exists():
         return True
-    res = subprocess.run(["pgrep", "-f", "sweep-random"], capture_output=True, text=True)
-    return bool(res.stdout.strip())
+    # any other project's sweep (sweep-random, sweep-date, ...), never this one's own checks
+    res = subprocess.run(["pgrep", "-af", "sweep-"], capture_output=True, text=True)
+    return any("hack-relate" not in line and "claim_sweep" not in line for line in res.stdout.splitlines())
 
 
 def run(listing: Path, raw: Path) -> None:
