@@ -81,10 +81,11 @@ def _sweep_totals(name: str) -> dict:
 
 def test_claim_sweep_numbers_match_the_results():
     """The README's and the docs' claim-sweep numbers are the results files' (proof/claim-sweep/results*.json): what
-    the plan called safe (no badge), safe (the app started), unverified (and why), carried over, flagged, false claims."""
+    deploys with no badge, safe (no badge and the app started), unverified (and why), carried over, flagged, false
+    claims."""
     held, out = _sweep_totals("results.json"), _sweep_totals("results-outside.json")
     readme = " ".join(_text("README.md").split())
-    m = re.search(r"the plan called (\d+) of (\d+) deploys safe \(no badge\): verify started the app at (\d+), none "
+    m = re.search(r"the plan put no badge on (\d+) of (\d+) deploys: verify started the app at (\d+) \(\*\*safe\*\*\), none "
                   r"failed for a cause the plan brought \(\*\*(\d+) false claims\*\*\), (\d+) fail the way an earlier "
                   r"flagged deploy already did, and (\d+) are unverified: (.*?)\. The other (\d+) carry a badge", readme)
     assert m, "the README's claim-sweep sentence"
@@ -101,8 +102,8 @@ def test_claim_sweep_numbers_match_the_results():
             "major_app_started", "major_app_fails", "major_not_checked")
     assert [[int(x) for x in t] for t in totals] == [[held[k] for k in keys], [out[k] for k in keys]]
     flat = " ".join(docs.split())
-    m = re.search(r"of (\d+) deploys, the plan called \*\*(\d+) safe\*\* \(no badge\)\. Verify started the app at "
-                  r"\*\*(\d+)\*\* of them, and \*\*none failed for a cause the plan brought: (\d+) false claims\*\*\. "
+    m = re.search(r"of (\d+) deploys, the plan put no badge on \*\*(\d+)\*\*\. Verify started the app at "
+                  r"\*\*(\d+)\*\* of them \(\*\*safe\*\*\), and \*\*none failed for a cause the plan brought: (\d+) false claims\*\*\. "
                   r"(\d+) fail the way an earlier flagged deploy already did", flat)
     assert m and [int(x) for x in m.groups()] == [held["deploys"], held["unbadged"], held["safe"], held["unbadged_fails"],
                                                   held["unbadged_carried"]]
