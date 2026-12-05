@@ -39,16 +39,16 @@ amendment committed beforehand ([results, transcripts](experiments/agent-eval/RE
 |---|---|---|---|
 | Stacks `uv pip compile` can't resolve (independent of Lockstep's graph) | 4 of 69 | 0 of 102 | **0 of 104** |
 | Django and Wagtail feature releases skipped against their docs | 29 | 0 | **0** |
-| Safe plans, graded by the graph of their run (pre-registered) | 3 of 6 | 5 of 6 | **5 of 6** |
-| Safe plans, graded by today's graph (stricter since Dec 2: bare `>=` bounds, wheel-checked breaks) | 1 of 6 | 2 of 6 (was 3) | **4 of 6** (was 5) |
+| Plans the graph of their run passes (the goal met, every pair at every step declared compatible; pre-registered) | 3 of 6 | 5 of 6 | **5 of 6** |
+| Plans today's graph passes (stricter since Dec 2: bare `>=` bounds, wheel-checked breaks) | 1 of 6 | 2 of 6 (was 3) | **4 of 6** (was 5) |
 | Cost and time, 6 runs | $1.16, 8.9 min | $0.65, 2.5 min | **$0.69, 2.2 min** |
 
 No fully declared plan exists for the sixth project (bakerydemo); the best is one pair flagged TEST. The grader replays
 only pins of packages in Lockstep's catalog, so widening it (below) let both checks see more of the plans without
-Lockstep: uv went from 1 to 4 of 69 (MarkupSafe 2.0.1 with Werkzeug 2.2.3), today's graph from 3 to 1 of 6 safe. The
+Lockstep: uv went from 1 to 4 of 69 (MarkupSafe 2.0.1 with Werkzeug 2.2.3), the plans today's graph passes from 3 to 1 of 6. The
 stricter graph of Dec 2 (a bare `>=` bound counts only for the majors that existed when it was written) flags both
 Lockstep runs' plans for one project: they keep Channels 3.0 through Django 4.0–5.0, which its `Django>=2.2`, written
-before Django 4, doesn't declare. Lockstep's own plan for it moves Channels instead and stays safe (5 of 6 overall).
+before Django 4, doesn't declare. Lockstep's own plan for it moves Channels instead, and the graph passes it (5 of 6 overall).
 
 **Coverage.** The graph plans **47% of the packages 12 real repos pin** (13% at first, 43% after the first widening,
 47% with Django and Flask plugins), and 44% (14%, 41%) on 6 more repos that played no part in choosing the catalog

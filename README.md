@@ -85,7 +85,8 @@ Examples and definitions: [How Lockstep plans](docs/planner.md#step-flags).
 - **Agent eval** ([protocol, results, transcripts](experiments/agent-eval/RESULTS.md)): Claude Code (Sonnet) planned the
   upgrade of 6 old projects with and without Lockstep; a script with no LLM checked every intermediate stack. Without:
   4 of 69 stacks don't resolve with `uv pip compile` and 29 Django or Wagtail feature releases are skipped. With: 0 of
-  104 and 0. Safe plans, graded by today's graph: 1 of 6 without, 4 of 6 with.
+  104 and 0. Plans today's graph passes (the goal met, every pair at every step declared compatible in it): 1 of 6
+  without, 4 of 6 with.
 - **Coverage** ([coverage](docs/coverage.md)): the graph plans 47% of the packages 12 real repos pin, 44% on 6 it
   wasn't tuned on; the rest stay at your pins and are checked at each step.
 

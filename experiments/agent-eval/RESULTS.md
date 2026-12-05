@@ -1,11 +1,11 @@
 # Agent eval results
 
-Graded by `grade.py` (no LLM) as defined in [PROTOCOL.md](PROTOCOL.md). One run per task and condition.
+Graded by `grade.py` (no LLM) as defined in [PROTOCOL.md](PROTOCOL.md). One run per task and condition. A plan **the graph passes** has the goal met, and every intermediate stack fully declared-compatible in Lockstep's graph (PROTOCOL.md, written first, calls it "safe"; `lockstep check` keeps *Safe* for a deploy where verify started the app).
 
 | | A: Claude Code (Sonnet) + web | B: A + Lockstep MCP and skill (morning runs) | B2: B re-run with today's Lockstep | Lockstep alone (no agent) |
 |---|---|---|---|---|
-| **Safe plans** (goal met, every intermediate stack fully declared-compatible) | **1 of 6** | **2 of 6** | **4 of 6** | **5 of 6** |
-| Safe if undeclared support holds | 4 of 6 | 4 of 6 | 6 of 6 | 6 of 6 |
+| **Plans the graph passes** (goal met, every intermediate stack fully declared-compatible) | **1 of 6** | **2 of 6** | **4 of 6** | **5 of 6** |
+| Plans the graph passes if undeclared support holds | 4 of 6 | 4 of 6 | 6 of 6 | 6 of 6 |
 | Goal met (nothing past end of life on 2027-12-01) | 6 of 6 | 6 of 6 | 6 of 6 | 6 of 6 |
 | Intermediate stacks with a broken edge | 4 of 69 | 7 of 102 | 0 of 104 | 0 of 94 |
 | Untested pairs (UNDECLARED edges relied on) | 15 | 5 | 5 | 1 |
@@ -16,7 +16,7 @@ Graded by `grade.py` (no LLM) as defined in [PROTOCOL.md](PROTOCOL.md). One run 
 
 ## Per task
 
-| task | condition | safe | goal | steps | broken stacks | untested | skips | uv fails | first issues |
+| task | condition | passes | goal | steps | broken stacks | untested | skips | uv fails | first issues |
 |---|---|---|---|---|---|---|---|---|---|
 | T1 | A | no | yes | 11 | 0 | 1 | 4 | 0/11 | step 6: djangorestframework-3.14 with django-4.2 |
 | T1 | B | yes | yes | 17 | 0 | 0 | 0 | 0/17 |  |
@@ -50,8 +50,8 @@ The graph keeps learning. After the morning runs it gained two facts that break 
 | | A: Claude Code + web | B: + Lockstep, morning | B2: + Lockstep, evening | Lockstep alone, today |
 |---|---|---|---|---|
 | Stacks `uv pip compile` can't resolve (independent of the graph) | 4 of 69 | 0 of 102 | 0 of 104 | 0 of 94 |
-| Safe plans, graded by the graph of their run (pre-registered) | 3 of 6 | 5 of 6 | 5 of 6 | 5 of 6 |
-| Safe plans, graded by today's graph | 1 of 6 | 2 of 6 | 4 of 6 | 5 of 6 |
+| Plans the graph of their run passes (pre-registered) | 3 of 6 | 5 of 6 | 5 of 6 | 5 of 6 |
+| Plans today's graph passes | 1 of 6 | 2 of 6 | 4 of 6 | 5 of 6 |
 | Intermediate stacks with a broken edge, today's graph | 4 of 69 | 7 of 102 | 0 of 104 | 0 of 94 |
 | Cost, time (6 runs) | $1.16, 8.9 min | $0.65, 2.5 min | $0.69, 2.2 min | $0 |
 
@@ -60,7 +60,7 @@ The graph keeps learning. After the morning runs it gained two facts that break 
 - Plans with Lockstep are longer (102 intermediate stacks against 69) because they go through each Django and Wagtail feature release, as those projects' docs recommend. The baseline skipped 29 of them.
 - T3 (bakerydemo) has no fully declared end state: no django-storages release declares Django 5.2. Every condition's best there is one untested pair, which Lockstep flags as a TEST step.
 - Checks 1–4 use the same graph Lockstep plans with (see PROTOCOL.md), so they favour Lockstep; the uv column does not, and it is the only check here that is independent of Lockstep. uv resolves without the graph, but the grader replays only the pins of packages in Lockstep's catalog, so uv sees only those.
-- The catalog widened from 46 to 192 products on Dec 1 (docs/coverage.md), so the grader now replays pins it used to skip. Condition A's plans pin two of the new packages, and both checks see more of their mistakes: uv can't resolve 4 of A's 69 stacks (was 1; T5-A pins MarkupSafe 2.0.1 with Werkzeug 2.2.3, which needs >=2.1.1), and A falls from 3 to 1 safe plans by today's graph (T5-A that break; T4-A keeps Flask-SQLAlchemy 2.5, which declares Python up to 3.7, on 3.8 and 3.12). B, B2 and Lockstep's own plans are unchanged.
-- Dec 2, evening: the graph got stricter. A bare `>=` bound in a package's requirements now counts only for the majors released when it was written (Channels 3.0.4's `Django>=2.2` predates Django 4), and four breaks checked in the published wheels are curated facts (MarkupSafe 2.1, Python 3.10, Jinja2 3.1 and itsdangerous 2.1 with older dependents). Regraded with it: B's and B2's T6 plans keep Channels 3.0 through Django 4.0-5.0, now 4 undeclared pairs each, so B falls from 3 to 2 and B2 from 5 to 4 safe plans by today's graph; A stays at 1, Lockstep's own plans at 5 of 6 (94 stacks, down from 103, as adjacent library bumps now share a deploy). The uv row is unchanged.
+- The catalog widened from 46 to 192 products on Dec 1 (docs/coverage.md), so the grader now replays pins it used to skip. Condition A's plans pin two of the new packages, and both checks see more of their mistakes: uv can't resolve 4 of A's 69 stacks (was 1; T5-A pins MarkupSafe 2.0.1 with Werkzeug 2.2.3, which needs >=2.1.1), and A falls from 3 to 1 plans today's graph passes (T5-A that break; T4-A keeps Flask-SQLAlchemy 2.5, which declares Python up to 3.7, on 3.8 and 3.12). B, B2 and Lockstep's own plans are unchanged.
+- Dec 2, evening: the graph got stricter. A bare `>=` bound in a package's requirements now counts only for the majors released when it was written (Channels 3.0.4's `Django>=2.2` predates Django 4), and four breaks checked in the published wheels are curated facts (MarkupSafe 2.1, Python 3.10, Jinja2 3.1 and itsdangerous 2.1 with older dependents). Regraded with it: B's and B2's T6 plans keep Channels 3.0 through Django 4.0-5.0, now 4 undeclared pairs each, so B falls from 3 to 2 and B2 from 5 to 4 plans today's graph passes; A stays at 1, Lockstep's own plans at 5 of 6 (94 stacks, down from 103, as adjacent library bumps now share a deploy). The uv row is unchanged.
 - Audit before publishing: the first grading counted 7 broken stacks in T1-A that were the grader's fault. psycopg2 2.9.10 declares Python 3.8, but the graph had grouped it with 2.9.11-2.9.12 by its Windows-only wheels. The graph now reads only Linux wheels, and every plan, A, B and Lockstep's own, was regraded with it.
 - One run per cell: this is a small sample, not a benchmark.

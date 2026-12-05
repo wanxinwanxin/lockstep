@@ -1,5 +1,9 @@
 # Agent eval: does a coding agent plan safer upgrades with Lockstep?
 
+> **Terminology, added Dec 5:** what this protocol calls a **safe** plan, the README, the results and the submission
+> call **a plan the graph passes**, because `lockstep check` now uses *Safe* for a deploy where verify started the
+> app. The protocol below is unchanged from before the first run.
+
 Written on 2026-12-01, **before any run** (tightened once, still before any run, after a dry run of the grader on
 hand-written plans: untested pairs now count against "safe", and T1's in-place Ubuntu upgrades may not skip an LTS). The metric, prompt and grader below were fixed first; the results are
 reported in [RESULTS.md](RESULTS.md) whatever they are.

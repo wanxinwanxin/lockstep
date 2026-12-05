@@ -218,11 +218,14 @@ def write_results_md(results: list[dict]) -> None:
         }
     a = {c: agg(c) for c in conds}
     lines = ["# Agent eval results", "",
-             "Graded by `grade.py` (no LLM) as defined in [PROTOCOL.md](PROTOCOL.md). One run per task and condition.", "",
+             "Graded by `grade.py` (no LLM) as defined in [PROTOCOL.md](PROTOCOL.md). One run per task and condition. A plan "
+             "**the graph passes** has the goal met, and every intermediate stack fully declared-compatible in Lockstep's "
+             "graph (PROTOCOL.md, written first, calls it \"safe\"; `lockstep check` keeps *Safe* for a deploy where "
+             "verify started the app).", "",
              "| | " + " | ".join(names[c] for c in conds) + " |", "|---|" + "---|" * len(conds)]
     rowdefs = [
-        ("**Safe plans** (goal met, every intermediate stack fully declared-compatible)", lambda x: f"**{x['safe']} of {x['n']}**"),
-        ("Safe if undeclared support holds", lambda x: f"{x['safe_u']} of {x['n']}"),
+        ("**Plans the graph passes** (goal met, every intermediate stack fully declared-compatible)", lambda x: f"**{x['safe']} of {x['n']}**"),
+        ("Plans the graph passes if undeclared support holds", lambda x: f"{x['safe_u']} of {x['n']}"),
         ("Goal met (nothing past end of life on 2027-12-01)", lambda x: f"{x['goal']} of {x['n']}"),
         ("Intermediate stacks with a broken edge", lambda x: f"{x['broken']} of {x['stacks']}"),
         ("Untested pairs (UNDECLARED edges relied on)", lambda x: f"{x['untested']}"),
@@ -233,7 +236,7 @@ def write_results_md(results: list[dict]) -> None:
     ]
     for label, f in rowdefs:
         lines.append(f"| {label} | " + " | ".join(f(a[c]) for c in conds) + " |")
-    lines += ["", "## Per task", "", "| task | condition | safe | goal | steps | broken stacks | untested | skips | uv fails | first issues |",
+    lines += ["", "## Per task", "", "| task | condition | passes | goal | steps | broken stacks | untested | skips | uv fails | first issues |",
               "|---|---|---|---|---|---|---|---|---|---|"]
     for t in tasks:
         for c in conds:
@@ -260,8 +263,8 @@ def write_results_md(results: list[dict]) -> None:
                   "|---|---|---|---|---|",
                   "| Stacks `uv pip compile` can't resolve (independent of the graph) | "
                   + " | ".join(f"{x['uv_fail']} of {x['uv_checked']}" for x in (agg('A'), agg('B'), agg('B2'), agg('L'))) + " |",
-                  f"| Safe plans, graded by the graph of their run (pre-registered) | {safe(old, 'A')} | {safe(old, 'B')} | {safe(old, 'B2')} | {safe(old, 'L')} |",
-                  f"| Safe plans, graded by today's graph | {safe(results, 'A')} | {safe(results, 'B')} | {safe(results, 'B2')} | {safe(results, 'L')} |",
+                  f"| Plans the graph of their run passes (pre-registered) | {safe(old, 'A')} | {safe(old, 'B')} | {safe(old, 'B2')} | {safe(old, 'L')} |",
+                  f"| Plans today's graph passes | {safe(results, 'A')} | {safe(results, 'B')} | {safe(results, 'B2')} | {safe(results, 'L')} |",
                   f"| Intermediate stacks with a broken edge, today's graph | {broken(results, 'A')} | {broken(results, 'B')} | {broken(results, 'B2')} | {broken(results, 'L')} |",
                   "| Cost, time (6 runs) | " + " | ".join(f"${x['cost']:.2f}, {x['minutes']:.1f} min" for x in (agg('A'), agg('B'), agg('B2'))) + " | $0 |"]
     lines += ["", "## Notes", "",
@@ -275,15 +278,15 @@ def write_results_md(results: list[dict]) -> None:
               "- The catalog widened from 46 to 192 products on Dec 1 (docs/coverage.md), so the grader now replays pins "
               "it used to skip. Condition A's plans pin two of the new packages, and both checks see more of their "
               "mistakes: uv can't resolve 4 of A's 69 stacks (was 1; T5-A pins MarkupSafe 2.0.1 with Werkzeug 2.2.3, "
-              "which needs >=2.1.1), and A falls from 3 to 1 safe plans by today's graph (T5-A that break; T4-A keeps "
+              "which needs >=2.1.1), and A falls from 3 to 1 plans today's graph passes (T5-A that break; T4-A keeps "
               "Flask-SQLAlchemy 2.5, which declares Python up to 3.7, on 3.8 and 3.12). B, B2 and Lockstep's own plans "
               "are unchanged.",
               "- Dec 2, evening: the graph got stricter. A bare `>=` bound in a package's requirements now counts only "
               "for the majors released when it was written (Channels 3.0.4's `Django>=2.2` predates Django 4), and four "
               "breaks checked in the published wheels are curated facts (MarkupSafe 2.1, Python 3.10, Jinja2 3.1 and "
               "itsdangerous 2.1 with older dependents). Regraded with it: B's and B2's T6 plans keep Channels 3.0 through "
-              "Django 4.0-5.0, now 4 undeclared pairs each, so B falls from 3 to 2 and B2 from 5 to 4 safe plans by "
-              "today's graph; A stays at 1, Lockstep's own plans at 5 of 6 (94 stacks, down from 103, as adjacent library "
+              "Django 4.0-5.0, now 4 undeclared pairs each, so B falls from 3 to 2 and B2 from 5 to 4 plans today's "
+              "graph passes; A stays at 1, Lockstep's own plans at 5 of 6 (94 stacks, down from 103, as adjacent library "
               "bumps now share a deploy). The uv row is unchanged.",
               "- Audit before publishing: the first grading counted 7 broken stacks in T1-A that were the grader's fault. "
               "psycopg2 2.9.10 declares Python 3.8, but the graph had grouped it with 2.9.11-2.9.12 by its Windows-only "
@@ -332,7 +335,7 @@ def main() -> None:
     (HERE / "results.json").write_text(json.dumps(results, indent=1, default=str) + "\n")
     write_results_md(results)
     for r in results:
-        print(f"{r['task']}-{r['condition']}: safe={r['safe']} (if undeclared ok: {r['safe_if_undeclared']}) "
+        print(f"{r['task']}-{r['condition']}: passes={r['safe']} (if undeclared ok: {r['safe_if_undeclared']}) "
               f"goal={r['goal_met']} steps={r['steps']} broken={r['broken_stacks']} untested={r['untested_pairs']} "
               f"skips={r['skipped_feature_releases']} uv_fail={r['uv_fail']}/{r['uv_checked']} "
               f"${r['cost_usd']}  {r['issues'][:2]}")
