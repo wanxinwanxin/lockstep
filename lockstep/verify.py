@@ -175,36 +175,65 @@ def _project_root(source: str | None, work: Path) -> Path | dict | None:
 
 
 def flask_project(source: str | None, work: Path) -> dict | None:
-    """The Flask app to start at each step: the modules a Procfile, Dockerfile or .flaskenv names, then app.py,
-    wsgi.py and the like, then a package with create_app. None: nothing to check."""
+    """The Flask app to start at each step: the modules a Procfile, Dockerfile, entrypoint script or .flaskenv names,
+    then app.py, wsgi.py and the like (at the top or inside the package), then a package with create_app. Looked for
+    at the top, in src/, then in the folders a deploy builds from (testdrivenio/flask-on-docker: services/web). None:
+    nothing to check."""
     root = _project_root(source, work)
     if not isinstance(root, Path):
         return root
-    for base in (root, root / "src"):  # a src/ layout (PYTHONPATH=src), when the top level has no app
-        uniq = _flask_candidates(base) if base.is_dir() else []
+    for base in _flask_bases(root):
+        uniq = _flask_candidates(base)
         if uniq:
             return {"kind": "flask", "root": str(base), "candidates": uniq[:4]}
-    return {"skip": "found no Flask app module (app.py, wsgi.py, create_app, a Procfile's gunicorn line)"}
+    return {"skip": "found no Flask app module (app.py, wsgi.py, create_app, a Procfile's or entrypoint's gunicorn line)"}
+
+
+def _flask_bases(root: Path) -> list[Path]:
+    """Where a Flask app may sit: the top, src/, then folders up to three down that a deploy builds from (a Dockerfile,
+    a Procfile or a requirements file in them), the shallowest first."""
+    more = set()
+    for pat in ("Dockerfile*", "Procfile", "requirements*.txt"):
+        for depth in ("*/", "*/*/", "*/*/*/"):
+            for p in root.glob(depth + pat):
+                if p.is_file() and not _skipped_part(p.relative_to(root)):
+                    more.add(p.parent)
+    bases = [root, root / "src"] + sorted(more - {root, root / "src"}, key=lambda p: (len(p.parts), str(p)))
+    return [b for b in bases if b.is_dir()]
+
+
+# files that start the app in a deploy: a gunicorn line or FLASK_APP in them names the app module
+_START_FILES = ("Procfile*", ".flaskenv", ".env", "Dockerfile*", "docker-compose*.y*ml", "compose*.y*ml", "app.json",
+                "*.ini", "gunicorn*.py", "Makefile", "*.sh")
+_START_DIRS = ("", "conf/", "docker/", "deploy/", "scripts/", "bin/", "etc/")
 
 
 def _flask_candidates(root: Path) -> list[list]:
     cands: list[list] = []
-    for name in ("Procfile", ".flaskenv", ".env", "Dockerfile", "docker-compose.yml", "app.json", "uwsgi.ini",
-                 "gunicorn.conf.py", "Makefile"):
-        p = root / name
-        text = p.read_text(errors="ignore")[:50000] if p.is_file() else ""
+    files = sorted({p for d in _START_DIRS for pat in _START_FILES for p in root.glob(d + pat) if p.is_file()},
+                   key=lambda p: (len(p.relative_to(root).parts), not p.name.startswith(("Procfile", ".flaskenv")), str(p)))
+    for p in files:
+        text = p.read_text(errors="ignore")[:50000]
         for mm in re.finditer(r"FLASK_APP\s*[=:]\s*['\"]?([\w./]+?)(?:\.py)?(?::(\w+))?['\"\s]", text + "\n"):
             cands.append([mm.group(1).replace("/", "."), mm.group(2)])
-        for mm in re.finditer(r"gunicorn\b[^\n]*?\s['\"]?([\w.]+):(\w+)", text):
-            cands.append([mm.group(1), mm.group(2)])
+        for line in text.splitlines():
+            if re.search(r"\bgunicorn\b", line):  # its app is the module:name argument, wherever the options put it
+                for mm in re.finditer(r"(?:^|[\s'\"=\[])([A-Za-z_][\w.]*):([A-Za-z_]\w*)", line):
+                    cands.append([mm.group(1), mm.group(2)])
     for f in APP_FILES:
         p = root / f
         if p.is_file() and re.search(r"\bFlask\b|\b(create|make|init)_app\b|import app\b|\bapp_factory\b",
                                      p.read_text(errors="ignore")):
             cands.append([f[:-3], None])
-    for d in sorted(x for x in root.iterdir() if x.is_dir()):
+    pkgs = sorted(x for x in root.iterdir() if x.is_dir() and (x / "__init__.py").is_file() and not _skipped_part(Path(x.name, "x")))
+    for d in pkgs:  # the package's own wsgi.py or app.py (spiral-project/ihatemoney: ihatemoney/wsgi.py)
+        for f in APP_FILES[:-1]:  # not manage.py: inside a package it's rarely the app
+            p = d / f
+            if p.is_file() and re.search(r"\bFlask\(|\b(create|make|init)_app\b|\bapp_factory\b", p.read_text(errors="ignore")):
+                cands.append([f"{d.name}.{f[:-3]}", None])
+    for d in pkgs:
         init = d / "__init__.py"
-        if init.is_file() and re.search(r"def (create|make|init)_app\b|def app_factory\b|=\s*Flask\(", init.read_text(errors="ignore")):
+        if re.search(r"def (create|make|init)_app\b|def app_factory\b|=\s*Flask\(", init.read_text(errors="ignore")):
             cands.append([d.name, None])
     seen, uniq = set(), []
     for c in cands:

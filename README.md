@@ -15,8 +15,9 @@ stack in between still works**, and the Relate graph explains each step.
 >    `git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .`
 >    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01`: 14 deploys, each with a `do:` line.
 > 3. **Your repo:** `.venv/bin/lockstep check owner/repo` scans, plans, and installs and imports each step, then prints
->    a short summary (your clone's store is untouched). `testdrivenio/flask-on-docker@957eb97a1c` takes about 2 min the first time (uv fills its cache) and about 50 s after: steps
->    1–3 fail the way the app already fails today (Flask 1.1.1 pinned, Jinja2 not), and steps 4–6 import. Add
+>    a short summary (your clone's store is untouched). `testdrivenio/flask-on-docker@957eb97a1c` takes about 2 min the first time (uv fills its cache) and about a minute after: steps
+>    1–3 fail the way the app already fails today (Flask 1.1.1 pinned, Werkzeug not), and at steps 4–6 its app starts
+>    (from `services/web`); step 6, with no badge, is the one it calls safe. Add
 >    `--set nodejs=14` when it can't find your Node.js. Plans for repos it hasn't seen are rougher:
 >    [what to expect](#on-repos-it-hasnt-seen). The checklist: [For judges](#for-judges).
 > 4. **Relate proves the plan:** `.venv/bin/lockstep prove priya-shop`: one Cypher query per saved step checks every

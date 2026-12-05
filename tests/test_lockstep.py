@@ -1427,3 +1427,23 @@ def test_a_configuration_error_a_step_brings_is_the_steps_failure():
     r = row()
     V._config_brought(r, {"app_started": None})
     assert r["status"] == "ok" and r["failures"] == [] and len(r["inconclusive"]) == 1
+
+
+def test_flask_apps_inside_their_package_or_a_deploy_folder_are_found(tmp_path):
+    """spiral-project/ihatemoney's app is ihatemoney/wsgi.py, which an entrypoint script's gunicorn line names (after its
+    options); testdrivenio/flask-on-docker's sits in services/web, the folder its Dockerfile builds from."""
+    from lockstep import verify as V
+    a, b = tmp_path / "a", tmp_path / "b"
+    (a / "ihm").mkdir(parents=True)
+    (a / "conf").mkdir()
+    (a / "ihm" / "__init__.py").write_text("")
+    (a / "ihm" / "wsgi.py").write_text("from ihm.run import create_app\napplication = create_app()\n")
+    (a / "conf" / "entrypoint.sh").write_text("exec gunicorn --bind 0.0.0.0:8000 ihm.wsgi:application\n")
+    assert V.flask_project(str(a), tmp_path / "wa")["candidates"] == [["ihm.wsgi", "application"]]
+    (b / "services" / "web" / "project").mkdir(parents=True)
+    (b / "docker-compose.prod.yml").write_text("command: gunicorn --bind 0.0.0.0:5000 manage:app\n")
+    (b / "services" / "web" / "Dockerfile").write_text("FROM python:3.8\n")
+    (b / "services" / "web" / "manage.py").write_text("from flask.cli import FlaskGroup\nfrom project import app\n")
+    (b / "services" / "web" / "project" / "__init__.py").write_text("from flask import Flask\napp = Flask(__name__)\n")
+    found = V.flask_project(str(b), tmp_path / "wb")
+    assert Path(found["root"]).name == "web" and found["candidates"] == [["manage", None], ["project", None]]
