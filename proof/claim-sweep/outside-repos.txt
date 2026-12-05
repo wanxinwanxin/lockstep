@@ -1,7 +1,11 @@
 # Repos the developer didn't choose, tried by someone else first (Dec 4), on which steps with no badge broke the app
 # (babybuddy, alerta, flaskbb) or the plan fell short (tabbycat). Tuned on since, so reported apart from the 20
 # held-out repos (repos.txt), never in their totals.
+# Added Dec 5, measured before any change they led to: two more someone else chose (everycheese: base, local and
+# production requirements files; ihatemoney: pins in setup.cfg).
 babybuddy/babybuddy@v1.5.0
 alerta/alerta@v8.0.0
 flaskbb/flaskbb@354bebc
 TabbycatDebate/tabbycat@0a3fe08ae
+feldroy/everycheese@4ecd09fb0a
+spiral-project/ihatemoney@f389c56259
