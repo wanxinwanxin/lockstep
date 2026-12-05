@@ -4,9 +4,9 @@
   .venv/bin/python scripts/claim_sweep.py table <raw dir>                              # proof/claim-sweep/results.json
   .venv/bin/python scripts/claim_sweep.py table <raw dir> proof/claim-sweep/outside-repos.txt proof/claim-sweep/results-outside.json
 
-`run` waits for more than 3.5 GB of available memory, a 1-minute load under 6 and no other project's sweep (any
-`sweep-` process) before each repo, and stops one cleanly if memory drops under 2 GB, to run it again later: the
-machine is shared.
+`run` waits for more than 3.5 GB of available memory, a 1-minute load under 6, no other project's sweep (any
+`sweep-` process) and no headless browser before each repo, and stops one cleanly if memory drops under 2 GB, to run
+it again later: the machine is shared.
 
 `run` calls `lockstep check <repo> --json` for each repo (its own 10-minute limit; the store is copied, never
 changed) and keeps each raw result. `table` counts, per repo, over the plan's deploys (a "replace or remove" deploy is
@@ -62,7 +62,11 @@ def _busy() -> bool:
         return True
     # any other project's sweep (sweep-random, sweep-date, ...), never this one's own checks
     res = subprocess.run(["pgrep", "-af", "sweep-"], capture_output=True, text=True)
-    return any("hack-relate" not in line and "claim_sweep" not in line for line in res.stdout.splitlines())
+    if any("hack-relate" not in line and "claim_sweep" not in line for line in res.stdout.splitlines()):
+        return True
+    # or a headless browser (another project's checks or video take): installs beside it run into their time limits
+    res = subprocess.run(["pgrep", "-f", "[c]hrome-headless|[c]hromium"], capture_output=True, text=True)
+    return bool(res.stdout.strip())
 
 
 def run(listing: Path, raw: Path) -> None:
