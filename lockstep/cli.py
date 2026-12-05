@@ -294,7 +294,8 @@ def cmd_plan(args) -> None:
     if res["saved_as"]:
         print(green(f"\n  saved as {res['saved_as']}") + dim(f"  (lockstep steps {res['stack']}; lockstep done {res['stack']} 1)"))
     elif res["steps"]:
-        print(dim("\n  add --save to store the plan in the graph, -v to see what the packages declare at each step"))
+        print(dim("\n  add --save to store the plan in the graph"
+                  + ("" if args.verbose else ", -v to see what the packages declare at each step")))
 
 
 # One badge vocabulary, the explorer's too (web/app.js): LOCKSTEP, BREAKING, MAJOR, TEST (reasons), UNVERIFIED, BLOCKED
