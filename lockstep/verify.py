@@ -153,48 +153,14 @@ for mod, attr in cands:
     break
 print("@@JSON@@" + json.dumps(out))
 '''
-# binary media an app's start never reads (stylesheets and scripts stay: webassets rebuilds missing bundles at start,
-# and toddbirchard/flasklogin-tutorial then needs cssmin, which it doesn't install)
-ASSETS = (".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff", ".woff2", ".ttf", ".eot", ".otf", ".mp4", ".mp3",
-          ".webm", ".pdf", ".zip", ".gz", ".psd", ".sketch", ".ipynb")
 APP_FILES = ("wsgi.py", "autoapp.py", "app.py", "application.py", "run.py", "main.py", "server.py", "manage.py")
 REMOVED_STDLIB = {"distutils", "imp", "asynchat", "asyncore", "smtpd", "cgi", "cgitb", "crypt", "pipes", "telnetlib"}
 
 
 def _project_root(source: str | None, work: Path) -> Path | dict | None:
-    # The project's code, for the app check: a GitHub source's tarball (codeload, no API quota), or a copy of the
-    # scanned directory, so the app's scratch files never land in the user's checkout. None: nothing to check.
-    import tarfile
-    import urllib.request
-    dest = work / "project"
-    if dest.is_dir() and any(dest.iterdir()):
-        tops = [p for p in dest.iterdir() if p.is_dir()]
-        return tops[0] if len(tops) == 1 else dest
-    m = re.match(r"https://github\.com/([^/]+)/([^/]+)/tree/(.+)$", source or "")
-    try:
-        if m:
-            req = urllib.request.Request(f"https://codeload.github.com/{m[1]}/{m[2]}/tar.gz/{m[3]}",
-                                         headers={"User-Agent": "lockstep-verify"})
-            tgz = work / "project.tar.gz"
-            with urllib.request.urlopen(req, timeout=120) as resp, open(tgz, "wb") as fh:
-                left = 400_000_000  # a big repo's assets (cfpb/consumerfinance.gov's is over 60 MB): streamed, capped
-                while left > 0 and (chunk := resp.read(1 << 20)):
-                    fh.write(chunk)
-                    left -= len(chunk)
-            dest.mkdir(exist_ok=True)
-            with tarfile.open(tgz) as tf:  # no binary media: the app's start never reads them
-                members = [x for x in tf.getmembers() if not x.name.startswith("/") and ".." not in x.name.split("/")
-                           and (x.isdir() or x.isfile() and not x.name.lower().endswith(ASSETS))]
-                tf.extractall(dest, members=members, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
-            tops = [p for p in dest.iterdir() if p.is_dir()]
-            return tops[0] if len(tops) == 1 else dest
-        if source and Path(source).is_dir():
-            shutil.copytree(source, dest, ignore=shutil.ignore_patterns(".git", "node_modules", ".venv", "venv", "env",
-                                                                        "__pycache__", "*.pyc", "*.sqlite*", "*.db"))
-            return dest
-        return None
-    except Exception as exc:
-        return {"skip": f"couldn't fetch the project's code ({type(exc).__name__})"}
+    # The project's code, for the app check (lockstep/project.py). None: nothing to check.
+    from .project import fetch
+    return fetch(source, work / "project")
 
 
 def flask_project(source: str | None, work: Path) -> dict | None:
@@ -606,9 +572,13 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     # 3.12 (its shim would hide distutils' removal: greyli/albumy's flask-moment 0.9 fails there, and CI saw it)
     py_minor = tuple(int(x) for x in python.split(".")[:2]) if re.match(r"^\d+\.\d+", python) else (3, 12)
     base = [] if py_minor >= (3, 12) or any(_norm(Requirement(x).name) == "setuptools" for x in todo) else [ENV_SETUPTOOLS]
+    from .project import materialize, shown
     for _ in range(6):
         req = work / f"requirements-{label}.txt"
-        req.write_text("\n".join(todo + base) + "\n")
+        use, where, why = materialize(todo + base)  # -e . (the project itself): a copy of its code
+        if why:
+            return {"status": "unchecked", "detail": why, "here": True}
+        req.write_text("\n".join(use) + "\n")
         # a uv cache per Python: a wheel uv built from an old sdist under Python 3.8 (pathtools 0.1.2, py3-none-any)
         # would install under 3.12 too, where a fresh deploy has to build it, and its setup.py imports the removed imp
         # kept between runs (downloads are the slow part), one per Python, never shared across Pythons
@@ -619,6 +589,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
                             env={**os.environ, "UV_CACHE_DIR": str(cache)})
         if code == 0:
             break
+        err = shown(err, where)
         # an old sdist whose setup.py uses what today's setuptools removed (django-allauth 0.4x: convert_path): pip
         # fails on it too; with setuptools<60 as a build constraint it builds, so try that once and say so
         if not build_old and re.search(r"from 'setuptools'|No module named 'pkg_resources'|setuptools\.\w+' has no attribute", err):
@@ -904,6 +875,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
     try:
         with G.open_store(store, read_only=True) as conn:
             st0 = api.load_stack(conn, stack)
+        from .project import use
+        use(st0.source)  # the project's own code, for a requirement on it (-e .)
         app = (django_project(st0.source, work) if "django" in st0.components else
                flask_project(st0.source, work) if "flask" in st0.components or "flask" in st0.pins else None)
         last_round = 0.0

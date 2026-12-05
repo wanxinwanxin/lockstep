@@ -147,7 +147,11 @@ PY_PATCH: dict[str, str] = {}
 
 
 def _uv(uv: str, lines: list[str], python: str, lowest: bool = False) -> tuple[int, str, str]:
+    from .project import materialize, shown
     python = PY_PATCH.get(python, python)
+    lines, where, why = materialize(lines)  # -e . (the project itself): a copy of its code
+    if why:
+        return 98, "", why
     try:
         res = subprocess.run([uv, "pip", "compile", "-", "--python-version", python, "--python-platform", PLATFORM,
                               "--no-header", "--annotation-style", "line", "--quiet"]
@@ -155,25 +159,30 @@ def _uv(uv: str, lines: list[str], python: str, lowest: bool = False) -> tuple[i
                              input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=300)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 99, "", f"could not run uv ({type(exc).__name__})"
-    return res.returncode, res.stdout, res.stderr
+    return res.returncode, res.stdout, shown(res.stderr, where)
 
 
 _BUILD = re.compile(r"Failed to (?:download and )?build `([^`=]+)==")
+_SOURCE_BUILD = re.compile(r"Failed to (?:download and |prepare |resolve |fetch )?(?:build|fetch|resolve|download)[^`]*`([^`=@ ]+) @ ")
 _NET = re.compile(r"Failed to fetch|error sending request|dns error|Could not connect|timed out|Network unreachable", re.I)
 
 
 def resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: bool = False) -> dict:
     """uv pip compile the lines (minus skip), cached on disk by the exact pin set and Python: a pinned set resolves the
     same way until a pin's release is yanked, so a re-run of the same plan is instant."""
+    from .project import SOURCE, needs
+    # the project's own code (-e .) is part of the input: its source (a GitHub ref) too; a local directory may change
+    local = needs(lines)
     key = hashlib.sha256(json.dumps([sorted(lines), PY_PATCH.get(python, python), sorted(skip), PLATFORM]
-                                    + (["lowest"] if lowest else [])).encode()).hexdigest()[:32]
+                                    + (["lowest"] if lowest else []) + ([SOURCE[0]] if local else [])).encode()).hexdigest()[:32]
     path = CACHE.parent / "resolve" / f"{key}.json"
     try:
         return json.loads(path.read_text())
     except (OSError, ValueError):
         pass
     res = _resolve(uv, lines, python, skip, lowest)
-    if res["status"] in ("ok", "blocked"):  # never cache "couldn't run"
+    if res["status"] in ("ok", "blocked") and not (local and not str(SOURCE[0] or "").startswith("https://")):
+        # never cache "couldn't run", nor a project directory's own code, which may change
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(res))
@@ -202,6 +211,14 @@ def _resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: boo
             skip = skip | {_norm(b.group(1))}
             left_out.append(_norm(b.group(1)))
             continue
+        if code == 98:
+            return {"status": "unchecked", "detail": err, "here": True, "left_out": left_out}
+        src = _SOURCE_BUILD.search(err)
+        if src and "No solution found" not in err:
+            # a requirement from source (the project itself, a git URL) didn't build or fetch: this machine's run
+            tail = [x.strip() for x in err.splitlines() if x.strip() and not x.strip().startswith("hint:")][-2:]
+            return {"status": "unchecked", "here": True, "left_out": left_out,
+                    "detail": f"{src.group(1)} (from source) didn't build or fetch here: " + " / ".join(tail)[-300:]}
         if code == 99 or (_NET.search(err) and "No solution found" not in err):
             return {"status": "unchecked", "detail": "the resolver couldn't run or reach PyPI", "left_out": left_out}
         cause = " ".join(x.strip() for x in err.splitlines() if x.strip() and not x.strip().startswith("hint:"))
@@ -219,6 +236,8 @@ def _resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: boo
 
 def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, progress=None) -> dict:
     """Per step: bumps of outside pins, how outside pins stand with what moves, and the resolver's verdict."""
+    from .project import PROJECT_URL, use
+    use(stack.source)  # the project's own code, for a requirement on it (-e .)
     index = product_index()
     raw_states = [dict(plan.start)]
     for s in plan.steps:
@@ -429,7 +448,10 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             out["notes"].append(f"Pins found only in a lock file ({', '.join(stale_all)}) were left out of the resolver check "
                                 "where they alone stood in the way: a lock file that no manifest uses may be stale.")
         if base["status"] == "blocked":
-            out["notes"].append(f"Your pins as they are don't resolve today: {base['detail']}")
+            out["notes"].append(f"The resolver couldn't check your pins as they are: uv finds no solution for them here "
+                                f"today ({base['detail']}). Each step is checked for what it changes.")
+        elif base.get("here"):
+            out["notes"].append(f"The resolver couldn't run here: {base['detail']}.")
     out["fixes"] = _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip, pins, rels, aside) \
         if uv and len(results) == len(states) and results[0]["status"] != "unchecked" else []
     out["start"] = results[0]
@@ -465,7 +487,12 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             return None
         return _pin_version(line) or results[i].get("resolved", {}).get(n) or \
             (versions.get(n) if line == outside.get(n) else None)
-    meta_names = sorted(set(outside) | loose)
+    # installed from source: the project itself (-e .) is the app, which verify starts; a git or archive URL has no PyPI
+    # metadata, so it is named as not checked wherever a step moves something it requires (the resolver still holds it
+    # to what it declares)
+    from_source = {n for n, t in outside.items() if _from_source(t)}
+    sourced = {n: t.split(" @ ", 1)[-1] for n, t in outside.items() if n in from_source and PROJECT_URL not in t}
+    meta_names = sorted((set(outside) - from_source) | loose)
     vers = [{n: ver_at(i, n) for n in meta_names} for i in range(len(states))]
     wanted = sorted({(n, v) for row in vers for n, v in row.items() if v})
     metas = {}
@@ -527,7 +554,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             mine = set(moved[i - 1]) | {b["package"] for b in bumps.get(i, [])}
             conflict = [m for m in r.get("mentioned", []) if m not in mine] or r.get("mentioned", [])
             if results[0]["status"] == "blocked" and not set(r.get("mentioned", [])) & mine:
-                status, detail, conflict = "unchecked", "your pins don't resolve at the start either (see the notes)", []
+                status, detail, conflict = "unchecked", "uv finds no solution for your pins as they are either (see the notes)", []
         prev = {_req_name(x): x for x in step_lines[i - 1][0]}
         now = {_req_name(x): x for x in step_lines[i][0]}
         out["steps"][s.n] = {
@@ -568,8 +595,8 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
         # a set-aside component this step raises (Flask-SQLAlchemy 3.0.5 for Flask 3.1) may need a component the plan
         # keeps off its line (SQLAlchemy >=1.4.18): raise that too, in the same step
         cross = bool((aside or {}).get("raised_at", {}).get(i, set()) & set(r.get("mentioned", [])))
-        eligible = lambda m: m not in moved[i - 1] and m not in removed_at[i] and \
-            (m in outside or (m in graph_side and m not in states[i]) or same_line(m))
+        eligible = lambda m: m not in moved[i - 1] and m not in removed_at[i] and not _from_source(_pin_text(m, lines)) \
+            and (m in outside or (m in graph_side and m not in states[i]) or same_line(m))
         def raise_to(c: str, cur: list[str], res: dict) -> list[dict] | None:
             """c resolved with the step once unpinned: raise it to the smallest release that installs."""
             pin = _pin_text(c, lines)
@@ -895,6 +922,14 @@ def _title(r: str, rels: dict) -> str:
         return r
     t = product_index().get(rr["product"], {}).get("title") or rr["product"]
     return f"{t} {rr['cycle']}"
+
+
+def _from_source(line: str) -> bool:
+    """A requirement installed from source (`name @ url`: the project itself, a git URL), not a version on PyPI."""
+    try:
+        return bool(Requirement(line).url)
+    except InvalidRequirement:
+        return False
 
 
 def _req_name(line: str) -> str:

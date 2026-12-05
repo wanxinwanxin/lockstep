@@ -1186,3 +1186,40 @@ def test_an_import_of_a_package_the_plan_removed_is_the_users_change():
     r = {"status": "fails", "failures": [{"module": "x", "package": "x", "error": "ModuleNotFoundError: No module named 'six'"}]}
     _yours(r, st, steps)
     assert r["status"] == "fails"  # a module no removed package provided: still the step's failure
+
+
+def test_the_project_itself_and_a_git_requirement_stay_in_the_pin_set(tmp_path, monkeypatch):
+    """flaskbb/flaskbb@354bebc: requirements.txt ends with `-e .`, and its plugins require FlaskBB. check dropped the
+    line, uv looked for FlaskBB on PyPI, the stack as it is "didn't resolve", and verify checked 0 of 9 steps. Now `-e .`
+    is kept as the project itself (named as its setup.py names it) and a git URL as `name @ url`; the resolver and
+    verify install them from a copy of the project's code, and the fixes never unpin them."""
+    from lockstep import project as P
+    from lockstep.pins import _from_source, _uv
+    from lockstep.scan import scan_project
+    monkeypatch.setattr(P, "SOURCE", [None])
+    repo = tmp_path / "flaskbb"
+    repo.mkdir()
+    (repo / "requirements.txt").write_text(
+        "Flask==1.1.2\ngit+https://github.com/justanr/flask-allows.git@f/Cut-down-on-warnings#egg=flask-allows\n"
+        "flaskbb-plugin-portal==1.1.3\n-e .\n")
+    (repo / "setup.py").write_text('from setuptools import setup\nsetup(\n    name="FlaskBB",\n    version="2.0.2",\n)\n')
+    st = scan_project(repo)
+    assert st.pins["flaskbb"] == f"flaskbb @ {P.PROJECT_URL}"
+    assert st.pins["flask-allows"] == "flask-allows @ git+https://github.com/justanr/flask-allows.git@f/Cut-down-on-warnings"
+    assert any("flaskbb (-e ., the project's own code)" in n for n in st.notes)
+    assert _from_source(st.pins["flaskbb"]) and not _from_source(st.pins["flask"])
+    seen = {}
+
+    def fake_run(cmd, input, **kw):
+        seen["input"] = input
+        return subprocess.CompletedProcess(cmd, 1, "", f"error: Failed to build `flaskbb @ {copy.as_uri()}`\n  "
+                                                       f"Caused by: no setup.py in {copy}")
+    P.use(str(repo))
+    copy = P.root()
+    assert copy != repo and (copy / "setup.py").exists()  # a copy: builds never write into the user's checkout
+    monkeypatch.setattr("lockstep.pins.subprocess.run", fake_run)
+    code, _, err = _uv("uv", sorted(st.pins.values()), "3.9")
+    assert f"flaskbb @ {copy.as_uri()}" in seen["input"] and str(copy) not in err and "flaskbb @ ." in err
+    from lockstep.pins import _resolve
+    res = _resolve("uv", sorted(st.pins.values()), "3.9", set())
+    assert res["status"] == "unchecked" and res["here"] and res["detail"].startswith("flaskbb (from source) didn't build")

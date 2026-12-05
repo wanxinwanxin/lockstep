@@ -37,7 +37,7 @@ from .catalog import RAW_DIR, product_index
 from .stack import Component, Stack, known_cycles, resolve_cycle
 
 INTERESTING = re.compile(
-    r"(^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|pyproject\.toml|setup\.cfg|Pipfile|Pipfile\.lock|poetry\.lock|"
+    r"(^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|pyproject\.toml|setup\.cfg|setup\.py|Pipfile|Pipfile\.lock|poetry\.lock|"
     r"runtime\.txt|\.python-version|package\.json|package-lock\.json|yarn\.lock|\.nvmrc|\.node-version|"
     r"Dockerfile[^/]*|[^/]+\.Dockerfile|Containerfile|(docker-)?compose[^/]*\.ya?ml|lockstep\.ya?ml)$"
 )
@@ -191,6 +191,11 @@ class Findings:
         self.declared: dict[tuple[str, str], bool] = {}
         # every PyPI requirement as written (name -> requirement text), for the resolver check of each plan step
         self.pins: dict[str, str] = {}
+        # installed from source, not an index (name -> URL): a VCS or archive URL, kept as `name @ url`
+        self.direct: dict[str, str] = {}
+        # the project itself, or a directory in it (`-e .`, `-e ./backend`): (directory, file, dev-only)
+        self.local: list[tuple[str, str, bool]] = []
+        self.unnamed: list[str] = []  # source requirements with no name to give them (no #egg=)
         self._noted: set = set()
         # where each requirement came from: True for development-only sources (requirements/local.txt, Poetry's dev
         # group, Pipfile [dev-packages]); a name only ever seen there is dev-only, set aside by the planner
@@ -207,6 +212,8 @@ class Findings:
     def pin(self, name: str, spec: SpecifierSet, marker=None, extras=()) -> None:
         """Keep the strictest requirement seen for a PyPI package: an exact pin over a range over nothing."""
         self._source(name)
+        if name in self.direct:  # pip installs it from that URL, whatever version another file names
+            return
         rank = lambda sp: 2 if any(s.operator in ("==", "===") and "*" not in s.version for s in sp) else 1 if str(sp) else 0
         old = self.pins.get(name)
         if old is not None and rank(Requirement(old).specifier) >= rank(spec):
@@ -306,7 +313,81 @@ def _python_req(f: Findings, req_text: str, where: str) -> None:
     except InvalidRequirement:
         f.unparsed.append(where)
         return
+    if req.url:
+        _keep_direct(f, _norm(req.name), req.url, req.extras, req.marker)
+        return
     _from_specifier(f, _norm(req.name), req.specifier, where, req.marker, req.extras)
+
+
+SOURCE_URL = ("git+", "hg+", "svn+", "bzr+", "http://", "https://", "file:")
+
+
+def _keep_direct(f: Findings, name: str, url: str, extras=(), marker=None) -> None:
+    f._source(name)
+    f.declare("pypi", name, True)
+    f.direct[name] = url
+    f.pins[name] = (name + (f"[{','.join(sorted(extras))}]" if extras else "") + f" @ {url}"
+                    + (f"; {marker}" if marker is not None else ""))
+
+
+def _direct(f: Findings, line: str, path: str) -> bool:
+    """A requirement pip installs from source, not an index: the project itself (`-e .`), a directory in it, or a VCS
+    or archive URL (git+https://github.com/justanr/flask-allows.git@<branch>#egg=flask-allows). Kept as a PEP 508
+    direct reference (`name @ url`), so the resolver and verify install it as pip would: flaskbb/flaskbb's plugins
+    require FlaskBB, which only its `-e .` provides. Returns whether the line was one (kept, or noted and skipped)."""
+    m = re.match(r"^(?:-e|--editable)(?:\s+|=)(.+)$", line)
+    target = (m.group(1) if m else line).strip()
+    named = re.match(r"^([A-Za-z0-9][\w.\-]*)\s*(?:\[([^\]]*)\])?\s*@\s*(\S+)", target)
+    if named and not target.startswith(SOURCE_URL):
+        url = named.group(3)
+        if url.startswith((".", "/")) or url.startswith("file:") and not url.startswith("file:///"):
+            f.local.append((os.path.normpath(url.removeprefix("file:")), path, bool(f.dev)))
+            return True
+        extras = [e.strip() for e in (named.group(2) or "").split(",") if e.strip()]
+        _keep_direct(f, _norm(named.group(1)), url, extras)
+        return True
+    if target.startswith(SOURCE_URL):
+        egg = re.search(r"[#&]egg=([A-Za-z0-9][\w.\-]*)", target)
+        url = re.sub(r"egg=[^&]*&?", "", target).rstrip("#&")
+        if egg:
+            _keep_direct(f, _norm(egg.group(1)), url)
+        else:
+            f.unnamed.append(target)
+        return True
+    if target == "." or target.startswith(("./", "../")) or (m and not target.startswith("-")):
+        sub = os.path.normpath(target)
+        if sub.startswith(".."):
+            f.unnamed.append(target)  # outside the repository
+        else:
+            f.local.append((sub, path, bool(f.dev)))
+        return True
+    return False
+
+
+def _project_name(files: dict[str, str], sub: str) -> str | None:
+    """The name a directory of the project installs as: pyproject.toml's, setup.cfg's or setup.py's."""
+    base = "" if sub in (".", "") else sub.strip("/") + "/"
+    text = files.get(base + "pyproject.toml")
+    if text:
+        try:
+            doc = tomllib.loads(text)
+            name = (doc.get("project") or {}).get("name") or ((doc.get("tool") or {}).get("poetry") or {}).get("name")
+            if name:
+                return name
+        except tomllib.TOMLDecodeError:
+            pass
+    text = files.get(base + "setup.cfg")
+    if text:
+        cp = ConfigParser()
+        try:
+            cp.read_string(text)
+            if cp.has_option("metadata", "name"):
+                return cp.get("metadata", "name").strip()
+        except ConfigError:
+            pass
+    text = files.get(base + "setup.py")
+    m = re.search(r"\bname\s*=\s*['\"]([A-Za-z0-9][\w.\-]*)['\"]", text or "")
+    return m.group(1) if m else None
 
 
 def _logical_lines(text: str) -> list[str]:
@@ -355,7 +436,7 @@ def parse_requirements(f: Findings, path: str, text: str) -> None:
     for line in _logical_lines(text):
         line = re.split(r"\s#|^#", line, maxsplit=1)[0].strip()
         line = re.split(r"\s+--?[a-z]", line, maxsplit=1)[0].strip()  # --hash=..., --install-option
-        if not line or line.startswith(("-", "git+", "http", ".", "/")):
+        if not line or _direct(f, line, path) or line.startswith(("-", "git+", "http", ".", "/")):
             continue
         _python_req(f, line, path)
     f.dev = False
@@ -698,6 +779,23 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
             parse_version_file(f, path, text)
         elif base.startswith("lockstep.y"):
             override = yaml.safe_load(text) or {}
+    # the project itself (-e .): named as it installs, its directory kept for the resolver and verify (lockstep/project.py)
+    from .project import PROJECT_URL
+    for sub, where, dev in f.local:
+        f.dev = dev
+        _keep_direct(f, _norm(_project_name(files, sub) or (default_name if sub == "." else sub.rsplit("/", 1)[-1])),
+                     PROJECT_URL + ("" if sub == "." else "/" + sub))
+    f.dev = False
+    if f.direct:
+        kept = [f"{n} (-e {'.' if u == PROJECT_URL else './' + u[len(PROJECT_URL) + 1:]}, the project's own code)"
+                if u.startswith(PROJECT_URL) else f"{n} ({u})" for n, u in sorted(f.direct.items())]
+        f.notes.append(f"{len(kept)} requirement{'s install' if len(kept) > 1 else ' installs'} from source, not PyPI, and "
+                       f"{'stay' if len(kept) > 1 else 'stays'} in the pin set the resolver and verify install: "
+                       + ", ".join(kept))
+    if f.unnamed:
+        f.notes.append(f"{len(f.unnamed)} requirement{'s install' if len(f.unnamed) > 1 else ' installs'} from source with "
+                       "no name to give it (add #egg=<name>), so the resolver and verify leave it out: "
+                       + ", ".join(f.unnamed[:4]))
     if exclude:
         override = dict(override or {})
         override["exclude"] = list(override.get("exclude") or []) + [_norm(x) for x in exclude]
