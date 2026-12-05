@@ -872,7 +872,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_why)
 
-    p = sub.add_parser("plan", help="the safe order of upgrades")
+    p = sub.add_parser("plan", help="the order of upgrades your stack can take")
     p.add_argument("stack")
     p.add_argument("--until", help="nothing may reach end of life before this date (default: one year from today)")
     p.add_argument("--target", action="append", help="also reach this release, e.g. django=5.2 (repeatable)")

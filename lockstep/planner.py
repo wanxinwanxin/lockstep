@@ -1678,7 +1678,7 @@ class Planner:
                     out.append(f"{self.title(a)} can't move past {req['spec'].split(' (')[0]}: {req['spec'].split(' (', 1)[1].rstrip(')')}. "
                                f"Replace or remove {self.rel(a)['title']} first, then plan again.")
         if not out:
-            out.append(f"No safe order found for {', '.join(sorted(track))}. "
+            out.append(f"No order of upgrades found for {', '.join(sorted(track))}. "
                        "Try a later --until date, or install the runtime yourself (provided_by: self).")
         return out
 
