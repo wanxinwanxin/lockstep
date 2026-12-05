@@ -185,14 +185,15 @@ exclude: [eslint, jest, typescript]
 
 The example stacks are planned in full and proven in CI. Your repo gets a rougher plan, and the plan says where.
 [Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. On 20 more
-repos nobody tuned on, run on the final code (Django apps through `manage.py check` and their template tags), none of
-the 105 deploys the plan calls safe failed for a reason the plan didn't flag: the app started at 55 of the 67 where
-verify could start it, and each of the other 12 fails for a reason a badge gave first (the app's own code at a deploy
-flagged BREAKING, or a failure carried from a deploy flagged TEST); 38 couldn't have their app started here, mostly
-because the repo's own stack doesn't install today. A first run, before fixes, had 2 false claims in 93 (2.2%). Two
-repos the developer didn't choose, babybuddy and alerta, each broke at a deploy with no badge, which the 20 didn't
-show: every pin a deploy installs is now checked, and those repos are reported apart:
-[claim sweep](docs/try-other-repos.md#claim-sweep).
+repos nobody tuned on, run on the final code (Django apps through `manage.py check` and their template tags), **0
+false claims**: none of the 105 deploys the plan calls safe failed for a reason the plan didn't flag. The app started
+at 56 of the 68 where verify could start it, and each of the other 12 fails for a reason a badge gave first (the
+app's own code at a deploy flagged BREAKING, or a failure carried from a deploy flagged TEST); 37 couldn't have their
+app started here, mostly because the repo's own stack doesn't install today. A first run, before fixes, had 2 false
+claims in 93 (2.2%). That "0 false claims" covers those 20 repos only. Four repos other people chose did worse at
+first: on babybuddy, alerta and flaskbb a deploy with no badge broke the app, and on tabbycat the plan fell short.
+They are fixed and tuned on now, so they are reported apart: 0 false claims in their 29 claimed deploys, the app
+started at 15 of 19 ([claim sweep](docs/try-other-repos.md#claim-sweep)).
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
   first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes
