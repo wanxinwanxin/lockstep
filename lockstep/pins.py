@@ -617,7 +617,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             "outside_test": test,
             "unchecked": silent,
             "resolver": {"status": status, "detail": detail, "left_out": r.get("left_out", []),
-                         "conflict": [_pin_text(c, step_lines[i][0]) for c in conflict]},
+                         "conflict": [_conflict_text(_pin_text(c, step_lines[i][0])) for c in conflict]},
         }
     return out
 
@@ -985,6 +985,14 @@ def _req_name(line: str) -> str:
         return _norm(Requirement(line).name)
     except InvalidRequirement:
         return line
+
+
+def _conflict_text(line: str) -> str:
+    """A pin in a conflict as the user knows it: the project itself (-e .) by name and where its caps are."""
+    from .project import PROJECT_URL
+    if PROJECT_URL in line:
+        return f"{line.split('@')[0].strip()} (-e .: your project's own requirements, in its setup.py or pyproject.toml)"
+    return line
 
 
 def _pin_text(name: str, lines: list[str]) -> str:

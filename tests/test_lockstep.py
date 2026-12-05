@@ -1224,6 +1224,14 @@ def test_the_project_itself_and_a_git_requirement_stay_in_the_pin_set(tmp_path, 
     from lockstep.pins import _resolve
     res = _resolve("uv", sorted(st.pins.values()), "3.9", set())
     assert res["status"] == "unchecked" and res["here"] and res["detail"].startswith("flaskbb (from source) didn't build")
+    # a step it blocks names it as the user knows it: its own setup.py caps idna<3 at flaskbb's BLOCKED steps
+    from lockstep.pins import _conflict_text
+    assert _conflict_text("flaskbb @ file:///lockstep-project").startswith("flaskbb (-e .: your project's own")
+    assert _conflict_text("amqp==5.0.5") == "amqp==5.0.5"
+    # verify's venvs get the setuptools a python:3.9-3.11 image had, whose pkg_resources reads Celery 5.0's
+    # "pytz (>dev)": with 69, flaskbb's app failed at import on this machine at every step
+    from lockstep.verify import ENV_SETUPTOOLS
+    assert ENV_SETUPTOOLS == "setuptools<66"
 
 
 def test_a_pin_from_before_a_breaking_release_doesnt_vouch_for_it():
