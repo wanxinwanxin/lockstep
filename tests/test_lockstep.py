@@ -1284,3 +1284,28 @@ def test_what_this_machine_cant_run_is_never_the_stacks_failure():
     text = _plain(_verify_summary(rows, app))
     assert text.startswith("your app not started at any step (step 1: uv can't provide Python 3.6 here; steps 2–3: "
                            "your app (flaskbb.app, create_app()): KeyError: 'X')")
+
+
+def test_a_plan_that_falls_back_is_searched_for_again_with_a_longer_budget(monkeypatch):
+    """TabbycatDebate/tabbycat: the 30 s search ran out and fell back to moving Django alone (all 7 steps TEST, verify
+    0 of 12, 10 m 45 s); with --budget 180 the plan moves DRF to 3.15.1 and Channels to 3.0.5 first. check now searches
+    again once, for 180 s, when the first plan fell back; when that falls back too, it keeps the first and says so."""
+    from types import SimpleNamespace
+    calls = []
+
+    def fake(conn, stack, until, targets, jump, budget):
+        calls.append(budget)
+        return SimpleNamespace(fell_back=budget < full, problems=[], notes=[], steps=[])
+    monkeypatch.setattr(api, "_plan_object", fake)
+    full = 100
+    p = api.plan_object(None, None, UNTIL, {}, budget=30, retry=180)
+    assert calls == [30, 180] and not p.fell_back and p.budget_used == 180 and p.notes[0].startswith(
+        "The 30 s search ran out and fell back to a partial plan, so the search ran again for up to 180 s")
+    calls.clear()
+    full = 1000
+    p = api.plan_object(None, None, UNTIL, {}, budget=30, retry=180)
+    assert calls == [30, 180] and p.fell_back and p.retried == 180 and p.budget_used == 30
+    calls.clear()
+    full = 10
+    api.plan_object(None, None, UNTIL, {}, budget=30, retry=180)
+    assert calls == [30]  # a full plan the first time: no second search

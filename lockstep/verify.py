@@ -909,7 +909,7 @@ def record(conn, a: str, b: str, failure: dict, python: str) -> None:
 
 
 def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: int = 3, budget: float = 900,
-           progress=None, budget_plan: float | None = None, on_plan=None) -> dict:
+           progress=None, budget_plan: float | None = None, on_plan=None, retry_plan: float | None = None) -> dict:
     """Plan, install and import each step; record failures between releases in the graph and plan again."""
     from . import api
     uv = find_uv()
@@ -934,7 +934,10 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 break  # another round wouldn't finish in time: report the last complete one
             if progress:
                 progress(f"round {rnd}: planning")
-            res = api.plan(stack, until, store=store, check=None, checks_out=True, budget=budget_plan, floors=floors)
+            res = api.plan(stack, until, store=store, check=None, checks_out=True, budget=budget_plan, floors=floors,
+                           retry=retry_plan if rnd == 1 else None)
+            if rnd == 1 and (res.get("budget_used") or 0) > (budget_plan or 0):
+                budget_plan = res["budget_used"]  # the first round's plan needed the longer search: so do the next
             checks = res.pop("_checks")
             if app and not app.get("skip"):  # the pins the plan set aside as development-only, for the app's start
                 app["dev_pins"] = {n: st0.pins[n] for n in res.get("dev") or [] if n in st0.pins}

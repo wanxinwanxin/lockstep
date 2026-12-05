@@ -379,6 +379,9 @@ def _wrapped(label: str, text: str) -> None:
         print(" " * 11 + x)
 
 
+RETRY_BUDGET = 180.0  # check's second search, when its first fell back to a partial plan
+
+
 def cmd_check(args) -> None:
     """Scan, plan and verify a repo on a throwaway copy of the store, so the committed store stays as it is."""
     import shutil
@@ -428,10 +431,17 @@ def cmd_check(args) -> None:
                       + (" (" + ", ".join(f"{n} {t}" for t, n in flags.items()) + ")" if flags else "")
                       + (f"; not planned: {', '.join(f'''{x['title']} {x['cycle']} → {x['newest']}''' for x in pl['behind'])}"
                          if pl.get("behind") else ""))
-            cut = next((n for n in pl["notes"] if n.startswith(("Planned the spine", "Planning stopped", "Set aside", "No order that keeps"))), None)
+            cut = next((n for n in pl["notes"] if re.match(r"The \d+ s search|Planned the spine|Planning stopped|Set aside|"
+                                                         r"No order that keeps", n)), None)
             if cut:
                 first = cut.split(". ")[0].rstrip(".").replace("each with a note below", "each with a note in lockstep plan -v")
                 _wrapped("Note:", first + ".")
+            if pl.get("fell_back"):
+                used = pl.get("retried") or pl.get("budget_used") or 30
+                _wrapped("Budget:", f"this is a partial plan: the {used:.0f} s search ran out"
+                         + (" (after a 30 s one did)" if pl.get("retried") else "") + ". For a longer search: lockstep "
+                         f"check {args.target} --budget {max(180, int(used * 4))}"
+                         + (f" --time-limit {max(900, int(args.time_limit))}" if used * 4 > 120 else "") + ".")
 
         progress("planning")
         shown: list = []
@@ -444,14 +454,18 @@ def cmd_check(args) -> None:
                 print(dim("  installing and importing each step (lockstep verify)…"), flush=True)
             shown.append(res)
         ver = None
+        # a plan that falls back (its 30 s search ran out) is searched for again once for 180 s, when the time limit
+        # leaves room for that and the installs; with --budget, the budget given is the one used
+        left = args.time_limit - (time.monotonic() - started)
+        retry = None if args.budget else RETRY_BUDGET if left > 2.5 * RETRY_BUDGET else None
         if args.no_verify:
-            pl = api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
+            pl = api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress, retry=retry)
             on_plan(pl)
         else:  # verify plans (again after each fix it finds): its last plan is the one that was checked
             left = max(60.0, args.time_limit - (time.monotonic() - started))
             try:
                 ver = verify(name, _date(args.until), store, progress=progress, budget_plan=args.budget, budget=left,
-                             on_plan=on_plan)
+                             on_plan=on_plan, retry_plan=retry)
             except Exception as exc:  # report it, and still show the plan
                 ver = {"error": f"verify error: {type(exc).__name__}: {exc}"[:300]}
             pl = ver.get("plan") or api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)

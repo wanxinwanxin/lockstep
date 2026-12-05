@@ -308,13 +308,31 @@ def _save_plan(conn, plan, checks: dict | None = None) -> str:
 
 
 def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jump: bool = False,
-                budget: float | None = None):
-    """Plan within a time budget (default 30 s, the set-aside fallback included). Past it: the best plan found so far,
-    a note saying which part was cut short, and the command for a longer search."""
+                budget: float | None = None, retry: float | None = None):
+    """Plan within a time budget (default 30 s). A plan that fell back (the search ran out, or only the spine was
+    planned) is searched for again once with `retry` seconds, when given: TabbycatDebate/tabbycat's 30 s search fell
+    back to moving Django alone (verify: 0 of 12), and a 180 s one found the DRF 3.15 and Channels 3.0 bridge plan."""
+    from .planner import PLAN_SECONDS
+    budget = float(budget or PLAN_SECONDS)
+    p = _plan_object(conn, stack, until, targets, jump, budget)
+    p.budget_used = budget
+    if getattr(p, "fell_back", False) and retry and retry > budget:
+        again = _plan_object(conn, stack, until, targets, jump, float(retry))
+        if not getattr(again, "fell_back", False) and not again.problems:
+            again.notes.insert(0, f"The {budget:.0f} s search ran out and fell back to a partial plan, so the search ran "
+                                  f"again for up to {retry:.0f} s: this plan is from that search.")
+            again.budget_used = float(retry)
+            return again
+        p.retried = float(retry)
+    return p
+
+
+def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jump: bool, budget: float):
+    """Plan within a time budget (the set-aside fallback included). Past it: the best plan found so far, a note saying
+    which part was cut short, and the command for a longer search."""
     import time
 
-    from .planner import PLAN_SECONDS, make_plan
-    budget = float(budget or PLAN_SECONDS)
+    from .planner import make_plan
     t0 = time.monotonic()
     full, dev = stack, [p for p in (stack.dev or []) if p in stack.components or p in stack.unknown]
     if dev:  # development-only requirements don't run in production: plan the rest, then say what fits its end state
@@ -383,7 +401,9 @@ def plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], jum
         spine = plan_spine(conn, stack, until, targets, not jump)
         if spine is not None:
             p, cut = spine, []
+            p.fell_back = True
     if cut:
+        p.fell_back = True
         what = cut[0] + " was" if len(cut) == 1 else ", ".join(cut[:-1]) + " and " + cut[-1] + " were"
         p.notes.append(f"Planning stopped at its {budget:.0f} s budget: {what} cut short, so this is the best plan found "
                        f"in that time. For a longer search: lockstep plan {stack.name} --budget {max(180, int(budget * 4))}")
@@ -547,7 +567,8 @@ def check_notes(p, checks: dict) -> list[str]:
 
 def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | None = None,
          save: bool = False, store: Path | str = STORE_DIR, jump: bool = False, check: bool | None = None,
-         progress=None, budget: float | None = None, checks_out: bool = False, floors: list[dict] | None = None) -> dict:
+         progress=None, budget: float | None = None, checks_out: bool = False, floors: list[dict] | None = None,
+         retry: float | None = None) -> dict:
     """Plan, then check each step against the project's own pins (see lockstep/pins.py; needs uv and PyPI).
     check=None means on, unless LOCKSTEP_CHECK=0 (the test suite runs offline)."""
     import os
@@ -563,7 +584,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         st = load_stack(conn, stack)
         if progress:
             progress(f"planning {len(st.components)} components")
-        p = plan_object(conn, st, until, tdict, jump, budget=budget)
+        p = plan_object(conn, st, until, tdict, jump, budget=budget, retry=retry)
         if progress:
             progress(f"planned {len(p.steps)} steps")
         checks = checked_plan(conn, p, st, resolver=check, metadata=check, progress=progress, floors=floors) if p.steps else \
@@ -575,6 +596,9 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
     out = {
         "stack": p.stack, "goal": goal_text(p), "until": p.until.isoformat(), "start": p.start, "end": p.end,
         "problems": p.problems, "saved_as": saved, "behind": left,
+        # a partial plan: the search ran out (and, if retried, ran out again); the budget the plan was found with
+        "fell_back": bool(getattr(p, "fell_back", False)), "retried": getattr(p, "retried", None),
+        "budget_used": getattr(p, "budget_used", None),
         "notes": p.notes + (check_notes(p, checks) if p.steps else []) + ([behind_note(p.stack, left)] if left else []),
         "set_aside": getattr(p, "set_aside", []), "dev": getattr(p, "dev", []), "lock_only": list(st.lock_only),
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
