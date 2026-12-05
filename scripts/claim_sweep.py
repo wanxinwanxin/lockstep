@@ -102,6 +102,12 @@ def run(listing: Path, raw: Path) -> None:
             body = {"crash": "no result within 15 minutes"} if stopped else \
                 json.loads(stdout) if stdout.strip().startswith("{") else \
                 {"crash": (stderr or stdout).strip()[-600:], "code": proc.returncode}
+            if "rate limit" in body.get("crash", ""):
+                # the GitHub API's 60 an hour without a token is this machine's, shared with other projects: wait
+                # for it to reset and run the repo again, never record it as the repo's result
+                print(f"{time.strftime('%H:%M')} {target}: GitHub API rate limit; again in 10 minutes", flush=True)
+                time.sleep(600)
+                continue
             body["target"], body["seconds"] = target, round(time.monotonic() - t0)
             out.write_text(json.dumps(body))
             print(f"{time.strftime('%H:%M')} {target}: {body['seconds']} s"
