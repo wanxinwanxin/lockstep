@@ -706,7 +706,12 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     if started:
         imported += 1 if started.get("app") else 0
         inconclusive += started["inconclusive"]
-        failures += started["failures"]
+        for f in started["failures"]:  # the app's database driver, which this machine couldn't build: not checked
+            why = _not_here(f, data["owner"], skipped, optional=False)
+            if why:
+                inconclusive.append(f"{f.get('imported') or f['package']} ({f['module']}): {why}")
+            else:
+                failures.append(f)
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
             "substituted": substituted, "dev_installed": dev_installed,
             "build_constraint": OLD_SETUPTOOLS if build_old else None,
@@ -719,13 +724,13 @@ MODULE_OF = {"mysqlclient": "mysqldb", "psycopg2-binary": "psycopg2", "pillow": 
              "python-ldap": "ldap", "pycrypto": "crypto", "pycryptodome": "crypto"}
 
 
-def _not_here(f: dict, owner: dict, skipped: list[str]) -> str | None:
+def _not_here(f: dict, owner: dict, skipped: list[str], optional: bool = True) -> str | None:
     """A failure that says nothing about the step: a module of a package this machine couldn't build (left out of the
     install), or an optional part of a package that needs what the package doesn't require (TabbycatDebate/tabbycat:
     django-extensions' mongodb app imports mongoengine). None: a real failure. A missing module that the step's own
     Python removed, or that a package's top-level import needs, stays one (six, pkg_resources, distutils)."""
     m = re.search(r"No module named '([\w.]+)'", f.get("error") or "")
-    if not m or f.get("package") == "your app":
+    if not m:
         return None
     top = m.group(1).split(".")[0]
     if top in owner or top in REMOVED_STDLIB or top in ("pkg_resources", "six"):
@@ -733,6 +738,8 @@ def _not_here(f: dict, owner: dict, skipped: list[str]) -> str | None:
     gone = {_norm(x.split(" ")[0]) for x in skipped}
     if top.lower() in {MODULE_OF.get(g, g.replace("-", "_")) for g in gone}:
         return f"needs {top}, which this machine couldn't build (left out above), not checked"
+    if f.get("package") == "your app" or not optional:
+        return None
     if "." in f.get("module", ""):
         return (f"an optional part: it needs {top}, which {f.get('imported') or f['package']} doesn't install, not "
                 "checked")
@@ -754,9 +761,15 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
         setup = data.get("setup")
         if not setup:
             break
-        # whose code failed during setup: the last site-packages frame's top-level module, if it is one of the apps
-        tops = re.findall(r"site-packages/([A-Za-z_][\w]*)/", setup["traceback"])
-        app = next((a for t in reversed(tops) for a in data["apps"] if a == t or a.startswith(t + ".")), None)
+        # whose code failed during setup: the last site-packages frame's module, the most specific app holding it
+        # (django-extensions' mongodb app, not django_extensions: tabbycat's step 0 blamed the package for the
+        # optional part's mongoengine), else an app of its top-level package
+        frames = [m.replace("/", ".") for m in re.findall(r"site-packages/([A-Za-z_][\w/]*)\.py", setup["traceback"])]
+        app = next((a for m in reversed(frames) for a in sorted(data["apps"], key=len, reverse=True)
+                    if m == a or m.startswith(a + ".")), None)
+        if app is None:
+            tops = [m.split(".")[0] for m in frames]
+            app = next((a for t in reversed(tops) for a in data["apps"] if a == t or a.startswith(t + ".")), None)
         if app is None or app in drop:
             return {"apps": data["apps"], "imported": 0, "failures": failures,
                     "inconclusive": inconclusive + [f"Django apps not checked: setup failed outside them: {setup['error'][:160]}"]}

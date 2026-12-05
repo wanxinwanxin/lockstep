@@ -1277,6 +1277,28 @@ def test_what_this_machine_cant_run_is_never_the_stacks_failure():
     assert "couldn't build" in _not_here(pg, owner, ["psycopg2 2.8.6 (no wheel here and this machine can't build it)"])
     for real in ("six", "distutils"):  # a top-level import that needs it, or the step's own Python removed it
         assert _not_here(dict(optional, module="x", error=f"ModuleNotFoundError: No module named '{real}'"), owner, []) is None
+    # the app's start: its database driver not built here is not checked; any other missing module is the app's
+    built = ["psycopg2 2.8.6 (nor psycopg2-binary, its prebuilt twin) (pg_config: no wheel here and this machine can't build it)"]
+    start = dict(pg, package="your app", module="your app (tabbycat.settings, django.setup())")
+    assert "couldn't build" in _not_here(start, owner, built, optional=False)
+    assert _not_here(dict(start, error="ModuleNotFoundError: No module named 'mongoengine'"), owner, built,
+                     optional=False) is None
+    # a sub-app that fails Django's setup is named, not its package's main app: the optional part, not checked
+    import lockstep.verify as V
+    tb = ('Traceback (most recent call last):\n  File "/w/lib/python3.8/site-packages/django/apps/config.py", line 1\n'
+          '  File "/w/lib/python3.8/site-packages/django_extensions/mongodb/fields/__init__.py", line 19\n')
+    outs = iter([{"apps": ["django_extensions", "django_extensions.mongodb"], "failed": [], "imported": [],
+                  "setup": {"error": "ModuleNotFoundError: No module named 'mongoengine'",
+                            "kind": "ModuleNotFoundError", "traceback": tb}},
+                 {"apps": ["django_extensions"], "failed": [], "imported": ["django_extensions"], "setup": None}])
+    orig = V._run
+    V._run = lambda *a, **k: (0, "@@JSON@@" + json.dumps(next(outs)), "")
+    try:
+        deep = V._django_apps("py", ["django-extensions"], Path("."), Path("."), owner)
+    finally:
+        V._run = orig
+    assert [f["module"] for f in deep["failures"]] == ["django_extensions.mongodb"]
+    assert "an optional part" in _not_here(deep["failures"][0], owner, [])
     rows = [{"n": 0, "status": "install-failed", "package": "psycopg2", "version": "2.8.6",
              "detail": "psycopg2 2.8.6 doesn't build: pg_config executable not found"},
             {"n": 1, "status": "install-failed", "package": "psycopg2", "version": "2.8.6", "detail": "same"}]
