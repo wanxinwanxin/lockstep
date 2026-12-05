@@ -708,6 +708,24 @@ def infer_python(conn, st: Stack) -> None:
                     "a lockstep.yml")
 
 
+def pinned_version(stack, product: str, cycle: str) -> str | None:
+    """The version the project pins, where it differs from the graph's node for it: a node for part of a release line
+    is named by that part's last patch (pytz 2020.1 is in the graph's "2020.4" node, releases 2020.1 to 2020.4; mypy
+    0.770 in "0.910"), and showing the node's name reads as a version the project doesn't pin."""
+    from .pins import _pin_version
+    from .stack import _pypi_cycles, resolve_cycle
+    part = next((c for c in _pypi_cycles(product) if c["cycle"] == cycle), None)
+    if not part or part.get("line", cycle) == cycle:
+        return None  # a whole release line (Jinja2 2.11): its name is a line, not a version
+    v = _pin_version((stack.pins or {}).get(product) or "")
+    return v if v and v != cycle and resolve_cycle(product, v) == cycle else None
+
+
+def _pinned_in_part(stack, product: str, cycle: str) -> dict:
+    v = pinned_version(stack, product, cycle)
+    return {"pinned": v} if v else {}
+
+
 def scan(target: str, name: str | None = None, save: bool = False, store: Path | str = STORE_DIR,
          exclude: list[str] | None = None, components: dict[str, str] | None = None) -> dict:
     from .scan import scan_project
@@ -720,7 +738,8 @@ def scan(target: str, name: str | None = None, save: bool = False, store: Path |
         if save:
             G.save_stack(conn, st)
     return {"name": st.name, "source": st.source, "saved": save,
-            "components": {p: {"cycle": c.cycle, "provided_by": c.provided_by} for p, c in st.components.items()},
+            "components": {p: {"cycle": c.cycle, "provided_by": c.provided_by, **_pinned_in_part(st, p, c.cycle)}
+                           for p, c in st.components.items()},
             "outside_graph": {p: {"cycle": c.cycle, "provided_by": c.provided_by} for p, c in st.unknown.items()},
             "notes": st.notes}
 

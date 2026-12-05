@@ -119,7 +119,9 @@ def cmd_scan(args) -> None:
     print(bold(f"stack {res['name']}") + dim(f"  (from {res['source']})"))
     for p, c in res["components"].items():
         extra = dim(" (from the OS packages)") if c["provided_by"] == "os" else ""
-        print(f"  {p:<22} {c['cycle']}{extra}")
+        if c.get("pinned"):  # pytz 2020.1 sits in the graph's "2020.4" node (releases 2020.1 to 2020.4)
+            extra += dim(f" (in the graph's {c['cycle']} node, the releases up to {c['cycle']} that declare the same)")
+        print(f"  {p:<22} {c.get('pinned') or c['cycle']}{extra}")
     for p, c in res.get("outside_graph", {}).items():
         print(f"  {p:<22} {c['cycle']}" + yellow("  outside the graph: a plan's first step moves it in (UNVERIFIED)"))
     for n in res["notes"]:

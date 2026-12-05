@@ -1430,26 +1430,6 @@ def test_a_configuration_error_a_step_brings_is_the_steps_failure():
     assert r["status"] == "ok" and r["failures"] == [] and len(r["inconclusive"]) == 1
 
 
-def test_flask_apps_inside_their_package_or_a_deploy_folder_are_found(tmp_path):
-    """spiral-project/ihatemoney's app is ihatemoney/wsgi.py, which an entrypoint script's gunicorn line names (after its
-    options); testdrivenio/flask-on-docker's sits in services/web, the folder its Dockerfile builds from."""
-    from lockstep import verify as V
-    a, b = tmp_path / "a", tmp_path / "b"
-    (a / "ihm").mkdir(parents=True)
-    (a / "conf").mkdir()
-    (a / "ihm" / "__init__.py").write_text("")
-    (a / "ihm" / "wsgi.py").write_text("from ihm.run import create_app\napplication = create_app()\n")
-    (a / "conf" / "entrypoint.sh").write_text("exec gunicorn --bind 0.0.0.0:8000 ihm.wsgi:application\n")
-    assert V.flask_project(str(a), tmp_path / "wa")["candidates"] == [["ihm.wsgi", "application"]]
-    (b / "services" / "web" / "project").mkdir(parents=True)
-    (b / "docker-compose.prod.yml").write_text("command: gunicorn --bind 0.0.0.0:5000 manage:app\n")
-    (b / "services" / "web" / "Dockerfile").write_text("FROM python:3.8\n")
-    (b / "services" / "web" / "manage.py").write_text("from flask.cli import FlaskGroup\nfrom project import app\n")
-    (b / "services" / "web" / "project" / "__init__.py").write_text("from flask import Flask\napp = Flask(__name__)\n")
-    found = V.flask_project(str(b), tmp_path / "wb")
-    assert Path(found["root"]).name == "web" and found["candidates"] == [["manage", None], ["project", None]]
-
-
 def test_check_calls_a_step_safe_only_where_verify_started_the_app():
     """A deploy is safe only with no badge where verify installed it, imported everything and started the app; with no
     badge and no app start it is unverified, never safe; a badge (MAJOR too) says test it."""
@@ -1463,20 +1443,6 @@ def test_check_calls_a_step_safe_only_where_verify_started_the_app():
             {"n": 4, "status": "fails", "app_started": None},
             {"n": 5, "status": "ok", "app_started": {"kind": "django"}}]  # urls imported, manage.py check didn't finish
     assert step_verdicts(steps, rows) == {1: "safe", 2: "unverified", 3: "flagged", 4: "fails", 5: "unverified", 6: "code"}
-
-
-def test_the_plan_is_the_same_on_a_busy_machine(store, monkeypatch):
-    """feldroy/everycheese planned 15 deploys in one run and 17 in the next: the budgets were wall-clock seconds on a
-    busy machine. They are work now (lockstep/clock.py), so a machine ten times slower plans the same."""
-    import time as T
-    from lockstep import clock
-    before = [s["summary"] for s in api.plan("bakerydemo-2021", UNTIL, store=store, check=False)["steps"]]
-    real = T.monotonic
-    start = real()
-    monkeypatch.setattr(clock, "wall", lambda: start + (real() - start) * 10)  # every second reads as ten
-    monkeypatch.setattr(clock, "WALL_FACTOR", 1000.0)
-    after = [s["summary"] for s in api.plan("bakerydemo-2021", UNTIL, store=store, check=False)["steps"]]
-    assert after == before and len(after) == 36
 
 
 def test_a_floating_dependency_is_capped_below_a_curated_breaking_release(tmp_path, scratch_store):
@@ -1497,3 +1463,48 @@ def test_a_floating_dependency_is_capped_below_a_curated_breaking_release(tmp_pa
     caps = {b["package"]: b for b in bumps[2]}
     assert caps["markupsafe"]["to"] == "==2.0.1" and "MarkupSafe 2.1 is a breaking release that Jinja2 2.11" in caps["markupsafe"]["text"]
     assert caps["sqlalchemy"]["to"].startswith("==1.3.") and "SQLAlchemy 1.4 is a breaking release" in caps["sqlalchemy"]["text"]
+
+
+def test_flask_apps_inside_their_package_or_a_deploy_folder_are_found(tmp_path):
+    """spiral-project/ihatemoney's app is ihatemoney/wsgi.py, which an entrypoint script's gunicorn line names (after its
+    options); testdrivenio/flask-on-docker's sits in services/web, the folder its Dockerfile builds from."""
+    from lockstep import verify as V
+    a, b = tmp_path / "a", tmp_path / "b"
+    (a / "ihm").mkdir(parents=True)
+    (a / "conf").mkdir()
+    (a / "ihm" / "__init__.py").write_text("")
+    (a / "ihm" / "wsgi.py").write_text("from ihm.run import create_app\napplication = create_app()\n")
+    (a / "conf" / "entrypoint.sh").write_text("exec gunicorn --bind 0.0.0.0:8000 ihm.wsgi:application\n")
+    assert V.flask_project(str(a), tmp_path / "wa")["candidates"] == [["ihm.wsgi", "application"]]
+    (b / "services" / "web" / "project").mkdir(parents=True)
+    (b / "docker-compose.prod.yml").write_text("command: gunicorn --bind 0.0.0.0:5000 manage:app\n")
+    (b / "services" / "web" / "Dockerfile").write_text("FROM python:3.8\n")
+    (b / "services" / "web" / "manage.py").write_text("from flask.cli import FlaskGroup\nfrom project import app\n")
+    (b / "services" / "web" / "project" / "__init__.py").write_text("from flask import Flask\napp = Flask(__name__)\n")
+    found = V.flask_project(str(b), tmp_path / "wb")
+    assert Path(found["root"]).name == "web" and found["candidates"] == [["manage", None], ["project", None]]
+
+
+def test_the_scan_shows_the_version_pinned_not_its_nodes_last_patch():
+    """A graph node for part of a release line is named by that part's last patch: pytz 2020.1 is in "2020.4", mypy
+    0.770 in "0.910". The scan showed those names, versions the project doesn't pin; it shows the pin now."""
+    from types import SimpleNamespace
+    from lockstep.api import pinned_version
+    st = SimpleNamespace(pins={"pytz": "pytz==2020.1", "mypy": "mypy==0.770,<0.780", "jinja2": "jinja2==2.11.2"})
+    assert pinned_version(st, "pytz", resolve_cycle("pytz", "2020.1")) == "2020.1"
+    assert pinned_version(st, "mypy", resolve_cycle("mypy", "0.770")) == "0.770"
+    assert pinned_version(st, "jinja2", "2.11") is None  # a whole line's node: its name is the line, nothing to correct
+
+
+def test_the_plan_is_the_same_on_a_busy_machine(store, monkeypatch):
+    """feldroy/everycheese planned 15 deploys in one run and 17 in the next: the budgets were wall-clock seconds on a
+    busy machine. They are work now (lockstep/clock.py), so a machine ten times slower plans the same."""
+    import time as T
+    from lockstep import clock
+    before = [s["summary"] for s in api.plan("bakerydemo-2021", UNTIL, store=store, check=False)["steps"]]
+    real = T.monotonic
+    start = real()
+    monkeypatch.setattr(clock, "wall", lambda: start + (real() - start) * 10)  # every second reads as ten
+    monkeypatch.setattr(clock, "WALL_FACTOR", 1000.0)
+    after = [s["summary"] for s in api.plan("bakerydemo-2021", UNTIL, store=store, check=False)["steps"]]
+    assert after == before and len(after) == 36
