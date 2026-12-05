@@ -102,9 +102,9 @@ build of on ARM (3; on x86 they run); the stack as it is already fails the same 
 install here, as the stack as it is doesn't (3: ASCII-Generator's opencv-python 4.4 and moviegeek's boto3); a pin
 needs lxml, which doesn't build here (1). The other **183 are flagged**, mostly TEST: pins outside the graph or set
 aside, or a pair no release declares. At the 38 with a MAJOR badge alone, the app started at 24, failed at 1
-(veryacademy's own code, carried over) and wasn't checked at 13. Starting the app isn't running its tests: on a repo of
-its own choosing (`feldroy/everycheese`, below), a reviewer ran the app's 24 tests and found crispy-forms 2.0 breaking
-the login page at a MAJOR deploy, which is why MAJOR says to test.
+(veryacademy's own code, carried over) and wasn't checked at 13. Starting the app isn't running its tests: on a repo a
+reviewer chose (`feldroy/everycheese`, below), they ran the app's 24 tests and found crispy-forms 2.0 breaking the
+login page at a MAJOR deploy, which is why MAJOR says to test.
 
 **How this was counted before Dec 5:** "claimed" was a deploy with no TEST, UNVERIFIED or BLOCKED badge, or one verify
 installed: 105, with MAJOR and BREAKING deploys in it and the 37 where verify couldn't start the app, and "0 false
