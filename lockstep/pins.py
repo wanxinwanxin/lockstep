@@ -145,8 +145,9 @@ def _before_break(meta: dict, product: str, title: str, breaks: list[tuple[str, 
     its PyPI metadata at all though it needs the product (an old sdist, seen by the resolver), says nothing about a
     breaking release that came out after it. flaskbb/flaskbb: SQLAlchemy-Utils 0.36.8 (July 2020, no requirements on
     PyPI; its setup.py says SQLAlchemy>=1.0) fails on SQLAlchemy 1.4 (March 2021: cannot import name _ColumnEntity), and
-    the step had no badge. ("test", text) when the step runs it past such a release since the start, ("silent", text)
-    when it declares nothing but came out after, None when the declared range speaks for the target."""
+    the step had no badge. ("test", text) when the step runs it past such a release (start: the version it ran with
+    before, None for none), ("silent", text) when it declares nothing but came out after, None when the declared range
+    speaks for the target."""
     hit = _req_compat(meta, product, target)
     if hit and hit[1] == "classifier":
         return None  # a classifier naming the release (Django 4.0): a declaration, whatever the date
@@ -566,7 +567,10 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                     continue
                 verdict, text = _support(meta, p, target)
                 if verdict in ("ok", "none") and p != "python":
-                    start = rels[states[0][p]]["cycle"] if states[0].get(p) in rels else None
+                    # what this pin already ran with: p before this step (it is flagged at the step that crosses
+                    # the break, not again at each one after), or nothing when the step raises the pin itself
+                    start = rels[states[i - 1][p]]["cycle"] if n not in changed and states[i - 1].get(p) in rels \
+                        else None
                     early = _before_break(meta, p, index.get(p, {}).get("title") or p, breaks.get(p, []), start, target,
                                           n in via.get(p, []))
                     if early:
