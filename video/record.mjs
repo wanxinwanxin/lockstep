@@ -185,7 +185,8 @@ await sleep(2500);
 mark("agent");
 await waitSpeech();
 await page.goto(`${base}/video/scenes/term.html`);
-await say("For coding agents: MCP tools and a Claude Code skill. A real session from Dec 1 (its plan then: 17 deploys), replayed:",
+// the session planned the same stack on Dec 1, before later graph fixes: name both counts, so its 17 doesn't contradict today's
+await say(`For coding agents: MCP tools and a Claude Code skill. A real session from Dec 1 (its plan then: 17 deploys; today: ${nSteps}), replayed:`,
           "For coding agents: M C P tools and a skill. A real session from December first, replayed.");
 const replay = page.evaluate(() => window.playAgent());  // the session plays on while the narration describes it
 await say("Claude plans, sees step 1 crosses a breaking Pillow release, checks the code, then does the step and marks it done.",
