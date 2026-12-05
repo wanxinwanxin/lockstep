@@ -22,7 +22,8 @@ status: todo
 summary: |-
   Upgrade: alembic 1.12 → 1.14, cffi 1.15 → 1.17, pycparser 2.21 → 2.23, python-dotenv 0.21 → 1.0, Requests 2.31 → 2.32.4
 track: server
-unchecked_pins: []
+unchecked_pins:
+  - misaka 2.1.1 declares no requirement on cffi in its PyPI metadata (an old source release), though it needs it
 untested: false
 unverified: false
 why: |-
@@ -115,6 +116,9 @@ Declared compatible:
 - Requests 2.32.4 supports idna 3.10 (requires_dist).
 - Requests 2.32.4 supports Python 3.8 (classifier).
 - Requests 2.32.4 supports urllib3 1.26.20 (requires_dist).
+
+Not checked (pins outside the graph):
+- misaka 2.1.1 declares no requirement on cffi in its PyPI metadata (an old source release), though it needs it
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

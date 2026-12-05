@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  SQLAlchemy 1.4 rebuilt the ORM's internals on the 2.0-style select() and made URL objects immutable, so libraries that reach into them fail: SQLAlchemy-Utils before 0.37 (cannot import name _ColumnEntity) and Flask-SQLAlchemy before 2.5
+breaking_source: https://docs.sqlalchemy.org/en/14/changelog/migration_14.html
 cycle: "1.4"
 latest: 1.4.54
 lts: false
@@ -141,4 +144,4 @@ UNDECLARED:
     target: "[[Release/importlib-metadata-9.1.0]]"
 ---
 
-SQLAlchemy 1.4, latest patch 1.4.54, released 2021-03-15.
+SQLAlchemy 1.4, latest patch 1.4.54, released 2021-03-15. Breaking release: SQLAlchemy 1.4 rebuilt the ORM's internals on the 2.0-style select() and made URL objects immutable, so libraries that reach into them fail: SQLAlchemy-Utils before 0.37 (cannot import name _ColumnEntity) and Flask-SQLAlchemy before 2.5 (https://docs.sqlalchemy.org/en/14/changelog/migration_14.html).

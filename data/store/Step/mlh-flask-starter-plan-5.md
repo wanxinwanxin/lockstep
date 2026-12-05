@@ -7,9 +7,12 @@ bumps:
     Flask 1.0: 1.0.2 → 1.0.4, the line's newest patch: the graph judges Flask 1.0 by it, and that is what runs with this step; 1.0.2 may not
   - |-
     MarkupSafe 1.1: 1.1.0 → 1.1.1, the line's newest patch: the graph judges MarkupSafe 1.1 by it, and that is what runs with this step; 1.1.0 may not
+  - |-
+    SQLAlchemy 1.3.15: 1.3.0 → 1.3.15, the line's newest patch: the graph judges SQLAlchemy 1.3.15 by it, and that is what runs with this step; 1.3.0 may not
 edits:
   - flask==1.0.4
   - markupsafe==1.1.1
+  - sqlalchemy==1.3.15
 lockstep: false
 major: []
 n: 5
@@ -52,6 +55,7 @@ THEN:
 Pin:
 - flask==1.0.4
 - markupsafe==1.1.1
+- sqlalchemy==1.3.15
 
 Why now:
 - Python 3.6 is past end of life (2021-12-23).
@@ -74,13 +78,14 @@ Declared compatible:
 - python-dotenv 0.20.0 supports Python 3.7 (classifier).
 - Requests 2.27.1 supports Python 3.7 (classifier).
 - six 1.17.0 supports Python 3.7 (requires_python).
-- SQLAlchemy 1.4.54 supports Python 3.7 (wheel).
+- SQLAlchemy 1.3.15 supports Python 3.7 (classifier).
 - urllib3 1.26.20 supports Python 3.7 (classifier).
 - Werkzeug 0.16.1 supports Python 3.7 (classifier).
 
 Raises pins outside the graph:
 - Flask 1.0: 1.0.2 → 1.0.4, the line's newest patch: the graph judges Flask 1.0 by it, and that is what runs with this step; 1.0.2 may not
 - MarkupSafe 1.1: 1.1.0 → 1.1.1, the line's newest patch: the graph judges MarkupSafe 1.1 by it, and that is what runs with this step; 1.1.0 may not
+- SQLAlchemy 1.3.15: 1.3.0 → 1.3.15, the line's newest patch: the graph judges SQLAlchemy 1.3.15 by it, and that is what runs with this step; 1.3.0 may not
 
 Test (pins outside the graph, or set aside):
 - chardet 3.0.4 declares Python 3.3, 3.4, 3.5, 3.6 (classifier): 3.7 is newer than it says

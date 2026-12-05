@@ -14,6 +14,8 @@ name: bakerydemo-2021-plan-23
 outside_test:
   - |-
     django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.0 is newer than it says
+  - |-
+    wagtailfontawesome 1.1.4 declares Django >=1.7.1, and came out in 2019-02, before Django 5.0, a breaking release: that says nothing about 5.0
 resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
@@ -69,6 +71,7 @@ Declared compatible:
 
 Test (pins outside the graph, or set aside):
 - django-redis 4.11.0 declares Django 1.11, 2.2, 3.0 (classifier): 5.0 is newer than it says
+- wagtailfontawesome 1.1.4 declares Django >=1.7.1, and came out in 2019-02, before Django 5.0, a breaking release: that says nothing about 5.0
 
 Not checked (pins outside the graph):
 - django-cache-url 2.0.0 is a Django package that doesn't say which versions it supports

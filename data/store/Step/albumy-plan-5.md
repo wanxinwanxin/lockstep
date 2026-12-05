@@ -3,96 +3,62 @@ type: Step
 action: upgrade
 breaking:
   - |-
-    python-3.10: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import (https://docs.python.org/3/whatsnew/3.10.html#removed)
-  - |-
-    python-3.12: Python 3.12 removed distutils, imp, asynchat and asyncore (https://docs.python.org/3/whatsnew/3.12.html)
+    pillow-10.0: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS (https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html)
 bumps: []
-edits: []
+edits:
+  - pillow==10.4.0
 lockstep: false
 major: []
 n: 5
 name: albumy-plan-5
 outside_test:
   - |-
-    blinker 1.4 declares Python 3.0, 3.1, 3.2, 3.3, 3.4 (classifier): 3.12 is newer than it says
-  - |-
-    faker 4.0.2 declares Python 3.5, 3.6, 3.7, 3.8 (classifier): 3.12 is newer than it says
-  - |-
-    flask-avatars 0.2.2 declares Python 3.3, 3.4, 3.5, 3.6 (classifier): 3.12 is newer than it says
-  - |-
-    flask-dropzone 1.5.4 declares Python 3.4, 3.5, 3.6 (classifier): 3.12 is newer than it says
-  - |-
-    text-unidecode 1.3 declares Python 3.4, 3.5, 3.6, 3.7 (classifier): 3.12 is newer than it says
-  - |-
-    watchdog 0.10.2 declares Python 3.4, 3.5, 3.6, 3.7, 3.8 (classifier): 3.12 is newer than it says
-  - |-
-    wtforms 2.2.1 declares Python 3.4, 3.5, 3.6 (classifier): 3.12 is newer than it says
+    flask-avatars 0.2.2 declares Pillow with no version, and came out in 2019-03, before Pillow 10.0, a breaking release: that says nothing about 10.4
 resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
-summary: "Upgrade: Python 3.8 → 3.12"
+summary: "Upgrade: Pillow 9.5 → 10.4"
 track: server
-unchecked_pins:
-  - flask-whooshee 0.7.0 says nothing about which Python it supports
-  - pathtools 0.1.2 says nothing about which Python it supports
+unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Python 3.8 is past end of life (2024-10-07). Breaking release: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import. The packages declare it compatible, but your code may have to change; test this step. Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. The packages declare it compatible, but your code may have to change; test this step.
+  Must happen before step 6: Pillow 9.5.0 does not support Python 3.12 (declares Python 3.7–3.11; evidence: wheel). Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: wheel). Breaking release: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
   - reason: |-
-      breaking release: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import
-    source: https://docs.python.org/3/whatsnew/3.10.html#removed
-    target: "[[Release/python-3.10]]"
-  - reason: "breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore"
-    source: https://docs.python.org/3/whatsnew/3.12.html
+      breaking release: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS
+    source: https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html
+    target: "[[Release/pillow-10.0]]"
+  - reason: Pillow 11.0 does not support Python 3.8
+    source: https://pypi.org/project/pillow/11.0.0/
+    target: "[[Release/pillow-11.0]]"
+  - reason: Pillow 9.5 does not support Python 3.12
+    source: https://pypi.org/project/pillow/9.5.0/
     target: "[[Release/python-3.12]]"
-  - reason: end of life 2024-10-07
-    source: https://endoflife.date/python
-    target: "[[Release/python-3.8]]"
 FROM:
-  - "[[Release/python-3.8]]"
+  - "[[Release/pillow-9.5]]"
 MOVES:
-  - from: python-3.8
+  - from: pillow-9.5
     lockstep: false
-    target: "[[Release/python-3.12]]"
+    target: "[[Release/pillow-10.4]]"
+THEN:
+  - "[[Step/albumy-plan-6]]"
 ---
 
+Pin:
+- pillow==10.4.0
+
 Why now:
-- Python 3.8 is past end of life (2024-10-07).
-- Breaking release: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import. The packages declare it compatible, but your code may have to change; test this step.
-- Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. The packages declare it compatible, but your code may have to change; test this step.
+- Must happen before step 6: Pillow 9.5.0 does not support Python 3.12 (declares Python 3.7–3.11; evidence: wheel).
+- Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step (it declares Python 3.9–3.13; evidence: wheel).
+- Breaking release: Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS. The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- click 8.0.4 supports Python 3.12 (requires_python).
-- Flask 2.2.5 supports Python 3.12 (requires_python).
-- Flask-Login 0.6.3 supports Python 3.12 (requires_python).
-- Flask-Mail 0.9.1 supports Python 3.12 (requires_python).
-- Flask-SQLAlchemy 3.0.5 supports Python 3.12 (requires_python).
-- Flask-WTF 1.2.1 supports Python 3.12 (requires_python).
-- itsdangerous 2.0.1 supports Python 3.12 (requires_python).
-- Jinja2 3.0.3 supports Python 3.12 (requires_python).
-- MarkupSafe 2.1.5 supports Python 3.12 (wheel).
-- Pillow 10.4.0 supports Python 3.12 (wheel).
-- python-dateutil 3.0.0 supports Python 3.12 (classifier).
-- python-dotenv 1.0.1 supports Python 3.12 (classifier).
-- six 1.17.0 supports Python 3.12 (requires_python).
-- SQLAlchemy 1.4.54 supports Python 3.12 (wheel).
-- Werkzeug 2.2.3 supports Python 3.12 (requires_python).
+- Pillow 10.4.0 supports Python 3.8 (wheel).
 
 Test (pins outside the graph, or set aside):
-- blinker 1.4 declares Python 3.0, 3.1, 3.2, 3.3, 3.4 (classifier): 3.12 is newer than it says
-- faker 4.0.2 declares Python 3.5, 3.6, 3.7, 3.8 (classifier): 3.12 is newer than it says
-- flask-avatars 0.2.2 declares Python 3.3, 3.4, 3.5, 3.6 (classifier): 3.12 is newer than it says
-- flask-dropzone 1.5.4 declares Python 3.4, 3.5, 3.6 (classifier): 3.12 is newer than it says
-- text-unidecode 1.3 declares Python 3.4, 3.5, 3.6, 3.7 (classifier): 3.12 is newer than it says
-- watchdog 0.10.2 declares Python 3.4, 3.5, 3.6, 3.7, 3.8 (classifier): 3.12 is newer than it says
-- wtforms 2.2.1 declares Python 3.4, 3.5, 3.6 (classifier): 3.12 is newer than it says
-
-Not checked (pins outside the graph):
-- flask-whooshee 0.7.0 says nothing about which Python it supports
-- pathtools 0.1.2 says nothing about which Python it supports
+- flask-avatars 0.2.2 declares Pillow with no version, and came out in 2019-03, before Pillow 10.0, a breaking release: that says nothing about 10.4
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

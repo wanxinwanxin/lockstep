@@ -1,6 +1,6 @@
 # Log
 
-## 2026-12-04
+## 2026-12-05
 - **Added** [[Plan/albumy-plan]]
 - **Added** [[Plan/bakerydemo-2021-plan]]
 - **Added** [[Plan/dashboard-2022-plan]]
@@ -18,6 +18,7 @@
 - **Added** [[Step/albumy-plan-3]]
 - **Added** [[Step/albumy-plan-4]]
 - **Added** [[Step/albumy-plan-5]]
+- **Added** [[Step/albumy-plan-6]]
 - **Added** [[Step/bakerydemo-2021-plan-1]]
 - **Added** [[Step/bakerydemo-2021-plan-10]]
 - **Added** [[Step/bakerydemo-2021-plan-11]]

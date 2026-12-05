@@ -24,7 +24,9 @@ major:
   - flask-sqlalchemy-3.0
 n: 7
 name: mlh-flask-starter-plan-7
-outside_test: []
+outside_test:
+  - |-
+    mako 1.0.7 declares no requirement on MarkupSafe in its PyPI metadata (an old source release), though it needs it, and came out in 2017-07, before MarkupSafe 2.1, a breaking release: that says nothing about 2.1
 resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
@@ -145,6 +147,9 @@ Declared compatible:
 - Flask-SQLAlchemy 3.0.5 supports Python 3.7 (requires_python).
 - Flask-SQLAlchemy 3.0.5 supports SQLAlchemy 1.4 (requires_dist).
 - MarkupSafe 2.1.5 supports Python 3.7 (wheel).
+
+Test (pins outside the graph, or set aside):
+- mako 1.0.7 declares no requirement on MarkupSafe in its PyPI metadata (an old source release), though it needs it, and came out in 2017-07, before MarkupSafe 2.1, a breaking release: that says nothing about 2.1
 
 Not checked (pins outside the graph):
 - flask-misaka 1.0.0 is a Flask package that doesn't say which versions it supports

@@ -5,6 +5,7 @@
 - [[Step/albumy-plan-3]]
 - [[Step/albumy-plan-4]]
 - [[Step/albumy-plan-5]]
+- [[Step/albumy-plan-6]]
 - [[Step/bakerydemo-2021-plan-1]]
 - [[Step/bakerydemo-2021-plan-2]]
 - [[Step/bakerydemo-2021-plan-3]]

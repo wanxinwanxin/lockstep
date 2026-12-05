@@ -11,7 +11,9 @@ lockstep: false
 major: []
 n: 7
 name: bakerydemo-2021-plan-7
-outside_test: []
+outside_test:
+  - |-
+    wagtailfontawesome 1.1.4 declares Wagtail >=1.4.0, and came out in 2019-02, before Wagtail 3.0, a breaking release: that says nothing about 3.0
 resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
@@ -59,6 +61,9 @@ Why now:
 Declared compatible:
 - Wagtail 3.0.3 supports Django 3.2 (classifier).
 - Wagtail 3.0.3 supports Python 3.7 (classifier).
+
+Test (pins outside the graph, or set aside):
+- wagtailfontawesome 1.1.4 declares Wagtail >=1.4.0, and came out in 2019-02, before Wagtail 3.0, a breaking release: that says nothing about 3.0
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)
