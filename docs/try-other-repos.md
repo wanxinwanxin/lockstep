@@ -60,14 +60,16 @@ is the spine alone: none of their libraries fit in the time left, so every one i
 ## Claim sweep
 
 Does a deploy the plan calls safe actually start the app? `lockstep check owner/repo@ref`, as a judge runs it, on 20
-repos nobody tuned on (four runs; the table is the last, on the final code): none was used before by the coverage measurement, the holdout, the crash sweep or any review.
+repos nobody tuned on (five runs; the table is the last, on the final code): none was used before by the coverage measurement, the holdout, the crash sweep or any review.
 They are what a judge finds first: GitHub's most-starred results for "flask app", "django tutorial" and similar
 searches, apps and tutorials only (no libraries), 15–45 pins, each at its last commit before 2022-07-01 (so from
 2018–2022), 10 Flask and 10 Django ([the list](../proof/claim-sweep/repos.txt), [the script](../scripts/claim_sweep.py),
-[per-repo results](../proof/claim-sweep/results.json), [third run](../proof/claim-sweep/results-third-run.json),
-[first run](../proof/claim-sweep/results-first-run.json)). Run on Dec 3 and 4, one at a time, on a 2-core ARM64 VM
-shared with other projects (load 1 to 4); in the last run each repo started only with more than 3.5 GB of memory
-available (3 GB in the earlier runs).
+[per-repo results](../proof/claim-sweep/results.json), [fourth run](../proof/claim-sweep/results-fourth-run.json),
+[third run](../proof/claim-sweep/results-third-run.json), [first run](../proof/claim-sweep/results-first-run.json)).
+Run on Dec 3 to 5, one at a time, on a 2-core ARM64 VM shared with other projects; in the last two runs each repo
+started only with more than 3.5 GB of memory available (3 GB in the earlier runs), and from the last run's 14th repo
+on, only with the 1-minute load under 6. "0 false claims" is about these 20 repos only. Four repos other people
+chose, on which Lockstep was tuned afterwards, are [reported apart](#repos-the-developer-didnt-choose-reported-apart).
 
 For each deploy (a "replace or remove" deploy is a code change, counted apart):
 
@@ -84,46 +86,53 @@ For each deploy (a "replace or remove" deploy is a code change, counted apart):
   deploy flagged BREAKING, the change the badge says to make (`veryacademy/django-ecommerce-project`'s views import
   `force_text`, which Django 4.0 removed).
 
-**Result, on the final code (all 20 repos, Dec 4 afternoon): of 105 claimed deploys (97 of them installed by verify;
-the rest are on Python 3.6–3.7, which this ARM machine can't run), 0 false claims. The app started at 55 of the 67
-where verify could start it (82%), and every one of the other 12 fails for a reason a badge gave first**:
+**Result, on the final code (all 20 repos, Dec 4 night to Dec 5): of 105 claimed deploys (96 of them installed by
+verify; of the other 9, 7 are on Python 3.6–3.7, which this ARM machine can't run, one needs lxml, which doesn't
+build here, and one install ran over its time limit), 0 false claims. The app started at 56 of the 68 where verify
+could start it (82%), and every one of the other 12 fails for a reason a badge gave first**:
 veryacademy's own code at its Django 4.0 deploy, flagged BREAKING (1), and the 8 deploys after it, until that code
 changes; `apryor6/flask_api_example`'s flask-accepts (outside the graph), which imports Werkzeug's removed
 `cached_property` from the first deploy verify can install, flagged TEST, and 2 NumPy deploys after it;
 `nickjj/docker-django-example`'s `django.setup()` on Python 3.12 (`distutils`), at a deploy flagged BREAKING and TEST,
 and the Node.js deploy after it.
 
-This run came after two repos the developer didn't choose broke (below), with two changes that make the claim harder to earn: every pin a deploy
-installs is checked for its badge (components the plan set aside, pins it raised at an earlier deploy), and verify's
-Django check runs Django's system checks (`manage.py check`) and imports every app's template tags. Fewer deploys are
-claimed (105, against 118 in the morning's third run, [its results](../proof/claim-sweep/results-third-run.json)):
-at moviegeek, the 11 components the plan set aside and its pins outside the graph don't declare what most of its
-deploys move to (13 declared deploys, now 3), and likewise at antkahn and cfgov. The stronger Django check found nothing new on these 20: every Django app that started in the
-morning passes `manage.py check` and its template tags at the same deploys.
+The last two runs came after four repos other people chose (below) found deploys with no badge that broke the app,
+or a plan that fell short. The changes since make the claim harder to earn: every pin a deploy installs is checked
+for its badge (components the plan set aside, pins it raised at an earlier deploy, the project's own `-e .` and git
+requirements); a pin with no upper bound that a breaking release came out after says TEST at the deploy that
+crosses it; and verify's Django check runs Django's system checks (`manage.py check`) and imports every app's
+template tags. Fewer deploys are claimed than in the third run (105, against 118, [its
+results](../proof/claim-sweep/results-third-run.json)): at moviegeek, the 11 components the plan set aside and its
+pins outside the graph don't declare what most of its deploys move to (13 declared deploys, now 2), and likewise at
+antkahn and cfgov. The fourth run (Dec 4 afternoon) also had 0 false claims in 105, with the app started at 55 of 67;
+its stronger Django check found nothing new on these 20 (every Django app that started in the morning passes
+`manage.py check` and its template tags at the same deploys). Since then `check` searches again for 180 s when the
+30 s search falls back: it did at 6 of the 20, and 5 of them then planned in full (cfgov, Django-CRM and Vivify plan
+more deploys than in the fourth run); moviegeek still falls back.
 
 | Repo, at | App | `check` | Deploys | Declared | Verified | Claimed | App starts | App fails | Not checked | False claims | Your code (BREAKING) | Carried over |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `miguelgrinberg/microblog-api@505fc1608d` | Flask | 85 s | 5 | 4 | 5 | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
-| `liangliangyy/DjangoBlog@f59d739de5` | Django | 66 s | 13 | 4 | 3 | 5 | 0 | 0 | 5 | 0 | 0 | 2 |
-| `toddbirchard/flasklogin-tutorial@bb3141d200` | Flask | 31 s | 3 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `nickjj/docker-django-example@b87f4654da` | Django | 89 s | 13 | 12 | 11 | 12 | 11 | 1 | 0 | 0 | 0 | 1 |
-| `hackersandslackers/flask-blueprint-tutorial@d7d2e5a7b0` | Flask | 36 s | 3 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `stacklens/django_blog_tutorial@5e9579037e` | Django | 418 s | 13 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 0 |
-| `JackStouffer/Flask-Foundation@8504bb5c50` | Flask | 19 s | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `practical-recommender-systems/moviegeek@e945305e03` | Django | 87 s | 17 | 3 | 0 | 3 | 0 | 0 | 3 | 0 | 0 | 0 |
-| `antkahn/flask-api-starter-kit@4a9bcbb37c` | Flask | 219 s | 7 (+1 code) | 3 | 4 | 5 | 4 | 0 | 1 (1 old Python) | 0 | 0 | 0 |
+| `miguelgrinberg/microblog-api@505fc1608d` | Flask | 86 s | 5 | 4 | 5 | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
+| `liangliangyy/DjangoBlog@f59d739de5` | Django | 67 s | 13 | 4 | 3 | 5 | 0 | 0 | 5 | 0 | 0 | 2 |
+| `toddbirchard/flasklogin-tutorial@bb3141d200` | Flask | 32 s | 3 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `nickjj/docker-django-example@b87f4654da` | Django | 94 s | 13 | 12 | 11 | 12 | 11 | 1 | 0 | 0 | 0 | 1 |
+| `hackersandslackers/flask-blueprint-tutorial@d7d2e5a7b0` | Flask | 31 s | 3 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `stacklens/django_blog_tutorial@5e9579037e` | Django | 384 s | 13 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 0 |
+| `JackStouffer/Flask-Foundation@8504bb5c50` | Flask | 17 s | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `practical-recommender-systems/moviegeek@e945305e03` | Django | 176 s | 17 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 0 | 0 |
+| `antkahn/flask-api-starter-kit@4a9bcbb37c` | Flask | 322 s | 7 (+1 code) | 3 | 4 | 5 | 4 | 0 | 1 (1 old Python) | 0 | 0 | 0 |
 | `veryacademy/django-ecommerce-project@85d194eab6` | Django | 262 s | 18 | 17 | 8 | 17 | 8 | 9 | 0 | 0 | 1 | 8 |
-| `apryor6/flask_api_example@25bc34a38f` | Flask | 473 s | 12 (+1 code) | 6 | 0 | 6 | 0 | 2 | 4 | 0 | 0 | 2 |
-| `hermanTenuki/ASCII-Generator.site@92f0149041` | Django | 83 s | 17 | 9 | 0 | 9 | 0 | 0 | 9 | 0 | 0 | 0 |
-| `miguelgrinberg/two-factor-auth-flask@462d64a1a6` | Flask | 45 s | 6 | 0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| `cfpb/consumerfinance.gov@483a5a9404` | Django | 535 s | 31 | 5 | 0 | 5 | 0 | 0 | 5 | 0 | 0 | 0 |
-| `qzq1111/flask-restful-example@7e61b15eb7` | Flask | 79 s | 10 | 7 | 5 | 9 | 5 | 0 | 4 (4 old Python) | 0 | 0 | 0 |
-| `shyam999/Django-ecommerce@7bb9687cc1` | Django | 72 s | 15 | 6 | 9 | 11 | 9 | 0 | 2 (1 old Python) | 0 | 0 | 1 |
-| `nuvic/flask_for_startups@cddd828b75` | Flask | 96 s | 6 (+1 code) | 4 | 6 | 6 | 5 | 0 | 1 | 0 | 0 | 0 |
-| `Django-CRM/Django-CRM@52d972be3e` | Django | 469 s | 10 (+1 code) | 2 | 2 | 3 | 2 | 0 | 1 (1 old Python) | 0 | 0 | 0 |
-| `MaxHalford/flask-boilerplate@a170e7cec6` | Flask | 198 s | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` | Django | 110 s | 8 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| **Total** | | | 208 (+4 code) | 89 | 55 | 105 | 55 | 12 | 38 | 0 | 1 | 14 |
+| `apryor6/flask_api_example@25bc34a38f` | Flask | 394 s | 12 (+1 code) | 6 | 0 | 6 | 0 | 2 | 4 | 0 | 0 | 2 |
+| `hermanTenuki/ASCII-Generator.site@92f0149041` | Django | 284 s | 17 | 7 | 0 | 7 | 0 | 0 | 7 | 0 | 0 | 0 |
+| `miguelgrinberg/two-factor-auth-flask@462d64a1a6` | Flask | 53 s | 6 | 0 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
+| `cfpb/consumerfinance.gov@483a5a9404` | Django | 436 s | 34 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
+| `qzq1111/flask-restful-example@7e61b15eb7` | Flask | 101 s | 11 | 6 | 5 | 9 | 5 | 0 | 4 (4 old Python) | 0 | 0 | 0 |
+| `shyam999/Django-ecommerce@7bb9687cc1` | Django | 86 s | 15 | 6 | 9 | 11 | 9 | 0 | 2 (1 old Python) | 0 | 0 | 1 |
+| `nuvic/flask_for_startups@cddd828b75` | Flask | 131 s | 6 (+1 code) | 4 | 6 | 6 | 5 | 0 | 1 | 0 | 0 | 0 |
+| `Django-CRM/Django-CRM@52d972be3e` | Django | 305 s | 13 (+1 code) | 4 | 3 | 5 | 3 | 0 | 2 (1 old Python) | 0 | 0 | 1 |
+| `MaxHalford/flask-boilerplate@a170e7cec6` | Flask | 267 s | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` | Django | 281 s | 13 | 6 | 0 | 6 | 0 | 0 | 6 | 0 | 0 | 1 |
+| **Total** | | | 220 (+4 code) | 88 | 56 | 105 | 56 | 12 | 37 | 0 | 1 | 16 |
 
 **The third run** (Dec 4 morning) had 0 false claims in 118 claimed deploys, with the app started at 55 of the 67
 checked. **The second run** (Dec 3; stopped after 17 repos by the VM's memory limit, the last three run later that
@@ -155,38 +164,63 @@ Those three reached the app at 22 more claimed deploys.
   a setting the app never got (`'NoneType' object has no attribute ...` inside SQLAlchemy) is "not checked", never the
   package's failure.
 
-**Why 38 claimed deploys weren't app-checked** (final code): the repo's own stack doesn't install today, so nothing
-after it can be judged (15: moviegeek, ASCII-Generator, flask_api_example); the stack as it is already fails the same
-way (8: `cfpb/consumerfinance.gov`, whose settings name a CFPB package its requirements don't install, stacklens and
-Vivify); Python 3.6 or 3.7, which uv has no build of on ARM (7; on x86 they run); MySQLdb, whose mysqlclient doesn't
-build here without MySQL headers (3, DjangoBlog); the deploy doesn't install for a reason flagged at an earlier deploy
-(3: gevent 21.12 and markdown 2.6.6 on Python 3.12); an install over its 240 s limit here (1); and the app imports a
-package its requirements don't list (1, marshmallow).
+**Why 37 claimed deploys weren't app-checked** (final code): the repo's own stack doesn't install today, so nothing
+after it can be judged (12: ASCII-Generator, flask_api_example, moviegeek); the stack as it is already fails the same
+way (7: `cfpb/consumerfinance.gov`, whose settings name a CFPB package its requirements don't install, stacklens and
+Vivify); Python 3.6 or 3.7, which uv has no build of on ARM (7; on x86 they run); the deploy doesn't install for a
+reason flagged at an earlier deploy (5: gevent 21.12, markdown 2.6.6 and newrelic 6.4 on Python 3.12, and
+Django-CRM's drf-yasg); MySQLdb, whose mysqlclient doesn't build here without MySQL headers (3, DjangoBlog); a pin
+that needs lxml, which doesn't build here (1, Vivify); an install over its 240 s limit here (1); and the app imports
+a package its requirements don't list (1, marshmallow).
 
 ### Repos the developer didn't choose, reported apart
 
-Two repos someone else picked, on Dec 4, came first. On `babybuddy/babybuddy@v1.5.0`, a deploy with no badge
-(Django 4.0 → 4.1) broke the app: django-import-export 2.4, set aside by the plan, declares Django up to 3.1 and fails
-Django's admin checks on 4.1, and easy-thumbnails 2.8.1, raised by the plan at an earlier deploy, declares up to 4.0.
-Neither was checked once the plan had set it aside or raised it, and verify never set the project up (its `manage.py`
-names no settings module; its docker-compose file does). On `alerta/alerta@v8.0.0`, the Flask 2.0 deploy left
-Werkzeug unpinned (3.0.6, which Flask 2.0 fails with), and the Python 3.8 deploy moved PyJWT 1.7 to 2.9, past the
-`ExpiredSignature` it imports, only because 1.7's classifiers stop at 3.7. All fixed since (see
-[How Lockstep plans](planner.md)); the two repos are tuned on now, so they are not in the totals above:
+Four repos other people picked, on Dec 4, came first, and each found something the 20 didn't. On three of them a
+deploy with no badge broke the app:
+
+- `babybuddy/babybuddy@v1.5.0`: Django 4.0 → 4.1. django-import-export 2.4, set aside by the plan, declares Django up
+  to 3.1 and fails Django's admin checks on 4.1, and easy-thumbnails 2.8.1, raised by the plan at an earlier deploy,
+  declares up to 4.0. Neither was checked once the plan had set it aside or raised it, and verify never set the
+  project up (its `manage.py` names no settings module; its docker-compose file does).
+- `alerta/alerta@v8.0.0`: the Flask 2.0 deploy left Werkzeug unpinned (3.0.6, which Flask 2.0 fails with), and the
+  Python 3.8 deploy moved PyJWT 1.7 to 2.9, past the `ExpiredSignature` it imports, only because 1.7's classifiers
+  stop at 3.7.
+- `flaskbb/flaskbb@354bebc`: SQLAlchemy 1.3 → 1.4. SQLAlchemy-Utils 0.36.8, which asks only for `SQLAlchemy>=1.0`
+  and came out before 1.4, fails on it. `check` had also dropped `-e .`, the project itself, which flaskbb's plugins
+  require, so its pins didn't resolve and verify checked nothing.
+
+On `TabbycatDebate/tabbycat@0a3fe08ae` the 30 s search ran out, and the fallback plan moved Django alone, every step
+TEST; and its "Today" line blamed the stack for this machine's limits (an optional module of django-extensions,
+psycopg2 not building). All fixed since (see [How Lockstep plans](planner.md)); the four repos are tuned on now, so
+they are not in the totals above. On the final code (Dec 5), 0 false claims in their 29 claimed deploys:
 
 | Repo, at | App | `check` | Deploys | Declared | Verified | Claimed | App starts | App fails | Not checked | False claims | Your code (BREAKING) | Carried over |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `babybuddy/babybuddy@v1.5.0` | Django | 433 s | 20 (+2 code) | 10 | 12 | 16 | 5 | 0 | 11 | 0 | 0 | 0 |
-| `alerta/alerta@v8.0.0` | Flask | 151 s | 7 | 5 | 5 | 7 | 0 | 0 | 7 | 0 | 0 | 0 |
-| **Total** | | | 27 (+2 code) | 15 | 17 | 23 | 5 | 0 | 18 | 0 | 0 | 0 |
+| `babybuddy/babybuddy@v1.5.0` | Django | 326 s | 19 | 9 | 5 | 11 | 5 | 2 | 4 | 0 | 0 | 2 |
+| `alerta/alerta@v8.0.0` | Flask | 219 s | 7 | 4 | 0 | 4 | 0 | 2 | 2 | 0 | 0 | 2 |
+| `flaskbb/flaskbb@354bebc` | Flask | 160 s | 10 (+1 code) | 3 | 6 | 6 | 6 | 0 | 0 | 0 | 0 | 0 |
+| `TabbycatDebate/tabbycat@0a3fe08ae` | Django | 644 s | 17 (+1 code) | 8 | 4 | 8 | 4 | 0 | 4 | 0 | 0 | 4 |
+| **Total** | | | 53 (+2 code) | 24 | 15 | 29 | 15 | 4 | 10 | 0 | 0 | 8 |
 
-babybuddy's Django 4.1, 4.2 and 5.x deploys now say TEST (set-aside pins, and easy-thumbnails, outside the graph);
-verify sets the project up with `babybuddy.settings.base` (from `docker-compose.example.sqlite.yml`) and finds the
-import-export failure, then `datetime_safe` on Django 5, then the app's own `distutils` on Python 3.12, each at a
-flagged deploy. Its 11 claimed deploys not app-checked are steps on Python 3.8, where lxml has no ARM wheel, and
-those after the "replace or remove django-import-export" deploy, whose code change (the app's settings list
-`import_export`) is the user's. alerta's Flask 2.0 deploy pins `werkzeug==2.3.8` and imports; PyJWT stays on 1.7
-and the Python 3.9 deploy says TEST for it; the app never starts here (it has no SQLite backend: Postgres or MongoDB).
+- **babybuddy**: its Django 4.0, 4.1, 4.2 and 5.x deploys say TEST (set-aside pins, and easy-thumbnails, outside
+  the graph). verify sets the project up with `babybuddy.settings.base` (from `docker-compose.example.sqlite.yml`):
+  the app starts at the first 5 deploys. From Django 4.0 until Python 3.10 it can't be checked here (a pin needs
+  lxml 6.2.1, which has no ARM wheel for Python 3.8 and doesn't build here); at the Python 3.10 deploy (BREAKING,
+  TEST), the first after them, the import-export failure shows, and then `datetime_safe` at Django 5.0 (BREAKING,
+  TEST): the 2 app fails carry those to later deploys with no badge of their own.
+- **alerta**: the stack as it is already fails today (Flask 1.1.2 with Werkzeug 3: flask-compress and flask-cors
+  can't import), so its first 2 deploys aren't the plan's. The Flask 2.0 deploy (BREAKING, TEST) pins
+  `werkzeug==2.3.8` and imports; PyJWT stays on 1.7, and the Python 3.9 deploy says TEST for it. From the Flask 2.0
+  deploy on, the app's import stops at `from jwt.algorithms import RSAAlgorithm`: PyJWT 1.7 defines it only when
+  cryptography imports, and alerta's cryptography 2.9.2 doesn't build on this machine. Its 2 app fails are that,
+  carried to 2 deploys with no badge: this machine's limit, counted as app fails all the same.
+- **flaskbb**: `-e .` resolves, and the app starts at all 6 claimed deploys, SQLAlchemy 1.4 among them (BREAKING
+  and TEST; verify raises SQLAlchemy-Utils to 0.42.1). Flask 2.2 (BREAKING, in lockstep) fails in flaskbb's own code
+  (`flask._compat`), and the last 3 deploys are BLOCKED by flaskbb's own `setup.py` (`idna<3`).
+- **tabbycat**: `check` searched again for 180 s and planned the bridges first (DRF 3.15.1 and Channels 3.0.5
+  before Django 4.0); the app starts at the 4 claimed deploys before Django 4.0. Its Django 4.0 deploy (BREAKING,
+  TEST: django-polymorphic 3.0, set aside, declares up to 3.1; django-summernote declares nothing) fails on both, and
+  so does every deploy after it: its 4 claimed deploys after it count as carried over.
 
 ## Crash sweep
 
