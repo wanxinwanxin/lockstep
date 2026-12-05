@@ -11,7 +11,7 @@ enough:
 
 - **LOCKSTEP:** no order of single upgrades works, so the step moves several components in one deploy, and says why.
 - **BREAKING:** the step crosses a release that changes an API ([`data/curated/breaking.yml`](../data/curated/breaking.yml):
-  Django 3.0, 4.0 and 5.0, NumPy 1.24 and 2.0, pydantic 2, SQLAlchemy 2.0, pandas 2.0, Pillow 10, PyJWT 2.0, Celery 5, Flask 2.0,
+  Django 3.0, 4.0 and 5.0, NumPy 1.24 and 2.0, pydantic 2, SQLAlchemy 1.4 and 2.0, pandas 2.0, Pillow 10, PyJWT 2.0, Celery 5, Flask 2.0,
   2.3 and 3, Channels 4, Wagtail 3, 5 and 6, Python 3.12, Express 5, webpack 5, Create React App 5, ESLint 9), with its
   migration notes. Your code may have to change.
 - **MAJOR:** the step moves a library to a new major version that `breaking.yml` has no notes for (semver: the API may
@@ -24,7 +24,16 @@ enough:
   raised for Django 3.2, declares up to Django 4.0, so the Django 4.1 step says TEST). A library whose only statement
   about Python is its classifiers (no `requires_python`: pip installs it anywhere) is kept on a newer Python, with this
   TEST, when every release that declares that Python is past a breaking release (alerta's PyJWT 1.7, which imports what
-  PyJWT 2.0 removed): a classifier is not a requirement.
+  PyJWT 2.0 removed): a classifier is not a requirement. Nor is a range with no upper bound written before a breaking
+  release: a pin outside the graph whose only statement is `SQLAlchemy>=1.0`, or an old source release with no requirements in its PyPI
+  metadata at all (uv's resolution shows it needs the product), says TEST at the step that runs it past a breaking
+  release that came out after it (flaskbb's SQLAlchemy-Utils 0.36.8, July 2020, fails on SQLAlchemy 1.4, March 2021:
+  `cannot import name '_ColumnEntity'`). One that came out after says nothing either way and is listed as not checked.
+  (The graph's own edges count a bare lower bound only for the major versions out when it was written.)
+  Requirements installed from source stay in the pin set: `-e .` (the project itself: flaskbb's plugins require
+  FlaskBB, so without it nothing resolved) and git or archive URLs, which the resolver and verify install from a copy
+  of the project's code; a git requirement has no PyPI metadata, so it is listed as not checked where a step moves what
+  it needs.
 
 The CLI, `lockstep check` and the explorer use these same six words. Each step in `lockstep plan` ends with one
 `do:` line, what to change for that deploy (`do: move to Python 3.12; pin django==4.2.30 sqlparse>=0.3.1; then test
@@ -160,7 +169,11 @@ part of the 30 s plan budget. For each step it reports:
   summary ("import with parts not checked"), never as passing;
 - **the stack as it is comes first, as step 0**: what it already fails on is listed as "your current stack already
   fails (not caused by this plan)", and a later step that fails only those ways is counted as such, not as a failure
-  of the plan. Where the failing package declares no requirements in its metadata (alembic 0.9.6, an old sdist), the
+  of the plan. When step 0 doesn't install here at all (a build this machine can't do, a requirement from source that
+  doesn't fetch), the summary starts "verify could not run here: <reason>": a deploy may have what this machine lacks,
+  so that is never called your stack's failure. An optional part of a package that needs what the package doesn't
+  install (django-extensions' MongoDB app and mongoengine), and a module of a package this machine couldn't build
+  (psycopg2), are "not checked", not failures. Where the failing package declares no requirements in its metadata (alembic 0.9.6, an old sdist), the
   output says that is why the plan can't route around it: there is no edge to record the failure on.
   cosmic-byte/flask-restplus-boilerplate: alembic 0.9.6 with its SQLAlchemy, bcrypt 3.1.4, and an unpinned MarkupSafe 3
   under Jinja2 2.11 fail today; 7 of its 9 steps fail only that way, 2 add failures of their own;
@@ -192,7 +205,7 @@ Every failure here is a package the graph doesn't cover (flask-moment, python-ed
 and no replan; the hints are the fix. When the failing pair is in the graph, the run records it and plans again.
 
 **`lockstep check owner/repo`** does all of it in one command, on a throwaway copy of the store: scan, plan, verify,
-then a short summary. On `testdrivenio/flask-on-docker@957eb97a1c` (about 50 s, from a fresh clone, Dec 3):
+then a short summary. On `testdrivenio/flask-on-docker@957eb97a1c` (about 2 min from a fresh clone, about 50 s run again; Dec 3):
 
 ```
   Scan:    7 components in the graph, Python 3.8
@@ -228,7 +241,10 @@ library upgrades into one deploy. After strict searches that ran out of budget t
 relaxed planning first allows only the undeclared pairs the end state needs; 6 s are kept back so the last-resort
 search always runs. Past the budget, `lockstep plan` returns the best plan found so far, says which
 part was cut short, and gives the command for a longer search (wger 2.0: the last-resort plan in 30 s, the set-aside
-plan with `--budget 180`). The CI-proven example plans finish long before any of these limits.
+plan with `--budget 180`). `lockstep check` searches once more by itself, for up to 180 s, when the first plan fell back
+and its time limit leaves room (more than 7.5 minutes left), and otherwise prints the command: TabbycatDebate/tabbycat
+(Django 3.2, DRF 3.11, Channels 2.4) fell back to moving Django alone in 30 s, every step TEST and none verified; the
+longer search moves DRF to 3.15.1 and Channels to 3.0.5 before Django 4.0. The CI-proven example plans finish long before any of these limits.
 
 ### When a plan struggles
 
