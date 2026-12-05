@@ -1139,7 +1139,8 @@ def test_a_step_pins_what_its_releases_need_and_the_project_leaves_floating(tmp_
         assert bump["to"].startswith("==2.3.") and "Flask 2.0 runs with Werkzeug 2.0–2.3 (the graph)" in bump["text"]
         assert any(e.startswith("werkzeug==2.3.") for e in checks["steps"][step.n]["edits"])
         if not extra:
-            assert bump["from"] == "(unpinned)" and "pip installs Werkzeug 3.1" in bump["text"] and "url_quote" in bump["text"]
+            # on the step's Python 3.8: Werkzeug 3.1 needs 3.9
+            assert bump["from"] == "(unpinned)" and "pip installs Werkzeug 3.0" in bump["text"] and "url_quote" in bump["text"]
         else:
             assert bump["from"] == "<2.0" and "werkzeug<2.0 rules every one of those out" in bump["text"]
         later = [s for s in plan.steps if s.n > step.n]
@@ -1476,3 +1477,23 @@ def test_the_plan_is_the_same_on_a_busy_machine(store, monkeypatch):
     monkeypatch.setattr(clock, "WALL_FACTOR", 1000.0)
     after = [s["summary"] for s in api.plan("bakerydemo-2021", UNTIL, store=store, check=False)["steps"]]
     assert after == before and len(after) == 36
+
+
+def test_a_floating_dependency_is_capped_below_a_curated_breaking_release(tmp_path, scratch_store):
+    """spiral-project/ihatemoney pins Jinja2 2.11 and Flask-SQLAlchemy 2.4 and leaves MarkupSafe and SQLAlchemy floating:
+    pip installs MarkupSafe 3 (soft_unicode, which Jinja2 2.11 imports, went in 2.1) and SQLAlchemy 2. The graph keeps
+    Jinja2 2.11 below 2.1, but pip reads its metadata (MarkupSafe>=0.23). Each step caps them below the curated break."""
+    from lockstep.pins import _floating_graph, _pin_floating
+    st = _add(scratch_store, tmp_path, "name: ihm\ncomponents: {python: '3.8', jinja2: '2.11', flask-sqlalchemy: '2.4'}\n"
+                                       "pins: [Jinja2==2.11.2, Flask-SQLAlchemy==2.4.1]\n")
+    state = {"python": "python-3.12", "jinja2": "jinja2-2.11", "flask-sqlalchemy": "flask-sqlalchemy-2.4"}
+    with G.open_store(scratch_store, read_only=True) as conn:
+        says = {(r["r"], r["p"]) for r in G.rows(conn, "MATCH (r:Release)-[:REQUIRES]->(p:Product) WHERE r.name IN $n "
+                                                       "RETURN r.name AS r, p.name AS p", {"n": sorted(state.values())})}
+        pypi = {r["p"] for r in G.rows(conn, "MATCH (p:Product) WHERE p.ecosystem = 'pypi' RETURN p.name AS p")}
+        floating = _floating_graph(conn, says, st, {"jinja2": "jinja2==2.11.2", "flask-sqlalchemy": "flask-sqlalchemy==2.4.1"}, pypi)
+    bumps: dict = {}
+    _pin_floating(2, state, floating, {}, {}, set(), bumps)
+    caps = {b["package"]: b for b in bumps[2]}
+    assert caps["markupsafe"]["to"] == "==2.0.1" and "MarkupSafe 2.1 is a breaking release that Jinja2 2.11" in caps["markupsafe"]["text"]
+    assert caps["sqlalchemy"]["to"].startswith("==1.3.") and "SQLAlchemy 1.4 is a breaking release" in caps["sqlalchemy"]["text"]

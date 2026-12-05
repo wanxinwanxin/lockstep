@@ -738,7 +738,21 @@ def _floating_graph(conn, says: set, stack, pins: dict, pypi_products: set) -> d
     # what a release's requirements let pip install: declared, undeclared (allowed, never named), or failing (allowed,
     # and an import check found it broken); a line with none of these, its requirements rule out
     allows = edges["COMPATIBLE_WITH"] | edges["UNDECLARED"] | set(fails)
-    return {"lines": lines, "says": pairs, "compat": edges["COMPATIBLE_WITH"], "allows": allows, "fails": fails}
+    # the oldest Python each of their lines runs on, so a pin never lands on a line pip won't install on the step's
+    # Python (SQLAlchemy 2.1 needs 3.11: testdrivenio/flask-on-docker's Flask-SQLAlchemy 3.1 step is still on 3.8). Only
+    # the floor: the newest Python a line has wheels for isn't pip's limit (MarkupSafe 2.0 installs on 3.12 from source)
+    py_low = {}
+    for r in G.rows(conn, "MATCH (a:Release)-[q:REQUIRES]->(:Product {name: 'python'}) WHERE a.product IN $q "
+                          "RETURN a.name AS a, q.spec AS spec", {"q": qs}):
+        m = re.search(r"(\d+\.\d+)", r["spec"] or "")
+        if m:
+            py_low[r["a"]] = m.group(1)
+    breaks: dict[str, list[tuple[str, str]]] = {}  # curated breaking releases (data/curated/breaking.yml): (cycle, note)
+    for x in G.rows(conn, "MATCH (r:Release) WHERE r.product IN $q AND r.breaking IS NOT NULL RETURN r.product AS p, "
+                          "r.cycle AS c, r.breaking AS note", {"q": qs}):
+        breaks.setdefault(x["p"], []).append((x["c"], x["note"] or ""))
+    return {"lines": lines, "says": pairs, "compat": edges["COMPATIBLE_WITH"], "allows": allows, "fails": fails,
+            "breaks": breaks, "py_low": py_low}
 
 
 def _pin_floating(i: int, st: dict, floating: dict, spec_now: dict, raised: dict, removed: set, bumps: dict) -> None:
@@ -759,9 +773,13 @@ def _pin_floating(i: int, st: dict, floating: dict, spec_now: dict, raised: dict
             if hit and q not in removed:
                 present.add(hit["name"])
         added = False
-        for q, qlines in sorted(floating["lines"].items()):
+        py = (st.get("python") or "").rsplit("-", 1)[-1]
+        low = floating.get("py_low", {})
+        runs = lambda x: not py or x["name"] not in low or _v(low[x["name"]]) <= _v(py)
+        for q, all_lines in sorted(floating["lines"].items()):
             if q in raised or q in removed:
                 continue
+            qlines = [x for x in all_lines if runs(x)]  # lines this step's Python runs
             need = sorted(r for r in present if (r, q) in floating["says"])
             if not need:
                 continue
@@ -773,30 +791,62 @@ def _pin_floating(i: int, st: dict, floating: dict, spec_now: dict, raised: dict
                 continue
             gets = [x for x in qlines if spec.contains(x["latest"], prereleases=True)
                     and all((r, x["name"]) in floating["allows"] for r in need)]  # what pip can install with all of them
-            if not ok or (gets and gets[-1] in ok):
+            # what pip installs reads the requirers' PyPI metadata, not the graph's curated limits (Jinja2 2.11's
+            # MarkupSafe>=0.23, which the graph keeps below 2.1): at most the newest line your own spec allows
+            pip_top = next((x for x in reversed(qlines) if spec.contains(x["latest"], prereleases=True)), None)
+            cap = _below_break(q, need, qlines, gets, floating, title, pip_top)
+            if cap is None and (not ok or (gets and gets[-1] in ok)):
                 continue  # what pip installs runs with all of them (or no line does: the resolver and verify say so)
             failing = None
-            if gets:
+            to = ok[-1] if ok else None
+            if cap is not None:
+                to, failing = cap
+            elif gets:
                 bad = gets[-1]
                 failing = next((f"{title(r.rsplit('-', 1)[0])} {r.rsplit('-', 1)[1]} fails with it "
                                 f"({floating['fails'][(r, bad['name'])][:120]})"
                                 for r in need if (r, bad["name"]) in floating["fails"]), None)
                 if failing is None:
                     continue  # only undeclared (newer than they say): no evidence it breaks, and a pin could block
-            to = ok[-1]
             was = _pin_version(now) or (now[len(q):] if now else "(unpinned)")
             who = ", ".join(f"{title(r.rsplit('-', 1)[0])} {r.rsplit('-', 1)[1]}" for r in need)
-            rng = f"{ok[0]['cycle']}–{ok[-1]['cycle']}" if len(ok) > 1 else ok[0]["cycle"]
-            why = (f"left {'unpinned' if not now else 'as ' + now}, pip installs {title(q)} {gets[-1]['latest']}, and "
-                   f"{failing}" if gets else f"{now} rules every one of those out")
+            rng = (f"{ok[0]['cycle']}–{ok[-1]['cycle']}" if len(ok) > 1 else ok[0]["cycle"]) if ok else None
+            installs = (pip_top if cap is not None else gets[-1]) if gets else None
+            why = (f"left {'unpinned' if not now else 'as ' + now}, pip installs {title(q)} {installs['latest']}, and "
+                   f"{failing}" if installs else f"{now} rules every one of those out")
+            said = (f"{who} run{'s' if len(need) == 1 else ''} with {title(q)} {rng} (the graph)" if rng else
+                    f"{who} declare no {title(q)} line together (the graph)")
             bumps.setdefault(i, []).append({
                 "package": q, "from": was, "to": f"=={to['latest']}", "by": need[0],
-                "text": f"{q}{'' if was[:1] in '<>=!~' else ' '}{was} → {to['latest']}: {who} "
-                        f"run{'s' if len(need) == 1 else ''} with {title(q)} {rng} (the graph); {why}"})
+                "text": f"{q}{'' if was[:1] in '<>=!~' else ' '}{was} → {to['latest']}: {said}; {why}"})
             spec_now[q] = f"{q}=={to['latest']}"
             added = True
         if not added:
             break
+
+
+def _below_break(q: str, need: list[str], qlines: list[dict], gets: list[dict], floating: dict, title,
+                 pip_top: dict | None) -> tuple | None:
+    """A curated breaking release of a floating product (data/curated/breaking.yml) past the newest line one of its
+    requirers here declares, up to the line pip installs: that requirer was written before it (spiral-project/ihatemoney:
+    Jinja2 2.11 declares MarkupSafe up to 1.1, pip installs 3.0, past 2.1, which removed the soft_unicode Jinja2 2.11
+    imports; Flask-SQLAlchemy 2.4 and SQLAlchemy 1.4). (the newest line pip can install below it, why), or None."""
+    if not gets or not pip_top:
+        return None
+    crossed = []
+    for r in need:
+        decl = [x for x in qlines if (r, x["name"]) in floating["compat"]]
+        if decl:
+            crossed += [(c, note, r) for c, note in floating.get("breaks", {}).get(q, [])
+                        if _v(decl[-1]["cycle"]) < _v(c) <= _v(pip_top["cycle"])]
+    if not crossed:
+        return None
+    c, note, r = min(crossed, key=lambda x: _v(x[0]))
+    below = [x for x in gets if _v(x["cycle"]) < _v(c)]
+    if not below:
+        return None
+    return below[-1], (f"{title(q)} {c} is a breaking release that {title(r.rsplit('-', 1)[0])} {r.rsplit('-', 1)[1]} "
+                       f"predates ({note.split('. ')[0][:110]}): capped below it")
 
 
 def _aside_graph(conn, stack, pins: dict) -> dict:
