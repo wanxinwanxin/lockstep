@@ -8,7 +8,7 @@ and what changed because of it.
 ### Evidence (proof, agent eval, coverage)
 
 **Proof by installing.** CI deploys every intermediate stack of Lockstep's plans for four real repos and runs it, each
-in its own job on the official `python:<version>` image and a `postgres:<version>` service ([results](proof/RESULTS.md)):
+in its own job on the official `python:<version>` image and a `postgres:<version>` service ([results](../proof/RESULTS.md)):
 
 - [testdrivenio/django-on-docker](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020): **13 of 13
   stacks deploy and run** (the planned pins, Django's checks, migrations, two pages). The first run found a break the
@@ -31,9 +31,9 @@ The naive upgrade, the end state in one deploy, doesn't install for any of them.
 
 **Agent eval.** Claude Code (Sonnet) planned the upgrade of 6 old projects (5 real 2020–21 repos) with and without
 Lockstep's MCP server and skill; a script with no LLM checked every intermediate stack
-([protocol](experiments/agent-eval/PROTOCOL.md), committed before the first run). The first row is independent of
+([protocol](../experiments/agent-eval/PROTOCOL.md), committed before the first run). The first row is independent of
 Lockstep's graph; the others use it. The evening re-run, approved after Lockstep learned two breaks, ran under an
-amendment committed beforehand ([results, transcripts](experiments/agent-eval/RESULTS.md)):
+amendment committed beforehand ([results, transcripts](../experiments/agent-eval/RESULTS.md)):
 
 | | Claude Code + web | + Lockstep, morning | + Lockstep, evening re-run |
 |---|---|---|---|
@@ -52,7 +52,7 @@ before Django 4, doesn't declare. Lockstep's own plan for it moves Channels inst
 
 **Coverage.** The graph plans **47% of the packages 12 real repos pin** (13% at first, 43% after the first widening,
 47% with Django and Flask plugins), and 44% (14%, 41%) on 6 more repos that played no part in choosing the catalog
-([coverage](docs/coverage.md)). Pins outside the graph are still checked at each step, by their own metadata and uv.
+([coverage](coverage.md)). Pins outside the graph are still checked at each step, by their own metadata and uv.
 
 
 ### On repos it hasn't seen (as of Dec 2)
@@ -98,7 +98,7 @@ says where:
 - **JavaScript apps get less.** The plan moves what has an end of life (Node.js, and the tools that need a newer one);
   React, React Router or Redux majors with no end-of-life date are listed under "Not planned", not called done. `check`
   can't find Node.js in many repos: `--set nodejs=<version>`. `verify` installs and imports Python packages only.
-- **Results on nine repos scanned cold**, failures included: [Try it on other repos](docs/try-other-repos.md).
+- **Results on nine repos scanned cold**, failures included: [Try it on other repos](try-other-repos.md).
 
 
 ## Graph counts over time
