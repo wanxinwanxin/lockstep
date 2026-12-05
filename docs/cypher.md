@@ -62,7 +62,7 @@ ORDER BY verdict DESC, release, requires
 edge, with its evidence and source; a pair that already `runs today` is tolerated by design; an `undeclared` pair
 holds only if the step that brings it is flagged TEST; anything else is `unmet`, and `lockstep prove` exits 1. On
 priya-shop every step meets 10 of 10 edges (step 1: 9 by `COMPATIBLE_WITH`, and DRF 3.12 with Django 3.2 already runs
-today). CI runs it on the six example plans: 1,054 edges over 86 steps, none unmet. The explorer runs the same check on
+today). CI runs it on the six example plans: 1,080 edges over 87 steps, none unmet. The explorer runs the same check on
 the step you click ("10 of 10 requirement edges are met"); `lockstep prove <stack> --json`, or the MCP tool
 `lockstep_prove`, returns each step's edges and the query itself.
 
