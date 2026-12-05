@@ -1223,3 +1223,30 @@ def test_the_project_itself_and_a_git_requirement_stay_in_the_pin_set(tmp_path, 
     from lockstep.pins import _resolve
     res = _resolve("uv", sorted(st.pins.values()), "3.9", set())
     assert res["status"] == "unchecked" and res["here"] and res["detail"].startswith("flaskbb (from source) didn't build")
+
+
+def test_a_pin_from_before_a_breaking_release_doesnt_vouch_for_it():
+    """flaskbb/flaskbb: step 5 moved SQLAlchemy 1.3 to 1.4 with no badge, and SQLAlchemy-Utils 0.36.8 (July 2020; no
+    requirements in its PyPI metadata, SQLAlchemy>=1.0 in its setup.py) failed there: cannot import name _ColumnEntity.
+    An open range, or no requirement at all, from before a breaking release says nothing about it: TEST."""
+    from lockstep.pins import _before_break
+    breaks = [("1.4", "2021-03-15"), ("2.0.44", "2023-01-26")]
+    target = {"cycle": "1.4", "latest": "1.4.54"}
+    sdist = {"requires_dist": [], "released": "2020-07-08"}
+    verdict, text = _before_break(sdist, "sqlalchemy", "SQLAlchemy", breaks, "1.3.15", target, depends=True)
+    assert verdict == "test" and "declares no requirement on SQLAlchemy in its PyPI metadata" in text \
+        and "came out in 2020-07, before SQLAlchemy 1.4, a breaking release" in text
+    assert _before_break(sdist, "sqlalchemy", "SQLAlchemy", breaks, "1.3.15", target, depends=False) is None
+    open_range = {"requires_dist": ["SQLAlchemy>=1.0"], "released": "2020-07-08"}
+    verdict, text = _before_break(open_range, "sqlalchemy", "SQLAlchemy", breaks, "1.3.15", target, depends=True)
+    assert verdict == "test" and text.startswith("declares SQLAlchemy >=1.0, and came out in 2020-07")
+    # a bounded range is the resolver's to judge; a release after the breaking one speaks for it; a stack that already
+    # ran past it (its start) has shown it works there
+    assert _before_break({"requires_dist": ["SQLAlchemy>=1.0,<1.4"], "released": "2020-07-08"}, "sqlalchemy",
+                         "SQLAlchemy", breaks, "1.3.15", target, depends=True) is None
+    assert _before_break(dict(open_range, released="2021-04-12"), "sqlalchemy", "SQLAlchemy", breaks, "1.3.15", target,
+                         depends=True) is None
+    assert _before_break(open_range, "sqlalchemy", "SQLAlchemy", breaks, "1.4", {"cycle": "1.4", "latest": "1.4.54"},
+                         depends=True) is None
+    assert _before_break(dict(sdist, released="2022-01-01"), "sqlalchemy", "SQLAlchemy", breaks, "1.3.15", target,
+                         depends=True)[0] == "silent"  # nothing declared, after it: named as not checked

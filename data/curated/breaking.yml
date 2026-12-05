@@ -12,6 +12,8 @@ breaking:
      note: "NumPy 1.24 expired the deprecated aliases np.float, np.int, np.bool, np.object, np.str and np.complex, so code that uses them fails"}
   - {product: pydantic, at: "2.0", source: "https://docs.pydantic.dev/latest/migration/",
      note: "pydantic 2 changed its API: validators, Config, .dict() and .json() work differently"}
+  - {product: sqlalchemy, at: "1.4", source: "https://docs.sqlalchemy.org/en/14/changelog/migration_14.html",
+     note: "SQLAlchemy 1.4 rebuilt the ORM's internals on the 2.0-style select() and made URL objects immutable, so libraries that reach into them fail: SQLAlchemy-Utils before 0.37 (cannot import name _ColumnEntity) and Flask-SQLAlchemy before 2.5"}
   - {product: sqlalchemy, at: "2.0", source: "https://docs.sqlalchemy.org/en/20/changelog/migration_20.html",
      note: "SQLAlchemy 2.0 removed the 1.x usage styles (implicit execution, string queries without text()); 1.4 warns about them first"}
   - {product: pandas, at: "2.0", source: "https://pandas.pydata.org/docs/whatsnew/v2.0.0.html",

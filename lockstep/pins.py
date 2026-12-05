@@ -26,7 +26,7 @@ from packaging.specifiers import SpecifierSet
 from packaging.version import InvalidVersion, Version
 
 from . import graph as G
-from .build import _django_undeclared, _python_compat, _python_undeclared, _req_compat
+from .build import _django_undeclared, _open_spec, _python_compat, _python_undeclared, _req_compat
 from .catalog import product_index
 from .fetch import _DJ_CLASSIFIER, _PY_CLASSIFIER, _linux_wheels
 from .stack import resolve_cycle
@@ -69,7 +69,7 @@ def find_uv() -> str | None:
 # --------------------------------------------------------------------------
 
 def _fetch_meta(name: str, version: str) -> dict | None:
-    path = CACHE / f"{name}-{version}.json"
+    path = CACHE / f"{name}-{version}.v2.json"  # v2: with the release date
     try:
         return json.loads(path.read_text())
     except (OSError, ValueError):
@@ -94,6 +94,8 @@ def _fetch_meta(name: str, version: str) -> dict | None:
         "frameworks": sorted({FRAMEWORKS[c.split(" :: ")[1]] for c in classifiers
                               if c.startswith("Framework :: ") and c.split(" :: ")[1] in FRAMEWORKS}),
         "source": f"https://pypi.org/project/{name}/{version}/",
+        # when it came out: an open range it declares (SQLAlchemy>=1.0) speaks for the releases that existed then
+        "released": min((f.get("upload_time_iso_8601") or "")[:10] for f in files) if files else None,
     }
     try:
         CACHE.mkdir(parents=True, exist_ok=True)
@@ -135,6 +137,32 @@ def _support(meta: dict, product: str, target: dict) -> tuple[str, str]:
     if product == "django" and _django_undeclared(meta, target):
         return "test", f"declares {text} ({ev}): {target['cycle']} is newer than it says"
     return "test", f"declares {text} ({ev}), not {target['cycle']}"
+
+
+def _before_break(meta: dict, product: str, title: str, breaks: list[tuple[str, str]], start: str | None,
+                  target: dict, depends: bool) -> tuple[str, str] | None:
+    """A pin whose support for a release rests on nothing but an open range (SQLAlchemy>=1.0), or on no requirement in
+    its PyPI metadata at all though it needs the product (an old sdist, seen by the resolver), says nothing about a
+    breaking release that came out after it. flaskbb/flaskbb: SQLAlchemy-Utils 0.36.8 (July 2020, no requirements on
+    PyPI; its setup.py says SQLAlchemy>=1.0) fails on SQLAlchemy 1.4 (March 2021: cannot import name _ColumnEntity), and
+    the step had no badge. ("test", text) when the step runs it past such a release since the start, ("silent", text)
+    when it declares nothing but came out after, None when the declared range speaks for the target."""
+    hit = _req_compat(meta, product, target)
+    if hit and hit[1] == "classifier":
+        return None  # a classifier naming the release (Django 4.0): a declaration, whatever the date
+    spec = _open_spec(meta, product) if hit else None
+    if hit and spec is None:
+        return None  # a bounded range: the resolver and _support judge it
+    if not hit and not depends:
+        return None  # it doesn't need the product
+    when = meta.get("released")
+    said = f"declares {title} {spec}" if spec and spec != "any" else f"declares {title} with no version" if spec \
+        else f"declares no requirement on {title} in its PyPI metadata (an old source release), though it needs it"
+    for cycle, day in breaks:
+        if when and day and day > when and _v(cycle) <= _v(target["cycle"]) and (start is None or _v(cycle) > _v(start)):
+            return "test", (f"{said}, and came out in {when[:7]}, before {title} {cycle}, a breaking release: that says "
+                            f"nothing about {target['cycle']}")
+    return None if hit else ("silent", said)
 
 
 # --------------------------------------------------------------------------
@@ -500,6 +528,11 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         with ThreadPoolExecutor(max_workers=16) as pool:
             metas = dict(zip(wanted, pool.map(lambda nv: _fetch_meta(*nv), wanted)))
     raised_at: dict[str, int] = {}
+    # breaking releases (data/curated/breaking.yml), by product: (cycle, first released)
+    breaks: dict[str, list[tuple[str, str]]] = {}
+    for x in G.rows(conn, "MATCH (r:Release) WHERE r.breaking IS NOT NULL RETURN r.product AS p, r.cycle AS c, "
+                          "r.released AS d ORDER BY d"):
+        breaks.setdefault(x["p"], []).append((x["c"], str(x["d"]) if x["d"] else None))
     for i, s in enumerate(plan.steps, 1):
         st, r = states[i], results[i]
         via = r.get("via") or results[0].get("via") or {}
@@ -532,10 +565,21 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                         silent.append(f"{pin}: its metadata couldn't be read")
                     continue
                 verdict, text = _support(meta, p, target)
+                if verdict in ("ok", "none") and p != "python":
+                    start = rels[states[0][p]]["cycle"] if states[0].get(p) in rels else None
+                    early = _before_break(meta, p, index.get(p, {}).get("title") or p, breaks.get(p, []), start, target,
+                                          n in via.get(p, []))
+                    if early:
+                        verdict, text = early
                 if verdict == "test":
                     test.append({"pin": pin, "product": p, "text": f"{pin} {text}", "source": meta["source"]})
                 elif verdict == "silent" and p in moved[i - 1]:
                     silent.append(f"{pin} {text}")
+            for n in sorted(sourced) if p in moved[i - 1] else []:
+                if n not in removed_at[i] and n in via.get(p, []):
+                    silent.append(f"{n} (from {sourced[n].split('://')[0]}) is installed from source, so it has no PyPI "
+                                  f"metadata to check against {_title(st[p], rels)}; the resolver holds it to what it "
+                                  "declares")
             # components in the graph that plug into p (the catalog says they constrain it) but whose release here
             # declares nothing about it: no edge to check, so say so
             for q, rq in sorted(st.items()) if p in moved[i - 1] else []:
