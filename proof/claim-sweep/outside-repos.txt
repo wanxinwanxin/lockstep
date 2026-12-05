@@ -1,4 +1,7 @@
-# The two repos mock judge 11 tried first (Dec 4), on which steps with no badge broke the app. Tuned on since, so
-# reported apart from the 20 held-out repos (repos.txt), never in their totals.
+# Repos the developer didn't choose, tried by someone else first (Dec 4), on which steps with no badge broke the app
+# (babybuddy, flaskbb) or the plan fell short (alerta, tabbycat). Tuned on since, so reported apart from the 20
+# held-out repos (repos.txt), never in their totals.
 babybuddy/babybuddy@v1.5.0
 alerta/alerta@v8.0.0
+flaskbb/flaskbb@354bebc
+TabbycatDebate/tabbycat@0a3fe08ae

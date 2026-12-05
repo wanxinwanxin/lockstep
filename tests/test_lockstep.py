@@ -758,7 +758,7 @@ def test_judge_visible_files_name_repos_not_reviewers():
     word = re.compile("mock" + r"[ _-]?" + "judg", re.I)
     files = [p for d in ("docs", "examples", "proof", "web", "video/scenes", "lockstep", "scripts", "tests", ".claude",
                          "data/store/Stack", "data/store/Plan", "data/store/Step", "data/curated")
-             for p in (ROOT / d).rglob("*") if p.is_file() and p.suffix in (".md", ".yml", ".yaml", ".py", ".js", ".html", ".sh")]
+             for p in (ROOT / d).rglob("*") if p.is_file() and p.suffix in (".md", ".yml", ".yaml", ".py", ".js", ".html", ".sh", ".txt")]
     hits = [f"{p.relative_to(ROOT)}:{i}" for p in files + [ROOT / "README.md"]
             for i, line in enumerate(p.read_text(errors="replace").splitlines(), 1) if word.search(line)]
     assert not hits, hits
