@@ -4,8 +4,9 @@
   .venv/bin/python scripts/claim_sweep.py table <raw dir>                              # proof/claim-sweep/results.json
   .venv/bin/python scripts/claim_sweep.py table <raw dir> proof/claim-sweep/outside-repos.txt proof/claim-sweep/results-outside.json
 
-`run` waits for more than 3.5 GB of available memory (and no other project's sweep: any `sweep-` process) before each repo, and stops one
-cleanly if memory drops under 2 GB, to run it again later: the machine is shared.
+`run` waits for more than 3.5 GB of available memory, a 1-minute load under 6 and no other project's sweep (any
+`sweep-` process) before each repo, and stops one cleanly if memory drops under 2 GB, to run it again later: the
+machine is shared.
 
 `run` calls `lockstep check <repo> --json` for each repo (its own 10-minute limit; the store is copied, never
 changed) and keeps each raw result. `table` counts, per repo, over the plan's deploys (a "replace or remove" deploy is
@@ -41,6 +42,9 @@ sys.path.insert(0, str(ROOT))
 # This VM is shared: start a repo only with 3.5 GB available, and stop it (to run again later) under 2 GB. A check
 # itself takes 1 to 1.5 GB, so a stop line just under the start line (3 GB) made it stop itself.
 START_MB, STOP_MB = 3500, 2000
+# and only with the 1-minute load under 6 (2 cores): that busy, installs run into their time limits and fewer steps
+# get checked
+START_LOAD = 6.0
 
 
 def _available_mb() -> int:
@@ -69,9 +73,10 @@ def run(listing: Path, raw: Path) -> None:
             continue
         out = raw / (target.replace("/", "__").replace("@", "__") + ".json")
         while not out.exists():
-            while _available_mb() < START_MB or _busy():
+            while _available_mb() < START_MB or os.getloadavg()[0] >= START_LOAD or _busy():
                 time.sleep(60)
-            print(f"{time.strftime('%H:%M')} {target}: start ({_available_mb()} MB available)", flush=True)
+            print(f"{time.strftime('%H:%M')} {target}: start ({_available_mb()} MB available, "
+                  f"load {os.getloadavg()[0]:.1f})", flush=True)
             t0 = time.monotonic()
             # to files, not pipes: a result is often bigger than a pipe holds (babybuddy's: 460 KB), and a check
             # writing into a full pipe nobody reads until it exits waits forever
