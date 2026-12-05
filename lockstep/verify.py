@@ -501,7 +501,10 @@ MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or director
                   "Invalid tar file", "Failed to extract archive")
 PREBUILT = {"psycopg2": "psycopg2-binary"}  # a package's prebuilt twin: same code, same module, wheels everywhere
 OLD_SETUPTOOLS = "setuptools<60"  # the build backend old sdists still build with (django-allauth 0.41-0.43)
-ENV_SETUPTOOLS = "setuptools<70"  # in verify venvs below Python 3.12, as python images have one (with pkg_resources)
+# in verify venvs below Python 3.12, as python images have one (with pkg_resources): python:3.9-3.11 images shipped
+# setuptools 57-65, whose pkg_resources still reads old metadata like Celery 5.0's "pytz (>dev)"; 66 dropped that,
+# and flaskbb/flaskbb's app then failed at import on this machine, not in a deploy
+ENV_SETUPTOOLS = "setuptools<66"
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
@@ -604,6 +607,9 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         if "No solution found" in err and stale:
             skipped += [f"{x} (only in a lock file; it conflicts with the rest)" for x in stale]
             todo = [x for x in todo if x not in stale]
+            continue
+        if "No solution found" in err and base and "setuptools" in err:
+            base = []  # a package here needs a newer setuptools than the image's: install the one it needs
             continue
         m = re.search(r"Failed to (?:build|download|prepare distributions?)[^`]*`([^`]+)`", err)
         pkg, ver = (m.group(1).split("==") + [""])[:2] if m else (None, None)
