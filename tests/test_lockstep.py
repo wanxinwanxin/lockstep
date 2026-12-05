@@ -1314,6 +1314,11 @@ def test_what_this_machine_cant_run_is_never_the_stacks_failure():
     text = _plain(_verify_summary(rows, app))
     assert text.startswith("your app not started at any step (step 1: uv can't provide Python 3.6 here; steps 2–3: "
                            "your app (flaskbb.app, create_app()): KeyError: 'X')")
+    # one reason, though Python 3.10 names the class ("Signal.__init__()") and 3.8 doesn't (tabbycat)
+    said = "your app (settings, django.setup()): TypeError: {}__init__() got an unexpected keyword argument 'providing_args'"
+    rows = [{"n": 5, "status": "ok", "inconclusive": [said.format("")]},
+            {"n": 9, "status": "ok", "inconclusive": [said.format("Signal.")]}]
+    assert _plain(_verify_summary(rows, app)).startswith(f"your app not started at any step (steps 5, 9: {said.format('')})")
 
 
 def test_a_plan_that_falls_back_is_searched_for_again_with_a_longer_budget(monkeypatch):
