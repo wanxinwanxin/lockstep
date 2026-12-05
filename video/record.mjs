@@ -151,7 +151,7 @@ await sleep(1500);
 await waitSpeech();
 await clickSel(`.chart .hdr[data-col="${bridgeCol}"]`);
 await say(`Step ${bridgeCol} upgrades four libraries in one deploy. Its bridge: DRF 3.15.1, not the latest, but the newest release that runs on Django 3.2 <em>and</em> 4.2.`,
-          `Step ${bridgeCol} upgrades four libraries in one deploy, and picks a bridge: the newest REST framework release that runs on both the old and the new Django.`);
+          `Step ${bridgeCol}'s bridge: the newest REST framework release that runs on both the old and the new Django.`);
 await sleep(1200);
 await scrollTo("#detail", 20);
 await waitSpeech();
@@ -187,7 +187,7 @@ await waitSpeech();
 await page.goto(`${base}/video/scenes/term.html`);
 // the session planned the same stack on Dec 1, before later graph fixes: name both counts, so its 17 doesn't contradict today's
 await say(`For coding agents: MCP tools and a Claude Code skill. A real session from Dec 1 (its plan then: 17 deploys; today: ${nSteps}), replayed:`,
-          "For coding agents: M C P tools and a skill. A real session from December first, replayed.");
+          "For coding agents: M C P tools and a skill. A real session, replayed.");
 const replay = page.evaluate(() => window.playAgent());  // the session plays on while the narration describes it
 await say("Claude plans, sees step 1 crosses a breaking Pillow release, checks the code, then does the step and marks it done.",
           "Claude plans, sees that step one crosses a breaking Pillow release, checks the code, then does the step and marks it done.");
@@ -206,8 +206,17 @@ const nRepos = ["no", "one", "two", "three", "four"][proof.repos.length] || Stri
 const bakery = proof.repos.find((r) => r.stack === "bakerydemo-2021");
 const fresh = bakery ? ` (${bakery.stacks} of them fresh Wagtail template sites; bakerydemo's own 2021 code breaks at three steps, now flagged)` : "";
 await say(`Proof by installing: CI deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${planned}` : `${ran} of ${planned}`} install and run${fresh}.`,
-          `Proof by installing: C I deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${words[planned] || planned}` : `${ran} of ${planned}`} install and run.`);
+          `C I deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${words[planned] || planned}` : `${ran} of ${planned}`} install and run.`);
 await sleep(3000);
+
+// 6b. check on a repo nobody tuned on: the text it printed in the sixth claim sweep, replayed (video/check-replay.json)
+mark("check");
+await waitSpeech();
+await page.goto(`${base}/video/scenes/term.html`);
+await say("<code>lockstep check</code> on a repo nobody tuned on: <em>Safe</em> only where the app started; <em>Unverified</em>, with the reason, where it couldn't. (Sixth claim sweep, replayed.)",
+          "Check, on a repo it has never seen: safe only where the app started; unverified, with the reason, elsewhere.");
+await page.evaluate(() => window.playCheck());
+await waitSpeech(1000);  // the Safe: and Unverified: lines stay on screen a moment after the line ends
 
 // 7. The agent eval
 mark("eval");
@@ -222,7 +231,7 @@ mark("store");
 await waitSpeech();
 await page.goto(`${base}/video/scenes/file.html?path=data/store/Step/priya-shop-plan-${bridgeCol}.md&lines=34`);
 await say("The store is a markdown-vault directory in the repo. Every step and its <em>BECAUSE</em> edges are a readable file.",
-          "The store is a markdown vault directory in the repo. Every step, and the edges that explain it, is a readable file.");
+          "The store is a markdown vault in the repo: every step, and why, is a readable file.");
 await sleep(2500);
 
 // 9. End

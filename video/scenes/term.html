@@ -24,6 +24,12 @@
   .add { color: #51cf8a; }
   .del { color: #ff7b7b; }
   .you { color: #8ea6ff; }
+  /* the check scene: its whole output on one screen, above a two-line caption */
+  body.small { padding-top: 8px; }
+  body.small .win { height: 588px; }
+  body.small pre { font-size: 14px; line-height: 1.33; padding: 10px 20px; }
+  .safe { color: #51cf8a; font-weight: 600; }
+  .unv, .arm { color: #f0b44c; }
 </style>
 </head>
 <body>
@@ -65,6 +71,24 @@ window.playCli = async (i) => {
   add("\n");
 };
 window.clearTerm = () => { out.innerHTML = ""; };
+// a check from a claim sweep, replayed from its saved text (video/check-replay.json): Safe: in green; Unverified: and
+// ARM: (the reason) in amber, each with its continuation lines
+window.playCheck = async () => {
+  const data = await (await fetch("data.json")).json();
+  const c = data.check;
+  document.getElementById("title").textContent = "lockstep: bash (replay of a check from the sixth claim sweep, Dec 5)";
+  document.body.classList.add("small");
+  await type('<span class="p">$</span> ', c.cmd, "c", 70);
+  await sleep(200);
+  let label = "";
+  const painter = (l) => {
+    const m = l.match(/^  (\w[\w ]*):\s/);
+    if (m) label = m[1]; else if (!/^\s{6,}\S/.test(l)) label = "";
+    const cls = { Safe: "safe", Unverified: "unv", ARM: "arm" }[label];
+    return cls ? `<span class="${cls}">${esc(l)}</span>` : paint(l);
+  };
+  await lines(c.out, 25, painter);
+};
 window.playAgent = async () => {
   const data = await (await fetch("data.json")).json();
   const a = data.agent;

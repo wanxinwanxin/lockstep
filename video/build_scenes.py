@@ -1,11 +1,15 @@
-"""Build the data the demo video shows: real CLI output and a condensed replay of a real agent session.
+"""Build the data the demo video shows: real CLI output and replays of a real agent session and a real check.
 
-  .venv/bin/python video/build_scenes.py [path/to/claude-stream.jsonl]
+  .venv/bin/python video/build_scenes.py [path/to/claude-stream.jsonl] [--check path/to/check-result.json]
 
 - `cli`: runs the lockstep CLI against data/store and keeps its exact output.
 - `agent`: condenses a Claude Code `--output-format stream-json` transcript of an agent using the lockstep MCP
   server. Tool calls and results are taken from the transcript; local paths are shortened to ~/shop. The condensed
   session is also kept in video/agent-session.json so the replay can be checked against it.
+- `check`: the text `lockstep check` printed for one repo of a claim sweep, rendered from that run's saved
+  `check --json` result by the shipped printing code (`cli.cmd_check`, fed the saved scan, plan and verify results):
+  nothing is scanned, planned or installed again. The text and where it came from are kept in
+  video/check-replay.json. The closing "Next:" hint is dropped.
 """
 from __future__ import annotations
 
@@ -18,7 +22,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "video" / "scenes" / "data.json"
 SESSION = ROOT / "video" / "agent-session.json"
+CHECK = ROOT / "video" / "check-replay.json"
 LOCKSTEP = [str(ROOT / ".venv" / "bin" / "lockstep")]
+# the check the video replays: a held-out repo of the sixth claim sweep (Dec 5), chosen in the re-take plan by rule
+# (at least one Safe and one Unverified deploy, then the fewest deploys)
+CHECK_SOURCE = {"run": "claim sweep, sixth run (Dec 5, 2026), held-out repos", "code": "79101dc",
+                "results": "proof/claim-sweep/results.json"}
 
 # The prompt given to `claude -p` for the recorded session (stream-json does not echo it)
 AGENT_PROMPT = ("This shop app has not been upgraded since 2020. Get it off end-of-life versions, with a goal date of "
@@ -105,18 +114,56 @@ def condense(transcript: Path) -> dict:
     return {"prompt": prompt or AGENT_PROMPT, "events": events, "final": final}
 
 
+def print_check(raw: Path) -> None:
+    """Print `lockstep check <target>` as it printed in the run that saved `raw`. Runs in its own process (see
+    render_check), since it stubs the scan, the verify and the store copy."""
+    import shutil
+    from lockstep import api, cli
+    import lockstep.verify as V
+    body = json.loads(raw.read_text())
+    shutil.copytree = lambda *a, **k: None  # nothing is planned or saved, so no store copy
+    api.scan = lambda *a, **k: body["scan"]
+
+    def saved_verify(*a, on_plan=None, **k):
+        ver = dict(body["verify"], plan=body["plan"])
+        if on_plan:
+            on_plan(body["plan"])
+        return ver
+    V.verify = saved_verify
+    cli.main(["check", body["target"]])
+
+
+def render_check(raw: Path) -> dict:
+    res = subprocess.run([sys.executable, __file__, "--print-check", str(raw)], capture_output=True, text=True,
+                         cwd=ROOT, check=True)  # piped, so the CLI prints no colors
+    text = res.stdout.rstrip()
+    text = re.split(r"\n  Next: ", text)[0]
+    target = json.loads(raw.read_text())["target"]
+    return {**CHECK_SOURCE, "repo": target, "cmd": f"lockstep check {target}", "out": text}
+
+
 def main() -> None:
+    argv = sys.argv[1:]
+    if argv[:1] == ["--print-check"]:
+        print_check(Path(argv[1]))
+        return
+    if "--check" in argv:
+        i = argv.index("--check")
+        CHECK.write_text(json.dumps(render_check(Path(argv[i + 1])), indent=1, ensure_ascii=False) + "\n")
+        del argv[i:i + 2]
     data = {"cli": run_cli()}
     # the whole store (the explorer loads only its core products)
     out = subprocess.run(LOCKSTEP + ["query", "MATCH (p:Product) WITH count(p) AS products MATCH (r:Release) "
                                      "WITH products, count(r) AS releases MATCH ()-[c:COMPATIBLE_WITH]->() "
                                      "RETURN products, releases, count(c) AS compat"], capture_output=True, text=True, check=True)
     data["graph"] = json.loads(out.stdout)[0]
-    if len(sys.argv) > 1:
-        session = condense(Path(sys.argv[1]))
+    if argv:
+        session = condense(Path(argv[0]))
         SESSION.write_text(json.dumps(session, indent=1, ensure_ascii=False) + "\n")
     if SESSION.exists():
         data["agent"] = json.loads(SESSION.read_text())
+    if CHECK.exists():
+        data["check"] = json.loads(CHECK.read_text())
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     print(f"wrote {OUT.relative_to(ROOT)}")

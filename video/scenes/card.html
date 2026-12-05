@@ -106,8 +106,8 @@
       document.getElementById("etb").innerHTML =
         line("Stacks <code>uv pip compile</code> can't resolve", uv(a), uv(b), uv(b2)) +
         line("Feature releases skipped", a.skips, b.skips, b2.skips) +
-        line("Safe plans, graph of their run", safe(a0), safe(b0), safe(b20.n ? b20 : b2)) +
-        line("Safe plans, today's graph", safe(a), safe(b), safe(b2)) +
+        line("Plans the graph of their run passes", safe(a0), safe(b0), safe(b20.n ? b20 : b2)) +
+        line("Plans today's graph passes", safe(a), safe(b), safe(b2)) +
         line("Cost, time", cost(a), cost(b), cost(b2));
     });
   }
