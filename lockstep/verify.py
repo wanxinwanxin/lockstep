@@ -670,6 +670,14 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         inconclusive += deep["inconclusive"]
         seen = {(f["imported"], f["module"]) for f in failures}
         failures += [f for f in deep["failures"] if (f["imported"], f["module"]) not in seen]
+    keep = []
+    for f in failures:
+        why = _not_here(f, data["owner"], skipped)
+        if why:
+            inconclusive.append(f"{f.get('imported') or f['package']} ({f['module']}): {why}")
+        else:
+            keep.append(f)
+    failures = keep
     lower = {n.lower() for n in names}
     started = _app_check(py, app, work, data["owner"], label) if app and (
         app.get("candidates") and "flask" in lower or app.get("settings") and "django" in lower) else None
@@ -698,6 +706,31 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             "build_constraint": OLD_SETUPTOOLS if build_old else None,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
             "django_apps": deep and deep["apps"], "app_started": started and started.get("app")}
+
+
+# a package's import name where it differs from the distribution's (mysqlclient: MySQLdb)
+MODULE_OF = {"mysqlclient": "mysqldb", "psycopg2-binary": "psycopg2", "pillow": "pil", "pyyaml": "yaml",
+             "python-ldap": "ldap", "pycrypto": "crypto", "pycryptodome": "crypto"}
+
+
+def _not_here(f: dict, owner: dict, skipped: list[str]) -> str | None:
+    """A failure that says nothing about the step: a module of a package this machine couldn't build (left out of the
+    install), or an optional part of a package that needs what the package doesn't require (TabbycatDebate/tabbycat:
+    django-extensions' mongodb app imports mongoengine). None: a real failure. A missing module that the step's own
+    Python removed, or that a package's top-level import needs, stays one (six, pkg_resources, distutils)."""
+    m = re.search(r"No module named '([\w.]+)'", f.get("error") or "")
+    if not m or f.get("package") == "your app":
+        return None
+    top = m.group(1).split(".")[0]
+    if top in owner or top in REMOVED_STDLIB or top in ("pkg_resources", "six"):
+        return None
+    gone = {_norm(x.split(" ")[0]) for x in skipped}
+    if top.lower() in {MODULE_OF.get(g, g.replace("-", "_")) for g in gone}:
+        return f"needs {top}, which this machine couldn't build (left out above), not checked"
+    if "." in f.get("module", ""):
+        return (f"an optional part: it needs {top}, which {f.get('imported') or f['package']} doesn't install, not "
+                "checked")
+    return None
 
 
 def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: dict) -> dict | None:
@@ -805,7 +838,7 @@ def _mark_preexisting(rows: list[dict]) -> list[str]:
         if r["status"] == "install-failed" and inst and (r.get("package"), r.get("version")) == inst:
             r["preexisting_only"] = True
     if inst:
-        return [base.get("detail", "")[:200]]
+        return []  # the stack as it is didn't install on this machine: verify couldn't run it here (_could_not_run)
     vers = base.get("versions") or {}
     causes = {}
     for f in base.get("failures") or []:
@@ -815,6 +848,20 @@ def _mark_preexisting(rows: list[dict]) -> list[str]:
                  else who) + f" ({(f.get('error') or '').split(' (/')[0][:90]})"
         causes.setdefault((f["package"], prov), cause + (f": {f['unplannable']}" if f.get("unplannable") else ""))
     return list(causes.values())
+
+
+def _could_not_run(rows: list[dict]) -> str | None:
+    """Why verify couldn't run the stack as it is on this machine, if it couldn't: never the stack's failure (a deploy
+    may have what this machine lacks: a C library to build with, a package index, an x86 wheel). TabbycatDebate/tabbycat
+    and flaskbb/flaskbb read "your current stack already fails" over what was this machine's, or verify's own, limit."""
+    base = next((r for r in rows if r["n"] == 0), None)
+    if base is None:
+        return None
+    if base["status"] == "install-failed":
+        return f"the stack as it is doesn't install on this machine ({(base.get('detail') or '')[:220]})"
+    if base["status"] == "unchecked" and "can't provide Python" not in (base.get("detail") or ""):
+        return base.get("detail") or "the stack as it is wasn't checked"
+    return None
 
 
 def _provider(f: dict, owner: dict, importer: str) -> str | None:
@@ -1125,6 +1172,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 break
         return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res, "checks": checks,
                 "caps": [f["cap"] for f in floors if f.get("cap")], "app": app,
+                "here": _could_not_run(history[-1]["rows"]) if history else None,
                 "platform": f"{platform.system()} {platform.machine()}"}
     finally:
         shutil.rmtree(work, ignore_errors=True)

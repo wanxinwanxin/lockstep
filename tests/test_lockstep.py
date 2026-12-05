@@ -1114,9 +1114,10 @@ def test_verify_finds_the_settings_a_deploy_names_and_runs_djangos_checks(tmp_pa
     rows = [{"n": 1, "status": "ok"}, {"n": 2, "status": "ok"}]
     assert _verify_summary(rows, {"skip": "found no manage.py"}).startswith(
         "your app not started (found no manage.py); 2 of 2 steps install and import everything checked")
-    assert _verify_summary(rows, app).startswith("your app not started at any step")
+    assert _verify_summary(rows, app).startswith(  # with each step's reason
+        "your app not started at any step (steps 1–2: no app check ran (the step installs none of the app's framework))")
     rows[0]["app_started"] = {"module": "baby.settings.base"}
-    assert _verify_summary(rows, app).startswith("your app started at 1 of 2 steps; ")
+    assert _verify_summary(rows, app).startswith("your app started at 1 of 2 steps (not at step 2: no app check ran")
     assert _verify_summary(rows, None).startswith("2 of 2 steps")
 
 
@@ -1250,3 +1251,36 @@ def test_a_pin_from_before_a_breaking_release_doesnt_vouch_for_it():
                          depends=True) is None
     assert _before_break(dict(sdist, released="2022-01-01"), "sqlalchemy", "SQLAlchemy", breaks, "1.3.15", target,
                          depends=True)[0] == "silent"  # nothing declared, after it: named as not checked
+
+
+def test_what_this_machine_cant_run_is_never_the_stacks_failure():
+    """TabbycatDebate/tabbycat read "your current stack already fails" over django-extensions' optional mongodb app
+    (it needs mongoengine, which django-extensions doesn't install) and psycopg2, which doesn't build here; flaskbb over a
+    resolve that failed only because check dropped `-e .`. Those are this machine's, or verify's, limits: "verify could
+    not run here: <reason>", first in the summary, and the app's reasons are printed, not pointed to."""
+    from lockstep.cli import _plain, _verify_summary
+    from lockstep.verify import _could_not_run, _mark_preexisting, _not_here
+    owner = {"django_extensions": "django-extensions", "django": "Django"}
+    optional = {"package": "django-extensions", "imported": "django-extensions", "module": "django_extensions.mongodb",
+                "error": "ModuleNotFoundError: No module named 'mongoengine'"}
+    assert "an optional part" in _not_here(optional, owner, [])
+    pg = {"package": "django", "imported": "django", "module": "django.db.backends.postgresql.base",
+          "error": "ModuleNotFoundError: No module named 'psycopg2'"}
+    assert "couldn't build" in _not_here(pg, owner, ["psycopg2 2.8.6 (no wheel here and this machine can't build it)"])
+    for real in ("six", "distutils"):  # a top-level import that needs it, or the step's own Python removed it
+        assert _not_here(dict(optional, module="x", error=f"ModuleNotFoundError: No module named '{real}'"), owner, []) is None
+    rows = [{"n": 0, "status": "install-failed", "package": "psycopg2", "version": "2.8.6",
+             "detail": "psycopg2 2.8.6 doesn't build: pg_config executable not found"},
+            {"n": 1, "status": "install-failed", "package": "psycopg2", "version": "2.8.6", "detail": "same"}]
+    assert _mark_preexisting(rows) == [] and rows[1]["preexisting_only"]
+    here = _could_not_run(rows)
+    assert here.startswith("the stack as it is doesn't install on this machine (psycopg2 2.8.6 doesn't build")
+    text = _plain(_verify_summary(rows[1:], None, here))
+    assert text.startswith("verify could not run here: the stack as it is doesn't install") and "already fails" not in text
+    app = {"kind": "flask", "candidates": [["flaskbb.app", "create_app"]]}
+    rows = [{"n": 1, "status": "unchecked", "detail": "uv can't provide Python 3.6 here"},
+            {"n": 2, "status": "ok", "inconclusive": ["your app (flaskbb.app, create_app()): KeyError: 'X'"]},
+            {"n": 3, "status": "ok", "inconclusive": ["your app (flaskbb.app, create_app()): KeyError: 'X'"]}]
+    text = _plain(_verify_summary(rows, app))
+    assert text.startswith("your app not started at any step (step 1: uv can't provide Python 3.6 here; steps 2–3: "
+                           "your app (flaskbb.app, create_app()): KeyError: 'X')")

@@ -491,7 +491,7 @@ def cmd_check(args) -> None:
                 _wrapped("ARM:", f"steps on Python {', '.join(arm)} can't be checked on this machine (uv has no such build "
                          "for it); on x86 they can")
             if rows:
-                _wrapped("Verify:", _plain(_verify_summary(rows, ver.get("app")))
+                _wrapped("Verify:", _plain(_verify_summary(rows, ver.get("app"), ver.get("here")))
                          + (" (the stack as it is fails the same way today)" if today else "")
                          + f" ({ver['seconds']:.0f} s, {ver['platform']})")
             if ver.get("caps"):
@@ -582,8 +582,9 @@ def cmd_verify(args) -> None:
                     if f.get("hint"):
                         print(f"        {yellow('hint:')} {f['hint']}")
             elif st == "install-failed":
-                print(f"{head}  " + (red("ALREADY DOESN'T INSTALL, before any step") if r["n"] == 0 else
-                                     yellow("DOESN'T INSTALL, AS THE CURRENT STACK (not caused by this plan)")
+                print(f"{head}  " + (yellow("DOESN'T INSTALL ON THIS MACHINE: verify could not run the stack as it is here")
+                                     if r["n"] == 0 else
+                                     yellow("DOESN'T INSTALL HERE, AS THE STACK AS IT IS (not caused by this plan)")
                                      if r.get("preexisting_only") else red("DOESN'T INSTALL")) + f"  {r['detail'][:300]}")
                 if r.get("hint"):
                     print(f"        {yellow('hint:')} {r['hint']}")
@@ -622,28 +623,60 @@ def cmd_verify(args) -> None:
         print("\n  " + yellow("Your current stack already fails (not caused by this plan):"))
         for t in today:
             print(f"    - {t}")
-    print("\n  " + _verify_summary(rows, res.get("app")) + dim(f"  ({res['seconds']:.0f} s)"))
+    print("\n  " + _verify_summary(rows, res.get("app"), res.get("here")) + dim(f"  ({res['seconds']:.0f} s)"))
+
+
+def _steps_text(ns: list[int]) -> str:
+    """[1, 2, 3, 5] -> "steps 1–3, 5"."""
+    runs, ns = [], sorted(ns)
+    for n in ns:
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    return ("steps " if len(ns) > 1 else "step ") + ", ".join(f"{a}–{b}" if b > a else str(a) for a, b in runs)
+
+
+def _app_reasons(rows: list[dict]) -> str:
+    """Why verify didn't start the app, step by step, the same reason given once with its steps (at most three)."""
+    by: dict[str, list[int]] = {}
+    for r in rows:
+        if r.get("app_started"):
+            continue
+        if r["status"] == "unchecked":
+            why = r.get("detail") or "not checked"
+        elif r["status"] == "install-failed":
+            why = "the step doesn't install here"
+        else:
+            mine = [f for f in r.get("failures") or [] if str(f.get("module", "")).startswith("your app")]
+            said = [x for x in r.get("inconclusive") or [] if x.startswith("your ")]
+            why = (f"{mine[0]['module']}: {mine[0]['error'].split(' (/')[0]}" if mine else said[0] if said
+                   else "no app check ran (the step installs none of the app's framework)")
+        by.setdefault(why[:160], []).append(r["n"])
+    parts = [f"{_steps_text(ns)}: {why}" for why, ns in by.items()]
+    return "; ".join(parts[:3]) + (f"; and {len(parts) - 3} more reasons (lockstep verify)" if len(parts) > 3 else "")
 
 
 def _app_summary(rows: list[dict], app: dict | None) -> str | None:
     """Whether verify started the project's own app, for the first words of the summary: a step that installs and
-    imports its packages may still break the app, which only starting it shows."""
+    imports its packages may still break the app, which only starting it shows. With why, where it didn't."""
     if not app:
         return None
     if app.get("skip"):
         return f"your app not started ({app['skip']})"
     started = [r for r in rows if r.get("app_started")]
     if not started:
-        return "your app not started at any step (each step's reason is above)"
+        return f"your app not started at any step ({_app_reasons(rows)})" if rows else "your app not started"
     if len(started) < len(rows):
-        return f"your app started at {len(started)} of {len(rows)} steps"
+        return f"your app started at {len(started)} of {len(rows)} steps (not at {_app_reasons(rows)})"
     return None
 
 
-def _verify_summary(rows: list[dict], app: dict | None = None) -> str:
+def _verify_summary(rows: list[dict], app: dict | None = None, here: str | None = None) -> str:
     """Steps that install and import everything checked; those with parts not checked (modules that need a configured
     app, packages this machine can't build), counted apart and never as passing; failures; steps not checked at all.
-    First, when verify didn't start the project's own app at every step, that."""
+    First, when verify couldn't run the stack as it is on this machine, that (never the stack's failure), then, when it
+    didn't start the project's own app at every step, that and why."""
     full = [r for r in rows if r["status"] == "ok" and not r.get("inconclusive") and not r.get("skipped")]
     part = [r for r in rows if r["status"] == "ok" and r not in full]
     today = [r for r in rows if r["status"] in ("fails", "install-failed") and r.get("preexisting_only")]
@@ -656,11 +689,12 @@ def _verify_summary(rows: list[dict], app: dict | None = None) -> str:
     if bad:
         bits.append(red(f"{len(bad)} fail"))
     if today:
-        bits.append(yellow(f"{len(today)} fail only as the current stack already does (not caused by this plan)"))
+        bits.append(yellow(f"{len(today)} fail only as the stack as it is does here (not caused by this plan)"))
     if none:
         bits.append(dim(f"{none} not checked here"))
     head = _app_summary(rows, app)
-    return "; ".join(([yellow(head)] if head else []) + bits)
+    return "; ".join(([yellow(f"verify could not run here: {here}")] if here else [])
+                     + ([yellow(head)] if head else []) + bits)
 
 
 def cmd_steps(args) -> None:
