@@ -32,6 +32,7 @@ starts and false claims.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import time
@@ -133,6 +134,23 @@ def _own_code(f: dict) -> bool:
         and not frames[-1].startswith("<")
 
 
+def _why_unverified(r: dict) -> str:
+    """Why a deploy with no badge is unverified: no build of its Python here; it fails or doesn't install the way the
+    stack as it is already does; this machine can't build or install it in time; it installed and imported, but the
+    app didn't start (settings, services or a module the requirements don't provide); or something else."""
+    detail = r.get("detail") or ""
+    if "can't provide Python" in detail:
+        return "python"
+    if r.get("preexisting_only"):
+        return "as_today"
+    if r.get("status") in ("unchecked", "install-failed") and re.search(
+            r"doesn't build on this machine|no wheel|can't build|took longer than|too many packages", detail):
+        return "machine"
+    if r.get("status") == "ok":
+        return "app"
+    return "other"
+
+
 def _app_failed(row: dict) -> bool:
     return any(f["module"].startswith("your app") and not f.get("preexisting") for f in row.get("failures") or [])
 
@@ -156,7 +174,9 @@ def measure(body: dict) -> dict:
     c = {k: 0 for k in ("declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
                         "false_claims", "carried_over", "your_code", "unchecked_python", "judged",
                         "unbadged", "safe", "unverified", "unbadged_fails", "unbadged_carried", "flagged",
-                        "major", "major_app_started", "major_app_fails", "major_not_checked")}
+                        "major", "major_app_started", "major_app_fails", "major_not_checked",
+                        "unverified_python", "unverified_as_today", "unverified_machine", "unverified_app",
+                        "unverified_other")}
     verdict = step_verdicts(plan["steps"], list(rows.values())) if rows else {}
     false = []
     seen: set = set()  # failures an earlier deploy already had (flagged or not): one false claim at most per failure
@@ -186,6 +206,8 @@ def measure(body: dict) -> dict:
             c["unbadged"] += 1
             c["safe"] += verdict.get(s["n"]) == "safe"
             c["unverified"] += verdict.get(s["n"]) == "unverified"
+            if verdict.get(s["n"]) == "unverified":
+                c["unverified_" + _why_unverified(r)] += 1
             if (app_fails or pkg_bad) and not new_fail and old:
                 c["unbadged_carried"] += 1
             elif app_fails or pkg_bad:
@@ -233,7 +255,8 @@ def table(raw: Path, listing: Path | None = None, results: Path | None = None) -
     keys = ("deploys", "code_changes", "declared", "verified", "claimed", "app_started", "app_fails", "app_not_checked",
             "unchecked_python", "judged", "false_claims", "your_code", "carried_over", "unbadged", "safe", "unverified",
             "unbadged_fails", "unbadged_carried", "flagged", "major", "major_app_started", "major_app_fails",
-            "major_not_checked")
+            "major_not_checked", "unverified_python", "unverified_as_today", "unverified_machine", "unverified_app",
+            "unverified_other")
     tot = {k: sum(r.get(k, 0) for r in res) for k in keys}
     print("| Repo, at | App | `check` | Deploys | No badge | Safe | Unverified | False claims | Carried over | Flagged | "
           "MAJOR alone: app starts / fails / not checked |")

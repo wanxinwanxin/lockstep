@@ -30,6 +30,11 @@
   "major_app_started": 2,
   "major_app_fails": 1,
   "major_not_checked": 2,
+  "unverified_python": 0,
+  "unverified_as_today": 0,
+  "unverified_machine": 2,
+  "unverified_app": 0,
+  "unverified_other": 0,
   "false": []
  },
  {
@@ -63,6 +68,11 @@
   "major_app_started": 0,
   "major_app_fails": 0,
   "major_not_checked": 2,
+  "unverified_python": 0,
+  "unverified_as_today": 0,
+  "unverified_machine": 0,
+  "unverified_app": 0,
+  "unverified_other": 0,
   "false": []
  },
  {
@@ -96,6 +106,11 @@
   "major_app_started": 2,
   "major_app_fails": 0,
   "major_not_checked": 0,
+  "unverified_python": 0,
+  "unverified_as_today": 0,
+  "unverified_machine": 0,
+  "unverified_app": 0,
+  "unverified_other": 0,
   "false": []
  },
  {
@@ -129,6 +144,11 @@
   "major_app_started": 3,
   "major_app_fails": 0,
   "major_not_checked": 2,
+  "unverified_python": 0,
+  "unverified_as_today": 0,
+  "unverified_machine": 0,
+  "unverified_app": 0,
+  "unverified_other": 0,
   "false": []
  },
  {
@@ -162,6 +182,11 @@
   "major_app_started": 0,
   "major_app_fails": 0,
   "major_not_checked": 4,
+  "unverified_python": 0,
+  "unverified_as_today": 2,
+  "unverified_machine": 0,
+  "unverified_app": 0,
+  "unverified_other": 0,
   "false": []
  },
  {
@@ -195,6 +220,11 @@
   "major_app_started": 0,
   "major_app_fails": 0,
   "major_not_checked": 1,
+  "unverified_python": 0,
+  "unverified_as_today": 0,
+  "unverified_machine": 0,
+  "unverified_app": 0,
+  "unverified_other": 0,
   "false": []
  }
 ]

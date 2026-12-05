@@ -72,3 +72,41 @@ def test_test_count_matches_the_readme():
     n = int(re.search(r"(\d+) tests? collected", out)[1])
     said = re.findall(r"\((\d+) tests, offline", _text("README.md")) + re.findall(r"\b(\d+) tests\.", _text("README.md"))
     assert said and all(int(x) == n for x in said), (said, n)
+
+
+def _sweep_totals(name: str) -> dict:
+    rows = json.loads(_text(f"proof/claim-sweep/{name}"))
+    return {k: sum(r.get(k, 0) for r in rows) for k in rows[0] if isinstance(rows[0][k], int) and k != "pass"}
+
+
+def test_claim_sweep_numbers_match_the_results():
+    """The README's and the docs' claim-sweep numbers are the results files' (proof/claim-sweep/results*.json): what
+    the plan called safe (no badge), safe (the app started), unverified (and why), carried over, flagged, false claims."""
+    held, out = _sweep_totals("results.json"), _sweep_totals("results-outside.json")
+    readme = " ".join(_text("README.md").split())
+    m = re.search(r"the plan called (\d+) of (\d+) deploys safe \(no badge\): verify started the app at (\d+), none "
+                  r"failed for a cause the plan brought \(\*\*(\d+) false claims\*\*\), (\d+) fail the way an earlier "
+                  r"flagged deploy already did, and (\d+) are unverified: (.*?)\. The other (\d+) carry a badge", readme)
+    assert m, "the README's claim-sweep sentence"
+    assert [int(x) for x in m.group(1, 2, 3, 4, 5, 6, 8)] == [
+        held["unbadged"], held["deploys"], held["safe"], held["unbadged_fails"], held["unbadged_carried"],
+        held["unverified"], held["flagged"]]
+    assert sum(int(x) for x in re.findall(r"\((\d+)\)", m.group(7))) == held["unverified"]  # the reasons add up
+    m = re.search(r"(\d+) false claims among their (\d+) deploys with no badge, (\d+) safe and (\d+) unverified", readme)
+    assert m and [int(x) for x in m.groups()] == [out["unbadged_fails"], out["unbadged"], out["safe"], out["unverified"]]
+    docs = _text("docs/try-other-repos.md")
+    totals = re.findall(r"^\| \*\*Total\*\* \| \| \| (\d+) \(\+(\d+) code\) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| "
+                        r"(\d+) \| (\d+) / (\d+) / (\d+) \|$", docs, re.M)
+    keys = ("deploys", "code_changes", "unbadged", "safe", "unverified", "unbadged_fails", "unbadged_carried", "flagged",
+            "major_app_started", "major_app_fails", "major_not_checked")
+    assert [[int(x) for x in t] for t in totals] == [[held[k] for k in keys], [out[k] for k in keys]]
+    flat = " ".join(docs.split())
+    m = re.search(r"of (\d+) deploys, the plan called \*\*(\d+) safe\*\* \(no badge\)\. Verify started the app at "
+                  r"\*\*(\d+)\*\* of them, and \*\*none failed for a cause the plan brought: (\d+) false claims\*\*\. "
+                  r"(\d+) fail the way an earlier flagged deploy already did", flat)
+    assert m and [int(x) for x in m.groups()] == [held["deploys"], held["unbadged"], held["safe"], held["unbadged_fails"],
+                                                  held["unbadged_carried"]]
+    m = re.search(r"\*\*(\d+) are unverified\*\*.*?The other \*\*(\d+) are flagged\*\*.*?At the (\d+) with a MAJOR badge "
+                  r"alone, the app started at (\d+), failed at (\d+) .*?wasn't checked at (\d+)", flat)
+    assert m and [int(x) for x in m.groups()] == [held["unverified"], held["flagged"], held["major"],
+                                                  held["major_app_started"], held["major_app_fails"], held["major_not_checked"]]
