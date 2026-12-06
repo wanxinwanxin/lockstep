@@ -767,6 +767,31 @@ def test_a_pin_only_an_older_release_frees_is_replaced_or_removed(monkeypatch):
         [(6, "meinheld", "remove", "meinheld==0.6.1", "greenlet>=0.4.5,<0.5")]
 
 
+def test_a_python_floor_uv_finds_is_recorded_for_the_next_plan(scratch_store):
+    """inventree/InvenTree 0.2.0: step 12 moved django-mptt to 0.22, which needs django-js-asset 4, which needs Python
+    >=3.10, at a Python 3.9 step: BLOCKED, and planned before the Python step 13. The graph has django-mptt's own
+    floor, not its dependency's. verify records what uv found (FAILS_WITH each older Python) and plans again."""
+    from lockstep.pins import _python_floor
+    from lockstep.verify import python_floors
+    said = ("Because the current Python version (3.9.20) does not satisfy Python>=3.10 and django-js-asset==4.0.0 "
+            "depends on Python>=3.10, we can conclude that django-js-asset==4.0.0 cannot be used.")
+    assert _python_floor(said) == "3.10"
+    blocked = {"status": "blocked", "python_floor": "3.10", "moved_named": ["django"], "detail": said}
+    checks = {"states": [{"python": "python-3.9", "django": "django-4.1"}, {"python": "python-3.9", "django": "django-4.2"},
+                         {"python": "python-3.10", "django": "django-4.2"}],
+              "steps": {1: {"python": "3.9.20", "resolver": blocked},
+                        2: {"python": "3.10.15", "resolver": blocked}}}  # already on 3.10: nothing to record
+    facts = python_floors({"steps": [{"n": 1}, {"n": 2}]}, checks, scratch_store)
+    assert len(facts) == 1 and facts[0].startswith("django 4.2 needs Python 3.10+")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        fails = {r["b"] for r in G.rows(conn, "MATCH (:Release {name: 'django-4.2'})-[:FAILS_WITH]->(b:Release) "
+                                              "RETURN b.name AS b")}
+        compat = {r["b"] for r in G.rows(conn, "MATCH (:Release {name: 'django-4.2'})-[:COMPATIBLE_WITH]->(b:Release) "
+                                               "WHERE b.product = 'python' RETURN b.name AS b")}
+    assert {"python-3.8", "python-3.9"} <= fails and "python-3.10" not in fails
+    assert "python-3.9" not in compat and "python-3.10" in compat
+
+
 def test_releases_older_than_the_graph_move_in_together(store):
     """18F/calc: eleven one-package UNVERIFIED deploys, each moving a library from a release older than
     the graph covers. Nothing is known about any of them either way: one deploy per ecosystem moves them all in."""

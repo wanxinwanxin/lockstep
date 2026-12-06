@@ -1124,6 +1124,41 @@ def record(conn, a: str, b: str, failure: dict, python: str) -> None:
                               "platform": f"{platform.system()} {platform.machine()}"})
 
 
+def _cycle_key(v: str) -> tuple:
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:2])
+
+
+def python_floors(res: dict, checks: dict, store) -> list[str]:
+    """Steps uv can't resolve because what they move needs a newer Python than the step runs (inventree/InvenTree
+    0.2.0: django-mptt 0.22 needs django-js-asset 4, which needs Python >=3.10, at a Python 3.9 step, planned before
+    the Python step). The graph has django-mptt's own floor (3.9), not its dependency's. Each release the step moved
+    that uv names gets FAILS_WITH to every Python below the floor, so the next plan moves Python first. Returns what
+    was recorded."""
+    states, found = checks.get("states") or [], []
+    for i, s in enumerate(res["steps"], 1):
+        c = checks["steps"].get(s["n"]) or {}
+        r, py = c.get("resolver") or {}, c.get("python")
+        floor = r.get("python_floor")
+        if not floor or not py or _cycle_key(py) >= _cycle_key(floor):
+            continue
+        st = states[i] if i < len(states) else {}
+        found += [(st[p], floor, py, r.get("detail") or "") for p in r.get("moved_named") or [] if st.get(p)]
+    if not found:
+        return []
+    facts = []
+    with G.open_store(store) as conn:
+        pythons = G.rows(conn, "MATCH (r:Release {product: 'python'}) RETURN r.name AS name, r.cycle AS cycle")
+        for a, floor, py, detail in found:
+            below = [x["name"] for x in pythons if _cycle_key(x["cycle"]) < _cycle_key(floor)]
+            title = G.rows(conn, "MATCH (r:Release {name: $a}) RETURN r.product AS p, r.cycle AS c", {"a": a})
+            what = f"{title[0]['p']} {title[0]['c']}" if title else a
+            for b in below:
+                record(conn, a, b, {"error": f"{what} needs Python {floor} or newer through a dependency, so uv can't "
+                                             f"install it on Python {py}: {detail[:240]}", "traceback": ""}, py)
+            facts.append(f"{what} needs Python {floor}+ (uv: {detail[:160]})")
+    return facts
+
+
 def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: int = 3, budget: float = 900,
            progress=None, budget_plan: float | None = None, on_plan=None, retry_plan: float | None = None) -> dict:
     """Plan, install and import each step; record failures between releases in the graph and plan again."""
@@ -1144,6 +1179,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                flask_project(st0.source, work) if "flask" in st0.components or "flask" in st0.pins else None)
         last_round = 0.0
         prev = None  # the last complete round: (history entry, plan, checks)
+        replanned: list[str] = []  # Python floors found by the resolver and planned around (python_floors)
         for rnd in range(1, rounds + 1):
             round_start = time.monotonic()
             if rnd > 1 and round_start - t0 + last_round > budget:
@@ -1155,6 +1191,23 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             if rnd == 1 and (res.get("budget_used") or 0) > (budget_plan or 0):
                 budget_plan = res["budget_used"]  # the first round's plan needed the longer search: so do the next
             checks = res.pop("_checks")
+            # a step uv blocks because what it moves needs a newer Python (InvenTree's django-mptt 0.22): record it
+            # and plan again before installing anything; not counted as a round, at most twice, when there is time
+            for _ in range(2):
+                if budget - (time.monotonic() - t0) < 2 * (res.get("budget_used") or budget_plan or 30) + 120:
+                    break
+                facts = python_floors(res, checks, store)
+                if not facts:
+                    break
+                replanned += facts
+                if progress:
+                    progress(f"round {rnd}: planning again (a step needs a newer Python)")
+                res = api.plan(stack, until, store=store, check=None, checks_out=True, budget=budget_plan, floors=floors)
+                checks = res.pop("_checks")
+            if replanned:
+                res["notes"].insert(0, "Planned again before installing: uv couldn't install a step of the first plan "
+                                       "because " + "; ".join(replanned) + ". That is now in the graph (FAILS_WITH each "
+                                       "older Python), and this plan is made with it.")
             if app and not app.get("skip"):  # the pins the plan set aside as development-only, for the app's start
                 app["dev_pins"] = {n: st0.pins[n] for n in res.get("dev") or [] if n in st0.pins}
             if on_plan and rnd == 1:

@@ -196,6 +196,13 @@ _SOURCE_BUILD = re.compile(r"Failed to (?:download and |prepare |resolve |fetch 
 _NET = re.compile(r"Failed to fetch|error sending request|dns error|Could not connect|timed out|Network unreachable", re.I)
 
 
+def _python_floor(err: str) -> str | None:
+    """The newest Python a blocked resolution says something needs ("the current Python version (3.9.20) does not
+    satisfy Python>=3.10"), or None."""
+    floor = re.findall(r"does not satisfy Python>=(\d+\.\d+)", err)
+    return max(floor, key=lambda v: tuple(map(int, v.split(".")))) if floor else None
+
+
 def resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: bool = False) -> dict:
     """uv pip compile the lines (minus skip), cached on disk by the exact pin set and Python: a pinned set resolves the
     same way until a pin's release is yanked, so a re-run of the same plan is instant."""
@@ -206,7 +213,10 @@ def resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: bool
                                     + (["lowest"] if lowest else []) + ([SOURCE[0]] if local else [])).encode()).hexdigest()[:32]
     path = CACHE.parent / "resolve" / f"{key}.json"
     try:
-        return json.loads(path.read_text())
+        res = json.loads(path.read_text())
+        if res.get("status") == "blocked" and "python_floor" not in res and _python_floor(res.get("detail") or ""):
+            res["python_floor"] = _python_floor(res["detail"])  # cached before the floor was kept
+        return res
     except (OSError, ValueError):
         pass
     res = _resolve(uv, lines, python, skip, lowest)
@@ -255,7 +265,11 @@ def _resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: boo
         cause = re.sub(r"\s*cause:\s*", " ", cause).strip()
         mentioned = sorted({_norm(Requirement(x).name) for x in use
                             if re.search(rf"(?<![\w-]){re.escape(_norm(Requirement(x).name))}(?![\w-])", _norm(err))})
-        return {"status": "blocked", "detail": cause[:400], "mentioned": mentioned, "left_out": left_out}
+        # the step's Python is too old for something in the chain (inventree/InvenTree: django-mptt 0.22 needs
+        # django-js-asset 4, which needs Python >=3.10): lockstep verify records it and plans again
+        floor = _python_floor(err)
+        return {"status": "blocked", "detail": cause[:400], "mentioned": mentioned, "left_out": left_out,
+                **({"python_floor": floor} if floor else {})}
     return {"status": "unchecked", "detail": "too many packages fail to build", "left_out": left_out}
 
 
@@ -623,7 +637,11 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             "outside_test": test,
             "unchecked": silent,
             "resolver": {"status": status, "detail": detail, "left_out": r.get("left_out", []),
-                         "conflict": [_conflict_text(_pin_text(c, step_lines[i][0])) for c in conflict]},
+                         "conflict": [_conflict_text(_pin_text(c, step_lines[i][0])) for c in conflict],
+                         # for lockstep verify: what this step moved that uv names, under a Python floor
+                         **({"python_floor": r["python_floor"],
+                             "moved_named": sorted(set(moved[i - 1]) & set(r.get("mentioned", [])))}
+                            if status == "blocked" and r.get("python_floor") else {})},
         }
     return out
 
