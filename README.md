@@ -150,7 +150,7 @@ python3 -m venv .venv && .venv/bin/pip install -e .     # installs relate-db 1.5
 .venv/bin/lockstep plan priya-shop --until 2027-12-01 -v # the order, with reasons and what the packages declare
 ```
 
-First result: a 14-step plan, each step explained ([in full](docs/planner.md#the-plan-for-priya-shop)). These commands
+First result: a 13-step plan, each step explained ([in full](docs/planner.md#the-plan-for-priya-shop)). These commands
 don't change any file.
 
 On your own project (a directory, or any public GitHub repo at a ref), in one command that leaves the store as it is:
