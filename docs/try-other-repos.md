@@ -267,8 +267,10 @@ they are not in the totals above. Two more, chosen by another reviewer on Dec 5,
 (Django 3.1; base, local and production requirements files) and `spiral-project/ihatemoney` (Flask 1.1, its pins in
 `setup.cfg`), first measured before any change they led to ([the fifth run's
 rows](../proof/claim-sweep/results-outside-fifth-run.json)); the sixth and seventh runs came after those changes, so
-all six are tuned on now. Counted as above, from the seventh run ([the sixth run's
-rows](../proof/claim-sweep/results-outside-sixth-run.json)):
+all six are tuned on now. Counted as above, **from the seventh run** (Dec 5, code `853155c`; [the sixth run's
+rows](../proof/claim-sweep/results-outside-sixth-run.json)). The eighth run, on Dec 6's code, did the 20 above and
+then stopped at the first of these six: this machine, shared with other projects, ran short of memory twice during
+babybuddy's check, so these six are not on Dec 6's changes:
 
 | Repo, at | App | `check` | Deploys | No badge | Safe | Unverified | False claims | Carried over | Flagged | MAJOR alone: app starts / fails / not checked |
 |---|---|---|---|---|---|---|---|---|---|---|
