@@ -12,7 +12,7 @@
  "graph": {
   "products": 300,
   "releases": 4301,
-  "compat": 65349
+  "compat": 65097
  },
  "agent": {
   "prompt": "This shop app has not been upgraded since 2020. Get it off end-of-life versions, with a goal date of 2027-12-01. Plan first and give me the plan in a short numbered list. Then do step 1 only: edit the files and mark the step done. Keep your final answer under 15 lines.",
