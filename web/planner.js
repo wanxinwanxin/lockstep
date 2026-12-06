@@ -8,8 +8,10 @@ const UNDECLARED_COST = 5.0; // per pair relying on an UNDECLARED edge, in relax
 const BATCH_MIN_TRACK = 15; // the faster search may batch library upgrades on tracks this big (CTFd: 17 components)
 const BATCH_COST = 0.5; // per library beyond the first in a batch deploy
 const MOVES_MAX = 5; // unrelated upgrades per deploy (lockstep/planner.py)
-// The exact search gives up after EXACT_MS, but only past EXACT_FLOOR states (see lockstep/planner.py)
+// The exact search gives up after EXACT_MS of work (counted as lockstep/clock.py counts it), but only past EXACT_FLOOR states
 const EXACT_FLOOR = 8000;
+const UNITS_PER_SECOND = 20000; // lockstep/clock.py: a budget's seconds, counted in work
+const STATE_UNITS = 15;
 const EXACT_SLOW = EXACT_FLOOR / 4; // fewer states than this by EXACT_MS: too slow to finish
 const EXACT_MS = 4000;
 const EXACT_MAX_MS = 12000; // and after this whatever the floor
@@ -844,9 +846,13 @@ export class Planner {
   }
 
   aStar(start, track, maxStates, weight, maxWork) {
-    const exactDeadline = Date.now() + (weight === 1.0 ? EXACT_MS : FAST_MS * (this.fastSlices || 1));
+    // The exact and faster searches stop on work done, as lockstep/clock.py counts it (STATE_UNITS per state expanded,
+    // one per successor), not on this tab's clock: a fast tab finished bakerydemo-2021's exact search (15,000 states)
+    // and planned 37 deploys where Python, stopping on the same budget in work, plans 38. Same plan on any machine.
+    const units = () => (STATE_UNITS * explored + work) / UNITS_PER_SECOND;
+    const exactBudget = (weight === 1.0 ? EXACT_MS : FAST_MS * (this.fastSlices || 1)) / 1000;
     this.tooSlow = false;
-    const exactCeiling = Date.now() + EXACT_MAX_MS;
+    const exactCeiling = EXACT_MAX_MS / 1000;
     let counter = 0;
     const k0 = keyOf(start);
     const heap = new Heap();
@@ -870,9 +876,9 @@ export class Planner {
         return [chain.reverse(), explored];
       }
       if (explored > maxStates || work > maxWork || (explored % 256 === 0 && (Date.now() > this.deadline ||
-          (weight === 1.0 && (explored > EXACT_FLOOR || explored < EXACT_SLOW) && Date.now() > exactDeadline) ||
-          (weight === 1.0 && Date.now() > exactCeiling) ||
-          (weight !== 1.0 && Date.now() > exactDeadline)))) {
+          (weight === 1.0 && (explored > EXACT_FLOOR || explored < EXACT_SLOW) && units() > exactBudget) ||
+          (weight === 1.0 && units() > exactCeiling) ||
+          (weight !== 1.0 && units() > exactBudget)))) {
         this.tooSlow = weight === 1.0 && explored < EXACT_SLOW;
         break;
       }
@@ -1099,7 +1105,7 @@ export class Planner {
           step.because.push({ release: other, reason: `${this.title(who)} ${verb} ${this.title(whom)}`, source: req.source || "" });
         }
         if (p in plan.targets && b === end[p]) step.why.push(`You asked for ${this.rel(b).title} ${plan.targets[p]} or later.`);
-        const whyNot = this.whyNotNext(p, b, after);
+        const whyNot = this.whyNotNext(p, b, after) || this.whyNotEnd(p, b, i, states, end);
         if (whyNot) { step.why.push(whyNot[0]); step.because.push(whyNot[1]); }
         if (step.action === "replace" && idx === 0) {
           const rep = this.sub.replaced[p];
@@ -1215,6 +1221,28 @@ export class Planner {
     if (rc.breaking) {
       return [`Why not ${this.exact(c)}: it is a breaking release (${rc.breaking}), and the goal doesn't need it.`,
               { release: c, reason: `breaking release: ${rc.breaking}`, source: rc.breaking_source }];
+    }
+    return null;
+  }
+
+  whyNotEnd(p, b, i, states, end) {
+    // For a database that moves short of its end release (bakerydemo-2021: PostgreSQL 9.6 -> 10, then 11, then 16): the
+    // first step from this one on whose stack doesn't declare the end release (lockstep/planner.py _why_not_end)
+    const e = end[p];
+    if (this.rel(b).kind !== "database" || !e || e === b || this.provided[p] === "os") return null;
+    for (let j = i; j < states.length - 1; j++) {
+      for (const other of Object.values(states[j + 1])) {
+        const req = (this.sub.requires[other] || {})[p];
+        if (!req || this.declaredOk(other, e)) continue;
+        const u = this.sub.undeclared.get(other + "|" + e);
+        const said = u ? u.declared : req.spec;
+        const fw = this.rel(other).title, db = this.rel(e).title;
+        const text = `Why not ${this.title(e)} now: ${this.exact(other)}, which the stack runs at step ${j + 1}, ` +
+          `doesn't declare it (${said}; evidence: ${req.evidence}).` +
+          (req.evidence === "django-docs" ? ` Each ${fw} release's docs name the ${db} versions it supports, so the database ` +
+            `moves up with ${fw} instead of jumping to ${this.title(e)} under ${fw} releases that never declared it.` : "");
+        return [text, { release: other, reason: `${this.title(other)} does not declare ${this.title(e)}`, source: (u || req).source || "" }];
+      }
     }
     return null;
   }

@@ -1624,7 +1624,7 @@ def test_the_plan_is_the_same_on_a_busy_machine(store, monkeypatch):
     monkeypatch.setattr(clock, "wall", lambda: start + (real() - start) * 10)  # every second reads as ten
     monkeypatch.setattr(clock, "WALL_FACTOR", 1000.0)
     after = [s["summary"] for s in api.plan("bakerydemo-2021", UNTIL, store=store, check=False)["steps"]]
-    assert after == before and len(after) == 36
+    assert after == before and len(after) == 38
 
 
 def test_the_scan_names_what_optional_files_and_extras_add(tmp_path):
