@@ -258,6 +258,9 @@ class Findings:
         # setup.py files whose install_requires is built in code, with the .txt files that code names (a requirements
         # file the scan reads anyway covers it): (setup.py, names of .txt files in it)
         self.requires_in_code: list[tuple[str, list[str]]] = []
+        # runtimes a Dockerfile built on an Ubuntu or Debian image installs with apt: product -> (version it names, or
+        # None for the OS's default, where). They come from the OS release, whatever runtime.txt says (httpbin)
+        self.apt: dict[str, tuple[str | None, str]] = {}
         self._noted: set = set()
         # where each requirement came from: True for development-only sources (requirements/local.txt, Poetry's dev
         # group, Pipfile [dev-packages]); a name only ever seen there is dev-only, set aside by the planner
@@ -811,6 +814,7 @@ def _image(f: Findings, image: str, where: str) -> None:
 def parse_dockerfile(f: Findings, path: str, text: str) -> None:
     args: dict[str, str] = {}
     stages: set[str] = set()
+    os_image = False
     lines = _logical_lines(text)
     for line in lines:
         m = re.match(r"^\s*ARG\s+(\w+)=(\S+)", line, re.I)
@@ -827,12 +831,16 @@ def parse_dockerfile(f: Findings, path: str, text: str) -> None:
                 f.notes.append(f"{path}: FROM {m.group(1)} depends on a build argument with no default; skipped")
             else:
                 _image(f, image, path)
+                base = image.removeprefix("docker.io/").removeprefix("library/").split(":")[0].lower()
+                os_image = base in ("ubuntu", "debian")  # the last FROM is the image the app runs in
     for line in lines:
         m = re.search(r"\bapt(?:-get)?\s+install\b(.*)", line)
         if m:
             for pkg in re.findall(r"(?<![\w.-])([a-z0-9][a-z0-9.+-]*)", m.group(1).split("&&")[0]):
                 pv = re.fullmatch(r"python(3\.\d+)", pkg)
                 dbv = re.fullmatch(r"(postgresql|mariadb-server|mysql-server)-(\d+(?:\.\d+)?)", pkg)
+                if os_image and (pv or APT.get(pkg) == "python") and "python" not in f.apt:
+                    f.apt["python"] = (pv.group(1) if pv else None, f"{path} (apt install {pkg})")
                 if pv and "python" not in f.found:
                     f.add("python", pv.group(1), f"{path} (apt install {pkg})", provided_by="os")
                 elif dbv and APT[dbv.group(1)] not in f.found:
@@ -1040,6 +1048,27 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
             shipped = _os_ships(os_found[0], os_found[1], product)
             if shipped:
                 f.found[product] = (shipped, "os", f"{where}, which {f.index[os_found[0]]['title']} {os_found[1]} ships")
+    # ... even when another file names the runtime too: postmanlabs/httpbin's runtime.txt says Python 3.6 (for Heroku),
+    # and its Dockerfile, on ubuntu:18.04, installs python3-pip, so Python is Ubuntu's 3.6 and moves with Ubuntu; a plan
+    # that took Ubuntu to 24.04 and kept Python at 3.6 described a stack that can't exist. Not when Python comes from an
+    # image (FROM python:3.9 with apt's python3-pip beside it: the app runs the image's Python)
+    for product, (named, where) in f.apt.items():
+        cycle, provided_by, said = f.found.get(product, ("?", "os", ""))
+        if not os_found or cycle == "?" or provided_by == "os" or "(image " in said:
+            continue
+        os_title = f"{f.index[os_found[0]]['title']} {os_found[1]}"
+        shipped = named or _os_ships(os_found[0], os_found[1], product)
+        if not shipped or not f.cycle_of(product, shipped):
+            continue
+        shipped = f.cycle_of(product, shipped)
+        if shipped == cycle:
+            f.found[product] = (cycle, "os", f"{said}; {where} installs it from {os_title}'s packages, so it moves with "
+                                f"the OS")
+        else:
+            f.found[product] = (shipped, "os", f"{where}, which {os_title} ships")
+            f.notes.append(f"{said} names {f.index[product]['title']} {cycle}, but {where} installs {os_title}'s "
+                           f"{shipped}: planned as the Dockerfile's, the deploy the OS comes from (set {product} in a "
+                           "lockstep.yml for the other)")
 
     comps = {}
     unknown = {}

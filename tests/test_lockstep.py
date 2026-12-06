@@ -1688,6 +1688,28 @@ def test_the_scan_names_what_optional_files_and_extras_add(tmp_path):
     assert scan_project(str(plain)).not_read is None
 
 
+def test_a_python_apt_installs_comes_from_the_os_whatever_runtime_txt_says(tmp_path):
+    """postmanlabs/httpbin v0.9.2: runtime.txt says Python 3.6 (Heroku), and the Dockerfile, on ubuntu:18.04, installs
+    python3-pip. The scan kept Python as the app's own, so the plan moved Ubuntu to 24.04 with Python still 3.6. Python
+    comes from the OS there and moves with it; not when the image is python's own."""
+    from lockstep.scan import scan_project
+    def scan(name, dockerfile, runtime):
+        d = tmp_path / name
+        d.mkdir()
+        (d / "Dockerfile").write_text(dockerfile)
+        (d / "runtime.txt").write_text(runtime)
+        (d / "requirements.txt").write_text("Flask==1.0.2\n")
+        return scan_project(str(d))
+    st = scan("same", "FROM ubuntu:18.04\nRUN apt update -y && apt install python3-pip -y\n", "python-3.6.5\n")
+    assert (st.components["python"].cycle, st.components["python"].provided_by) == ("3.6", "os")
+    assert any("installs it from Ubuntu 18.04's packages, so it moves with the OS" in n for n in st.notes)
+    st = scan("other", "FROM ubuntu:18.04\nRUN apt-get install -y python3-dev\n", "python-3.9.1\n")
+    assert (st.components["python"].cycle, st.components["python"].provided_by) == ("3.6", "os")
+    assert any("names Python 3.9, but Dockerfile (apt install python3-dev) installs Ubuntu 18.04's 3.6" in n for n in st.notes)
+    st = scan("image", "FROM python:3.9-buster\nRUN apt-get install -y python3-pip\n", "python-3.9.1\n")
+    assert (st.components["python"].cycle, st.components["python"].provided_by) == ("3.9", "self")
+
+
 def test_setup_py_install_requires_is_read_and_code_built_ones_are_named(tmp_path):
     """pretalx/pretalx v1.0.0 lists its 31 packages only in src/setup.py's install_requires, which the scan skipped:
     "nothing the graph covers was found", with nothing said. A literal list (or a sum of them) is read as setup.cfg's
