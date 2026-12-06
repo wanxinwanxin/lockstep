@@ -1,47 +1,50 @@
 ---
 type: Step
-action: replace
+action: upgrade
 breaking: []
-bumps: []
+bumps:
+  - |-
+    webpack 4 → 4.47.0, for Node.js 24: webpack 4 before 4.47.0 fails on Node.js 17 and later; 4.47.0 runs on Node.js 18 and later (https://github.com/webpack/webpack/pull/17628)
 edits:
-  - sass@1.99.0
+  - webpack@4.47.0
 lockstep: false
 major: []
 n: 13
 name: priya-shop-plan-13
 outside_test: []
 resolver: skipped
-resolver_detail: |-
-  not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked
+resolver_detail: "not run: this step changes no Python package, so uv has nothing new to resolve"
 status: todo
-summary: "Replace: node-sass 4 → Dart Sass (sass) 1.99"
+summary: "Upgrade: Node.js 14 → 24"
 track: frontend build
 unchecked_pins: []
 untested: false
 unverified: false
-why: Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
+why: Node.js 14 is past end of life (2023-04-30).
 BECAUSE:
-  - reason: deprecated, replaced
-    source: https://www.npmjs.com/package/node-sass
-    target: "[[Release/node-sass-4]]"
+  - reason: end of life 2023-04-30
+    source: https://endoflife.date/nodejs
+    target: "[[Release/nodejs-14]]"
 FROM:
-  - "[[Release/node-sass-4]]"
+  - "[[Release/nodejs-14]]"
 MOVES:
-  - from: node-sass-4
+  - from: nodejs-14
     lockstep: false
-    target: "[[Release/sass-1.99]]"
-THEN:
-  - "[[Step/priya-shop-plan-14]]"
+    target: "[[Release/nodejs-24]]"
 ---
 
 Pin:
-- sass@1.99.0
+- webpack@4.47.0
 
 Why now:
-- Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
+- Node.js 14 is past end of life (2023-04-30).
 
 Declared compatible:
-- Dart Sass (sass) 1.99.0 supports Node.js 14 (engines).
+- Dart Sass (sass) 1.99.0 supports Node.js 24 (engines).
+- webpack 4.47.0 supports Node.js 24 (issue-tracker).
+
+Raises pins outside the graph:
+- webpack 4 → 4.47.0, for Node.js 24: webpack 4 before 4.47.0 fails on Node.js 17 and later; 4.47.0 runs on Node.js 18 and later (https://github.com/webpack/webpack/pull/17628)
 
 Resolver:
-- not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked
+- not run: this step changes no Python package, so uv has nothing new to resolve

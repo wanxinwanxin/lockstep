@@ -86,5 +86,4 @@
 - [[Step/priya-shop-plan-11]]
 - [[Step/priya-shop-plan-12]]
 - [[Step/priya-shop-plan-13]]
-- [[Step/priya-shop-plan-14]]
 

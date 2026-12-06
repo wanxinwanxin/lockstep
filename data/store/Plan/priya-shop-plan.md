@@ -2,10 +2,10 @@
 type: Plan
 created:
   __type: date
-  value: 2026-12-04
+  value: 2026-12-05
 goal: nothing past end of life on 2027-12-01, no deprecated packages
 name: priya-shop-plan
-steps: 14
+steps: 13
 until:
   __type: date
   value: 2027-12-01
@@ -22,8 +22,6 @@ HAS_STEP:
     target: "[[Step/priya-shop-plan-12]]"
   - n: 13
     target: "[[Step/priya-shop-plan-13]]"
-  - n: 14
-    target: "[[Step/priya-shop-plan-14]]"
   - n: 2
     target: "[[Step/priya-shop-plan-2]]"
   - n: 3

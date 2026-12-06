@@ -1,6 +1,6 @@
 # Log
 
-## 2026-12-05
+## 2026-12-06
 - **Added** [[Plan/albumy-plan]]
 - **Added** [[Plan/bakerydemo-2021-plan]]
 - **Added** [[Plan/dashboard-2022-plan]]
@@ -91,7 +91,6 @@
 - **Added** [[Step/priya-shop-plan-11]]
 - **Added** [[Step/priya-shop-plan-12]]
 - **Added** [[Step/priya-shop-plan-13]]
-- **Added** [[Step/priya-shop-plan-14]]
 - **Added** [[Step/priya-shop-plan-2]]
 - **Added** [[Step/priya-shop-plan-3]]
 - **Added** [[Step/priya-shop-plan-4]]

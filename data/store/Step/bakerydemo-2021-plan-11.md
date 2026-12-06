@@ -4,8 +4,11 @@ action: upgrade
 breaking:
   - |-
     python-3.10: Python 3.10 removed the collections aliases of the abstract base classes (collections.Mapping and others; use collections.abc), which old packages import (https://docs.python.org/3/whatsnew/3.10.html#removed)
-bumps: []
-edits: []
+bumps:
+  - |-
+    pillow (unpinned) → 9.5.0: Wagtail 4.0 runs with Pillow 6.0–9.5 (the graph); left unpinned, pip installs Pillow 12.3.0, and Pillow 10.0 is a breaking release that Wagtail 4.0 predates (Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS): capped below it
+edits:
+  - pillow==9.5.0
 lockstep: false
 major: []
 n: 11
@@ -61,6 +64,9 @@ THEN:
   - "[[Step/bakerydemo-2021-plan-12]]"
 ---
 
+Pin:
+- pillow==9.5.0
+
 Why now:
 - Python 3.7 is past end of life (2023-06-27).
 - Must happen before step 12: Django 4.0.10 does not support Python 3.7 (declares Python 3.8–3.10; evidence: classifier).
@@ -72,6 +78,9 @@ Declared compatible:
 - psycopg2 (source build) 2.9.9 supports Python 3.10 (classifier).
 - Wagtail 4.0.4 supports Python 3.10 (classifier).
 - WhiteNoise 6.0.0 supports Python 3.10 (classifier).
+
+Raises pins outside the graph:
+- pillow (unpinned) → 9.5.0: Wagtail 4.0 runs with Pillow 6.0–9.5 (the graph); left unpinned, pip installs Pillow 12.3.0, and Pillow 10.0 is a breaking release that Wagtail 4.0 predates (Pillow 10 removed deprecated constants and methods, such as Image.ANTIALIAS): capped below it
 
 Test (pins outside the graph, or set aside):
 - boto3 1.9.189 declares Python 3.3, 3.4, 3.5, 3.6, 3.7 (classifier): 3.10 is newer than it says
