@@ -5,6 +5,7 @@ description: |-
 dev: []
 lock_only: []
 name: mlh-flask-starter
+npm_locked: []
 pins:
   - alembic==1.0.6
   - certifi==2018.11.29

@@ -117,7 +117,7 @@ How these numbers moved, run by run: [history](docs/history.md).
 
   | Node | What it is |
   |---|---|
-  | `Product` | 300 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 292 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,301 releases, 65,349 `COMPATIBLE_WITH`, 29,334 `UNDECLARED` and 86 `FAILS_WITH` edges (`FAILS_WITH`: pairs that failed to import when installed together). Requirements come from PyPI's JSON API, or from the wheel's own METADATA where the API shows none. The browser explorer loads a subset, the 46 core products and the example stacks (807 releases, 8,914 `COMPATIBLE_WITH`), so it opens in about 4 s on a quiet machine (five cold loads from GitHub Pages on Dec 3, load 1 on a 2-core VM: 3.3–4.5 s, median 3.8 s; 6–7 s on a busy machine); the CLI and MCP use the whole graph |
+  | `Product` | 300 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 292 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,301 releases, 65,363 `COMPATIBLE_WITH`, 29,334 `UNDECLARED` and 86 `FAILS_WITH` edges (`FAILS_WITH`: pairs that failed to import when installed together). Requirements come from PyPI's JSON API, or from the wheel's own METADATA where the API shows none. The browser explorer loads a subset, the 46 core products and the example stacks (807 releases, 8,914 `COMPATIBLE_WITH`), so it opens in about 4 s on a quiet machine (five cold loads from GitHub Pages on Dec 3, load 1 on a 2-core VM: 3.3–4.5 s, median 3.8 s; 6–7 s on a busy machine); the CLI and MCP use the whole graph |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
@@ -271,7 +271,7 @@ server just fails to start and Lockstep's still works. The skill in
 how: plan, one step at a time, lockstep steps in one deploy, flagged steps tested. Setup for other projects and a real
 Claude Code run: [Lockstep for coding agents](docs/agents.md). Queries to try: [Cypher worth trying](docs/cypher.md).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (91 tests, offline, about 6 minutes on a quiet machine and 16 on a busy one; they include a check that every
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (95 tests, offline, about 6 minutes on a quiet machine and 16 on a busy one; they include a check that every
 intermediate stack of each example plan is declared compatible, the pin checks with a stand-in resolver, and
 browser/Python planner parity if Node.js is installed). CI runs them on every push ([Tests](.github/workflows/tests.yml)).
 **Rebuild from the public sources:** `.venv/bin/lockstep fetch && .venv/bin/lockstep build --plans --until 2027-12-01`
@@ -291,8 +291,8 @@ browser/Python planner parity if Node.js is installed). CI runs them on every pu
   4.47.0 and react-scripts 3–4's, NumPy 2's ABI break, psycopg2 2.9 with Django 3.0, MarkupSafe 2.1 and Python 3.10 with old
   Jinja2, Jinja2 3.1 and itsdangerous 2.1 with Flask 1.x, SQLAlchemy 1.4 with Flask-SQLAlchemy before 2.5, Werkzeug
   2.1 with Flask-Login, Flask-WTF, Flask-JWT-Extended and Flask-HTTPAuth releases that import `safe_str_cmp`, Flask 3.0
-  with Flask-SQLAlchemy before 3.0 and Flask-WTF 1.1.1, each checked in the wheels), and `breaking.yml`: 26 releases that
-  change an API, each with its migration notes.
+  with Flask-SQLAlchemy before 3.0 and Flask-WTF 1.1.1, Flask-Migrate 3.0 with Flask-Script, each checked in the
+  wheels), and `breaking.yml`: 26 releases that change an API, each with its migration notes.
 - `data/catalog.yml`: which products the graph covers.
 - **Outside the clone**, `check`, `plan` and `verify` keep caches you can delete at any time:
   `~/.cache/lockstep/` (PyPI metadata, resolver results, and one uv cache per Python version for `verify`: three
@@ -313,7 +313,7 @@ browser/Python planner parity if Node.js is installed). CI runs them on every pu
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges, and `lockstep prove` checks every saved step with one Cypher query per step (CI runs it on all six plans). Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 69 of 69** (what the 69 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 91 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 69 of 69** (what the 69 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 95 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) with migration notes, versions outside the graph flagged, never dropped. Measured with Claude Code: without Lockstep, 4 of 69 stacks don't resolve and 29 feature releases are skipped; with it, 0 of 104 and 0 ([agent eval](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |

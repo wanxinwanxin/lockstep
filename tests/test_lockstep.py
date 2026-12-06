@@ -70,6 +70,10 @@ def test_graph_facts(store):
         # "Django supports MySQL 8.0.11 and higher" covers the whole 8.0 line
         ok = G.rows(conn, "MATCH (:Release {name: 'django-5.2'})-[:COMPATIBLE_WITH]->(m:Release {product: 'mysql'}) RETURN collect(m.cycle) AS m")
         assert "8.0" in ok[0]["m"] and "5.7" not in ok[0]["m"]
+        # Flask-Migrate 3.0 removed MigrateCommand, Flask-Script's command (curated, checked in the wheels)
+        ok = G.rows(conn, "MATCH (:Release {name: 'flask-script-2.0.6'})-[:COMPATIBLE_WITH]->(m:Release {product: 'flask-migrate'}) "
+                          "RETURN collect(m.cycle) AS m")
+        assert "2.7" in ok[0]["m"] and "3.0" not in ok[0]["m"]
         # webpack 4's Node.js support comes from the curated, cited fact, not from npm engines: its newest patch,
         # 4.47.0, runs on Node.js 8-16 and 18 and later, but not 17 (webpack#17628: a WebAssembly MD4 from Node 18)
         ok = G.rows(conn, "MATCH (:Release {name: 'webpack-4'})-[c:COMPATIBLE_WITH]->(n:Release) RETURN collect(n.cycle) AS m, collect(DISTINCT c.evidence) AS ev")
@@ -931,6 +935,21 @@ def test_a_set_aside_pin_is_raised_where_the_graph_says_a_step_breaks_it(tmp_pat
     lines = {"flask-sqlalchemy": "flask-sqlalchemy==2.3.2", "sqlalchemy": "sqlalchemy==1.3.24"}  # 1.3: nothing to raise
     _aside_breaks(3, {"python": "python-3.9", "sqlalchemy": "sqlalchemy-1.3"}, lines, aside, st, set(), {}, {})
     assert lines["flask-sqlalchemy"] == "flask-sqlalchemy==2.3.2"
+
+
+def test_flask_script_goes_before_flask_migrate_3_in_one_deploy(tmp_path, scratch_store):
+    """privacyidea v3.3 moved Flask-Migrate to 3.1 at step 1 while Flask-Script stayed until step 6, but Flask-Migrate
+    3.0 removed MigrateCommand, the Flask-Script command apps register (curated, checked in the wheels). Flask-Script is
+    now replaced or removed first, in one deploy that gives both reasons (Flask 2.0 and Flask-Migrate 3.0)."""
+    _add(scratch_store, tmp_path, "name: fm\ncomponents: {python: '3.8', flask: '1.1', werkzeug: '1.0', jinja2: '2.11', "
+                                  "markupsafe: '1.1', itsdangerous: '1.1', click: '7.1', flask-script: '2.0.6', "
+                                  "flask-migrate: '2.5'}\n")
+    plan = api.plan("fm", UNTIL, store=scratch_store)
+    removes = [s for s in plan["steps"] if s["action"] == "remove"]
+    assert not plan["problems"] and [s["summary"] for s in removes] == ["Replace or remove Flask-Script 2.0.6 first"]
+    assert any("Flask 2.0 removed" in w for w in removes[0]["why"]) and any("MigrateCommand" in w for w in removes[0]["why"])
+    migrate3 = next(s["n"] for s in plan["steps"] if "Flask-Migrate 2.5 →" in s["summary"])
+    assert removes[0]["n"] < migrate3
 
 
 def test_a_set_aside_range_pin_is_judged_at_the_line_the_scan_read(tmp_path, scratch_store):

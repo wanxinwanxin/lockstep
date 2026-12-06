@@ -5,6 +5,7 @@ description: |-
 dev: []
 lock_only: []
 name: albumy
+npm_locked: []
 pins:
   - blinker==1.4
   - bootstrap-flask==1.2.0

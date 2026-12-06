@@ -25,6 +25,27 @@ COMPATIBLE_WITH:
   - evidence: import-check
     source: https://flask.palletsprojects.com/en/stable/cli/
     target: "[[Release/flask-1.1]]"
+  - evidence: wheel
+    source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15
+    target: "[[Release/flask-migrate-2.1]]"
+  - evidence: wheel
+    source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15
+    target: "[[Release/flask-migrate-2.2]]"
+  - evidence: wheel
+    source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15
+    target: "[[Release/flask-migrate-2.3]]"
+  - evidence: wheel
+    source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15
+    target: "[[Release/flask-migrate-2.4]]"
+  - evidence: wheel
+    source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15
+    target: "[[Release/flask-migrate-2.5]]"
+  - evidence: wheel
+    source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15
+    target: "[[Release/flask-migrate-2.6]]"
+  - evidence: wheel
+    source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15
+    target: "[[Release/flask-migrate-2.7]]"
 NEXT:
   - "[[Release/flask-script-2.0.6]]"
 RELEASE_OF:
@@ -34,6 +55,10 @@ REQUIRES:
     source: https://github.com/smurfix/flask-script
     spec: Flask 0.10–1.1 (Flask 2.0 removed flask._compat, which Flask-Script imports; Flask's own CLI (flask run, app.cli.command) replaces it; Flask-Script has no release for Flask 2.0)
     target: "[[Product/flask]]"
+  - evidence: wheel
+    source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15
+    spec: Flask-Migrate 2.1–2.7 (Flask-Migrate 3.0 removed MigrateCommand, the Flask-Script command apps register; its commands move to Flask's CLI (flask db); Flask-Script has no release for Flask-Migrate 3.0)
+    target: "[[Product/flask-migrate]]"
   - evidence: classifier
     source: https://pypi.org/project/flask-script/2.0.5/
     spec: Python none

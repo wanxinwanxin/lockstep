@@ -4,6 +4,7 @@ description: scanned from https://github.com/testdrivenio/django-on-docker/tree/
 dev: []
 lock_only: []
 name: django-on-docker-2020
+npm_locked: []
 pins:
   - django==3.0.7
   - gunicorn==20.0.4

@@ -1,0 +1,12 @@
+# Checked in the wheels: Flask-Migrate up to 2.7.0 defines MigrateCommand, a Flask-Script Manager (`from flask_script
+# import Manager`); 3.0.0 has neither, so an app that registers `manager.add_command("db", MigrateCommand)` fails at
+# import (privacyidea v3.3: Flask-Migrate 2.5 with Flask-Script 2.0.6). Neither package's metadata names the other, so
+# without this the graph had no edge between them and a plan could move Flask-Migrate to 3.x while Flask-Script stays.
+# Flask-Migrate 3.0's changelog: "Remove support for Flask-Script"; its commands move to Flask's own CLI (flask db).
+product: flask-migrate
+source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15
+evidence: wheel
+breaks_at: "3.0"
+reason: Flask-Migrate 3.0 removed MigrateCommand, the Flask-Script command apps register; its commands move to Flask's CLI (flask db)
+first_supporting:
+  flask-script: {version: none, source: "https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md#release-300---2021-05-15"}

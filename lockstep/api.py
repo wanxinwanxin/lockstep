@@ -385,16 +385,20 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
             from .aside import plan_spine
             p2 = plan_spine(conn, rest, until, targets, not jump) or p2
         if not p2.problems and getattr(p2, "planner", None):
-            removals = []
+            # one deploy per package, before the first step that needs it gone, with every reason: Flask-Script is
+            # blocked by Flask 2.0 and by Flask-Migrate 3.0 (privacyidea v3.3 got two "replace or remove" deploys)
+            removals: dict[str, tuple] = {}
             for a, q, spec in p.blockers:
                 ok = lambda r: (a, r) in old.sub.compat or (a, r) in old.sub.undeclared
                 n = next((i for i, st in enumerate(p2.states[1:], 1) if q in st and not ok(st[q])), 1)
                 why_text = spec.split(" (", 1)[1].rstrip(")") if " (" in spec else spec
-                removals.append((n, old.product(a), f"Replace or remove {old.title(a)} first", [
-                    f"{old.title(a)} can't move past {spec.split(' (')[0]}: {why_text}.",
-                    "Replace it, or remove it, in its own deploy; the steps after this one are planned and checked "
-                    "without it."]))
-            p2.planner.insert_removals(p2, removals)
+                pkg = old.product(a)
+                was = removals.get(pkg, (n, pkg, f"Replace or remove {old.title(a)} first", []))
+                line = f"{old.title(a)} can't move past {spec.split(' (')[0]}: {why_text}."
+                removals[pkg] = (min(n, was[0]), pkg, was[2], was[3] + ([line] if line not in was[3] else []))
+            p2.planner.insert_removals(p2, [(n, pkg, what, why + [
+                "Replace it, or remove it, in its own deploy; the steps after this one are planned and checked without it."])
+                for n, pkg, what, why in removals.values()])
             p = p2
     if p.problems and any("ran out of budget" in x for x in p.problems):
         # no order of deploys at all: plan the runtime-and-framework spine first, set the rest aside (lockstep/aside.py)

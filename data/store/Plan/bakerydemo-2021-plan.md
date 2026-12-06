@@ -2,7 +2,7 @@
 type: Plan
 created:
   __type: date
-  value: 2026-12-05
+  value: 2026-12-06
 goal: nothing past end of life on 2027-12-01, no deprecated packages
 name: bakerydemo-2021-plan
 steps: 36

@@ -118,6 +118,9 @@ says where:
   29,334 `UNDECLARED`, the rest unchanged.
 - Dec 5: webpack 4.47.0 runs on Node.js 18 and later (its WebAssembly MD4), so the webpack 4 line, judged by its newest
   patch, gains Node.js 18–26: 65,349 `COMPATIBLE_WITH`, the rest unchanged.
+- Dec 6: Flask-Migrate 3.0 removed `MigrateCommand`, the Flask-Script command apps register (checked in the wheels),
+  so Flask-Script is replaced or removed before Flask-Migrate 3 (privacyidea v3.3 moved Flask-Migrate first).
+  Flask-Script's releases gain a requirement on Flask-Migrate 2.1–2.7: 65,363 `COMPATIBLE_WITH`, the rest unchanged.
 
 ## The naive baseline, dropped
 
