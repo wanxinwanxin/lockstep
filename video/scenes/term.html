@@ -27,9 +27,9 @@
   /* the check scene: its whole output on one screen, above a two-line caption */
   body.small { padding-top: 8px; }
   body.small .win { height: 588px; }
-  body.small pre { font-size: 14px; line-height: 1.33; padding: 10px 20px; }
+  body.small pre { font-size: 14px; line-height: 1.25; padding: 8px 20px; }
   .safe { color: #51cf8a; font-weight: 600; }
-  .unv, .arm { color: #f0b44c; }
+  .unv, .limit { color: #f0b44c; }
 </style>
 </head>
 <body>
@@ -72,7 +72,7 @@ window.playCli = async (i) => {
 };
 window.clearTerm = () => { out.innerHTML = ""; };
 // a check from a claim sweep, replayed from its saved text (video/check-replay.json): Safe: in green; Unverified: and
-// ARM: (the reason) in amber, each with its continuation lines
+// Python: (why some steps can't be checked on this machine) in amber, each with its continuation lines
 window.playCheck = async () => {
   const data = await (await fetch("data.json")).json();
   const c = data.check;
@@ -84,7 +84,7 @@ window.playCheck = async () => {
   const painter = (l) => {
     const m = l.match(/^  (\w[\w ]*):\s/);
     if (m) label = m[1]; else if (!/^\s{6,}\S/.test(l)) label = "";
-    const cls = { Safe: "safe", Unverified: "unv", ARM: "arm" }[label];
+    const cls = { Safe: "safe", Unverified: "unv", Python: "limit" }[label];
     return cls ? `<span class="${cls}">${esc(l)}</span>` : paint(l);
   };
   await lines(c.out, 25, painter);
