@@ -298,7 +298,8 @@ def cmd_plan(args) -> None:
                   + ("" if args.verbose else ", -v to see what the packages declare at each step")))
 
 
-# One badge vocabulary, the explorer's too (web/app.js): LOCKSTEP, BREAKING, MAJOR, TEST (reasons), UNVERIFIED, BLOCKED
+# One vocabulary, the explorer's too (web/app.js): the badges BREAKING, MAJOR, TEST (reasons), UNVERIFIED, BLOCKED,
+# and LOCKSTEP, a label (several packages in one deploy: an order, not a risk)
 def _tags(s: dict) -> list[str]:
     r = s.get("resolver") or {}
     texts = [t["text"] if isinstance(t, dict) else t for t in s.get("outside_test") or []]
@@ -585,12 +586,16 @@ def cmd_check(args) -> None:
                 verdict = step_verdicts(pl["steps"], rows)
                 safe = [n for n, v in verdict.items() if v == "safe"]
                 unsure = [n for n, v in verdict.items() if v == "unverified"]
+                # LOCKSTEP is a label, not a badge (README): say so where a step this line names carries it
+                locked = {s["n"] for s in pl["steps"] if s.get("lockstep")}
+                label = lambda ns: " (LOCKSTEP is a label, not a badge: its packages move in one deploy)" \
+                    if locked & set(ns) else ""
                 _wrapped("Safe:", (_steps_text(safe) + f" (no badge; verify installed {'it' if len(safe) == 1 else 'each'}, "
-                                   "imported every package and started your app there)") if safe else "no step: a step is safe only with no badge "
+                                   "imported every package and started your app there)" + label(safe)) if safe else "no step: a step is safe only with no badge "
                          "where verify installed it, imported every package and started your app")
                 if unsure:
                     one = len(unsure) == 1
-                    _wrapped("Unverified:", f"{_steps_text(unsure)}: no badge, but verify didn't start your app there "
+                    _wrapped("Unverified:", f"{_steps_text(unsure)}: no badge{label(unsure)}, but verify didn't start your app there "
                              f"(reasons above), so not safe until you test {'it' if one else 'them'} as you would a "
                              "flagged step")
             if bad:

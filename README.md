@@ -52,12 +52,13 @@ Django releases. DRF 3.15.2 is ruled out (it dropped Django 3.2), and so is stay
 Django 4.0).*
 
 **Each step says what it rests on.** It is *declared compatible* (every pair it changes is vouched for by the
-packages' metadata or a cited curated fact) or flagged: **LOCKSTEP** (must change in one deploy), **BREAKING** (an
-API-changing release, with its migration notes), **MAJOR** (a new major version with no
-notes), **TEST** (support nobody declared), **UNVERIFIED** (older than the graph), **BLOCKED** (uv can't install it). Declared is the packages' word, not a proof: a requirement with no upper
-bound counts only for the majors that existed when it was written (Django's docs, "PostgreSQL 10 and higher", only
-for the PostgreSQL releases out while that Django release was supported), and known breaks are curated facts with
-sources.
+packages' metadata or a cited curated fact) or flagged with a badge: **BREAKING** (an API-changing release, with its
+migration notes), **MAJOR** (a new major version with no notes), **TEST** (support nobody declared), **UNVERIFIED**
+(older than the graph), **BLOCKED** (uv can't install it). **LOCKSTEP** is a label, not a badge: the step's packages
+must change in one deploy, which is an order, not a risk. Declared is the packages' word, not a proof: a requirement
+with no upper bound counts only for the majors that existed when it was written (Django's docs, "PostgreSQL 10 and
+higher", only for the PostgreSQL releases out while that Django release was supported), and known breaks are curated
+facts with sources.
 Three checks go past the graph:
 
 - **Your other pins.** A step raises a pin it needs raised (Django 4.2 needs `sqlparse>=0.3.1`), and pins what its
@@ -315,7 +316,7 @@ browser/Python planner parity if Node.js is installed). CI runs them on every pu
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges, and `lockstep prove` checks every saved step with one Cypher query per step (CI runs it on all six plans). Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 69 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 95 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 95 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) with migration notes, versions outside the graph flagged, never dropped. Measured with Claude Code: without Lockstep, 4 of 69 stacks don't resolve and 29 feature releases are skipped; with it, 0 of 104 and 0 ([agent eval](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |
