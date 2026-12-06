@@ -398,7 +398,9 @@ def test_scan_real_repo_shapes(tmp_path):
         "Django==3.1.6 \\\n    --hash=sha256:aaa \\\n    --hash=sha256:bbb\n"
         "requests>=2.20.0  # a range\n"
         "djangorestframework~=3.12.1\n"
-        "celery\n")
+        "celery\n"
+        "httpx==0.23.0\n"  # a package name, not a URL: the scan skipped any line starting with "http"
+        "https://example.com/vendored-1.0.tar.gz\n")
     (tmp_path / "pyproject.toml").write_text('[tool.poetry.dependencies]\npython = "^3.8"\npydantic = "^1.6"\n')
     (tmp_path / "poetry.lock").write_text('[[package]]\nname = "pydantic"\nversion = "1.8.2"\n')
     (tmp_path / "production.Dockerfile").write_text(
@@ -416,6 +418,8 @@ def test_scan_real_repo_shapes(tmp_path):
     assert c["ubuntu"]["cycle"] == "20.04" and c["python"] == {"cycle": "3.8", "provided_by": "os"}
     assert c["postgresql"]["cycle"] == "12"                    # postgis/postgis:12-3.0
     assert "celery" not in c and "celery in requirements.txt" in notes
+    from lockstep.scan import scan_project
+    assert scan_project(str(tmp_path)).pins["httpx"] == "httpx==0.23.0"
     assert "images outside the catalog, not checked: redis:6 " in notes + " "  # the build stage "base" is not one
     assert "pom.xml: Java (Maven) is outside the catalog" in notes
 

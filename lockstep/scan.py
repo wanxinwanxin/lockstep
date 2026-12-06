@@ -515,7 +515,8 @@ def parse_requirements(f: Findings, path: str, text: str) -> None:
     for line in _logical_lines(text):
         line = re.split(r"\s#|^#", line, maxsplit=1)[0].strip()
         line = re.split(r"\s+--?[a-z]", line, maxsplit=1)[0].strip()  # --hash=..., --install-option
-        if not line or _direct(f, line, path) or line.startswith(("-", "git+", "http", ".", "/")):
+        # a URL with no name: skipped (not httpx or httplib2, which are package names)
+        if not line or _direct(f, line, path) or line.startswith(("-", "git+", "http://", "https://", ".", "/")):
             continue
         _python_req(f, line, path)
     f.dev = False
