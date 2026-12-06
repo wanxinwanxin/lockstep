@@ -414,6 +414,17 @@ def _wrapped(label: str, text: str) -> None:
 RETRY_BUDGET = 180.0  # check's second search, when its first fell back to a partial plan
 
 
+def not_read_line(nr: dict) -> str:
+    """check's "Not read:" line: what optional requirement files and extras add, which plans and verify leave out."""
+    names = nr["names"]
+    return (" and ".join(nr["sources"]) + " add "
+            + (f"{len(names)} package{'s' if len(names) != 1 else ''} that plans and verify leave out ("
+               + ", ".join(names[:8]) + (", …; lockstep scan lists them all" if len(names) > 8 else "") + ")"
+               if names else "packages that plans and verify leave out")
+            + (f" ({', '.join(nr['in_code'])} builds its extras in code)" if nr.get("in_code") else "")
+            + ". If the app runs with them, add them to requirements.txt and check again.")
+
+
 def cmd_check(args) -> None:
     """Scan, plan and verify a repo on a throwaway copy of the store, so the committed store stays as it is."""
     import shutil
@@ -456,6 +467,8 @@ def cmd_check(args) -> None:
                             if p in sc["components"])
                   + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
                      else "; no Node.js version found (--set nodejs=<version>)"))
+            if sc.get("not_read"):  # optional requirement files and extras: what they add isn't planned or verified
+                _wrapped("Not read:", not_read_line(sc["not_read"]))
             if pl["problems"]:
                 print(f"  {bold('Plan:')}    " + red("no complete plan: ") + pl["problems"][0][:200])
             else:

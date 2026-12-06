@@ -41,6 +41,9 @@ INTERESTING = re.compile(
     r"runtime\.txt|\.python-version|package\.json|package-lock\.json|yarn\.lock|\.nvmrc|\.node-version|"
     r"Dockerfile[^/]*|[^/]+\.Dockerfile|Containerfile|(docker-)?compose[^/]*\.ya?ml|lockstep\.ya?ml)$"
 )
+# Other requirement files (optional-requirements.txt, extra-requirements.txt): not the app's own, so not planned, but
+# read for one note naming what they add (calibre-web's hid Flask-Dance, the reason for its SQLAlchemy <1.4 cap)
+OPTIONAL_FILE = re.compile(r"(^|/)[^/]*requirements[^/]*\.txt$")
 # Manifests of ecosystems outside the catalog: noted, never fetched or read
 OTHER_ECOSYSTEMS = {
     "Gemfile": "Ruby", "go.mod": "Go", "pom.xml": "Java (Maven)", "build.gradle": "Java/Kotlin (Gradle)",
@@ -149,7 +152,7 @@ def collect_files(target: str) -> tuple[dict[str, str], str, str, list[str]]:
             if base in OTHER_ECOSYSTEMS:
                 other.setdefault(OTHER_ECOSYSTEMS[base], path)
                 continue
-            if not INTERESTING.search(path):
+            if not INTERESTING.search(path) and not _optional_file(path):
                 continue
             try:
                 # quoted: tutorial repos name folders with spaces ("Part-01 Django Models Views and Testing/...")
@@ -176,7 +179,7 @@ def _read_dir(root: Path, other: dict[str, str], notes: list[str]) -> dict[str, 
         if path.name in OTHER_ECOSYSTEMS:
             other.setdefault(OTHER_ECOSYSTEMS[path.name], rel)
             continue
-        if not INTERESTING.search(rel):
+        if not INTERESTING.search(rel) and not _optional_file(rel):
             continue
         try:
             files[rel] = path.read_text()
@@ -219,6 +222,9 @@ class Findings:
         # the project itself, or a directory in it (`-e .`, `-e ./backend`): (directory, file, dev-only)
         self.local: list[tuple[str, str, bool]] = []
         self.unnamed: list[str] = []  # source requirements with no name to give them (no #egg=)
+        # what optional files and extras name, which the scan doesn't read as the app's: (file, extra or "", names;
+        # None when setup.py builds them in code)
+        self.optional: list[tuple[str, str, list[str] | None]] = []
         self._noted: set = set()
         # where each requirement came from: True for development-only sources (requirements/local.txt, Poetry's dev
         # group, Pipfile [dev-packages]); a name only ever seen there is dev-only, set aside by the planner
@@ -454,6 +460,56 @@ def dev_file(path: str) -> bool:
     return any(tok in DEV_NAMES for tok in re.split(r"[-_.]", name) if tok)
 
 
+def _optional_file(path: str) -> bool:
+    """optional-requirements.txt, extra-requirements.txt: a requirement file the scan doesn't read as the app's own.
+    Development files (dev-requirements.txt) are left out: plans set those aside anyway."""
+    return bool(OPTIONAL_FILE.search(path)) and not INTERESTING.search(path) and not dev_file(path)
+
+
+def _req_names(lines) -> list[str]:
+    """The package names requirement lines give, as written (for the note on optional dependencies)."""
+    out = []
+    for line in lines:
+        line = re.split(r"\s#|^#", str(line), maxsplit=1)[0].strip()
+        line = re.split(r"\s+--?[a-z]", line, maxsplit=1)[0].strip()
+        if not line or line.startswith(("-", "git+", "http://", "https://", ".", "/")):  # not httplib2
+            continue
+        try:
+            out.append(Requirement(line).name)
+        except InvalidRequirement:
+            continue
+    return out
+
+
+def _optional(f: Findings, path: str, extra: str, names: list[str] | None) -> None:
+    if extra.lower() not in DEV_NAMES:  # [test], [docs], [dev]: development extras, not what the app runs with
+        f.optional.append((path, extra, names))
+
+
+def parse_setup_py(f: Findings, path: str, text: str) -> None:
+    """setup.py's extras_require, for the note on what the scan doesn't read. Read as code, never run."""
+    import ast
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return
+    assigned = {t.id: n.value for n in ast.walk(tree) if isinstance(n, ast.Assign) for t in n.targets
+                if isinstance(t, ast.Name)}
+    for node in ast.walk(tree):
+        for kw in getattr(node, "keywords", None) or []:
+            if kw.arg != "extras_require":
+                continue
+            value = assigned.get(kw.value.id) if isinstance(kw.value, ast.Name) else kw.value
+            if not isinstance(value, ast.Dict):
+                _optional(f, path, "extras_require", None)  # built in code: say it's there
+                continue
+            for k, v in zip(value.keys, value.values):
+                if isinstance(k, ast.Constant) and isinstance(k.value, str):
+                    items = v.elts if isinstance(v, (ast.List, ast.Tuple, ast.Set)) else []
+                    names = [e.value for e in items if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+                    _optional(f, path, k.value, _req_names(names) if len(names) == len(items) and items else None)
+
+
 def parse_requirements(f: Findings, path: str, text: str) -> None:
     f.dev = dev_file(path)
     for line in _logical_lines(text):
@@ -500,6 +556,9 @@ def parse_pyproject(f: Findings, path: str, text: str) -> None:
     proj = doc.get("project", {})
     for dep in proj.get("dependencies", []):
         _python_req(f, dep, path)
+    for extra, deps in (proj.get("optional-dependencies") or {}).items():
+        if isinstance(deps, list):
+            _optional(f, path, extra, _req_names(deps))
     rp = proj.get("requires-python")
     poetry = doc.get("tool", {}).get("poetry", {})
     groups = [(poetry.get("dependencies", {}), False), (poetry.get("dev-dependencies", {}), True)]
@@ -540,6 +599,10 @@ def parse_setup_cfg(f: Findings, path: str, text: str) -> None:
         line = line.split("#", 1)[0].strip()
         if line:
             _python_req(f, line, path)
+    if cp.has_section("options.extras_require"):
+        for extra in cp.options("options.extras_require"):
+            if extra not in cp.defaults():
+                _optional(f, path, extra, _req_names(cp.get("options.extras_require", extra, raw=True).splitlines()))
 
 
 def parse_pipfile(f: Findings, path: str, text: str) -> None:
@@ -802,6 +865,10 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
             parse_version_file(f, path, text)
         elif base.startswith("lockstep.y"):
             override = yaml.safe_load(text) or {}
+        elif base == "setup.py":
+            parse_setup_py(f, path, text)
+        elif _optional_file(path):
+            _optional(f, path, "", _req_names(_logical_lines(text)))
     # the project itself (-e .): named as it installs, its directory kept for the resolver and verify (lockstep/project.py)
     from .project import PROJECT_URL
     for sub, where, dev in f.local:
@@ -962,9 +1029,36 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
         notes.append(f"{len(dev)} development-only requirements ({'; '.join(why)}): plans set them aside")
     else:
         dev = []
+    # Optional requirement files and extras: what they name that no file the scan reads does. Not planned or verified,
+    # so say so (calibre-web's optional-requirements.txt and setup.cfg extras hid Flask-Dance, which caps SQLAlchemy)
+    read = set(f.pins) | set(f.direct)
+    unread: dict[str, str] = {}  # normalized name -> as written
+    sources: dict[str, list[str]] = {}  # file -> its extras with packages not read ("" for a whole file)
+    in_code = []  # setup.py files whose extras_require is built in code: there, but not listed
+    for path, extra, names in f.optional:
+        left = [n for n in (names or []) if _norm(n) not in read and not dev_tool(_norm(n)) and _norm(n) not in INSTALLER_TOOLS]
+        if names is None:
+            in_code.append(path)
+        if left or names is None:
+            sources.setdefault(path, []).append(extra)
+            for n in left:
+                unread.setdefault(_norm(n), n)
+    not_read = None
+    if sources:
+        where = [p if extras == [""] else f"{p}'s extras ({', '.join(e for e in extras if e and e != 'extras_require') or 'extras_require'})"
+                 for p, extras in sources.items()]
+        names = sorted(unread.values(), key=str.lower)
+        not_read = {"sources": where, "names": names, "in_code": sorted(set(in_code))}
+        said = (f"{len(names)} package{'s' if len(names) != 1 else ''} that no file the scan reads lists: {', '.join(names)}"
+                if names else "packages")
+        notes.append(f"optional dependencies not read: {' and '.join(where)} add {said}"
+                     + (f" ({', '.join(sorted(set(in_code)))} builds its extras in code, so those aren't listed)" if in_code else "")
+                     + ". Plans and verify leave them out; if the app runs with them, add them to requirements.txt and "
+                       "check again")
     st = Stack(name=name or override and override.get("name") or default_name, components=comps,
                description=f"scanned from {source}", source=source, notes=notes, unknown=unknown,
                pins={n: t for n, t in sorted(f.pins.items()) if n not in (override or {}).get("exclude", [])}, dev=dev,
                lock_only=sorted(n for n in f.lock_only if n in f.pins))
     st.declared = f.declared  # not saved; used by scripts/coverage.py
+    st.not_read = not_read    # not saved; check's "Not read:" line
     return st

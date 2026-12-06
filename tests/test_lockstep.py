@@ -1508,3 +1508,34 @@ def test_the_plan_is_the_same_on_a_busy_machine(store, monkeypatch):
     monkeypatch.setattr(clock, "WALL_FACTOR", 1000.0)
     after = [s["summary"] for s in api.plan("bakerydemo-2021", UNTIL, store=store, check=False)["steps"]]
     assert after == before and len(after) == 36
+
+
+def test_the_scan_names_what_optional_files_and_extras_add(tmp_path):
+    """janeczku/calibre-web's optional-requirements.txt and setup.cfg extras hid Flask-Dance, the reason for its
+    SQLAlchemy <1.4 cap: the scan read neither, silently. It still doesn't plan them, but says what they add, and
+    check prints it. Development files and extras ([test], dev-requirements.txt) stay out of it."""
+    from lockstep.cli import not_read_line
+    from lockstep.scan import scan_project
+    (tmp_path / "requirements.txt").write_text("Flask>=1.0.2,<1.2.0\nSQLAlchemy>=1.3.0,<1.4.0  # oauth fails on 1.4+\n")
+    (tmp_path / "optional-requirements.txt").write_text("# oauth\nFlask-Dance>=1.4.0,<3.1.0\nhttplib2>=0.9.2\nFlask\n")
+    (tmp_path / "dev-requirements.txt").write_text("black==22.3.0\n")
+    (tmp_path / "setup.cfg").write_text("[options]\ninstall_requires =\n    Flask>=1.0.2\n[options.extras_require]\n"
+                                        "oauth =\n    Flask-Dance>=1.4.0\n    SQLAlchemy-Utils>=0.33.5\ntest =\n    pytest\n")
+    (tmp_path / "setup.py").write_text("from setuptools import setup\nEXTRAS = {'ldap': ['python-ldap>=3.0'], "
+                                       "'dev': ['black']}\nsetup(name='app', extras_require=EXTRAS)\n")
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "app"\n[project.optional-dependencies]\ns3 = ["boto3>=1.20"]\n')
+    st = scan_project(str(tmp_path))
+    assert "flask-dance" not in st.pins and "httplib2" not in st.pins  # not planned or verified
+    nr = st.not_read
+    assert nr["names"] == ["boto3", "Flask-Dance", "httplib2", "python-ldap", "SQLAlchemy-Utils"]  # Flask is read
+    assert nr["sources"] == ["optional-requirements.txt", "pyproject.toml's extras (s3)", "setup.cfg's extras (oauth)",
+                             "setup.py's extras (ldap)"]
+    note = next(n for n in st.notes if n.startswith("optional dependencies not read"))
+    assert "5 packages that no file the scan reads lists" in note and "black" not in note and "pytest" not in note
+    line = not_read_line(nr)
+    assert line.startswith("optional-requirements.txt and pyproject.toml's extras (s3) and") and "(boto3, Flask-Dance" in line
+    assert line.endswith("If the app runs with them, add them to requirements.txt and check again.")
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    (plain / "requirements.txt").write_text("Flask==1.1.4\n")
+    assert scan_project(str(plain)).not_read is None

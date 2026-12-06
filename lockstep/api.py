@@ -741,7 +741,7 @@ def scan(target: str, name: str | None = None, save: bool = False, store: Path |
             "components": {p: {"cycle": c.cycle, "provided_by": c.provided_by, **_pinned_in_part(st, p, c.cycle)}
                            for p, c in st.components.items()},
             "outside_graph": {p: {"cycle": c.cycle, "provided_by": c.provided_by} for p, c in st.unknown.items()},
-            "notes": st.notes}
+            "notes": st.notes, **({"not_read": st.not_read} if getattr(st, "not_read", None) else {})}
 
 
 def cypher(query: str, params: dict | None = None, store: Path | str = STORE_DIR, write: bool = False) -> list[dict]:
