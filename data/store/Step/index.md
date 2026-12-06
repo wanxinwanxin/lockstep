@@ -42,6 +42,8 @@
 - [[Step/bakerydemo-2021-plan-34]]
 - [[Step/bakerydemo-2021-plan-35]]
 - [[Step/bakerydemo-2021-plan-36]]
+- [[Step/bakerydemo-2021-plan-37]]
+- [[Step/bakerydemo-2021-plan-38]]
 - [[Step/dashboard-2022-plan-1]]
 - [[Step/dashboard-2022-plan-2]]
 - [[Step/dashboard-2022-plan-3]]

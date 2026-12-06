@@ -68,33 +68,6 @@ COMPATIBLE_WITH:
     source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
     target: "[[Release/mariadb-11.7]]"
   - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
-    target: "[[Release/mariadb-11.8]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
-    target: "[[Release/mariadb-12.0]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
-    target: "[[Release/mariadb-12.1]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
-    target: "[[Release/mariadb-12.2]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
-    target: "[[Release/mariadb-12.3]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
-    target: "[[Release/mariadb-13.0]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
-    target: "[[Release/mariadb-13.1]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
-    target: "[[Release/mysql-26.10]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
-    target: "[[Release/mysql-26.7]]"
-  - evidence: django-docs
     source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
     target: "[[Release/mysql-8.0]]"
   - evidence: django-docs
@@ -119,21 +92,6 @@ COMPATIBLE_WITH:
     source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
     target: "[[Release/mysql-9.2]]"
   - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
-    target: "[[Release/mysql-9.3]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
-    target: "[[Release/mysql-9.4]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
-    target: "[[Release/mysql-9.5]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
-    target: "[[Release/mysql-9.6]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
-    target: "[[Release/mysql-9.7]]"
-  - evidence: django-docs
     source: https://docs.djangoproject.com/en/5.0/ref/databases/#postgresql-notes
     target: "[[Release/postgresql-12]]"
   - evidence: django-docs
@@ -151,12 +109,6 @@ COMPATIBLE_WITH:
   - evidence: django-docs
     source: https://docs.djangoproject.com/en/5.0/ref/databases/#postgresql-notes
     target: "[[Release/postgresql-17]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#postgresql-notes
-    target: "[[Release/postgresql-18]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/5.0/ref/databases/#postgresql-notes
-    target: "[[Release/postgresql-19]]"
   - evidence: classifier
     source: https://pypi.org/project/django/5.0.14/
     target: "[[Release/python-3.10]]"
@@ -188,6 +140,54 @@ REQUIRES:
     spec: Python 3.10–3.12
     target: "[[Product/python]]"
 UNDECLARED:
+  - declared: MariaDB 10.4 and higher, written when MariaDB 11.7 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-11.8]]"
+  - declared: MariaDB 10.4 and higher, written when MariaDB 11.7 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-12.0]]"
+  - declared: MariaDB 10.4 and higher, written when MariaDB 11.7 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-12.1]]"
+  - declared: MariaDB 10.4 and higher, written when MariaDB 11.7 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-12.2]]"
+  - declared: MariaDB 10.4 and higher, written when MariaDB 11.7 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-12.3]]"
+  - declared: MariaDB 10.4 and higher, written when MariaDB 11.7 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-13.0]]"
+  - declared: MariaDB 10.4 and higher, written when MariaDB 11.7 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mariadb-notes
+    target: "[[Release/mariadb-13.1]]"
+  - declared: MySQL 8.0.11 and higher, written when MySQL 9.2 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
+    target: "[[Release/mysql-26.10]]"
+  - declared: MySQL 8.0.11 and higher, written when MySQL 9.2 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
+    target: "[[Release/mysql-26.7]]"
+  - declared: MySQL 8.0.11 and higher, written when MySQL 9.2 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.3]]"
+  - declared: MySQL 8.0.11 and higher, written when MySQL 9.2 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.4]]"
+  - declared: MySQL 8.0.11 and higher, written when MySQL 9.2 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.5]]"
+  - declared: MySQL 8.0.11 and higher, written when MySQL 9.2 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.6]]"
+  - declared: MySQL 8.0.11 and higher, written when MySQL 9.2 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#mysql-notes
+    target: "[[Release/mysql-9.7]]"
+  - declared: PostgreSQL 12 and higher, written when PostgreSQL 17 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-18]]"
+  - declared: PostgreSQL 12 and higher, written when PostgreSQL 17 was the newest
+    source: https://docs.djangoproject.com/en/5.0/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-19]]"
   - declared: Python 3.10, 3.11, 3.12
     source: https://pypi.org/project/django/5.0.14/
     target: "[[Release/python-3.13]]"

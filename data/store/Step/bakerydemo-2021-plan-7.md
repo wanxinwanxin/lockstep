@@ -24,7 +24,7 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Wagtail 2.16 is past end of life (2022-08-01). Must happen before step 14: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone. Breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change. The packages declare it compatible, but your code may have to change; test this step.
+  Wagtail 2.16 is past end of life (2022-08-01). Must happen before step 17: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone. Breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
   - reason: Wagtail 2.16 does not support Django 4.1
     source: https://pypi.org/project/wagtail/2.16.3/
@@ -54,7 +54,7 @@ Pin:
 
 Why now:
 - Wagtail 2.16 is past end of life (2022-08-01).
-- Must happen before step 14: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier).
+- Must happen before step 17: Wagtail 2.16.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier).
 - Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 3.0 is a stepping stone.
 - Breaking release: Wagtail 3.0 renamed its modules (wagtail.core becomes wagtail), so imports change. The packages declare it compatible, but your code may have to change; test this step.
 

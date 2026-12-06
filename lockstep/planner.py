@@ -1488,7 +1488,7 @@ class Planner:
                                          "source": req.get("source") or ""})
                 if p in plan.targets and b == end.get(p):
                     step.why.append(f"You asked for {self.rel(b)['title']} {plan.targets[p]} or later.")
-                why_not = self._why_not_next(p, b, after)
+                why_not = self._why_not_next(p, b, after) or self._why_not_end(p, b, i, states, end)
                 if why_not:
                     step.why.append(why_not[0])
                     step.because.append(why_not[1])
@@ -1613,6 +1613,31 @@ class Planner:
             rc = self.rel(c)
             return (f"Why not {self.exact(c)}: it is a breaking release ({rc['breaking']}), and the goal doesn't need it.",
                     {"release": c, "reason": f"breaking release: {rc['breaking']}", "source": rc["breaking_source"]})
+        return None
+
+    def _why_not_end(self, p: str, b: str, i: int, states: list[dict], end: dict):
+        """For a database that moves short of its end release (bakerydemo-2021: PostgreSQL 9.6 -> 10, then 11, then 16):
+        the first step from this one on whose stack doesn't declare the end release, had the database jumped to it now.
+        Django's docs name the PostgreSQL versions each Django release supports, so the database moves up with Django."""
+        e = end.get(p)
+        comp = self.stack.components.get(p)
+        if self.rel(b).get("kind") != "database" or not e or e == b or (comp and comp.provided_by == "os"):
+            return None  # a database the OS ships moves with the OS
+        for j in range(i, len(states) - 1):
+            for other in states[j + 1].values():
+                req = self.sub.requires.get(other, {}).get(p)
+                if not req or self.declared_ok(other, e):
+                    continue
+                u = self.sub.undeclared.get((other, e))
+                said = u["declared"] if u else req["spec"]
+                fw, db = self.rel(other)["title"], self.rel(e)["title"]
+                text = (f"Why not {self.title(e)} now: {self.exact(other)}, which the stack runs at step {j + 1}, "
+                        f"doesn't declare it ({said}; evidence: {req['evidence']})."
+                        + (f" Each {fw} release's docs name the {db} versions it supports, so the database moves up with "
+                           f"{fw} instead of jumping to {self.title(e)} under {fw} releases that never declared it."
+                           if req["evidence"] == "django-docs" else ""))
+                return text, {"release": other, "reason": f"{self.title(other)} does not declare {self.title(e)}",
+                              "source": (u or req).get("source") or ""}
         return None
 
     def _lockstep_source(self, a: str, primaries: list[tuple[str, str]]) -> str:

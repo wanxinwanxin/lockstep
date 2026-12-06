@@ -510,10 +510,20 @@ def build_graph_data() -> GraphData:
             # compare at release-line granularity: MySQL "8.0.11" covers the 8.0 line
             floor = _v(".".join(raw.split(".")[:2]))
             src = f["source"] + anchor
-            _add_requires(g, a, db, f"{g.products[db]['title']} {raw} and higher", "django-docs", src)
-            for r in g.releases_of(db):
-                if _v(r["cycle"]) >= floor:
+            title = g.products[db]["title"]
+            _add_requires(g, a, db, f"{title} {raw} and higher", "django-docs", src)
+            # "and higher" is a bare lower bound: it vouches for the releases out while the Django line was supported,
+            # not for later ones (Django 2.1 ended on 2019-12-02, before PostgreSQL 13): those pairs are UNDECLARED
+            until = a["eol"] if isinstance(a.get("eol"), str) else None
+            out = [r for r in g.releases_of(db) if _v(r["cycle"]) >= floor]
+            then = [r for r in out if not until or not r.get("released") or str(r["released"]) <= until]
+            for r in out:
+                if r in then:
                     _add_compat(g, a, r, "django-docs", src)
+                else:
+                    g.undeclared.append({"from": a["name"], "to": r["name"], "source": src,
+                                         "declared": f"{title} {raw} and higher, written when {title} "
+                                                     f"{then[-1]['cycle'] if then else raw} was the newest"})
 
     # npm engines -> Node.js (curated matrices override the engines field)
     for name, cycles in npm.items():

@@ -121,6 +121,12 @@ says where:
 - Dec 6: Flask-Migrate 3.0 removed `MigrateCommand`, the Flask-Script command apps register (checked in the wheels),
   so Flask-Script is replaced or removed before Flask-Migrate 3 (privacyidea v3.3 moved Flask-Migrate first).
   Flask-Script's releases gain a requirement on Flask-Migrate 2.1–2.7: 65,363 `COMPATIBLE_WITH`, the rest unchanged.
+- Dec 6, later: Django's docs give each Django release a database floor with no ceiling ("PostgreSQL 10 and higher").
+  Like a bare `>=` in package metadata, it now counts only for the database releases out by that Django release's
+  end of life (Django 2.1 ended in December 2019: PostgreSQL up to 12). 266 Django → PostgreSQL, MySQL and MariaDB
+  pairs became undeclared: 65,097 `COMPATIBLE_WITH`, 29,600 `UNDECLARED`. bakerydemo-2021's plan went from 36 to 38
+  deploys, PostgreSQL moving up with Django (9.6 → 10 → 11 → 16) instead of 9.6 → 16 under Django 3.2, then
+  Django 4.0 on PostgreSQL 16, which it never declared; the other example plans are unchanged.
 
 ## The naive baseline, dropped
 

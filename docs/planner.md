@@ -382,7 +382,8 @@ CI runs it on the six example plans, and the explorer runs the same check live o
    the same, so it still avoids them, and the plan says a shorter one may exist. `UNDECLARED` edges are used only
    between the products the end state needs them for.
 10. Each step is explained by replaying the plan: if this release had stayed, which later step would have broken which
-   edge? And for a library that stops short of its newest release: which edge rules out the next one?
+   edge? And for a library that stops short of its newest release: which edge rules out the next one? For a database
+   that stops short of its end release: which later step's stack doesn't declare it?
 11. `--save` writes the plan into the graph as `Step` nodes. `lockstep done` marks a step done (in order, unless
    `--force`) and moves the stack's `USES` edges.
 
@@ -393,9 +394,14 @@ named after its last patch. DRF 3.15 becomes `3.15.1` (Django 3.0–5.0) and `3.
 
 Example of point 6, from the real `wagtail/bakerydemo` (2021): django-storages has no release that declares Django 5.2,
 because its newest release, 1.14.6, declares Django up to 5.1. So that plan marks the Django 5.1 → 5.2 step *"TEST:
-django-storages 1.14.6 does not declare Django 5.2 … but its requirements allow it"*. It is also 36 steps long, because
+django-storages 1.14.6 does not declare Django 5.2 … but its requirements allow it"*. It is also 38 steps long, because
 Wagtail goes one feature release at a time from 2.13 to 7.4 (and no Wagtail release is supported until the goal date,
-which the plan says).
+which the plan says), and PostgreSQL moves in steps: 9.6 → 10 before Django 4.0, 10 → 11 before Django 4.1, 11 → 16
+before Django 4.2. Each Django release's docs name the PostgreSQL versions it supports ("PostgreSQL 10 and higher",
+counted for the releases out by that Django release's end of life), so the database moves up with Django instead of
+jumping to 16 under Django releases that never declared it. Steps 12 and 16 say so: *"Why not PostgreSQL 16 now:
+Django 4.0.10, which the stack runs at step 14, doesn't declare it (PostgreSQL 10 and higher, written when PostgreSQL 15
+was the newest; evidence: django-docs)"*.
 
 ## Evidence levels
 
@@ -407,7 +413,7 @@ Every `COMPATIBLE_WITH` edge says how it is known:
 | `classifier` | the package declares `Programming Language :: Python :: 3.x` / `Framework :: Django :: x.y` |
 | `requires_python`, `requires_dist` | the release metadata's version specifiers |
 | `engines` | npm `engines.node` |
-| `django-docs` | the Django release's database notes ("Django supports PostgreSQL 14 and higher", "… MySQL 8.0.11 and higher") |
+| `django-docs` | the Django release's database notes ("Django supports PostgreSQL 14 and higher", "… MySQL 8.0.11 and higher"), for the database releases out by that Django release's end of life: a floor with no ceiling counts like a bare `>=` |
 | `readme-matrix`, `issue-tracker` | curated, cited facts the registries get wrong |
 | `breaking` (a property on the first release of a line) | the release changes an API; steps that cross it are flagged BREAKING with its migration notes |
 | `UNDECLARED` (a separate edge type) | the package's requirements allow the release, but its classifiers stop earlier. Used only when nothing declared works, and always flagged |

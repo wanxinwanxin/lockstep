@@ -295,6 +295,11 @@ def write_results_md(results: list[dict]) -> None:
               "kept when every release that declares the new Python is past a breaking release, so Celery 4.4, which "
               "the start stack already runs undeclared on Python 3.9, stays instead of crossing Celery 5. The plans "
               "don't depend on machine load: T6 planned the same twice, and at each commit of a bisect.",
+              "- Dec 6: Django's docs give each Django release a database floor with no ceiling (\"PostgreSQL 10 and "
+              "higher\"); read like a bare `>=` bound, it now counts only for the database releases out by that Django "
+              "release's end of life. Regraded with it, no plan's grade changes. B's and B2's T3 plans run Django 4.0 on "
+              "PostgreSQL 16 (which came out after Django 4.0's end of life), one more undeclared pair each. Lockstep's "
+              "own T3 plan moves PostgreSQL up with Django (9.6 to 10, 11, then 16), 38 deploys: 94 stacks (was 92).",
               "- Audit before publishing: the first grading counted 7 broken stacks in T1-A that were the grader's fault. "
               "psycopg2 2.9.10 declares Python 3.8, but the graph had grouped it with 2.9.11-2.9.12 by its Windows-only "
               "wheels. The graph now reads only Linux wheels, and every plan, A, B and Lockstep's own, was regraded with it.",

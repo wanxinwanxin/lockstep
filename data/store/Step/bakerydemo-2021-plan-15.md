@@ -4,7 +4,7 @@ action: upgrade
 breaking: []
 bumps: []
 edits:
-  - django-storages==1.14.6
+  - whitenoise==6.7.0
 lockstep: false
 major: []
 n: 15
@@ -14,36 +14,36 @@ resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
-summary: "Upgrade: django-storages 1.13 → 1.14"
+summary: "Upgrade: WhiteNoise 6.0 → 6.7"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 19: django-storages 1.13.2 does not declare Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier). Its requirements allow that pair, but the plan avoids undeclared pairs where it can.
+  Why not WhiteNoise 6.8.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0, 5.1; evidence: classifier).
 BECAUSE:
-  - reason: django-storages 1.13 does not declare Django 4.2
-    source: https://pypi.org/project/django-storages/1.13.2/
-    target: "[[Release/django-4.2]]"
+  - reason: WhiteNoise 6.8 does not support Django 4.0
+    source: https://pypi.org/project/whitenoise/6.8.2/
+    target: "[[Release/whitenoise-6.8]]"
 FROM:
-  - "[[Release/django-storages-1.13]]"
+  - "[[Release/whitenoise-6.0]]"
 MOVES:
-  - from: django-storages-1.13
+  - from: whitenoise-6.0
     lockstep: false
-    target: "[[Release/django-storages-1.14]]"
+    target: "[[Release/whitenoise-6.7]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-16]]"
 ---
 
 Pin:
-- django-storages==1.14.6
+- whitenoise==6.7.0
 
 Why now:
-- Must happen before step 19: django-storages 1.13.2 does not declare Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier). Its requirements allow that pair, but the plan avoids undeclared pairs where it can.
+- Why not WhiteNoise 6.8.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0, 5.1; evidence: classifier).
 
 Declared compatible:
-- django-storages 1.14.6 supports Django 4.1 (classifier).
-- django-storages 1.14.6 supports Python 3.10 (classifier).
+- WhiteNoise 6.7.0 supports Django 4.0 (classifier).
+- WhiteNoise 6.7.0 supports Python 3.8 (classifier).
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

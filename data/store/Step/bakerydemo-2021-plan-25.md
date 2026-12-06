@@ -45,8 +45,8 @@ Why now:
 - Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.1 is a stepping stone.
 
 Declared compatible:
-- Wagtail 6.1.3 supports Django 5.0 (classifier).
-- Wagtail 6.1.3 supports Python 3.10 (classifier).
+- Wagtail 6.1.3 supports Django 4.2 (classifier).
+- Wagtail 6.1.3 supports Python 3.8 (classifier).
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

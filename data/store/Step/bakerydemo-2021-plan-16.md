@@ -3,55 +3,49 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
-edits:
-  - wagtail==4.1.9
+edits: []
 lockstep: false
 major: []
 n: 16
 name: bakerydemo-2021-plan-16
 outside_test: []
-resolver: ok
-resolver_detail: |-
-  uv finds a version for every pin (resolution only: nothing installed or imported)
+resolver: skipped
+resolver_detail: "not run: this step changes no Python package, so uv has nothing new to resolve"
 status: todo
-summary: "Upgrade: Wagtail 4.0 → 4.1"
+summary: "Upgrade: PostgreSQL 10 → 11"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Wagtail 4.0 is past end of life (2023-02-01). Must happen before step 19: Wagtail 4.0.4 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.1 is a stepping stone.
+  PostgreSQL 10 is past end of life (2022-11-10). Must happen before step 17: Django 4.1.13 does not support PostgreSQL 10 (declares PostgreSQL 11 and higher; evidence: django-docs). Why not PostgreSQL 16 now: Django 4.0.10, which the stack runs at step 16, doesn't declare it (PostgreSQL 10 and higher, written when PostgreSQL 15 was the newest; evidence: django-docs). Each Django release's docs name the PostgreSQL versions it supports, so the database moves up with Django instead of jumping to PostgreSQL 16 under Django releases that never declared it.
 BECAUSE:
-  - reason: Wagtail 4.0 does not support Django 4.2
-    source: https://pypi.org/project/wagtail/4.0.4/
-    target: "[[Release/django-4.2]]"
-  - reason: end of life 2023-02-01
-    source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-4.0]]"
-  - reason: stepping stone on the documented upgrade path
-    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
-    target: "[[Release/wagtail-4.1]]"
+  - reason: Django 4.0 does not declare PostgreSQL 16
+    source: https://docs.djangoproject.com/en/4.0/ref/databases/#postgresql-notes
+    target: "[[Release/django-4.0]]"
+  - reason: Django 4.1 does not support PostgreSQL 10
+    source: https://docs.djangoproject.com/en/4.1/ref/databases/#postgresql-notes
+    target: "[[Release/django-4.1]]"
+  - reason: end of life 2022-11-10
+    source: https://endoflife.date/postgresql
+    target: "[[Release/postgresql-10]]"
 FROM:
-  - "[[Release/wagtail-4.0]]"
+  - "[[Release/postgresql-10]]"
 MOVES:
-  - from: wagtail-4.0
+  - from: postgresql-10
     lockstep: false
-    target: "[[Release/wagtail-4.1]]"
+    target: "[[Release/postgresql-11]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-17]]"
 ---
 
-Pin:
-- wagtail==4.1.9
-
 Why now:
-- Wagtail 4.0 is past end of life (2023-02-01).
-- Must happen before step 19: Wagtail 4.0.4 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.1 is a stepping stone.
+- PostgreSQL 10 is past end of life (2022-11-10).
+- Must happen before step 17: Django 4.1.13 does not support PostgreSQL 10 (declares PostgreSQL 11 and higher; evidence: django-docs).
+- Why not PostgreSQL 16 now: Django 4.0.10, which the stack runs at step 16, doesn't declare it (PostgreSQL 10 and higher, written when PostgreSQL 15 was the newest; evidence: django-docs). Each Django release's docs name the PostgreSQL versions it supports, so the database moves up with Django instead of jumping to PostgreSQL 16 under Django releases that never declared it.
 
 Declared compatible:
-- Wagtail 4.1.9 supports Django 4.1 (classifier).
-- Wagtail 4.1.9 supports Python 3.10 (classifier).
+- Django 4.0.10 supports PostgreSQL 11 (django-docs).
 
 Resolver:
-- uv finds a version for every pin (resolution only: nothing installed or imported)
+- not run: this step changes no Python package, so uv has nothing new to resolve

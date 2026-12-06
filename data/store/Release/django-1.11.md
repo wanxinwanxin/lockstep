@@ -25,27 +25,6 @@ COMPATIBLE_WITH:
     target: "[[Release/postgresql-12]]"
   - evidence: django-docs
     source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
-    target: "[[Release/postgresql-13]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
-    target: "[[Release/postgresql-14]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
-    target: "[[Release/postgresql-15]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
-    target: "[[Release/postgresql-16]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
-    target: "[[Release/postgresql-17]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
-    target: "[[Release/postgresql-18]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
-    target: "[[Release/postgresql-19]]"
-  - evidence: django-docs
-    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
     target: "[[Release/postgresql-9.6]]"
   - evidence: issue-tracker
     source: https://code.djangoproject.com/ticket/32856
@@ -133,6 +112,27 @@ REQUIRES:
     spec: pytz 2017–2026 (any)
     target: "[[Product/pytz]]"
 UNDECLARED:
+  - declared: PostgreSQL 9.3 and higher, written when PostgreSQL 12 was the newest
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-13]]"
+  - declared: PostgreSQL 9.3 and higher, written when PostgreSQL 12 was the newest
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-14]]"
+  - declared: PostgreSQL 9.3 and higher, written when PostgreSQL 12 was the newest
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-15]]"
+  - declared: PostgreSQL 9.3 and higher, written when PostgreSQL 12 was the newest
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-16]]"
+  - declared: PostgreSQL 9.3 and higher, written when PostgreSQL 12 was the newest
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-17]]"
+  - declared: PostgreSQL 9.3 and higher, written when PostgreSQL 12 was the newest
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-18]]"
+  - declared: PostgreSQL 9.3 and higher, written when PostgreSQL 12 was the newest
+    source: https://docs.djangoproject.com/en/1.11/ref/databases/#postgresql-notes
+    target: "[[Release/postgresql-19]]"
   - declared: Python 3.4, 3.5, 3.6, 3.7
     source: https://pypi.org/project/django/1.11.29/
     target: "[[Release/python-3.10]]"

@@ -21,7 +21,7 @@ unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Wagtail 3.0 is past end of life (2022-11-01). Must happen before step 14: Wagtail 3.0.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.0 is a stepping stone. Major version: Wagtail 3.0 → Wagtail 4.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
+  Wagtail 3.0 is past end of life (2022-11-01). Must happen before step 17: Wagtail 3.0.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.0 is a stepping stone. Major version: Wagtail 3.0 → Wagtail 4.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 BECAUSE:
   - reason: Wagtail 3.0 does not support Django 4.1
     source: https://pypi.org/project/wagtail/3.0.3/
@@ -47,7 +47,7 @@ Pin:
 
 Why now:
 - Wagtail 3.0 is past end of life (2022-11-01).
-- Must happen before step 14: Wagtail 3.0.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier).
+- Must happen before step 17: Wagtail 3.0.3 does not support Django 4.1 (declares Django 3.2, 4.0; evidence: classifier).
 - Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.0 is a stepping stone.
 - Major version: Wagtail 3.0 → Wagtail 4.0 is a new major version, and the graph has no migration notes for it: read the changelog and test this step.
 

@@ -70,6 +70,12 @@ def test_graph_facts(store):
         # "Django supports MySQL 8.0.11 and higher" covers the whole 8.0 line
         ok = G.rows(conn, "MATCH (:Release {name: 'django-5.2'})-[:COMPATIBLE_WITH]->(m:Release {product: 'mysql'}) RETURN collect(m.cycle) AS m")
         assert "8.0" in ok[0]["m"] and "5.7" not in ok[0]["m"]
+        # "Django 2.1 supports PostgreSQL 9.4 and higher" is a bare lower bound: it vouches for the releases out by
+        # Django 2.1's end of life (2019-12-02), up to PostgreSQL 12; 13 and later are undeclared, not compatible
+        pg = lambda rel: G.rows(conn, f"MATCH (:Release {{name: 'django-2.1'}})-[:{rel}]->(m:Release {{product: 'postgresql'}}) "
+                                      "RETURN collect(m.cycle) AS m")[0]["m"]
+        assert {"9.6", "12"} <= set(pg("COMPATIBLE_WITH")) and "13" not in pg("COMPATIBLE_WITH")
+        assert {"13", "19"} <= set(pg("UNDECLARED"))
         # Flask-Migrate 3.0 removed MigrateCommand, Flask-Script's command (curated, checked in the wheels)
         ok = G.rows(conn, "MATCH (:Release {name: 'flask-script-2.0.6'})-[:COMPATIBLE_WITH]->(m:Release {product: 'flask-migrate'}) "
                           "RETURN collect(m.cycle) AS m")
@@ -218,6 +224,13 @@ def test_bakerydemo_needs_one_undeclared_pair(store):
     assert any("No fully declared plan exists" in n for n in plan["notes"])
     wagtail = [m["to"] for s in plan["steps"] for m in s["moves"] if m["from"].startswith("wagtail-")]
     assert wagtail[0] == "wagtail-2.14" and wagtail[-1] == "wagtail-7.4"  # one feature release at a time
+    # Django's docs give each Django release a PostgreSQL floor and no ceiling: the releases out by its end of life count
+    # as declared, so PostgreSQL moves up with Django (9.6 -> 10 -> 11 -> 16), and each step short of 16 says why
+    pg = [s for s in plan["steps"] if any(m["from"].startswith("postgresql-") for m in s["moves"])]
+    assert [m["to"] for s in pg for m in s["moves"] if m["to"].startswith("postgresql-")] == [
+        "postgresql-10", "postgresql-11", "postgresql-16"]
+    assert all(any(w.startswith("Why not PostgreSQL 16 now: Django 4.0.10") and "moves up with Django" in w
+                   for w in s["why"]) for s in pg[:2])
 
 
 def test_scan_fixture():

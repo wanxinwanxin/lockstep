@@ -55,7 +55,9 @@ Django 4.0).*
 packages' metadata or a cited curated fact) or flagged: **LOCKSTEP** (must change in one deploy), **BREAKING** (an
 API-changing release, with its migration notes), **MAJOR** (a new major version with no
 notes), **TEST** (support nobody declared), **UNVERIFIED** (older than the graph), **BLOCKED** (uv can't install it). Declared is the packages' word, not a proof: a requirement with no upper
-bound counts only for the majors that existed when it was written, and known breaks are curated facts with sources.
+bound counts only for the majors that existed when it was written (Django's docs, "PostgreSQL 10 and higher", only
+for the PostgreSQL releases out while that Django release was supported), and known breaks are curated facts with
+sources.
 Three checks go past the graph:
 
 - **Your other pins.** A step raises a pin it needs raised (Django 4.2 needs `sqlparse>=0.3.1`), and pins what its
@@ -102,7 +104,7 @@ How these numbers moved, run by run: [history](docs/history.md).
   enumerate in a query. Relate proves every step: `lockstep prove priya-shop` rebuilds the stack after each saved step
   from its `Step` nodes and runs one Cypher query per step, which checks every `REQUIRES` edge between the step's
   releases against a `COMPATIBLE_WITH` edge ([the query](docs/cypher.md#prove-a-plan)). CI runs it on the six example
-  plans (1,070 edges over 86 steps, none unmet), and the explorer runs the same check live on each step.
+  plans (1,088 edges over 88 steps, none unmet), and the explorer runs the same check live on each step.
 - **Mode:** directory, using Relate's **markdown-vault** snapshot codec (`data/store/`). Every node is a markdown file
   and every relationship is a wikilink in its frontmatter.
 - **Why this mode:**
@@ -117,7 +119,7 @@ How these numbers moved, run by run: [history](docs/history.md).
 
   | Node | What it is |
   |---|---|
-  | `Product` | 300 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 292 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,301 releases, 65,363 `COMPATIBLE_WITH`, 29,334 `UNDECLARED` and 86 `FAILS_WITH` edges (`FAILS_WITH`: pairs that failed to import when installed together). Requirements come from PyPI's JSON API, or from the wheel's own METADATA where the API shows none. The browser explorer loads a subset, the 46 core products and the example stacks (807 releases, 8,914 `COMPATIBLE_WITH`), so it opens in about 4 s on a quiet machine (five cold loads from GitHub Pages on Dec 3, load 1 on a 2-core VM: 3.3–4.5 s, median 3.8 s; 6–7 s on a busy machine); the CLI and MCP use the whole graph |
+  | `Product` | 300 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 292 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,301 releases, 65,097 `COMPATIBLE_WITH`, 29,600 `UNDECLARED` and 86 `FAILS_WITH` edges (`FAILS_WITH`: pairs that failed to import when installed together). Requirements come from PyPI's JSON API, or from the wheel's own METADATA where the API shows none. The browser explorer loads a subset, the 46 core products and the example stacks (807 releases, 8,648 `COMPATIBLE_WITH`), so it opens in about 4 s on a quiet machine (five cold loads from GitHub Pages on Dec 3, load 1 on a 2-core VM: 3.3–4.5 s, median 3.8 s; 6–7 s on a busy machine); the CLI and MCP use the whole graph |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |

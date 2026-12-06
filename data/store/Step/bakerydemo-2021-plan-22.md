@@ -3,55 +3,45 @@ type: Step
 action: upgrade
 breaking: []
 bumps: []
-edits:
-  - wagtail==5.2.8
+edits: []
 lockstep: false
 major: []
 n: 22
 name: bakerydemo-2021-plan-22
 outside_test: []
-resolver: ok
-resolver_detail: |-
-  uv finds a version for every pin (resolution only: nothing installed or imported)
+resolver: skipped
+resolver_detail: "not run: this step changes no Python package, so uv has nothing new to resolve"
 status: todo
-summary: "Upgrade: Wagtail 5.1 → 5.2"
+summary: "Upgrade: PostgreSQL 11 → 16"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Wagtail 5.1 is past end of life (2024-02-01). Must happen before step 23: Wagtail 5.1.3 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.2 is a stepping stone.
+  PostgreSQL 11 is past end of life (2023-11-09). Must happen before step 23: Django 4.2.30 does not support PostgreSQL 11 (declares PostgreSQL 12 and higher; evidence: django-docs).
 BECAUSE:
-  - reason: Wagtail 5.1 does not support Django 5.0
-    source: https://pypi.org/project/wagtail/5.1.3/
-    target: "[[Release/django-5.0]]"
-  - reason: end of life 2024-02-01
-    source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-5.1]]"
-  - reason: stepping stone on the documented upgrade path
-    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
-    target: "[[Release/wagtail-5.2]]"
+  - reason: Django 4.2 does not support PostgreSQL 11
+    source: https://docs.djangoproject.com/en/4.2/ref/databases/#postgresql-notes
+    target: "[[Release/django-4.2]]"
+  - reason: end of life 2023-11-09
+    source: https://endoflife.date/postgresql
+    target: "[[Release/postgresql-11]]"
 FROM:
-  - "[[Release/wagtail-5.1]]"
+  - "[[Release/postgresql-11]]"
 MOVES:
-  - from: wagtail-5.1
+  - from: postgresql-11
     lockstep: false
-    target: "[[Release/wagtail-5.2]]"
+    target: "[[Release/postgresql-16]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-23]]"
 ---
 
-Pin:
-- wagtail==5.2.8
-
 Why now:
-- Wagtail 5.1 is past end of life (2024-02-01).
-- Must happen before step 23: Wagtail 5.1.3 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.2 is a stepping stone.
+- PostgreSQL 11 is past end of life (2023-11-09).
+- Must happen before step 23: Django 4.2.30 does not support PostgreSQL 11 (declares PostgreSQL 12 and higher; evidence: django-docs).
 
 Declared compatible:
-- Wagtail 5.2.8 supports Django 4.2 (classifier).
-- Wagtail 5.2.8 supports Python 3.10 (classifier).
+- Django 4.1.13 supports PostgreSQL 16 (django-docs).
 
 Resolver:
-- uv finds a version for every pin (resolution only: nothing installed or imported)
+- not run: this step changes no Python package, so uv has nothing new to resolve

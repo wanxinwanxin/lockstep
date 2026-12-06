@@ -4,7 +4,7 @@ action: upgrade
 breaking: []
 bumps: []
 edits:
-  - wagtail==7.1.3
+  - wagtail==6.4.2
 lockstep: false
 major: []
 n: 32
@@ -14,39 +14,39 @@ resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
-summary: "Upgrade: Wagtail 7.0 → 7.1"
+summary: "Upgrade: Wagtail 6.3 → 6.4"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
-why: Wagtail 7.0 is past end of life (2026-11-02). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 7.1 is a stepping stone.
+why: Wagtail 6.3 is past end of life (2026-05-01). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.4 is a stepping stone.
 BECAUSE:
-  - reason: end of life 2026-11-02
+  - reason: end of life 2026-05-01
     source: https://endoflife.date/wagtail
-    target: "[[Release/wagtail-7.0]]"
+    target: "[[Release/wagtail-6.3]]"
   - reason: stepping stone on the documented upgrade path
     source: https://docs.wagtail.org/en/stable/releases/upgrading.html
-    target: "[[Release/wagtail-7.1]]"
+    target: "[[Release/wagtail-6.4]]"
 FROM:
-  - "[[Release/wagtail-7.0]]"
+  - "[[Release/wagtail-6.3]]"
 MOVES:
-  - from: wagtail-7.0
+  - from: wagtail-6.3
     lockstep: false
-    target: "[[Release/wagtail-7.1]]"
+    target: "[[Release/wagtail-6.4]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-33]]"
 ---
 
 Pin:
-- wagtail==7.1.3
+- wagtail==6.4.2
 
 Why now:
-- Wagtail 7.0 is past end of life (2026-11-02).
-- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 7.1 is a stepping stone.
+- Wagtail 6.3 is past end of life (2026-05-01).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 6.4 is a stepping stone.
 
 Declared compatible:
-- Wagtail 7.1.3 supports Django 5.2 (classifier).
-- Wagtail 7.1.3 supports Python 3.10 (classifier).
+- Wagtail 6.4.2 supports Django 5.1 (classifier).
+- Wagtail 6.4.2 supports Python 3.12 (classifier).
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

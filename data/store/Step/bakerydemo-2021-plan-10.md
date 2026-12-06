@@ -4,7 +4,7 @@ action: upgrade
 breaking: []
 bumps: []
 edits:
-  - django-storages==1.13.2
+  - wagtail==4.2.4
 lockstep: false
 major: []
 n: 10
@@ -14,36 +14,44 @@ resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
-summary: "Upgrade: django-storages 1.12 → 1.13"
+summary: "Upgrade: Wagtail 4.1 → 4.2"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 12: django-storages 1.12.3 does not declare Django 4.0 (declares Django 2.2, 3.0, 3.1, 3.2; evidence: classifier). Its requirements allow that pair, but the plan avoids undeclared pairs where it can.
+  Wagtail 4.1 is past end of life (2024-02-01). Must happen before step 23: Wagtail 4.1.9 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.2 is a stepping stone.
 BECAUSE:
-  - reason: django-storages 1.12 does not declare Django 4.0
-    source: https://pypi.org/project/django-storages/1.12.3/
-    target: "[[Release/django-4.0]]"
+  - reason: Wagtail 4.1 does not support Django 4.2
+    source: https://pypi.org/project/wagtail/4.1.9/
+    target: "[[Release/django-4.2]]"
+  - reason: end of life 2024-02-01
+    source: https://endoflife.date/wagtail
+    target: "[[Release/wagtail-4.1]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
+    target: "[[Release/wagtail-4.2]]"
 FROM:
-  - "[[Release/django-storages-1.12]]"
+  - "[[Release/wagtail-4.1]]"
 MOVES:
-  - from: django-storages-1.12
+  - from: wagtail-4.1
     lockstep: false
-    target: "[[Release/django-storages-1.13]]"
+    target: "[[Release/wagtail-4.2]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-11]]"
 ---
 
 Pin:
-- django-storages==1.13.2
+- wagtail==4.2.4
 
 Why now:
-- Must happen before step 12: django-storages 1.12.3 does not declare Django 4.0 (declares Django 2.2, 3.0, 3.1, 3.2; evidence: classifier). Its requirements allow that pair, but the plan avoids undeclared pairs where it can.
+- Wagtail 4.1 is past end of life (2024-02-01).
+- Must happen before step 23: Wagtail 4.1.9 does not support Django 4.2 (declares Django 3.2, 4.0, 4.1; evidence: classifier).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 4.2 is a stepping stone.
 
 Declared compatible:
-- django-storages 1.13.2 supports Django 3.2 (classifier).
-- django-storages 1.13.2 supports Python 3.7 (classifier).
+- Wagtail 4.2.4 supports Django 3.2 (classifier).
+- Wagtail 4.2.4 supports Python 3.7 (classifier).
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

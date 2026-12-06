@@ -4,7 +4,7 @@ action: upgrade
 breaking: []
 bumps: []
 edits:
-  - whitenoise==6.12.0
+  - wagtail==5.1.3
 lockstep: false
 major: []
 n: 20
@@ -14,36 +14,44 @@ resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
-summary: "Upgrade: WhiteNoise 6.7 → 6.12"
+summary: "Upgrade: Wagtail 5.0 → 5.1"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 31: WhiteNoise 6.7.0 does not declare Django 5.2 (declares Django 3.2, 4.0, 4.1, 4.2, 5.0, 5.1; evidence: classifier). Its requirements allow that pair, but the plan avoids undeclared pairs where it can.
+  Wagtail 5.0 is past end of life (2023-11-01). Must happen before step 29: Wagtail 5.0.5 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier). Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.1 is a stepping stone.
 BECAUSE:
-  - reason: WhiteNoise 6.7 does not declare Django 5.2
-    source: https://pypi.org/project/whitenoise/6.7.0/
-    target: "[[Release/django-5.2]]"
+  - reason: Wagtail 5.0 does not support Django 5.0
+    source: https://pypi.org/project/wagtail/5.0.5/
+    target: "[[Release/django-5.0]]"
+  - reason: end of life 2023-11-01
+    source: https://endoflife.date/wagtail
+    target: "[[Release/wagtail-5.0]]"
+  - reason: stepping stone on the documented upgrade path
+    source: https://docs.wagtail.org/en/stable/releases/upgrading.html
+    target: "[[Release/wagtail-5.1]]"
 FROM:
-  - "[[Release/whitenoise-6.7]]"
+  - "[[Release/wagtail-5.0]]"
 MOVES:
-  - from: whitenoise-6.7
+  - from: wagtail-5.0
     lockstep: false
-    target: "[[Release/whitenoise-6.12]]"
+    target: "[[Release/wagtail-5.1]]"
 THEN:
   - "[[Step/bakerydemo-2021-plan-21]]"
 ---
 
 Pin:
-- whitenoise==6.12.0
+- wagtail==5.1.3
 
 Why now:
-- Must happen before step 31: WhiteNoise 6.7.0 does not declare Django 5.2 (declares Django 3.2, 4.0, 4.1, 4.2, 5.0, 5.1; evidence: classifier). Its requirements allow that pair, but the plan avoids undeclared pairs where it can.
+- Wagtail 5.0 is past end of life (2023-11-01).
+- Must happen before step 29: Wagtail 5.0.5 does not support Django 5.0 (declares Django 3.2, 4.1, 4.2; evidence: classifier).
+- Wagtail's docs recommend upgrading one feature release at a time, so Wagtail 5.1 is a stepping stone.
 
 Declared compatible:
-- WhiteNoise 6.12.0 supports Django 4.2 (classifier).
-- WhiteNoise 6.12.0 supports Python 3.10 (classifier).
+- Wagtail 5.1.3 supports Django 4.1 (classifier).
+- Wagtail 5.1.3 supports Python 3.8 (classifier).
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

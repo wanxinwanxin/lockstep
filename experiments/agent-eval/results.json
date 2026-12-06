@@ -220,7 +220,7 @@
   "parsed": true,
   "steps": 37,
   "broken_stacks": 0,
-  "untested_pairs": 1,
+  "untested_pairs": 2,
   "uv_fail": 0,
   "uv_checked": 37,
   "skipped_feature_releases": 0,
@@ -229,6 +229,7 @@
   "safe": false,
   "safe_if_undeclared": true,
   "untested": [
+   "step 15: django-4.0 with postgresql-16",
    "step 35: django-storages-1.14 with django-5.2"
   ],
   "end": {
@@ -250,7 +251,7 @@
   "parsed": true,
   "steps": 37,
   "broken_stacks": 0,
-  "untested_pairs": 1,
+  "untested_pairs": 2,
   "uv_fail": 0,
   "uv_checked": 37,
   "skipped_feature_releases": 0,
@@ -259,6 +260,7 @@
   "safe": false,
   "safe_if_undeclared": true,
   "untested": [
+   "step 13: django-4.0 with postgresql-16",
    "step 32: django-storages-1.14 with django-5.2"
   ],
   "end": {
@@ -643,18 +645,18 @@
   "minutes": null,
   "turns": null,
   "parsed": true,
-  "steps": 36,
+  "steps": 38,
   "broken_stacks": 0,
   "untested_pairs": 1,
   "uv_fail": 0,
-  "uv_checked": 36,
+  "uv_checked": 38,
   "skipped_feature_releases": 0,
   "issues": [],
   "goal_met": true,
   "safe": false,
   "safe_if_undeclared": true,
   "untested": [
-   "step 31: django-storages-1.14 with django-5.2"
+   "step 34: django-storages-1.14 with django-5.2"
   ],
   "end": {
    "django": "django-5.2",
