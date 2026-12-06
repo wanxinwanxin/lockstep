@@ -231,6 +231,9 @@ sweep](docs/try-other-repos.md#claim-sweep)).
   package that needs what the package doesn't install (django-extensions' MongoDB app), a slow install, or an app that
   needs your settings or database server is "not checked", never a pass. It doesn't run your tests. On ARM64 (an Apple Silicon Mac, this
   project's VM) uv has no Python 3.6 or 3.7, so steps on Python below 3.8 can't be verified there; on x86 they can.
+- **A package a step stops installing isn't badged.** When a step's new releases stop pulling in a package your app
+  imports (Requests 2.26 no longer installs chardet, which calibre-web imports), the step gets no badge for it, and
+  verify catches it only if it starts the app there. Where it can't, `check` lists the step as unverified, not safe.
 - **JavaScript apps get less.** The plan moves what has an end of life (Node.js, and tools that need a newer one);
   React or Redux majors without one are listed under "Not planned". Set Node.js with `--set nodejs=<version>` if the scan
   can't find it. verify checks Python packages only.
