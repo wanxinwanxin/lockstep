@@ -1,12 +1,12 @@
 # Plan proof: every planned stack, deployed and run
 
 Workflow [`plan-proof.yml`](../.github/workflows/plan-proof.yml), re-run on every push that touches the planner or
-data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/47463481768, **69 of 69 planned stacks**:
+data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/47651880941, **71 of 71 planned stacks**:
 
 | Repo | Planned stacks that deploy and run | What runs |
 |---|---|---|
 | [testdrivenio/django-on-docker@19554beaf1](https://github.com/testdrivenio/django-on-docker/tree/19554beaf1) (2020) | **13 of 13** | the 2020 app's own code: checks, migrations, two pages |
-| [wagtail/bakerydemo@7803f451d2](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021) | **37 of 37** | a fresh site from each Wagtail's own template, with the plan's pins; the 2021 app's own code, run separately and not counted, breaks at 3 steps (flagged BREAKING) |
+| [wagtail/bakerydemo@7803f451d2](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021) | **39 of 39** | a fresh site from each Wagtail's own template, with the plan's pins; the 2021 app's own code, run separately and not counted, breaks at 3 steps (flagged BREAKING) |
 | [MLH/mlh-hackathon-flask-starter@94ce6a8fb7](https://github.com/MLH/mlh-hackathon-flask-starter/tree/94ce6a8fb7) (2019) | **12 of 12** | the app's own code: its home page through Flask's test client |
 | [greyli/albumy@dfb591fd50](https://github.com/greyli/albumy/tree/dfb591fd50) (2021) | **7 of 7** | the app's own code: `create_app('testing')`, its tables, three pages; planned through `lockstep verify`, so its pins carry what verify found by installing |
 
@@ -39,12 +39,12 @@ Before the deploys, the same workflow has Relate prove every saved step of the s
    django-on-docker stacks: with psycopg2 2.9 and Django 3.0, `migrate` failed with *"database connection isn't set to
    UTC"*. Neither package declares it ([Django #32856](https://code.djangoproject.com/ticket/32856)). It is now a
    curated fact, and the plan moves Django to 3.1 first.
-2. **Where bakerydemo's own code must change.** Unchanged, the 2021 app runs on steps 0–11, then breaks at Django 4.0
+2. **Where bakerydemo's own code must change.** Unchanged, the 2021 app runs on steps 0–13, then breaks at Django 4.0
    (`django.conf.urls.url` removed), at Wagtail 5.0 (`wagtail.core` removed) and at Wagtail 6.0 (ModelAdmin removed).
-   The packages work together at every step (37 of 37): these are API removals in the app's code. Each is now in
+   The packages work together at every step (39 of 39): these are API removals in the app's code. Each is now in
    [`breaking.yml`](../data/curated/breaking.yml), so the plan flags those steps BREAKING, with the release notes.
 
-Every planned stack of the latest run, [47463481768](https://github.com/wanxinwanxin/lockstep/actions/runs/47463481768), made from its artifacts with [`proof/summary.py`](summary.py).
+Every planned stack of the latest run, [47651880941](https://github.com/wanxinwanxin/lockstep/actions/runs/47651880941), made from its artifacts with [`proof/summary.py`](summary.py).
 
 ## Details: albumy
 
@@ -62,9 +62,9 @@ Every planned stack of the latest run, [47463481768](https://github.com/wanxinwa
 
 ## Details: bakerydemo-2021
 
-**37 of 37 planned stacks deploy and run.**
+**39 of 39 planned stacks deploy and run.**
 
-The 2021 app's own code, unchanged, runs on 12 of 37; first failure at step 12: Django 3.2 → 4.0: check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/site-packages/django/conf/urls/__init__.py) .
+The 2021 app's own code, unchanged, runs on 14 of 39; first failure at step 14: Django 3.2 → 4.0: check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.8/site-packages/django/conf/urls/__init__.py) .
 
 | # | stack | Python | PostgreSQL | pins | expected | outcome | app unchanged |
 |---|---|---|---|---|---|---|---|
@@ -77,34 +77,36 @@ The 2021 app's own code, unchanged, runs on 12 of 37; first failure at step 12: 
 | 6 | step 6: Wagtail 2.15 → 2.16 | 3.7 | 9.6 | `django-storages==1.12.3 django==3.2.25 psycopg2==2.9.9 wagtail==2.16.3 whitenoise==6.0.0` | pass | ✅ pass: Python 3.7.17, Django 3.2.25, Wagtail 2.16.3, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
 | 7 | step 7: Wagtail 2.16 → 3.0 | 3.7 | 9.6 | `django-storages==1.12.3 django==3.2.25 psycopg2==2.9.9 wagtail==3.0.3 whitenoise==6.0.0` | pass | ✅ pass: Python 3.7.17, Django 3.2.25, Wagtail 3.0.3, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
 | 8 | step 8: Wagtail 3.0 → 4.0 | 3.7 | 9.6 | `django-storages==1.12.3 django==3.2.25 psycopg2==2.9.9 wagtail==4.0.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.7.17, Django 3.2.25, Wagtail 4.0.4, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
-| 9 | step 9: PostgreSQL 9.6 → 16 | 3.7 | 16 | `django-storages==1.12.3 django==3.2.25 psycopg2==2.9.9 wagtail==4.0.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.7.17, Django 3.2.25, Wagtail 4.0.4, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
-| 10 | step 10: django-storages 1.12 → 1.13 | 3.7 | 16 | `django-storages==1.13.2 django==3.2.25 psycopg2==2.9.9 wagtail==4.0.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.7.17, Django 3.2.25, Wagtail 4.0.4, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
-| 11 | step 11: Python 3.7 → 3.10 | 3.10 | 16 | `django-storages==1.13.2 django==3.2.25 psycopg2==2.9.9 wagtail==4.0.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.10.22, Django 3.2.25, Wagtail 4.0.4, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
-| 12 | step 12: Django 3.2 → 4.0 | 3.10 | 16 | `django-storages==1.13.2 django==4.0.10 psycopg2==2.9.9 wagtail==4.0.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.10.22, Django 4.0.10, Wagtail 4.0.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/ |
-| 13 | step 13: WhiteNoise 6.0 → 6.7 | 3.10 | 16 | `django-storages==1.13.2 django==4.0.10 psycopg2==2.9.9 wagtail==4.0.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.10.22, Django 4.0.10, Wagtail 4.0.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/ |
-| 14 | step 14: Django 4.0 → 4.1 | 3.10 | 16 | `django-storages==1.13.2 django==4.1.13 psycopg2==2.9.9 wagtail==4.0.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.10.22, Django 4.1.13, Wagtail 4.0.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/ |
-| 15 | step 15: django-storages 1.13 → 1.14 | 3.10 | 16 | `django-storages==1.14.6 django==4.1.13 psycopg2==2.9.9 wagtail==4.0.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.10.22, Django 4.1.13, Wagtail 4.0.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/ |
-| 16 | step 16: Wagtail 4.0 → 4.1 | 3.10 | 16 | `django-storages==1.14.6 django==4.1.13 psycopg2==2.9.9 wagtail==4.1.9 whitenoise==6.7.0` | pass | ✅ pass: Python 3.10.22, Django 4.1.13, Wagtail 4.1.9, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/ |
-| 17 | step 17: Wagtail 4.1 → 4.2 | 3.10 | 16 | `django-storages==1.14.6 django==4.1.13 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.10.22, Django 4.1.13, Wagtail 4.2.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.10/ |
-| 18 | step 18: Wagtail 4.2 → 5.0 | 3.10 | 16 | `django-storages==1.14.6 django==4.1.13 psycopg2==2.9.9 wagtail==5.0.5 whitenoise==6.7.0` | pass | ✅ pass: Python 3.10.22, Django 4.1.13, Wagtail 5.0.5, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
-| 19 | step 19: Django 4.1 → 4.2 | 3.10 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==5.0.5 whitenoise==6.7.0` | pass | ✅ pass: Python 3.10.22, Django 4.2.30, Wagtail 5.0.5, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
-| 20 | step 20: WhiteNoise 6.7 → 6.12 | 3.10 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==5.0.5 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 4.2.30, Wagtail 5.0.5, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
-| 21 | step 21: Wagtail 5.0 → 5.1 | 3.10 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==5.1.3 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 4.2.30, Wagtail 5.1.3, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
-| 22 | step 22: Wagtail 5.1 → 5.2 | 3.10 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==5.2.8 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 4.2.30, Wagtail 5.2.8, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
-| 23 | step 23: Django 4.2 → 5.0 | 3.10 | 16 | `django-storages==1.14.6 django==5.0.14 psycopg2==2.9.9 wagtail==5.2.8 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.0.14, Wagtail 5.2.8, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
-| 24 | step 24: Wagtail 5.2 → 6.0 | 3.10 | 16 | `django-storages==1.14.6 django==5.0.14 psycopg2==2.9.9 wagtail==6.0.6 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.0.14, Wagtail 6.0.6, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 25 | step 25: Wagtail 6.0 → 6.1 | 3.10 | 16 | `django-storages==1.14.6 django==5.0.14 psycopg2==2.9.9 wagtail==6.1.3 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.0.14, Wagtail 6.1.3, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 26 | step 26: Wagtail 6.1 → 6.2 | 3.10 | 16 | `django-storages==1.14.6 django==5.0.14 psycopg2==2.9.9 wagtail==6.2.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.0.14, Wagtail 6.2.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 27 | step 27: Wagtail 6.2 → 6.3 | 3.10 | 16 | `django-storages==1.14.6 django==5.0.14 psycopg2==2.9.9 wagtail==6.3.8 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.0.14, Wagtail 6.3.8, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 28 | step 28: Django 5.0 → 5.1 | 3.10 | 16 | `django-storages==1.14.6 django==5.1.15 psycopg2==2.9.9 wagtail==6.3.8 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.1.15, Wagtail 6.3.8, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 29 | step 29: Wagtail 6.3 → 6.4 | 3.10 | 16 | `django-storages==1.14.6 django==5.1.15 psycopg2==2.9.9 wagtail==6.4.2 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.1.15, Wagtail 6.4.2, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 30 | step 30: Wagtail 6.4 → 7.0 | 3.10 | 16 | `django-storages==1.14.6 django==5.1.15 psycopg2==2.9.9 wagtail==7.0.10 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.1.15, Wagtail 7.0.10, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 31 | step 31: Django 5.1 → 5.2 | 3.10 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.0.10 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.2.19, Wagtail 7.0.10, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 32 | step 32: Wagtail 7.0 → 7.1 | 3.10 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.1.3 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.2.19, Wagtail 7.1.3, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 33 | step 33: Wagtail 7.1 → 7.2 | 3.10 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.2.3 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.2.19, Wagtail 7.2.3, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 34 | step 34: Wagtail 7.2 → 7.3 | 3.10 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.3.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.2.19, Wagtail 7.3.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 35 | step 35: Wagtail 7.3 → 7.4 | 3.10 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.4.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.10.22, Django 5.2.19, Wagtail 7.4.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
-| 36 | step 36: Python 3.10 → 3.12 | 3.12 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.4.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.2.19, Wagtail 7.4.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 9 | step 9: Wagtail 4.0 → 4.1 | 3.7 | 9.6 | `django-storages==1.12.3 django==3.2.25 psycopg2==2.9.9 wagtail==4.1.9 whitenoise==6.0.0` | pass | ✅ pass: Python 3.7.17, Django 3.2.25, Wagtail 4.1.9, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
+| 10 | step 10: Wagtail 4.1 → 4.2 | 3.7 | 9.6 | `django-storages==1.12.3 django==3.2.25 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.7.17, Django 3.2.25, Wagtail 4.2.4, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
+| 11 | step 11: django-storages 1.12 → 1.13 | 3.7 | 9.6 | `django-storages==1.13.2 django==3.2.25 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.7.17, Django 3.2.25, Wagtail 4.2.4, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
+| 12 | step 12: PostgreSQL 9.6 → 10 | 3.7 | 10 | `django-storages==1.13.2 django==3.2.25 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.7.17, Django 3.2.25, Wagtail 4.2.4, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
+| 13 | step 13: Python 3.7 → 3.8 | 3.8 | 10 | `django-storages==1.13.2 django==3.2.25 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.8.20, Django 3.2.25, Wagtail 4.2.4, psycopg2 2.9.9  | pass checks, migrations and the admin login page run unchanged  |
+| 14 | step 14: Django 3.2 → 4.0 | 3.8 | 10 | `django-storages==1.13.2 django==4.0.10 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.0.0` | pass | ✅ pass: Python 3.8.20, Django 4.0.10, Wagtail 4.2.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.8/s |
+| 15 | step 15: WhiteNoise 6.0 → 6.7 | 3.8 | 10 | `django-storages==1.13.2 django==4.0.10 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.0.10, Wagtail 4.2.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.8/s |
+| 16 | step 16: PostgreSQL 10 → 11 | 3.8 | 11 | `django-storages==1.13.2 django==4.0.10 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.0.10, Wagtail 4.2.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.8/s |
+| 17 | step 17: Django 4.0 → 4.1 | 3.8 | 11 | `django-storages==1.13.2 django==4.1.13 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.1.13, Wagtail 4.2.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.8/s |
+| 18 | step 18: django-storages 1.13 → 1.14 | 3.8 | 11 | `django-storages==1.14.6 django==4.1.13 psycopg2==2.9.9 wagtail==4.2.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.1.13, Wagtail 4.2.4, psycopg2 2.9.9  | fail check: ImportError: cannot import name 'url' from 'django.conf.urls' (/tmp/step-venv/lib/python3.8/s |
+| 19 | step 19: Wagtail 4.2 → 5.0 | 3.8 | 11 | `django-storages==1.14.6 django==4.1.13 psycopg2==2.9.9 wagtail==5.0.5 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.1.13, Wagtail 5.0.5, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
+| 20 | step 20: Wagtail 5.0 → 5.1 | 3.8 | 11 | `django-storages==1.14.6 django==4.1.13 psycopg2==2.9.9 wagtail==5.1.3 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.1.13, Wagtail 5.1.3, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
+| 21 | step 21: Wagtail 5.1 → 5.2 | 3.8 | 11 | `django-storages==1.14.6 django==4.1.13 psycopg2==2.9.9 wagtail==5.2.8 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.1.13, Wagtail 5.2.8, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
+| 22 | step 22: PostgreSQL 11 → 16 | 3.8 | 16 | `django-storages==1.14.6 django==4.1.13 psycopg2==2.9.9 wagtail==5.2.8 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.1.13, Wagtail 5.2.8, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.core'  |
+| 23 | step 23: Django 4.1 → 4.2 | 3.8 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==5.2.8 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.2.30, Wagtail 5.2.8, psycopg2 2.9.9  | fail check: TypeError: 'type' object is not subscriptable  |
+| 24 | step 24: Wagtail 5.2 → 6.0 | 3.8 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==6.0.6 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.2.30, Wagtail 6.0.6, psycopg2 2.9.9  | fail check: TypeError: 'type' object is not subscriptable  |
+| 25 | step 25: Wagtail 6.0 → 6.1 | 3.8 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==6.1.3 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.2.30, Wagtail 6.1.3, psycopg2 2.9.9  | fail check: TypeError: 'type' object is not subscriptable  |
+| 26 | step 26: Wagtail 6.1 → 6.2 | 3.8 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==6.2.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.8.20, Django 4.2.30, Wagtail 6.2.4, psycopg2 2.9.9  | fail check: TypeError: 'type' object is not subscriptable  |
+| 27 | step 27: Python 3.8 → 3.12 | 3.12 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==6.2.4 whitenoise==6.7.0` | pass | ✅ pass: Python 3.12.16, Django 4.2.30, Wagtail 6.2.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 28 | step 28: WhiteNoise 6.7 → 6.12 | 3.12 | 16 | `django-storages==1.14.6 django==4.2.30 psycopg2==2.9.9 wagtail==6.2.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 4.2.30, Wagtail 6.2.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 29 | step 29: Django 4.2 → 5.0 | 3.12 | 16 | `django-storages==1.14.6 django==5.0.14 psycopg2==2.9.9 wagtail==6.2.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.0.14, Wagtail 6.2.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 30 | step 30: Wagtail 6.2 → 6.3 | 3.12 | 16 | `django-storages==1.14.6 django==5.0.14 psycopg2==2.9.9 wagtail==6.3.8 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.0.14, Wagtail 6.3.8, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 31 | step 31: Django 5.0 → 5.1 | 3.12 | 16 | `django-storages==1.14.6 django==5.1.15 psycopg2==2.9.9 wagtail==6.3.8 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.1.15, Wagtail 6.3.8, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 32 | step 32: Wagtail 6.3 → 6.4 | 3.12 | 16 | `django-storages==1.14.6 django==5.1.15 psycopg2==2.9.9 wagtail==6.4.2 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.1.15, Wagtail 6.4.2, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 33 | step 33: Wagtail 6.4 → 7.0 | 3.12 | 16 | `django-storages==1.14.6 django==5.1.15 psycopg2==2.9.9 wagtail==7.0.10 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.1.15, Wagtail 7.0.10, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 34 | step 34: Django 5.1 → 5.2 | 3.12 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.0.10 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.2.19, Wagtail 7.0.10, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 35 | step 35: Wagtail 7.0 → 7.1 | 3.12 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.1.3 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.2.19, Wagtail 7.1.3, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 36 | step 36: Wagtail 7.1 → 7.2 | 3.12 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.2.3 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.2.19, Wagtail 7.2.3, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 37 | step 37: Wagtail 7.2 → 7.3 | 3.12 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.3.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.2.19, Wagtail 7.3.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
+| 38 | step 38: Wagtail 7.3 → 7.4 | 3.12 | 16 | `django-storages==1.14.6 django==5.2.19 psycopg2==2.9.9 wagtail==7.4.4 whitenoise==6.12.0` | pass | ✅ pass: Python 3.12.16, Django 5.2.19, Wagtail 7.4.4, psycopg2 2.9.9  | fail check: ModuleNotFoundError: No module named 'wagtail.contrib.modeladmin'  |
 
 ## Details: django-on-docker-2020
 
@@ -184,5 +186,10 @@ https://github.com/wanxinwanxin/lockstep/actions/runs/47463481768, 71 of 71 jobs
 1.3.24 is now its own deploy, before the Flask 2.2 lockstep that takes it to 1.4), the MLH Flask starter **12 of 12** (its
 Flask 1.1 lockstep now takes SQLAlchemy straight to 1.4, flagged BREAKING), django-on-docker **13 of 13** and
 bakerydemo **37 of 37**: 69 planned stacks, plus the plan job and a summary.
+
+Latest run (Dec 6, Django's docs' database floors counted like a bare `>=`):
+https://github.com/wanxinwanxin/lockstep/actions/runs/47651880941, 73 of 73 jobs: bakerydemo **39 of 39** (its plan now moves PostgreSQL up with Django, 9.6 → 10 → 11 → 16,
+38 deploys; its own 2021 code again runs unchanged until the Django 4.0 step, now step 14), django-on-docker **13 of 13**,
+the MLH Flask starter **12 of 12** and albumy **7 of 7**: 71 planned stacks, plus the plan job and a summary.
 
 (The tables above come from the 38-stack run, when a "naive" job still ran.)

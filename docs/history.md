@@ -14,8 +14,9 @@ in its own job on the official `python:<version>` image and a `postgres:<version
   stacks deploy and run** (the planned pins, Django's checks, migrations, two pages). The first run found a break the
   graph didn't know: psycopg2 2.9 breaks Django 3.0, which neither package declares
   ([Django #32856](https://code.djangoproject.com/ticket/32856)). It is now a curated fact.
-- [wagtail/bakerydemo](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021): **37 of 37 as fresh sites from
-  each Wagtail's own template** (38 of 38 before adjacent library bumps were merged into one deploy); **its own 2021
+- [wagtail/bakerydemo](https://github.com/wagtail/bakerydemo/tree/7803f451d2) (2021): **39 of 39 as fresh sites from
+  each Wagtail's own template** (37 of 37 before Dec 6, when PostgreSQL began moving up with Django; 38 of 38 before
+  adjacent library bumps were merged into one deploy); **its own 2021
   code breaks at 3 steps**. That code, unchanged, runs until the Django 4.0 step and then breaks
   where the plan now says BREAKING: Django 4.0 (`url()`), Wagtail 5.0 (`wagtail.core`), Wagtail 6.0 (ModelAdmin), three
   flags this proof added.
