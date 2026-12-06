@@ -1,10 +1,19 @@
-# webpack 4 hashes with MD4 through Node's OpenSSL. Node.js 17 moved to
-# OpenSSL 3, which disables MD4, so webpack 4 builds fail on Node 17 and later
-# with "error:0308010C:digital envelope routines::unsupported". The npm
-# `engines` field (">=6.11.5") does not say so. The webpack maintainers:
-# "We will not update that in webpack 4." (workaround: NODE_OPTIONS=--openssl-legacy-provider)
+# webpack 4 hashes with MD4 through Node's OpenSSL. Node.js 17 moved to OpenSSL 3, which disables MD4, so webpack 4
+# builds before 4.47.0 fail on Node 17 and later with "error:0308010C:digital envelope routines::unsupported"
+# (webpack#14532; the maintainers' workaround then: NODE_OPTIONS=--openssl-legacy-provider). 4.47.0 (September 2023)
+# added a WebAssembly MD4 that it uses on Node 18 and later (webpack#17628, lib/util/createHash.js), so the line's
+# newest patch, which the graph judges it by, runs on Node 8-16 and 18 and later; on Node 17 it still calls OpenSSL's
+# MD4. The npm `engines` field (">=6.11.5") says neither.
 product: webpack
-source: https://github.com/webpack/webpack/issues/14532
+source: https://github.com/webpack/webpack/releases/tag/v4.47.0
 evidence: issue-tracker
 compat:
-  "4": ["8", "9", "10", "11", "12", "13", "14", "15", "16"]
+  "4": ["8", "9", "10", "11", "12", "13", "14", "15", "16", "18", "19", "20", "21", "22", "23", "24", "25", "26"]
+# A project on an earlier webpack 4 patch (a 2020 install has 4.44) needs 4.47.0 to move past Node 16: the step that
+# moves Node.js past `above_node` installs it too (its do line says npm install webpack@4.47.0)
+node_patch:
+  "4":
+    version: "4.47.0"
+    above_node: "16"
+    note: "webpack 4 before 4.47.0 fails on Node.js 17 and later; 4.47.0 runs on Node.js 18 and later"
+    source: https://github.com/webpack/webpack/pull/17628

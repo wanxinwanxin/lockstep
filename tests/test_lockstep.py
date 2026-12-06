@@ -70,9 +70,10 @@ def test_graph_facts(store):
         # "Django supports MySQL 8.0.11 and higher" covers the whole 8.0 line
         ok = G.rows(conn, "MATCH (:Release {name: 'django-5.2'})-[:COMPATIBLE_WITH]->(m:Release {product: 'mysql'}) RETURN collect(m.cycle) AS m")
         assert "8.0" in ok[0]["m"] and "5.7" not in ok[0]["m"]
-        # webpack 4's Node.js ceiling comes from the curated, cited fact, not from npm engines
-        ok = G.rows(conn, "MATCH (:Release {name: 'webpack-4'})-[c:COMPATIBLE_WITH]->(n:Release) RETURN max(toInteger(n.cycle)) AS m, collect(DISTINCT c.evidence) AS ev")
-        assert ok[0]["m"] == 16 and ok[0]["ev"] == ["issue-tracker"]
+        # webpack 4's Node.js support comes from the curated, cited fact, not from npm engines: its newest patch,
+        # 4.47.0, runs on Node.js 8-16 and 18 and later, but not 17 (webpack#17628: a WebAssembly MD4 from Node 18)
+        ok = G.rows(conn, "MATCH (:Release {name: 'webpack-4'})-[c:COMPATIBLE_WITH]->(n:Release) RETURN collect(n.cycle) AS m, collect(DISTINCT c.evidence) AS ev")
+        assert {"8", "16", "18", "24"} <= set(ok[0]["m"]) and "17" not in ok[0]["m"] and ok[0]["ev"] == ["issue-tracker"]
 
 
 def test_patch_level_bridge(store):
@@ -184,7 +185,19 @@ def test_priya_plan_shape(store):
     assert {"gunicorn", "celery", "psycopg2-binary", "djangorestframework"} <= before
     names = [m["to"] for s in plan["steps"] for m in s["moves"]]
     assert names.index("sass-1.99") < names.index("nodejs-24")
-    assert names.index("webpack-5") < names.index("nodejs-24")
+    # webpack 4 stays (no breaking webpack 5): 4.47.0 runs on Node.js 24, and the Node.js step installs it, since a 2020
+    # install's earlier 4.x patch fails on Node.js 17 and later
+    from lockstep.cli import _do_line
+    from lockstep.pins import _node_patch_raises, node_patches
+    assert not any(n.startswith("webpack-") for n in names)
+    node = next(s for s in plan["steps"] if any(m["to"] == "nodejs-24" for m in s["moves"]))
+    assert "webpack@4.47.0" in node["edits"] and "npm install webpack@4.47.0" in _do_line(node)
+    assert "4.47.0 runs on Node.js 18 and later" in node["bumps"][0]["text"]
+    rels = {f"nodejs-{c}": {"cycle": c} for c in ("12", "16", "18")} | {"webpack-4": {"cycle": "4"}}
+    assert not _node_patch_raises(node_patches(), {"nodejs": "nodejs-12", "webpack": "webpack-4"},
+                                  {"nodejs": "nodejs-16", "webpack": "webpack-4"}, rels)  # up to 16: any 4.x patch
+    assert _node_patch_raises(node_patches(), {"nodejs": "nodejs-16", "webpack": "webpack-4"},
+                              {"nodejs": "nodejs-18", "webpack": "webpack-4"}, rels)[0]["to"] == "@4.47.0"
     assert plan["end"]["nodejs"] == "nodejs-24" and plan["end"]["postgresql"] == "postgresql-16"
 
 

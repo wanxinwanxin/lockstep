@@ -27,7 +27,7 @@ from packaging.version import InvalidVersion, Version
 
 from . import graph as G
 from .build import _django_undeclared, _open_spec, _python_compat, _python_undeclared, _req_compat
-from .catalog import product_index
+from .catalog import CURATED_DIR, product_index
 from .fetch import _DJ_CLASSIFIER, _PY_CLASSIFIER, _linux_wheels
 from .stack import resolve_cycle
 
@@ -531,6 +531,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     raised_at: dict[str, int] = {}
     # breaking releases (data/curated/breaking.yml), by product: (cycle, first released)
     breaks: dict[str, list[tuple[str, str]]] = {}
+    node_patch = node_patches()
     for x in G.rows(conn, "MATCH (r:Release) WHERE r.breaking IS NOT NULL RETURN r.product AS p, r.cycle AS c, "
                           "r.released AS d ORDER BY d"):
         breaks.setdefault(x["p"], []).append((x["c"], str(x["d"]) if x["d"] else None))
@@ -605,20 +606,54 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                 status, detail, conflict = "unchecked", "uv finds no solution for your pins as they are either (see the notes)", []
         prev = {_req_name(x): x for x in step_lines[i - 1][0]}
         now = {_req_name(x): x for x in step_lines[i][0]}
+        npm_raise = _node_patch_raises(node_patch, states[i - 1], st, rels)
         out["steps"][s.n] = {
             "lines": step_lines[i][0], "python": step_lines[i][1],  # the whole pin set after the step (lockstep verify)
             # the requirement lines this step changes, to paste into the project's pin file
             "edits": [x for n, x in now.items() if prev.get(n) != x] + [f"remove {n}" for n in prev if n not in now]
                      # npm packages a step moves, as package.json takes them
                      + [f"{p}@{rels[st[p]]['latest']}" for p in moved[i - 1]
-                        if index.get(p, {}).get("ecosystem") == "npm" and rels.get(st[p], {}).get("latest")],
-            "bumps": bumps.get(i, []),
+                        if index.get(p, {}).get("ecosystem") == "npm" and rels.get(st[p], {}).get("latest")]
+                     # a late patch the newer Node.js needs (webpack 4.47.0 past Node.js 16), when the line stays
+                     + [f"{b['package']}{b['to']}" for b in npm_raise],
+            "bumps": bumps.get(i, []) + npm_raise,
             "conflicts": conflicts.get(i, []),
             "outside_test": test,
             "unchecked": silent,
             "resolver": {"status": status, "detail": detail, "left_out": r.get("left_out", []),
                          "conflict": [_conflict_text(_pin_text(c, step_lines[i][0])) for c in conflict]},
         }
+    return out
+
+
+def node_patches() -> dict[str, dict]:
+    """npm release lines whose support for newer Node.js came in a late patch (data/curated/webpack.yml's node_patch:
+    webpack 4.47.0 runs on Node.js 18+, earlier 4.x patches don't), by release name."""
+    import yaml
+    out = {}
+    for path in sorted(CURATED_DIR.glob("*.yml")):
+        doc = yaml.safe_load(path.read_text()) or {}
+        for cycle, fact in (doc.get("node_patch") or {}).items() if isinstance(doc, dict) else ():
+            out[f"{doc['product']}-{cycle}"] = fact
+    return out
+
+
+def _node_patch_raises(node_patch: dict, before: dict, after: dict, rels: dict) -> list[dict]:
+    """The step that moves Node.js past an npm line's older patches (webpack 4 past Node.js 16) installs the patch the
+    graph judges that line by (4.47.0), when the step keeps the line: the plan's own claim rests on it."""
+    old, new = before.get("nodejs"), after.get("nodejs")
+    if not old or not new or old == new or old not in rels or new not in rels:
+        return []
+    out = []
+    for p, r in sorted(after.items()):
+        fact = node_patch.get(r)
+        if not fact or before.get(p) != r:
+            continue
+        ceiling = Version(str(fact["above_node"]))
+        if Version(rels[old]["cycle"]) <= ceiling < Version(rels[new]["cycle"]):
+            out.append({"package": p, "from": rels[r]["cycle"], "to": f"@{fact['version']}", "by": r,
+                        "text": f"{p} {rels[r]['cycle']} → {fact['version']}, for Node.js {rels[new]['cycle']}: "
+                                f"{fact['note']} ({fact['source']})"})
     return out
 
 
