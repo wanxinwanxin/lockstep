@@ -9,6 +9,8 @@ export async function loadGraph(db, g, onProgress = () => {}) {
   };
   const ids = {};
   let nodes = 0, rels = 0;
+  // the status shows a running count against the total, so a number read mid-load (14,499) isn't taken for the size
+  const total = Object.values(g.rels).reduce((n, groups) => n + Object.values(groups).reduce((m, l) => m + l.length, 0), 0);
   for (const label of Object.keys(g.nodes)) {
     run(`CREATE INDEX ${label.toLowerCase()}_name IF NOT EXISTS FOR (n:${label}) ON (n.name)`);
     const rows = run(`UNWIND $rows AS row CREATE (n:${label}) SET n = row RETURN n.name AS name, id(n) AS id`, { rows: g.nodes[label] });
@@ -27,7 +29,7 @@ export async function loadGraph(db, g, onProgress = () => {}) {
         run(`UNWIND $rows AS row MATCH (a) WHERE id(a) = row.a MATCH (b) WHERE id(b) = row.b
              CREATE (a)-[r:${type}]->(b) SET r = coalesce(row.p, {})`, { rows: chunk });
         rels += chunk.length;
-        onProgress(rels);
+        onProgress(rels, total);
         await new Promise((r) => setTimeout(r, 0));
       }
     }

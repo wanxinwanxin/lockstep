@@ -35,7 +35,7 @@ async function loadGraphIntoRelate(setStatus) {
   db = new RelateDb();
   setStatus("Fetching graph.json…");
   const g = await (await fetch("graph.json")).json();
-  const { nodes, rels } = await loadGraph(db, g, (n) => setStatus(`Loading into Relate… ${n.toLocaleString()} relationships`));
+  const { nodes, rels } = await loadGraph(db, g, (n, total) => setStatus(`Loading into Relate… ${n.toLocaleString()} of ${total.toLocaleString()} relationships`));
   return { nodes, rels, ms: performance.now() - t0, full: g.full };
 }
 
