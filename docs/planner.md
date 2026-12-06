@@ -331,9 +331,8 @@ deploys, not 11).
 | 9 | Django 5.0 → 5.1 |  | Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone |
 | 10 | Django 5.1 → 5.2 |  | Django 5.1 is past end of life (2025-12-03) |
 | 11 | **OS:** Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12 | BREAKING | Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01 |
-| 12 | webpack 4 → 5 | BREAKING | Must happen before step 14: webpack 4.47.0 does not support Node.js 24 |
-| 13 | Replace node-sass 4 → Dart Sass (sass) 1.99 |  | Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement |
-| 14 | Node.js 14 → 24 |  | Node.js 14 is past end of life (2023-04-30) |
+| 12 | Replace node-sass 4 → Dart Sass (sass) 1.99 |  | Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement |
+| 13 | Node.js 14 → 24 |  | Node.js 14 is past end of life (2023-04-30). The step also installs webpack 4.47.0 (`do: move to Node.js 24; npm install webpack@4.47.0`): webpack 4 before 4.47.0 fails on Node.js 17 and later, and 4.47.0 runs on 18 and later |
 
 ## How the planner works
 

@@ -13,7 +13,7 @@ stack in between still works**, and the Relate graph explains each step.
 >    **Ask the graph**.
 > 2. **Clone and plan** (no keys):
 >    `git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .`
->    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01`: 14 deploys, each with a `do:` line.
+>    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01`: 13 deploys, each with a `do:` line.
 > 3. **Your repo:** `.venv/bin/lockstep check owner/repo` scans, plans, and installs and imports each step, then prints
 >    a short summary (your clone's store is untouched). `testdrivenio/flask-on-docker@957eb97a1c` takes about 2 min the
 >    first time (uv fills its cache) and about a minute after: steps 1–3 fail the way the app already fails today
@@ -22,7 +22,7 @@ stack in between still works**, and the Relate graph explains each step.
 >    unverified. Add `--set nodejs=14` when it can't find your Node.js. Plans for repos it hasn't seen are rougher:
 >    [what to expect](#what-to-expect-on-repos-it-hasnt-seen). The checklist: [For judges](#for-judges).
 > 4. **Relate proves the plan:** `.venv/bin/lockstep prove priya-shop`: one Cypher query per saved step checks every
->    `REQUIRES` edge between its releases against a `COMPATIBLE_WITH` edge (140 edges, none unmet).
+>    `REQUIRES` edge between its releases against a `COMPATIBLE_WITH` edge (130 edges, none unmet).
 
 ## Use case
 
@@ -35,7 +35,8 @@ versions. The hard part is the **order**, and the releases to pass through:
 - Django's docs recommend each feature release in turn: 3.2 → 4.0 → 4.1 → 4.2 → 5.0 → 5.1 → 5.2.
 - DRF 3.15.**2** requires Django 4.2+, but 3.15.**1** runs on Django 3.2 *and* 4.2, so it is the bridge. Upgrade DRF
   to "latest" first and the deploy breaks; upgrade Django first and DRF 3.12 breaks.
-- webpack 4 breaks on Node.js 17+ (its `engines` field doesn't say so; the webpack issue tracker does).
+- webpack 4 before 4.47.0 breaks on Node.js 17+, and 4.47.0 runs on 18+ (its `engines` field says neither; the webpack
+  issue tracker and release notes do). A 2020 install has 4.44, so the step that moves Node.js installs 4.47.0 too.
 
 A coding agent usually discovers these one failed `pip install` at a time. Lockstep answers up front: the fewest
 deploys, each explained by the graph edges that force it ("requires", "compatible with", "ships", "next release",
@@ -101,7 +102,7 @@ How these numbers moved, run by run: [history](docs/history.md).
   enumerate in a query. Relate proves every step: `lockstep prove priya-shop` rebuilds the stack after each saved step
   from its `Step` nodes and runs one Cypher query per step, which checks every `REQUIRES` edge between the step's
   releases against a `COMPATIBLE_WITH` edge ([the query](docs/cypher.md#prove-a-plan)). CI runs it on the six example
-  plans (1,080 edges over 87 steps, none unmet), and the explorer runs the same check live on each step.
+  plans (1,070 edges over 86 steps, none unmet), and the explorer runs the same check live on each step.
 - **Mode:** directory, using Relate's **markdown-vault** snapshot codec (`data/store/`). Every node is a markdown file
   and every relationship is a wikilink in its frontmatter.
 - **Why this mode:**
@@ -278,8 +279,8 @@ browser/Python planner parity if Node.js is installed). CI runs them on every pu
   `scripts/relate-v1.5.0.SHA256SUMS`; Relate's own `install.sh` always takes the newest release), then
   `relate -d data/store --read-only "MATCH (r:Release) RETURN count(r)"`. `.mcp.json` runs the same CLI as an MCP server.
 - `data/raw/`: the cited extracts of every public API response the graph is built from, with retrieval timestamps.
-- `data/curated/`: cited facts the registries get wrong (node-sass's real Node.js matrix, webpack 4's and react-scripts
-  3–4's Node.js 16 ceiling, NumPy 2's ABI break, psycopg2 2.9 with Django 3.0, MarkupSafe 2.1 and Python 3.10 with old
+- `data/curated/`: cited facts the registries get wrong (node-sass's real Node.js matrix, webpack 4's Node.js 16 ceiling before
+  4.47.0 and react-scripts 3–4's, NumPy 2's ABI break, psycopg2 2.9 with Django 3.0, MarkupSafe 2.1 and Python 3.10 with old
   Jinja2, Jinja2 3.1 and itsdangerous 2.1 with Flask 1.x, SQLAlchemy 1.4 with Flask-SQLAlchemy before 2.5, Werkzeug
   2.1 with Flask-Login, Flask-WTF, Flask-JWT-Extended and Flask-HTTPAuth releases that import `safe_str_cmp`, Flask 3.0
   with Flask-SQLAlchemy before 3.0 and Flask-WTF 1.1.1, each checked in the wheels), and `breaking.yml`: 26 releases that
