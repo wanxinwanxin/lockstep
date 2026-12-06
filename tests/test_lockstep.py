@@ -843,12 +843,13 @@ def test_majors_left_behind_are_named_not_called_done(store):
     assert "no end-of-life date" in note and "supported past your goal date" in note
 
 
-def test_smoke_checked_is_its_own_weaker_level_never_safe():
-    """When the app itself doesn't start (its settings need a server, a secret, a file), a step with no badge was only
-    "unverified", whatever verify did check there. "smoke" names the weaker check that passed: every pin installed and
-    imported, and for Django the pinned apps in a minimal project with Django's system checks; for Flask the imports
-    alone. It is never safe, and a gap in it (a pin left out, a system check error, an app dropped) keeps the step
-    unverified."""
+def test_the_smoke_check_is_recorded_but_never_a_verdict():
+    """When the app itself doesn't start, verify still records a weaker check per step ("smoke"): every pin installed
+    and imported, and for Django the pinned apps in a minimal project with Django's system checks; for Flask the
+    imports alone. A gap in it (a pin left out, a system check error, a module needing a configured app) fails it. It
+    was a level of check's, "smoke-checked", and was dropped after the eighth claim sweep measured it: where it passed
+    and the app's own check ran, the app failed at 9 of 60 deploys (its own code using what the step removed). So a
+    step where only it passed stays unverified."""
     from lockstep.cli import step_verdicts
     from lockstep.verify import _smoke
     deep = {"apps": ["rest_framework"], "checks": [], "checks_error": None}
@@ -869,7 +870,7 @@ def test_smoke_checked_is_its_own_weaker_level_never_safe():
     rows = [{"n": 1, "status": "ok", "smoke": smoke, "app_started": None},
             {"n": 2, "status": "ok", "smoke": {"kind": "django", "passed": False, "why": "x"}},
             {"n": 3, "status": "ok", "smoke": smoke}]
-    assert step_verdicts(steps, rows) == {1: "smoke", 2: "unverified", 3: "flagged"}  # a badge still flags
+    assert step_verdicts(steps, rows) == {1: "unverified", 2: "unverified", 3: "flagged"}  # never a level of its own
     rows[0]["app_started"] = {"kind": "django", "complete": True}
     assert step_verdicts(steps, rows)[1] == "safe"  # the app started: the stronger check decides
 

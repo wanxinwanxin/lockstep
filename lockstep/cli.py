@@ -321,9 +321,10 @@ def step_verdicts(steps: list[dict], rows: list[dict]) -> dict[int, str]:
     imported every package and started the app (Django: through manage.py check and its template tags; Flask:
     db.create_all() too, on SQLite); "fails" where verify found a failure the plan brought; "flagged" where a badge says
     to test it (MAJOR: a major release can break what starting the app doesn't reach); "unverified" with no badge where
-    verify couldn't start the app (or check the step at all): not safe until tested; "smoke" is one of those where a
-    weaker check passed (Django: install, every import, the pinned apps in a minimal project and its system checks;
-    other apps: install and every import), still not safe. A "replace or remove" deploy is a code change: "code"."""
+    verify couldn't start the app (or check the step at all): not safe until tested. A weaker "smoke-checked" level for
+    those (verify's `smoke` per step) was measured in the eighth claim sweep and dropped: where it passed and the app's
+    own check ran, the app failed at 9 of 60 deploys, its own code using what the step removed. A "replace or remove"
+    deploy is a code change: "code"."""
     by = {r["n"]: r for r in rows}
     out = {}
     for s in steps:
@@ -338,8 +339,6 @@ def step_verdicts(steps: list[dict], rows: list[dict]) -> dict[int, str]:
             out[s["n"]] = "flagged"
         elif r.get("status") == "ok" and a and not a.get("db_failed") and (a.get("kind") != "django" or a.get("complete")):
             out[s["n"]] = "safe"
-        elif r.get("status") == "ok" and (r.get("smoke") or {}).get("passed"):
-            out[s["n"]] = "smoke"  # the app didn't start; the weaker check passed (verify._smoke). Never safe
         else:
             out[s["n"]] = "unverified"
     return out
@@ -596,23 +595,6 @@ def cmd_check(args) -> None:
                 _wrapped("Safe:", (_steps_text(safe) + f" (no badge; verify installed {'it' if len(safe) == 1 else 'each'}, "
                                    "imported every package and started your app there)" + label(safe)) if safe else "no step: a step is safe only with no badge "
                          "where verify installed it, imported every package and started your app")
-                smoked = [n for n, v in verdict.items() if v == "smoke"]
-                if smoked:  # its own line, never with Safe: the app didn't start there
-                    by = {r["n"]: r for r in rows}
-                    kinds = {(by.get(n, {}).get("smoke") or {}).get("kind") for n in smoked}
-                    apps = any((by.get(n, {}).get("smoke") or {}).get("apps") for n in smoked)
-                    what = (("installed, every package imported, the pinned Django apps set up in a minimal project and "
-                             "Django's system checks passed" if apps else
-                             "installed, every package imported, Django set up in a minimal project (no pinned package "
-                             "is a Django app) and Django's system checks passed") if kinds == {"django"} else
-                            "installed and every package imported (imports only: nothing of your app ran)"
-                            if kinds == {"imports"} else
-                            "installed and every package imported (Django steps: also the pinned apps in a minimal "
-                            "project and its system checks)")
-                    one = len(smoked) == 1
-                    _wrapped("Smoke-checked:", f"{_steps_text(smoked)}: no badge{label(smoked)}, and your app didn't "
-                             f"start there, so only a weaker check ran: {what}. Not safe: test "
-                             f"{'it' if one else 'them'} as you would a flagged step")
                 if unsure:
                     one = len(unsure) == 1
                     _wrapped("Unverified:", f"{_steps_text(unsure)}: no badge{label(unsure)}, but verify didn't start your app there "

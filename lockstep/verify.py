@@ -891,7 +891,9 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
 
 
 def _smoke(names: list[str], failures: list, skipped: list, inconclusive: list[str], deep: dict | None) -> dict:
-    """The weaker check check reports where the app itself didn't start ("smoke-checked", never safe): every pin
+    """A weaker check than starting the app, recorded per step and no longer a level of check's: "smoke-checked" was
+    measured in the eighth claim sweep and dropped (where it passed and the app's own check ran, the app failed at 9 of
+    60 deploys: the app's own code using what the step removed, distutils, force_text, ugettext_lazy). Every pin
     installed (none left out) and every package imported, with nothing inconclusive about those imports; for Django,
     also the pinned apps set up in a minimal project (models, urls and views imported) and Django's system checks
     passing on it. For other apps (Flask) that is the imports alone, a weaker check still. What the app's own start
