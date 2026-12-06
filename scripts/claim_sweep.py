@@ -19,10 +19,10 @@ a code change, counted apart), as `check` itself labels them (lockstep/cli.py st
   checks as manage.py check runs them, and its apps' template tags);
 - unverified: no badge, but verify couldn't start the app there (no build of the step's Python on this machine, the
   stack as it is already failing or not installing here, a pin that doesn't build here);
-- smoke-checked: of those, the ones where a weaker check passed: every pin installed and every package imported, and
-  for Django the pinned apps set up in a minimal project with Django's system checks (Flask: the imports alone). Never
-  safe. Its accuracy is measured at every deploy where it passed and the app's own check ran too: the app started, or
-  it failed (a break the weaker check missed, listed in "smoke_missed");
+- the weaker smoke check verify records per step (every pin installed and every package imported; for Django the
+  pinned apps set up in a minimal project with Django's system checks): measured at every deploy where it passed and
+  the app's own check ran too, where the app started or failed (a break it missed, listed in "smoke_missed"). Tried as
+  a level of check's, "smoke-checked", in the eighth run, and dropped on that measure;
 - false claim: a deploy with no badge whose app fails, or whose packages fail to install or import, for a cause the
   plan brought, the first time that failure appears. The same failure first seen at an earlier, flagged deploy is
   carried over (markdown 2.6.6 still not building on Python 3.12 two deploys after the flagged Python 3.12 deploy; or
@@ -151,6 +151,10 @@ def _why_unverified(r: dict) -> str:
     if r.get("status") in ("unchecked", "install-failed") and re.search(
             r"doesn't build on this machine|no wheel|can't build|took longer than|too many packages", detail):
         return "machine"
+    if r.get("status") == "ok" and r.get("skipped"):
+        # installed without a pin this machine can't build (left out, named): liangliangyy/DjangoBlog's app can't load
+        # MySQLdb once mysqlclient is left out, so whether it starts there wasn't checked here
+        return "machine"
     if r.get("status") == "ok":
         return "app"
     return "other"
@@ -181,8 +185,7 @@ def measure(body: dict) -> dict:
                         "unbadged", "safe", "unverified", "unbadged_fails", "unbadged_carried", "flagged",
                         "major", "major_app_started", "major_app_fails", "major_not_checked",
                         "unverified_python", "unverified_as_today", "unverified_machine", "unverified_app",
-                        "unverified_other", "smoke", "smoke_django", "smoke_imports", "smoke_passed",
-                        "smoke_app_started", "smoke_app_fails")}
+                        "unverified_other", "smoke_unbadged", "smoke_passed", "smoke_app_started", "smoke_app_fails")}
     verdict = step_verdicts(plan["steps"], list(rows.values())) if rows else {}
     false, smoke_missed = [], []
     seen: set = set()  # failures an earlier deploy already had (flagged or not): one false claim at most per failure
@@ -221,9 +224,8 @@ def measure(body: dict) -> dict:
             c["unbadged"] += 1
             c["safe"] += verdict.get(s["n"]) == "safe"
             c["unverified"] += verdict.get(s["n"]) == "unverified"
-            if verdict.get(s["n"]) == "smoke":
-                c["smoke"] += 1
-                c["smoke_" + smoke.get("kind", "imports")] += 1
+            # where the app didn't start but the smoke check passed: what the dropped level would have called smoke-checked
+            c["smoke_unbadged"] += verdict.get(s["n"]) == "unverified" and r.get("status") == "ok" and bool(smoke.get("passed"))
             if verdict.get(s["n"]) == "unverified":
                 c["unverified_" + _why_unverified(r)] += 1
             if (app_fails or pkg_bad) and not new_fail and old:
@@ -275,29 +277,28 @@ def table(raw: Path, listing: Path | None = None, results: Path | None = None) -
             "unchecked_python", "judged", "false_claims", "your_code", "carried_over", "unbadged", "safe", "unverified",
             "unbadged_fails", "unbadged_carried", "flagged", "major", "major_app_started", "major_app_fails",
             "major_not_checked", "unverified_python", "unverified_as_today", "unverified_machine", "unverified_app",
-            "unverified_other", "smoke", "smoke_django", "smoke_imports", "smoke_passed", "smoke_app_started",
-            "smoke_app_fails")
+            "unverified_other", "smoke_unbadged", "smoke_passed", "smoke_app_started", "smoke_app_fails")
     tot = {k: sum(r.get(k, 0) for r in res) for k in keys}
-    print("| Repo, at | App | `check` | Deploys | No badge | Safe | Smoke-checked | Unverified | False claims | Carried over | "
-          "Flagged | MAJOR alone: app starts / fails / not checked |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| Repo, at | App | `check` | Deploys | No badge | Safe | Unverified | False claims | Carried over | Flagged | "
+          "MAJOR alone: app starts / fails / not checked |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     for r in res:
         name = f"`{r['repo']}`" + (" (first pass)" if r.get("pass") == 1 else "")
         if r.get("crash"):
-            print(f"| {name} | | {r['seconds']} s | crash: {r['crash'][-120:]} | | | | | | | | |")
+            print(f"| {name} | | {r['seconds']} s | crash: {r['crash'][-120:]} | | | | | | | |")
             continue
         print(f"| {name} | {r['framework'].title()} | {r['seconds']} s | {r['deploys']}"
               + (f" (+{r['code_changes']} code)" if r["code_changes"] else "")
-              + f" | {r['unbadged']} | {r['safe']} | {r.get('smoke', 0)} | {r['unverified']} | {r['unbadged_fails']}"
+              + f" | {r['unbadged']} | {r['safe']} | {r['unverified']} | {r['unbadged_fails']}"
               + (f": {r['false'][0][:150]}" if r["unbadged_fails"] and r["false"] else "")
               + f" | {r['unbadged_carried']} | {r['flagged']} | {r['major_app_started']} / {r['major_app_fails']} / "
               f"{r['major_not_checked']} |")
     print(f"| **Total** | | | {tot['deploys']} (+{tot['code_changes']} code) | {tot['unbadged']} | {tot['safe']} | "
-          f"{tot['smoke']} | {tot['unverified']} | {tot['unbadged_fails']} | {tot['unbadged_carried']} | {tot['flagged']} | "
+          f"{tot['unverified']} | {tot['unbadged_fails']} | {tot['unbadged_carried']} | {tot['flagged']} | "
           f"{tot['major_app_started']} / {tot['major_app_fails']} / {tot['major_not_checked']} |")
-    print(f"smoke-checked: {tot['smoke']} deploys with no badge ({tot['smoke_django']} Django, {tot['smoke_imports']} "
-          f"imports only); accuracy, at every deploy where the weaker check passed ({tot['smoke_passed']}) and the app's "
-          f"own check ran too: the app started at {tot['smoke_app_started']}, failed at {tot['smoke_app_fails']}")
+    print(f"smoke check: {tot['smoke_unbadged']} deploys with no badge where it alone passed (the app didn't start); at "
+          f"every deploy where it passed ({tot['smoke_passed']}) and the app's own check ran too: the app started at "
+          f"{tot['smoke_app_started']}, failed at {tot['smoke_app_fails']}")
     for r in res:
         for x in r.get("smoke_missed") or []:
             print(f"  smoke passed, app failed: {r['repo']} {x}")
