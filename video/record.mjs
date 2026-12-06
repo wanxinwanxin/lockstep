@@ -112,8 +112,8 @@ await sleep(1400);
 await page.evaluate(() => window.reveal("stack"));
 await sleep(1200);
 await page.evaluate(() => window.reveal("q"));
-await say("Five parts are past end of life, and webpack 4 breaks on newer Node.js. In what order do you upgrade them?",
-          "Five parts are past end of life, and webpack four breaks on newer Node. In what order do you upgrade them?");
+await say("Five parts are past end of life, and webpack 4 before 4.47.0 breaks on newer Node.js. In what order do you upgrade them?",
+          "Five parts are past end of life, and webpack four, before four forty seven, breaks on newer Node. In what order do you upgrade them?");
 await sleep(1500);
 
 // 2. The CLI: status and why
@@ -209,11 +209,11 @@ await say(`Proof by installing: CI deploys every planned stack of ${nRepos} real
           `C I deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${words[planned] || planned}` : `${ran} of ${planned}`} install and run.`);
 await sleep(3000);
 
-// 6b. check on a repo nobody tuned on: the text it printed in the sixth claim sweep, replayed (video/check-replay.json)
+// 6b. check on a repo nobody tuned on: the text it printed in the seventh claim sweep, replayed (video/check-replay.json)
 mark("check");
 await waitSpeech();
 await page.goto(`${base}/video/scenes/term.html`);
-await say("<code>lockstep check</code> on a repo nobody tuned on: <em>Safe</em> only where the app started; <em>Unverified</em>, with the reason, where it couldn't. (Sixth claim sweep, replayed.)",
+await say("<code>lockstep check</code> on a repo nobody tuned on: <em>Safe</em> only where the app started; <em>Unverified</em>, with the reason, where it couldn't. (Seventh claim sweep, replayed.)",
           "Check, on a repo it has never seen: safe only where the app started; unverified, with the reason, elsewhere.");
 await page.evaluate(() => window.playCheck());
 await waitSpeech(1000);  // the Safe: and Unverified: lines stay on screen a moment after the line ends

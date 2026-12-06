@@ -24,9 +24,9 @@ OUT = ROOT / "video" / "scenes" / "data.json"
 SESSION = ROOT / "video" / "agent-session.json"
 CHECK = ROOT / "video" / "check-replay.json"
 LOCKSTEP = [str(ROOT / ".venv" / "bin" / "lockstep")]
-# the check the video replays: a held-out repo of the sixth claim sweep (Dec 5), chosen in the re-take plan by rule
-# (at least one Safe and one Unverified deploy, then the fewest deploys)
-CHECK_SOURCE = {"run": "claim sweep, sixth run (Dec 5, 2026), held-out repos", "code": "79101dc",
+# the check the video replays: a held-out repo of the seventh claim sweep (Dec 5), chosen by rule (at least one Safe and
+# one Unverified deploy, then the fewest deploys): the same repo as in the sixth run, whose counts it kept
+CHECK_SOURCE = {"run": "claim sweep, seventh run (Dec 5, 2026), held-out repos", "code": "853155c",
                 "results": "proof/claim-sweep/results.json"}
 
 # The prompt given to `claude -p` for the recorded session (stream-json does not echo it)
