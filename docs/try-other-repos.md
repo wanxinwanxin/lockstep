@@ -162,7 +162,7 @@ none of them: jsmin 2.2.2, which it pins, doesn't build with today's setuptools 
 stack as it is); `MaxHalford/flask-boilerplate`: deploys 1 → 3, flagged 1 → 3 (it names no Python: the sixth run
 assumed 3.15, which left only Flask-WTF to move; the seventh starts from 3.6, the newest out by its commit's date
 (2018-01-15), and plans its end of life: two deploys flagged UNVERIFIED or MAJOR, which verify can't check (uv has no
-Python 3.6 for ARM), then Python 3.12 with Gunicorn 22 (BREAKING, TEST), where the app fails: Flask 0.10 leaves Jinja2
+Python 3.6 download), then Python 3.12 with Gunicorn 22 (BREAKING, TEST), where the app fails: Flask 0.10 leaves Jinja2
 unpinned, and Jinja2 3.1 removed the `Markup` it imports). The fifth run (Dec 4 night to Dec 5, before the fixes of
 Dec 5; [its results](../proof/claim-sweep/results-fifth-run.json)): 37 of 220 deploys with no badge, 14 safe, 10
 unverified, 0 false claims, 13 carried over, 183 flagged. The sixth differed from it at 4 of the 20, each where a

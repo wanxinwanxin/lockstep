@@ -134,7 +134,8 @@ TOOLS = [
         "name": "lockstep_verify",
         "description": "Install and import every step of the plan, each in a throwaway venv made by uv for that step's "
                        "Python (takes minutes). Per step: ok (modules imported), fails (the module, the error and its "
-                       "traceback), install-failed, or not checked (no Python build for this platform). A failure between "
+                       "traceback), install-failed, or not checked (uv can't provide the step's Python here, or this "
+                       "machine can't build or install a package it needs). A failure between "
                        "two releases in the graph is recorded as a FAILS_WITH edge and the plan is made again around it. "
                        "Use it before applying a plan: the resolver check in lockstep_plan doesn't install anything.",
         "inputSchema": {
