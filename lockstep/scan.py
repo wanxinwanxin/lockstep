@@ -4,7 +4,8 @@ Works on a local directory or on a public GitHub repository at a ref
 (`owner/repo@ref`, or a github.com URL). Reads:
 
   requirements*.txt, pyproject.toml (PEP 621, Poetry),  Python packages, requires-python
-  setup.cfg, Pipfile
+  setup.cfg, setup.py (install_requires, read as code,
+  never run), Pipfile
   poetry.lock, Pipfile.lock, package-lock.json,        exact versions for packages the manifests give as ranges
   yarn.lock
   runtime.txt, .python-version                         Python version

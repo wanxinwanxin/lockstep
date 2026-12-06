@@ -2,6 +2,7 @@
 the docs stale fails here (a review found `prove` printing 1,080 edges over 87 steps where the docs said 1,054 over 86,
 and breaking.yml listing 26 releases where the README said 24)."""
 import json
+import os
 import re
 import subprocess
 import sys
@@ -16,8 +17,17 @@ ROOT = Path(__file__).resolve().parent.parent
 PROVED = ["priya-shop", "dashboard-2022", "django-on-docker-2020", "bakerydemo-2021", "mlh-flask-starter", "albumy"]
 
 
+# a write-up kept outside this repo whose numbers should agree too (paths separated by os.pathsep; not set in CI)
+ALSO = [Path(p) for p in os.environ.get("LOCKSTEP_DOCS_ALSO", "").split(os.pathsep) if p]
+
+
 def _text(rel: str) -> str:
     return (ROOT / rel).read_text()
+
+
+def _docs(*rels: str) -> list[tuple[str, str]]:
+    """(name, text) of these files in the repo, and of the write-ups in LOCKSTEP_DOCS_ALSO, joined into single lines."""
+    return [(r, " ".join(_text(r).split())) for r in rels] + [(str(p), " ".join(p.read_text().split())) for p in ALSO]
 
 
 def _num(s: str) -> int:
@@ -61,6 +71,15 @@ def test_plan_proof_numbers_agree():
     assert sum(int(v) for v in details.values()) == total
     readme = _text("README.md")
     assert f"**{total} of {total}**" in readme
+    # the words around the totals too (a README said "71 of 71 (what the 69 are...)", a write-up "the 37 bakerydemo
+    # stacks ... the other 31" after bakerydemo's plan grew to 39)
+    bakery = next(r["deployed"] for r in latest["repos"] if r["stack"].startswith("bakerydemo"))
+    for name, text in _docs("README.md", "proof/RESULTS.md", "docs/planner.md"):
+        assert all(int(x) == total for x in re.findall(r"what the (\d+) are", text)), name
+        assert all(int(x) == bakery for x in re.findall(r"[Tt]he (\d+) bakerydemo stacks", text)), name
+        assert all(int(x) == total - bakery for x in re.findall(r"bakerydemo stacks [^.]*?the other (\d+)", text)), name
+        each = {total} | {r["deployed"] for r in latest["repos"]}  # the whole proof, or one repo's row
+        assert all(int(a) == int(b) and int(a) in each for a, b in re.findall(r"(\d+) of (\d+) planned stacks", text)), name
     # the details are from the latest run
     assert f"latest run, [{latest['run'].rsplit('/', 1)[1]}]" in results
 
@@ -70,8 +89,10 @@ def test_test_count_matches_the_readme():
     out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", str(ROOT / "tests")],
                          capture_output=True, text=True, cwd=ROOT).stdout
     n = int(re.search(r"(\d+) tests? collected", out)[1])
-    said = re.findall(r"\((\d+) tests, offline", _text("README.md")) + re.findall(r"\b(\d+) tests\.", _text("README.md"))
-    assert said and all(int(x) == n for x in said), (said, n)
+    said = [(name, x) for name, text in _docs("README.md")
+            for x in re.findall(r"\((\d+) tests, offline|\b(\d+) (?:pytest )?tests(?:\.| pass|, offline)", text)]
+    said = [(name, int(a or b)) for name, (a, b) in said]
+    assert said and all(x == n for _, x in said), (said, n)
 
 
 def _sweep_totals(name: str) -> dict:
@@ -111,3 +132,31 @@ def test_claim_sweep_numbers_match_the_results():
                   r"alone, the app started at (\d+), failed at (\d+) .*?wasn't checked at (\d+)", flat)
     assert m and [int(x) for x in m.groups()] == [held["unverified"], held["flagged"], held["major"],
                                                   held["major_app_started"], held["major_app_fails"], held["major_not_checked"]]
+
+
+def test_store_counts_match_the_docs_and_the_video():
+    """Products, releases and edges, as the README, the explorer's export and the video's scenes give them, against the
+    store; and the explorer's subset (807 releases, 8,648 `COMPATIBLE_WITH`) against web/graph.json."""
+    from lockstep import graph as G
+    from lockstep.catalog import STORE_DIR
+    with G.open_store(STORE_DIR, read_only=True) as conn:
+        one = lambda q: G.rows(conn, q)[0]["n"]
+        counts = {"products": one("MATCH (p:Product) RETURN count(p) AS n"),
+                  "releases": one("MATCH (r:Release) RETURN count(r) AS n")}
+        for t in ("COMPATIBLE_WITH", "UNDECLARED", "FAILS_WITH"):
+            counts[t] = one(f"MATCH ()-[e:{t}]->() RETURN count(e) AS n")
+    web = json.loads(_text("web/graph.json"))
+    sub = {"releases": len(web["nodes"]["Release"]), "COMPATIBLE_WITH": sum(len(x) for x in web["rels"]["COMPATIBLE_WITH"].values())}
+    full = {"products": counts["products"], "releases": counts["releases"], "compat": counts["COMPATIBLE_WITH"]}
+    assert web["full"] == full, "web/graph.json is stale: lockstep export-web"
+    assert json.loads(_text("video/scenes/data.json"))["graph"] == full, "the video's numbers: video/build_scenes.py"
+    for name, text in _docs("README.md"):
+        for t in ("COMPATIBLE_WITH", "UNDECLARED", "FAILS_WITH"):
+            for x in re.findall(rf"([\d,]+) `{t}`", text):
+                assert _num(x) in (counts[t], sub.get(t)), (name, t, x, counts[t])
+        for x in re.findall(r"([\d,]+) (?:releases|release nodes)(?:,| and) [\d,]+ `COMPATIBLE_WITH`", text):
+            assert _num(x) in (counts["releases"], sub["releases"]), (name, x)
+        for x in re.findall(r"(\d+) products:", text):
+            assert int(x) == counts["products"], (name, x)
+        m = re.search(r"subset[^.]*?\(([\d,]+) releases, ([\d,]+) `COMPATIBLE_WITH`\)", text)
+        assert m is None or (_num(m[1]), _num(m[2])) == (sub["releases"], sub["COMPATIBLE_WITH"]), (name, m and m.groups())
