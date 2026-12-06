@@ -114,6 +114,13 @@ def test_claim_sweep_numbers_match_the_results():
         held["unbadged"], held["deploys"], held["safe"], held["unbadged_fails"], held["unbadged_carried"],
         held["unverified"], held["flagged"]]
     assert sum(int(x) for x in re.findall(r"\((\d+)\)", m.group(7))) == held["unverified"]  # the reasons add up
+    # the weaker smoke check, measured where the app's own check ran too, and not shown as a verdict
+    ran = held["smoke_app_started"] + held["smoke_app_fails"]
+    m = re.search(r"the app failed at (\d+) of the (\d+) deploys where it passed", readme)
+    assert m and (int(m[1]), int(m[2])) == (held["smoke_app_fails"], ran), "the README's smoke sentence"
+    m = re.search(r"of (\d+) deploys where it passed, the app started at (\d+) and failed at (\d+)",
+                  " ".join(_text("docs/try-other-repos.md").split()))
+    assert m and [int(x) for x in m.groups()] == [ran, held["smoke_app_started"], held["smoke_app_fails"]]
     m = re.search(r"(\d+) false claims among their (\d+) deploys with no badge, (\d+) safe and (\d+) unverified", readme)
     assert m and [int(x) for x in m.groups()] == [out["unbadged_fails"], out["unbadged"], out["safe"], out["unverified"]]
     docs = _text("docs/try-other-repos.md")

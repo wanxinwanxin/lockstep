@@ -195,17 +195,18 @@ exclude: [eslint, jest, typescript]
 The example stacks are planned in full and proven in CI. Your repo gets a rougher plan, and the plan says where.
 [Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. `check` calls
 a deploy **safe** only when it has no badge and verify installed it, imported every package and started your app
-there; a deploy with no badge where verify couldn't start the app is listed as **unverified**, or as
-**smoke-checked** where a weaker check passed (Django: every pin installed and imported, the pinned apps set up in a
-minimal project, and Django's system checks on it; Flask: the imports alone, weaker still), on a line of its own and
-never safe; any badge (MAJOR too) means test it. On 20 more repos nobody tuned on, the plan put no badge on 36 of 220 deploys: verify started the
+there; a deploy with no badge where verify couldn't start the app is listed as **unverified**, and any badge (MAJOR
+too) means test it. On 20 more repos nobody tuned on, the plan put no badge on 38 of 220 deploys: verify started the
 app at 15 (**safe**), none failed for a cause the plan brought (**0 false claims**), 11 fail the way an earlier
-flagged deploy already did, and 10 are unverified: on Python 3.6–3.7, which uv has no download of and this machine
-doesn't have (3), where the stack as it is already fails or doesn't install here (6), or where a pin doesn't build here
-(1). The other 184 carry a badge, mostly TEST. Starting the app isn't running its tests: a reviewer who ran one repo's
-tests found a break at a MAJOR deploy where the app starts, which is what MAJOR warns about. Six repos other people chose, all of them tuned on
-since, are reported apart: 0 false claims among their 11 deploys with no badge, 3 safe and 4 unverified ([claim
-sweep](docs/try-other-repos.md#claim-sweep)).
+flagged deploy already did, and 12 are unverified: on Python 3.6–3.7, which uv has no download of and this machine
+doesn't have (3), where the stack as it is already fails or doesn't install here (2), where this machine can't build
+or install a pin in time (6), or where check's time limit ran out (1). The other 182 carry a badge, mostly TEST. A
+weaker check where the app doesn't start (every pin installed and imported; for Django, the pinned apps in a minimal
+project with Django's system checks) isn't shown as a verdict: where the app's own check ran too, the app failed at 9
+of the 60 deploys where it passed, all in the app's own code using APIs the deploy removed. Starting the app isn't
+running its tests: a reviewer who ran one repo's tests found a break at a MAJOR deploy where the app starts, which is
+what MAJOR warns about. Six repos other people chose, all of them tuned on since, are reported apart: 0 false claims
+among their 11 deploys with no badge, 3 safe and 4 unverified ([claim sweep](docs/try-other-repos.md#claim-sweep)).
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
   first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes
@@ -229,8 +230,7 @@ sweep](docs/try-other-repos.md#claim-sweep)).
   because what it moves needs a newer Python (InvenTree's django-mptt 0.22, through django-js-asset 4) is planned again
   by `verify` and `check` with that floor in the graph ([planner](docs/planner.md)).
 - **What verify checks.** It installs each step and imports every package. For Django, each app's models, urls and
-  views in a minimal project, and Django's system checks on it (the smoke check, when your app doesn't start), then
-  your own project: the settings module your `manage.py` or deploy files name
+  views in a minimal project, and Django's system checks on it, then your own project: the settings module your `manage.py` or deploy files name
   (`wsgi.py`, Dockerfile, docker-compose, Procfile, `app.json`), `django.setup()`, its urls, Django's system checks
   (what `manage.py check --settings=<module>` runs: admin classes, fields, urls) and every app's template tags. If it
   can't start your app, the summary says so first. For Flask, it starts your app: it fetches your repo's code (or copies the scanned
