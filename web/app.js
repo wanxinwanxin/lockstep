@@ -276,8 +276,10 @@ function badges(st, sep) {
   if (st.major) b.push(`<span class="testbadge" title="a new major version with no migration notes in the graph">MAJOR</span>`);
   // one vocabulary with the CLI (lockstep/cli.py _tags): TEST, with its reasons
   const tests = st.outside_test || [];
-  const test = [st.untested && "an undeclared pair", tests.some((t) => !t.includes("(set aside)")) && "pins outside the graph",
-                tests.some((t) => t.includes("(set aside)")) && "set-aside pins"].filter(Boolean);
+  const test = [st.untested && "an undeclared pair",
+                tests.some((t) => !t.includes("(set aside)") && !t.includes("(lock file)")) && "pins outside the graph",
+                tests.some((t) => t.includes("(set aside)")) && "set-aside pins",
+                tests.some((t) => t.includes("(lock file)")) && "a lock-file package"].filter(Boolean);
   if (test.length) b.push(`<span class="testbadge" title="relies on support nobody declared: ${test.join(", ")}">TEST</span>`);
   if (st.unverified) b.push(`<span class="testbadge" title="moves a version older than the graph covers">UNVERIFIED</span>`);
   return b.map((x) => sep + x).join("");

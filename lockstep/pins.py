@@ -532,6 +532,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     # breaking releases (data/curated/breaking.yml), by product: (cycle, first released)
     breaks: dict[str, list[tuple[str, str]]] = {}
     node_patch = node_patches()
+    npm_facts = node_facts()
     for x in G.rows(conn, "MATCH (r:Release) WHERE r.breaking IS NOT NULL RETURN r.product AS p, r.cycle AS c, "
                           "r.released AS d ORDER BY d"):
         breaks.setdefault(x["p"], []).append((x["c"], str(x["d"]) if x["d"] else None))
@@ -593,6 +594,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                     silent.append(f"{_title(rq, rels)} says nothing about which {index[p]['title']} versions it supports")
         test += _aside_tests(i, st, states[i - 1], step_lines, aside, removed_at[i], stack,
                              set(getattr(plan, "dev", []) or []))
+        test += _lock_file_tests(npm_facts, list(getattr(stack, "npm_locked", []) or []), states[i - 1], st, rels)
         status, detail, conflict = r["status"], r.get("detail", ""), []
         if status == "ok" and not bumps.get(i) and not any(p in pypi_products or p == "python" for p in moved[i - 1]):
             # an npm, database or OS step: the Python pins are the ones the step before resolved
@@ -635,6 +637,65 @@ def node_patches() -> dict[str, dict]:
         doc = yaml.safe_load(path.read_text()) or {}
         for cycle, fact in (doc.get("node_patch") or {}).items() if isinstance(doc, dict) else ():
             out[f"{doc['product']}-{cycle}"] = fact
+    return out
+
+
+def node_facts() -> dict[str, dict]:
+    """The curated Node.js matrices of npm packages (data/curated: webpack, react-scripts, node-sass), by product."""
+    import yaml
+    index = product_index()
+    out = {}
+    for path in sorted(CURATED_DIR.glob("*.yml")):
+        doc = yaml.safe_load(path.read_text()) or {}
+        if isinstance(doc, dict) and doc.get("compat") and index.get(doc.get("product"), {}).get("ecosystem") == "npm":
+            out[doc["product"]] = doc
+    return out
+
+
+def _runs_text(cycles) -> str:
+    """Node.js majors as runs: "8–16 and 18–26"."""
+    nums = sorted({int(c) for c in cycles})
+    runs, start = [], None
+    for i, n in enumerate(nums):
+        start = n if start is None else start
+        if i + 1 == len(nums) or nums[i + 1] != n + 1:
+            runs.append(str(start) if start == n else f"{start}–{n}")
+            start = None
+    return " and ".join(runs)
+
+
+def _lock_file_tests(facts: dict, locked: list[str], before: dict, after: dict, rels: dict) -> list[dict]:
+    """A Node.js step that a curated break of a package only the lock file pins falls on (webpack 4.41.3 under
+    @vue/cli-service 4, Node.js 14 -> 24): TEST, with the fact and what to update. Only breaks this step brings: on
+    the Node.js the stack ran before, the package ran."""
+    old, new = before.get("nodejs"), after.get("nodejs")
+    if not old or not new or old == new or old not in rels or new not in rels:
+        return []
+    was, now = rels[old]["cycle"], rels[new]["cycle"]
+    index = product_index()
+    out = []
+    for item in locked:
+        name, _, version = item.rpartition("@")
+        doc = facts.get(name)
+        try:
+            v = Version(version)
+        except InvalidVersion:
+            continue
+        if not doc:
+            continue
+        line = str(v.major) if index[name]["cycle"] == "major" else f"{v.major}.{v.minor}"
+        ok = [str(c) for c in (doc.get("compat") or {}).get(line, [])]
+        patch = (doc.get("node_patch") or {}).get(line)
+        if patch and v < Version(str(patch["version"])):  # before the patch that added newer Node.js (webpack 4.47.0)
+            ok = [c for c in ok if int(c) <= int(patch["above_node"])]
+        if not ok or now in ok or was not in ok:
+            continue
+        title = index[name]["title"]
+        why = (f"{patch['note']} ({patch['source']})" if patch and v < Version(str(patch["version"]))
+               else f"{title} {line} runs on Node.js {_runs_text(ok)} ({doc['source']})")
+        out.append({"text": f"{name} {version}, which only your lock file pins (an indirect dependency): {why}. Update it "
+                            f"in the lock file, or the package that pulls it in, before Node.js {now}, and test the "
+                            "build (lock file)", "package": name, "lock": True})
     return out
 
 

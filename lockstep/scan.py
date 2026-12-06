@@ -662,6 +662,33 @@ def parse_pipfile(f: Findings, path: str, text: str) -> None:
         f.add("python", str(pv), path)
 
 
+def js_lock_versions(base: str, text: str, names: set[str]) -> dict[str, set[str]]:
+    """Every version of these npm packages a package-lock.json or yarn.lock installs, nested copies too (webpack 4.41.3
+    under @vue/cli-service 4)."""
+    out: dict[str, set[str]] = {}
+    try:
+        if base == "package-lock.json":
+            doc = json.loads(text)
+            for key, rec in (doc.get("packages") or {}).items():  # lockfileVersion 2 and 3
+                name = key.rsplit("node_modules/", 1)[-1]
+                if "node_modules/" in key and name in names and isinstance(rec, dict) and rec.get("version"):
+                    out.setdefault(name, set()).add(rec["version"])
+            todo = [doc.get("dependencies") or {}]  # lockfileVersion 1: nested "dependencies"
+            while todo:
+                for name, rec in todo.pop().items():
+                    if isinstance(rec, dict):
+                        if name in names and rec.get("version"):
+                            out.setdefault(name, set()).add(rec["version"])
+                        todo.append(rec.get("dependencies") or {})
+        elif base == "yarn.lock":
+            for m in re.finditer(r'^"?(@?[^@\s"]+)@[^\n]*:\n(?:\s+[^\n]*\n)*?\s+version:? "?([^"\s]+)"?', text, re.M):
+                if m.group(1) in names:
+                    out.setdefault(m.group(1), set()).add(m.group(2))
+    except (json.JSONDecodeError, AttributeError):
+        return {}
+    return out
+
+
 def parse_lock(f: Findings, path: str, text: str) -> None:
     """Exact versions from a lock file. Used only for packages a manifest names without an exact pin."""
     base = path.rsplit("/", 1)[-1]
@@ -925,6 +952,20 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     f.dev = None  # lock files settle versions; they say nothing about where a requirement belongs
     for path in locks:
         parse_lock(f, path, files[path])
+    # npm packages only a JS lock file pins (webpack 4.41.3 under @vue/cli-service 4): not planned, but npm installs
+    # them, so a curated Node.js break of theirs (webpack, react-scripts, node-sass) is checked at each Node.js step
+    from .pins import node_facts
+    facts = set(node_facts())
+    npm_locked: set[str] = set()
+    for path in locks:
+        base = path.rsplit("/", 1)[-1]
+        if base in ("package-lock.json", "yarn.lock"):
+            for n, versions in js_lock_versions(base, files[path], facts).items():
+                if ("npm", n) not in f.declared:
+                    npm_locked |= {f"{n}@{v}" for v in versions}
+    if npm_locked:
+        f.notes.append(f"{', '.join(sorted(npm_locked))}: only in the lock file, not package.json, so not planned; a known "
+                       "Node.js break of theirs is checked at each Node.js step")
     # a lock file settles what a manifest left open (a range or no version)
     for product in sorted(set(f.loose) | set(f.unpinned)):
         if product in f.locked:
@@ -1088,7 +1129,7 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     st = Stack(name=name or override and override.get("name") or default_name, components=comps,
                description=f"scanned from {source}", source=source, notes=notes, unknown=unknown,
                pins={n: t for n, t in sorted(f.pins.items()) if n not in (override or {}).get("exclude", [])}, dev=dev,
-               lock_only=sorted(n for n in f.lock_only if n in f.pins))
+               lock_only=sorted(n for n in f.lock_only if n in f.pins), npm_locked=sorted(npm_locked))
     st.declared = f.declared  # not saved; used by scripts/coverage.py
     st.not_read = not_read    # not saved; check's "Not read:" line
     return st

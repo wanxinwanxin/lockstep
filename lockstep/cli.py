@@ -303,8 +303,9 @@ def _tags(s: dict) -> list[str]:
     r = s.get("resolver") or {}
     texts = [t["text"] if isinstance(t, dict) else t for t in s.get("outside_test") or []]
     test = [w for w, on in (("undeclared pair", s.get("untested")),
-                            ("pins outside the graph", any("(set aside)" not in t for t in texts)),
-                            ("set-aside pins", any("(set aside)" in t for t in texts))) if on]
+                            ("pins outside the graph", any("(set aside)" not in t and "(lock file)" not in t for t in texts)),
+                            ("set-aside pins", any("(set aside)" in t for t in texts)),
+                            ("a lock-file package", any("(lock file)" in t for t in texts))) if on]
     return [t for t, on in (
         ("BLOCKED: " + (", ".join(r.get("conflict") or []) or "see below"), r.get("status") == "blocked"),
         ("LOCKSTEP", s.get("lockstep")), ("BREAKING", s.get("breaking")), ("MAJOR", s.get("major")),
@@ -368,8 +369,12 @@ def _do_line(s: dict) -> str:
 def _print_pin_lines(s: dict, seen: dict, verbose: bool) -> None:
     """Pins outside the graph at this step: in full the first time, then a short reference to that step."""
     if not verbose:  # one line each: which pins, not why (-v)
-        tests = list(dict.fromkeys(t["text"].split(" ")[0] for t in s.get("outside_test", [])))
+        locked = list(dict.fromkeys(t["text"].split(" ")[0] for t in s.get("outside_test", []) if "(lock file)" in t["text"]))
+        tests = list(dict.fromkeys(t["text"].split(" ")[0] for t in s.get("outside_test", []) if "(lock file)" not in t["text"]))
         silent = list(dict.fromkeys(u.split(" ")[0] for u in s.get("unchecked_pins", [])))
+        if locked:
+            print(f"      {red('test:')} {', '.join(locked)}, only in your lock file, {'has' if len(locked) == 1 else 'have'} a "
+                  "known break on this step's Node.js (-v for what to update)")
         if tests:
             print(f"      {red('test:')} {len(tests)} pin{'s' if len(tests) > 1 else ''} the plan doesn't move {'don' if len(tests) > 1 else 'doesn'}'t declare "
                   f"what this step runs with: {', '.join(tests[:6])}{' …' if len(tests) > 6 else ''} (-v for each)")

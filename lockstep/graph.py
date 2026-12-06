@@ -41,7 +41,8 @@ def to_date(value) -> dt.date | None:
 
 SAVE_STACK = """
 MERGE (s:Stack {name: $name})
-SET s.description = $description, s.source = $source, s.unknown = $unknown, s.pins = $pins, s.dev = $dev, s.lock_only = $lock_only
+SET s.description = $description, s.source = $source, s.unknown = $unknown, s.pins = $pins, s.dev = $dev, s.lock_only = $lock_only,
+    s.npm_locked = $npm_locked
 WITH s
 OPTIONAL MATCH (s)-[old:USES]->()
 DELETE old
@@ -67,6 +68,7 @@ def save_stack(conn, stack) -> None:
         "pins": sorted(getattr(stack, "pins", {}).values()),
         "dev": list(getattr(stack, "dev", []) or []),
         "lock_only": list(getattr(stack, "lock_only", []) or []),
+        "npm_locked": list(getattr(stack, "npm_locked", []) or []),
     })
 
 

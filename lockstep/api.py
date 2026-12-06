@@ -57,6 +57,7 @@ def load_stack(conn, name: str) -> Stack:
     rows = G.rows(conn, """
         MATCH (s:Stack {name: $name})-[u:USES]->(r:Release)
         RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, s.dev AS dev, s.lock_only AS lock_only,
+               s.npm_locked AS npm_locked,
                r.product AS product,
                r.cycle AS cycle, u.provided_by AS provided_by""", {"name": name})
     if not rows:
@@ -69,7 +70,7 @@ def load_stack(conn, name: str) -> Stack:
     from .stack import pins_dict
     return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "",
                  unknown=_unknown(rows[0]["unknown"]), pins=pins_dict(rows[0]["pins"]), dev=list(rows[0].get("dev") or []),
-                 lock_only=list(rows[0].get("lock_only") or []))
+                 lock_only=list(rows[0].get("lock_only") or []), npm_locked=list(rows[0].get("npm_locked") or []))
 
 
 # --------------------------------------------------------------------------
@@ -338,7 +339,7 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
         stack = Stack(name=stack.name, components={p: c for p, c in stack.components.items() if p not in dev},
                       description=stack.description, source=stack.source,
                       unknown={p: c for p, c in stack.unknown.items() if p not in dev}, pins=dict(stack.pins),
-                      dev=list(stack.dev), lock_only=list(stack.lock_only))
+                      dev=list(stack.dev), lock_only=list(stack.lock_only), npm_locked=list(stack.npm_locked))
     p = make_plan(conn, stack, until, targets, step_releases=not jump, seconds=budget)
     cut = ["the search for an order of deploys"] if p.out_of_time else []
     if p.struggled:  # out of budget, or the last resort: try setting a few plugins aside (lockstep/aside.py)
@@ -375,7 +376,8 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
         gone = sorted({old.product(a) for a, _, _ in p.blockers})
         rest = Stack(name=stack.name, components={q: c for q, c in stack.components.items() if q not in gone},
                      description=stack.description, source=stack.source, unknown=dict(stack.unknown),
-                     pins=dict(stack.pins), dev=list(stack.dev), lock_only=list(stack.lock_only))
+                     pins=dict(stack.pins), dev=list(stack.dev), lock_only=list(stack.lock_only),
+                     npm_locked=list(stack.npm_locked))
         p2 = make_plan(conn, rest, until, targets, step_releases=not jump,
                        seconds=budget if aimed_note else max(5.0, budget - (clock.now() - t0)))
         if p2.problems and any("ran out of budget" in x for x in p2.problems):
@@ -435,7 +437,7 @@ def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = Tru
     if caps:  # floating dependencies capped (lockstep verify): as if the project pinned them, from the start
         st = Stack(name=st.name, components=st.components, description=st.description, source=st.source,
                    unknown=st.unknown, pins={**st.pins, **{f["package"]: f["cap"] for f in floors if f.get("cap")}},
-                   dev=st.dev, lock_only=st.lock_only)
+                   dev=st.dev, lock_only=st.lock_only, npm_locked=st.npm_locked)
         p.notes.insert(0, "Your current stack fails today because dependencies it doesn't pin moved on; lockstep verify "
                        "found the caps that make it import, and every step keeps them until a step needs newer: add "
                        + ", ".join(caps) + " to your requirements.")
@@ -555,8 +557,14 @@ def check_notes(p, checks: dict) -> list[str]:
         notes.append("Components set aside stay installed as pinned, so each step is checked against them too, by their "
                      f"graph edges: flagged TEST at step{'s' if len(aside) > 1 else ''} {', '.join(map(str, aside))}, "
                      "where one doesn't declare what the step moves to.")
+    locked = sorted({s.n for s in p.steps if any(t.get("lock") for t in steps.get(s.n, {}).get("outside_test", []))})
+    if locked:
+        notes.append("npm packages only your lock file pins aren't planned, but a known Node.js break of theirs is checked: "
+                     f"flagged TEST at step{'s' if len(locked) > 1 else ''} {', '.join(map(str, locked))} (-v says which "
+                     "and what to update).")
     if checks["outside"]:
-        test = sorted({s.n for s in p.steps if any(not t.get("aside") for t in steps.get(s.n, {}).get("outside_test", []))})
+        test = sorted({s.n for s in p.steps if any(not t.get("aside") and not t.get("lock")
+                                                   for t in steps.get(s.n, {}).get("outside_test", []))})
         silent = sorted({s.n for s in p.steps if steps.get(s.n, {}).get("unchecked")})
         notes.append(f"{len(checks['outside'])} pins are outside the graph. At each step that moves what they plug into, "
                      "their own PyPI metadata is read with the graph's rules, at the version installed there (a pin a "

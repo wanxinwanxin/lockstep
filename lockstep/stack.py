@@ -36,6 +36,9 @@ class Stack:
     dev: list[str] = field(default_factory=list)
     # Pins found only in a lock file (Pipfile.lock, poetry.lock), not in any manifest: a stale lock can't block a step
     lock_only: list[str] = field(default_factory=list)
+    # npm packages only a JS lock file pins, not package.json, that a curated Node.js fact covers ("webpack@4.43.0",
+    # under @vue/cli-service): not planned, but a Node.js step their known break falls on says TEST (pins.check_plan)
+    npm_locked: list[str] = field(default_factory=list)
 
     @property
     def os_product(self) -> str | None:
@@ -55,6 +58,8 @@ class Stack:
             doc["dev"] = list(self.dev)
         if self.lock_only:
             doc["lock_only"] = list(self.lock_only)
+        if self.npm_locked:
+            doc["npm_locked"] = list(self.npm_locked)
         return yaml.safe_dump(doc, sort_keys=False)
 
 
@@ -144,6 +149,7 @@ def load_stack(path: Path | str) -> Stack:
         pins=pins_dict(doc.get("pins") or []),
         dev=list(doc.get("dev") or []),
         lock_only=list(doc.get("lock_only") or []),
+        npm_locked=list(doc.get("npm_locked") or []),
     )
 
 

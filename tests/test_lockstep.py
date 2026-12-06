@@ -1584,3 +1584,34 @@ def test_a_repo_naming_no_python_gets_one_released_by_its_commit_date(tmp_path, 
     monkeypatch.setattr(S, "_http", lambda url, api=False: json.dumps(
         {"commit": {"committer": {"date": "2018-01-15T09:30:00Z"}}}).encode() if url.endswith("/commits/a170e7c") else b"")
     assert S.commit_date("MaxHalford/flask-boilerplate@a170e7c") == "2018-01-15"
+
+
+def test_a_known_node_break_of_a_package_only_the_lock_file_pins_flags_the_node_step(tmp_path, scratch_store):
+    """pinry/pinry's yarn.lock pins webpack 4.41.3 under @vue/cli-service 4, and its plan moved Node.js 14 -> 24 with no
+    badge: the scan read only package.json's packages. npm packages only a lock file pins still aren't planned, but a
+    curated Node.js break of theirs flags the Node.js step TEST, with what to update. webpack 4.47.0 runs there."""
+    from lockstep.cli import _tags
+    from lockstep.scan import js_lock_versions
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "package.json").write_text('{"dependencies": {"vue": "^2.6.11"}, "devDependencies": {"@vue/cli-service": "^4.1.1"}}')
+    (app / ".nvmrc").write_text("14\n")
+    lock = ('"@vue/cli-service@^4.1.1":\n  version "4.1.1"\n  dependencies:\n    webpack "^4.0.0"\n\n'
+            'vue@^2.6.11:\n  version "2.6.11"\n\nwebpack@^4.0.0:\n  version "{v}"\n')
+    (app / "yarn.lock").write_text(lock.replace("{v}", "4.41.3"))
+    res = api.scan(str(app), name="vue-app", save=True, store=scratch_store)
+    assert any(n.startswith("webpack@4.41.3: only in the lock file") for n in res["notes"])
+    plan = api.plan("vue-app", UNTIL, store=scratch_store)
+    node = next(s for s in plan["steps"] if any(m["to"] == "nodejs-24" for m in s["moves"]))
+    assert "TEST (a lock-file package)" in _tags(node)
+    assert "webpack 4.41.3, which only your lock file pins" in node["outside_test"][0]["text"]
+    assert "4.47.0 runs on Node.js 18 and later" in node["outside_test"][0]["text"]
+    (app / "yarn.lock").write_text(lock.replace("{v}", "4.47.0"))
+    api.scan(str(app), name="vue-app", save=True, store=scratch_store)
+    node = next(s for s in api.plan("vue-app", UNTIL, store=scratch_store)["steps"]
+                if any(m["to"] == "nodejs-24" for m in s["moves"]))
+    assert not node["outside_test"] and not _tags(node)
+    # package-lock.json, version 1: copies nested under the package that needs them count too
+    v1 = {"dependencies": {"@vue/cli-service": {"version": "4.1.1", "dependencies": {"webpack": {"version": "4.41.3"}}},
+                           "webpack": {"version": "5.90.0"}}}
+    assert js_lock_versions("package-lock.json", json.dumps(v1), {"webpack"}) == {"webpack": {"4.41.3", "5.90.0"}}
