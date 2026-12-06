@@ -689,7 +689,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     shutil.rmtree(venv, ignore_errors=True)
     code, _, err = _run([uv, "venv", "--quiet", "--python", python, str(venv)], 180)
     if code != 0:
-        why = "no build of it for this platform" if "No interpreter found" in err or "found for Python" in err \
+        why = "there is no uv download of it, and none is installed" if "No interpreter found" in err or "found for Python" in err \
             else err.strip().splitlines()[-1][:160] if err.strip() else "unknown error"
         return {"status": "unchecked", "detail": f"uv can't provide Python {python} here ({why})"}
     py = str(venv / "bin" / "python")

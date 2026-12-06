@@ -553,9 +553,10 @@ def cmd_check(args) -> None:
                       "install or check npm packages")
                 rows = []
             arm = sorted({m.group(1) for r in rows for m in [re.search(r"can't provide Python ([\d.]+)", r.get("detail") or "")] if m})
-            if rows and arm:  # first: judges use Macs, where uv has no Python 3.6 or 3.7
-                _wrapped("ARM:", f"steps on Python {', '.join(arm)} can't be checked on this machine (uv has no such build "
-                         "for it); on x86 they can")
+            if rows and arm:  # first: uv downloads no Python 3.6 or 3.7 for any platform (0.13: 3.8 and later)
+                one = len(arm) == 1
+                _wrapped("Python:", f"steps on Python {', '.join(arm)} can't be checked here: uv has no download of "
+                         f"{'it' if one else 'them'} for any platform, and none is installed")
             if rows and (ver.get("app") or {}).get("instead_of"):
                 _wrapped("Settings:", f"your app was started with {ver['app']['settings']}: {_instead_of(ver['app'])}")
             if rows:

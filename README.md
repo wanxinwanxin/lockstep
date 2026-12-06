@@ -197,10 +197,10 @@ a deploy **safe** only when it has no badge and verify installed it, imported ev
 there; a deploy with no badge where verify couldn't start the app is listed as **unverified**, and any badge (MAJOR
 too) means test it. On 20 more repos nobody tuned on, the plan put no badge on 36 of 220 deploys: verify started the
 app at 15 (**safe**), none failed for a cause the plan brought (**0 false claims**), 11 fail the way an earlier
-flagged deploy already did, and 10 are unverified: on Python 3.6–3.7, which this ARM machine can't run (3), where the
-stack as it is already fails or doesn't install here (6), or where a pin doesn't build here (1). The other 184 carry a
-badge, mostly TEST. Starting the app isn't running its tests: a reviewer who ran one repo's tests found a break at a
-MAJOR deploy where the app starts, which is what MAJOR warns about. Six repos other people chose, all of them tuned on
+flagged deploy already did, and 10 are unverified: on Python 3.6–3.7, which uv has no download of and this machine
+doesn't have (3), where the stack as it is already fails or doesn't install here (6), or where a pin doesn't build here
+(1). The other 184 carry a badge, mostly TEST. Starting the app isn't running its tests: a reviewer who ran one repo's
+tests found a break at a MAJOR deploy where the app starts, which is what MAJOR warns about. Six repos other people chose, all of them tuned on
 since, are reported apart: 0 false claims among their 11 deploys with no badge, 3 safe and 4 unverified ([claim
 sweep](docs/try-other-repos.md#claim-sweep)).
 
@@ -234,8 +234,8 @@ sweep](docs/try-other-repos.md#claim-sweep)).
   can't install it here (a resolve or build failure on this machine), the summary starts "verify could not run here",
   with the reason, never as your stack's failure. A package that can't be built on your machine, an optional part of a
   package that needs what the package doesn't install (django-extensions' MongoDB app), a slow install, or an app that
-  needs your settings or database server is "not checked", never a pass. It doesn't run your tests. On ARM64 (an Apple Silicon Mac, this
-  project's VM) uv has no Python 3.6 or 3.7, so steps on Python below 3.8 can't be verified there; on x86 they can.
+  needs your settings or database server is "not checked", never a pass. It doesn't run your tests. uv has no download of Python 3.6
+  or 3.7 for any platform (its oldest is 3.8), so steps on those can't be verified unless one is installed.
 - **A package a step stops installing isn't badged.** When a step's new releases stop pulling in a package your app
   imports (Requests 2.26 no longer installs chardet, which calibre-web imports), the step gets no badge for it, and
   verify catches it only if it starts the app there. Where it can't, `check` lists the step as unverified, not safe.

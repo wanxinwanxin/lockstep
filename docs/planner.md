@@ -128,8 +128,8 @@ part of the 30 s plan budget. For each step it reports:
   (up to 3 rounds);
 - **DOESN'T INSTALL**: the package that won't build; a fact too when the build failed because of the step's Python
   (`distutils` or `imp` gone), not this machine (a missing compiler or `pg_config`);
-- **not checked**: when uv has no build of the step's Python for this platform (3.6 and 3.7 on ARM64). Not a failure,
-  and never a fact;
+- **not checked**: when uv can't provide the step's Python (it has no download of 3.6 or 3.7 for any platform, and none
+  is installed). Not a failure, and never a fact;
 - **left out, can't be built here**: a package with no wheel for this machine (this Python, OS and architecture) that
   the machine can't build (no `pg_config`, no compiler, or a source build that fails here for no reason known to be the
   step's Python: vitorfs/bootcamp's gevent 24.2.1, whose Python 3.8 Linux wheels are x86_64 only) is named and left out,

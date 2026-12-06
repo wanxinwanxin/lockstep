@@ -110,8 +110,8 @@ Python 3.12 (`distutils`), first at the Python 3.12 deploy, flagged BREAKING and
 `veryacademy/django-ecommerce-project` (6): its own code after its Django 4.0 deploy, flagged BREAKING (`force_text`);
 `shyam999/Django-ecommerce` (1): markdown 2.6.6, which doesn't build on Python 3.12 (`imp`), first at a deploy flagged
 BREAKING and TEST; `Django-CRM/Django-CRM` (1): drf-yasg 1.21.18 and up against its own `djangorestframework==3.12.4`,
-first at a deploy flagged BLOCKED). **10 are unverified**: Python 3.6 or 3.7, which uv has no build of on ARM, though
-they run on x86 (3): `qzq1111/flask-restful-example`, `shyam999/Django-ecommerce`, `Django-CRM/Django-CRM`; the stack
+first at a deploy flagged BLOCKED). **10 are unverified**: Python 3.6 or 3.7, which uv has no download of (for any platform)
+and this machine doesn't have (3): `qzq1111/flask-restful-example`, `shyam999/Django-ecommerce`, `Django-CRM/Django-CRM`; the stack
 as it is already fails or doesn't install the same way (6): `practical-recommender-systems/moviegeek` (boto3),
 `apryor6/flask_api_example` (2, NumPy 1.17), `hermanTenuki/ASCII-Generator.site` (2, opencv-python 4.4),
 `Vivify-Ideas/python-django-drf-boilerplate` (django-dotenv 1.4.2); a pin doesn't build on this machine (1):
@@ -357,8 +357,8 @@ How to read the verify column: *fully checked* steps installed and imported ever
 app's models, urls and views); *partly checked* left out modules that need a configured app or packages this machine
 can't build; *fail only as today's stack does* means the app as it is already fails that way; *caps* are unpinned
 dependencies that moved on and break the app today, with the cap that fixes it. Much of *not checked here* is this
-machine: uv has no Python 3.6 or 3.7 for ARM64, and there is no `pg_config` or libxml2 to build psycopg2 or lxml from
-source. On an x86 machine with those, more steps are checked.
+machine: it has no Python 3.6 or 3.7 (and uv has no download of them for any platform), and there is no `pg_config` or
+libxml2 to build psycopg2 or lxml from source. On a machine with those, more steps are checked.
 
 Coverage, measured on 12 real repos and 6 it wasn't tuned on (several of them above):
 [How much of what real repos pin can Lockstep check?](coverage.md)
