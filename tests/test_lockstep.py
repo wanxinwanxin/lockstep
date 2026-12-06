@@ -737,6 +737,36 @@ def test_a_removal_step_renumbers_the_plan_and_its_notes(store):
     assert sum("breaking releases" in x for x in p.notes) == 1
 
 
+def test_a_pin_only_an_older_release_frees_is_replaced_or_removed(monkeypatch):
+    """postmanlabs/httpbin v0.9.2 ended on a BLOCKED step: meinheld 0.6.1 needs greenlet <0.5, and the Python 3.12 step
+    moves greenlet to 3.0. Unpinned, uv picks meinheld 0.5 (no greenlet cap), which is lower than the pin, so no raise
+    was made, and nothing else either. No release above the pin allows the step: one "replace or remove" deploy, as
+    the README says, never a lowered pin."""
+    from types import SimpleNamespace
+    from lockstep import pins
+    cap = "depends on greenlet>=0.4.5,<0.5"
+    def fake(uv, lines, py, skip, lowest=False):
+        if any(x.startswith("meinheld>") for x in lines):
+            return {"status": "blocked", "detail": f"Because meinheld>=1.0.0 {cap} and you require greenlet==3.0.3, "
+                    "we can conclude that your requirements are unsatisfiable.", "mentioned": ["greenlet", "meinheld"],
+                    "left_out": []}
+        if "meinheld" in lines:
+            return {"status": "ok", "resolved": {"meinheld": "0.5", "greenlet": "3.0.3"}, "via": {}, "left_out": []}
+        raise AssertionError(lines)
+    monkeypatch.setattr(pins, "resolve", fake)
+    blocked = {"status": "blocked", "detail": f"Because meinheld==0.6.1 {cap} and you require greenlet==3.0.3, we can "
+               "conclude that your requirements and meinheld==0.6.1 are incompatible.", "mentioned": ["greenlet", "meinheld"],
+               "left_out": []}
+    fixes = pins._fixes("uv", SimpleNamespace(steps=[SimpleNamespace(n=6)]),
+                        [{"greenlet": "greenlet-0.4.13"}, {"greenlet": "greenlet-3.0"}],
+                        [(["greenlet==0.4.13", "meinheld==0.6.1"], "3.6.15"), (["greenlet==3.0.3", "meinheld==0.6.1"], "3.12.8")],
+                        [{"status": "ok"}, blocked], [["greenlet"]], {"meinheld": "meinheld==0.6.1"},
+                        SimpleNamespace(components={"greenlet": None}), [set(), set()], set(),
+                        {"meinheld": "meinheld==0.6.1", "greenlet": "greenlet==0.4.13"}, {}, None)
+    assert [(f["n"], f["package"], f["action"], f["pin"], f["needs"]) for f in fixes] == \
+        [(6, "meinheld", "remove", "meinheld==0.6.1", "greenlet>=0.4.5,<0.5")]
+
+
 def test_releases_older_than_the_graph_move_in_together(store):
     """18F/calc: eleven one-package UNVERIFIED deploys, each moving a library from a release older than
     the graph covers. Nothing is known about any of them either way: one deploy per ecosystem moves them all in."""

@@ -788,7 +788,15 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
         c = loose_names[0]
         pin = _pin_text(c, lines)
         if res["status"] == "ok" and c in res.get("resolved", {}):
-            return raise_to(c, cur, res) or []  # or the step stays BLOCKED, and says so
+            fix = raise_to(c, cur, res)
+            if fix or c not in outside or not _pin_version(pin) or _higher(res["resolved"][c], _pin_version(pin)):
+                return fix or []  # or the step stays BLOCKED, and says so
+            # only an older release installs (postmanlabs/httpbin: meinheld 0.5 has no greenlet cap; 0.6.1 and every
+            # release after it need greenlet <0.5, which the step's Python 3.12 moves past). A pin is never lowered:
+            # no release above it allows the step, so it is replaced or removed, as when none does
+            res = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}"], py, skip)
+            if res["status"] != "blocked":
+                return []
         # no release allows the step, or only one whose old source release doesn't build today
         if (res["status"] == "blocked" and c in res.get("mentioned", [])) or c in res.get("left_out", []):
             m = re.search(rf"{re.escape(pin)} depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", r["detail"]) or \
