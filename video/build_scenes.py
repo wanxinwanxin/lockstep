@@ -25,9 +25,11 @@ SESSION = ROOT / "video" / "agent-session.json"
 CHECK = ROOT / "video" / "check-replay.json"
 LOCKSTEP = [str(ROOT / ".venv" / "bin" / "lockstep")]
 # the check the video replays: a held-out repo of the seventh claim sweep (Dec 5), chosen by rule (at least one Safe and
-# one Unverified deploy, then the fewest deploys): the same repo as in the sixth run, whose counts it kept
+# one Unverified deploy, then the fewest deploys): the same repo as in the sixth run, whose counts it kept. The run's
+# saved scan, plan and verify results (code 853155c), printed by today's `check` (Dec 6: its Python line no longer says
+# "on x86 they can", which was false), so the video shows what check prints now
 CHECK_SOURCE = {"run": "claim sweep, seventh run (Dec 5, 2026), held-out repos", "code": "853155c",
-                "results": "proof/claim-sweep/results.json"}
+                "printed_by": "lockstep check as of Dec 6 (fd1f57e)", "results": "proof/claim-sweep/results.json"}
 
 # The prompt given to `claude -p` for the recorded session (stream-json does not echo it)
 AGENT_PROMPT = ("This shop app has not been upgraded since 2020. Get it off end-of-life versions, with a goal date of "
@@ -121,6 +123,10 @@ def print_check(raw: Path) -> None:
     from lockstep import api, cli
     import lockstep.verify as V
     body = json.loads(raw.read_text())
+    # verify's reason in today's wording: the run's code said "(no build of it for this platform)", but uv has no Python
+    # 3.6 or 3.7 download for any platform (fd1f57e); the event is the same, uv found no such Python
+    body["verify"] = json.loads(json.dumps(body["verify"]).replace(
+        "(no build of it for this platform)", "(there is no uv download of it, and none is installed)"))
     shutil.copytree = lambda *a, **k: None  # nothing is planned or saved, so no store copy
     api.scan = lambda *a, **k: body["scan"]
 
