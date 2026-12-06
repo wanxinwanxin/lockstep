@@ -508,7 +508,8 @@ def cmd_check(args) -> None:
                 sys.stderr.write("\r\033[K")
             if not args.json:
                 show(res)
-                print(dim("  installing and importing each step (lockstep verify)…"), flush=True)
+                if not args.no_verify:
+                    print(dim("  installing and importing each step (lockstep verify)…"), flush=True)
             shown.append(res)
         ver = None
         # a plan that falls back (its 30 s search ran out) is searched for again once for 180 s, when the time limit
