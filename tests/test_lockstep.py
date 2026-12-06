@@ -933,6 +933,23 @@ def test_a_set_aside_pin_is_raised_where_the_graph_says_a_step_breaks_it(tmp_pat
     assert lines["flask-sqlalchemy"] == "flask-sqlalchemy==2.3.2"
 
 
+def test_a_set_aside_range_pin_is_judged_at_the_line_the_scan_read(tmp_path, scratch_store):
+    """vitorfs/bootcamp pins django-redis>=4.9.0, which the plan set aside. django-redis 4.9 declares redis-py < 3.0, and
+    step 1 moved redis-py to 3.0 with no flag: the per-step check read only exact pins. A range is judged at the release
+    line the scan read, so step 1 is TEST (set-aside pins)."""
+    from lockstep.pins import _aside_graph, _aside_tests
+    st = _add(scratch_store, tmp_path, "name: bc\ncomponents: {python: '3.6', django: '2.0', django-redis: '4.9'}\n"
+                                       "pins: [Django==2.0.13, django-redis>=4.9.0, redis==2.10.5]\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        aside = _aside_graph(conn, st, st.pins)
+    base = ["django==2.0.13", "django-redis>=4.9.0"]
+    lines = [(base + ["redis==2.10.5"], "3.6"), (base + ["redis==3.0.1"], "3.6")]
+    state = {"python": "python-3.6", "django": "django-2.0"}
+    got = _aside_tests(1, {**state, "redis": "redis-3.0"}, state, lines, aside, set(), st)
+    assert [t["text"] for t in got] == [
+        "django-redis 4.9 (set aside) declares redis-py <3.0.0,>=2.10.0 (requires_dist), not redis-py 3.0"]
+
+
 def test_verify_sets_up_the_django_project(tmp_path, monkeypatch):
     """For Django, verify sets up the project itself: the settings module its manage.py names (one folder down here, as
     in testdrivenio/django-on-docker's app/manage.py), django.setup(), then its urls. A failure in a package's code is

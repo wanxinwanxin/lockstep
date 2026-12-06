@@ -1053,8 +1053,11 @@ def _aside_tests(i: int, st: dict, prev: dict, step_lines: list, aside: dict, re
         now = line_at(i, p)
         if p in st or p in removed or p in dev or (now is None and p in stack.pins) or p not in stack.components:
             continue
-        # pinned: the line its pin is on; not pinned (a stack described by release lines): the line it is on
-        cur = _line_of(plines, _pin_version(now)) if now else \
+        # pinned: the line its pin is on; a range or not pinned (a stack described by release lines): the line the
+        # scan read (vitorfs/bootcamp's django-redis>=4.9.0 is 4.9, which declares redis-py < 3.0: its step 1 moves
+        # redis-py to 3.0, and that went unflagged)
+        exact = _pin_version(now) if now else None
+        cur = _line_of(plines, exact) if exact else \
             next((r for r in plines if r["name"] == f"{p}-{stack.components[p].cycle}"), None)
         if cur is None:
             continue  # older than the graph covers: judged by its own metadata (check_plan)
@@ -1066,7 +1069,7 @@ def _aside_tests(i: int, st: dict, prev: dict, step_lines: list, aside: dict, re
             ev, src = aside["evidence"].get((cur["name"], q), ("", ""))
             ev = {"classifier": "classifiers"}.get(ev, ev)
             what = f"{title(q)} {rq.rsplit('-', 1)[1]}"
-            pin = f"{p} {(_pin_version(now) if now else None) or cur['latest'] or cur['cycle']} (set aside)"
+            pin = f"{p} {exact or (cur['cycle'] if now else cur['latest'] or cur['cycle'])} (set aside)"
             if (cur["name"], rq) in aside["fails"]:
                 text = f"{pin} fails with {what}: {aside['fails'][(cur['name'], rq)]}"
             else:
