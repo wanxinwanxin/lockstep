@@ -92,6 +92,15 @@ For each deploy (a "replace or remove" deploy is a code change, counted apart):
   `manage.py check` runs them, and every app's template tags). `check` lists these under **Safe:**.
 - **Unverified**: no badge, but verify couldn't start the app there, for a reason that isn't the plan's (below).
   `check` lists these under **Unverified:**, never as safe.
+- **Smoke-checked**: of those, the deploys where a weaker check passed. For Django: every pin installed (none left out
+  on this machine) and every package imported (a module that needs a configured app keeps the deploy unverified:
+  everycheese's django-allauth 0.63 wants its middleware in settings, and the app then fails the same way; an optional
+  module needing what its package doesn't install is set aside); each pinned package with an `apps.py` (or a
+  `models.py`, in a package built for Django) in `INSTALLED_APPS` of a minimal project, `django.setup()`, each app's
+  models, urls and views imported; then Django's system checks on that project, errors only, as `manage.py check` runs
+  them. For Flask and other apps: every pin installed and every package imported, nothing more, so weaker still:
+  nothing of the app ran. `check` lists these under **Smoke-checked:**, on a line of their own, never as safe. How
+  often it misses a break is measured at every deploy where it passed and the app's own check ran too.
 - **False claim**: a deploy with no badge that fails to install, import or start the app for a cause the plan
   brought, counted where that failure first appears. **Carried over**: the same failure, first seen at an earlier
   deploy that was flagged, still there at a later one with no badge (markdown 2.6.6 doesn't build on Python 3.12: the

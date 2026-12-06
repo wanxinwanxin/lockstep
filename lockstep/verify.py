@@ -562,6 +562,13 @@ for mod, dist, path in apps:
         except BaseException as e:
             out["failed"].append({"dist": dist, "module": f"{mod}.{sub}", "kind": type(e).__name__,
                                   "error": f"{type(e).__name__}: {e}"[:400], "traceback": traceback.format_exc()[-3000:]})
+# then Django's system checks on this project, as manage.py check runs them: what Django and the pinned apps check of
+# their models, admin and settings. Errors only (warnings don't stop manage.py check)
+try:
+    from django.core import checks as dj_checks
+    out["checks"] = [f"{m.id}: {m.msg}"[:200] for m in dj_checks.run_checks() if m.level >= dj_checks.ERROR]
+except BaseException as e:
+    out["checks_error"] = f"{type(e).__name__}: {e}"[:200]
 print("@@JSON@@" + json.dumps(out))
 '''
 
@@ -876,10 +883,38 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
                 failures.append(f)
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
             "substituted": substituted, "dev_installed": dev_installed,
+            "smoke": _smoke(names, failures, skipped, inconclusive, deep),
             "build_constraint": OLD_SETUPTOOLS if build_old else None,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
             "django_apps": deep and deep["apps"], "app_started": started and started.get("app"),
             "app_config": (started.get("config") or []) if started and not started.get("app") else []}
+
+
+def _smoke(names: list[str], failures: list, skipped: list, inconclusive: list[str], deep: dict | None) -> dict:
+    """The weaker check check reports where the app itself didn't start ("smoke-checked", never safe): every pin
+    installed (none left out) and every package imported, with nothing inconclusive about those imports; for Django,
+    also the pinned apps set up in a minimal project (models, urls and views imported) and Django's system checks
+    passing on it. For other apps (Flask) that is the imports alone, a weaker check still. What the app's own start
+    found is not part of it: the claim sweep compares the two where both ran."""
+    django = any(n.lower() == "django" for n in names)
+    kind = "django" if django else "imports"
+    # a module that needs a configured app is a gap (feldroy/everycheese: django-allauth 0.63 raises ImproperlyConfigured
+    # in the minimal project, and the app then fails the same way, wanting AccountMiddleware); an optional part needing
+    # what its package doesn't install (allauth.mfa: qrcode) says nothing about the step
+    gaps = [x for x in inconclusive if not x.startswith("your app") and "an optional part:" not in x]
+    # the app's own start is judged apart: the claim sweep counts steps where this passed and the app then failed
+    mine = [f for f in failures if not str(f.get("module", "")).startswith("your app")]
+    why = (f"{mine[0].get('imported') or mine[0].get('package')} failed" if mine
+           else f"{len(skipped)} pin{'s' if len(skipped) != 1 else ''} left out here" if skipped
+           else gaps[0][:160] if gaps else None)
+    if why is None and django:
+        if not deep or deep.get("checks") is None:
+            why = "Django's system checks didn't run on the minimal project" + (
+                f" ({deep['checks_error']})" if deep and deep.get("checks_error") else "")
+        elif deep["checks"]:
+            why = "Django's system checks: " + deep["checks"][0]
+    return {"kind": kind, "passed": why is None, **({"why": why} if why else {}),
+            **({"apps": len(deep.get("apps") or [])} if deep else {})}
 
 
 # a package's import name where it differs from the distribution's (mysqlclient: MySQLdb)
@@ -971,7 +1006,10 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
             continue
         importer = _importer(f, owner) or dist
         failures.append({"package": importer, "imported": dist, "version": "", **f, "provider": _provider(f, owner, importer)})
-    return {"apps": data["apps"], "imported": len(data["imported"]), "failures": failures, "inconclusive": inconclusive}
+    # Django's system checks on the minimal project: None when they didn't run (an app dropped, or an error running them)
+    checks = data.get("checks") if not drop and not data.get("checks_error") else None
+    return {"apps": data["apps"], "imported": len(data["imported"]), "failures": failures, "inconclusive": inconclusive,
+            "checks": checks, "checks_error": data.get("checks_error") or (f"apps dropped: {', '.join(drop)}" if drop else None)}
 
 
 def _yours(r: dict, st: dict, steps: list[dict]) -> None:

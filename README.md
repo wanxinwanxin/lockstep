@@ -195,8 +195,10 @@ exclude: [eslint, jest, typescript]
 The example stacks are planned in full and proven in CI. Your repo gets a rougher plan, and the plan says where.
 [Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. `check` calls
 a deploy **safe** only when it has no badge and verify installed it, imported every package and started your app
-there; a deploy with no badge where verify couldn't start the app is listed as **unverified**, and any badge (MAJOR
-too) means test it. On 20 more repos nobody tuned on, the plan put no badge on 36 of 220 deploys: verify started the
+there; a deploy with no badge where verify couldn't start the app is listed as **unverified**, or as
+**smoke-checked** where a weaker check passed (Django: every pin installed and imported, the pinned apps set up in a
+minimal project, and Django's system checks on it; Flask: the imports alone, weaker still), on a line of its own and
+never safe; any badge (MAJOR too) means test it. On 20 more repos nobody tuned on, the plan put no badge on 36 of 220 deploys: verify started the
 app at 15 (**safe**), none failed for a cause the plan brought (**0 false claims**), 11 fail the way an earlier
 flagged deploy already did, and 10 are unverified: on Python 3.6–3.7, which uv has no download of and this machine
 doesn't have (3), where the stack as it is already fails or doesn't install here (6), or where a pin doesn't build here
@@ -224,7 +226,8 @@ sweep](docs/try-other-repos.md#claim-sweep)).
 - **When something won't install.** A pin with no release for a step becomes one "replace or remove X first" deploy
   (or "replace X with Y", when the graph knows the successor); a pin a newer release fixes is raised, never lowered.
 - **What verify checks.** It installs each step and imports every package. For Django, each app's models, urls and
-  views in a minimal project, then your own project: the settings module your `manage.py` or deploy files name
+  views in a minimal project, and Django's system checks on it (the smoke check, when your app doesn't start), then
+  your own project: the settings module your `manage.py` or deploy files name
   (`wsgi.py`, Dockerfile, docker-compose, Procfile, `app.json`), `django.setup()`, its urls, Django's system checks
   (what `manage.py check --settings=<module>` runs: admin classes, fields, urls) and every app's template tags. If it
   can't start your app, the summary says so first. For Flask, it starts your app: it fetches your repo's code (or copies the scanned

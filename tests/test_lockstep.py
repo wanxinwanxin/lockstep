@@ -843,6 +843,37 @@ def test_majors_left_behind_are_named_not_called_done(store):
     assert "no end-of-life date" in note and "supported past your goal date" in note
 
 
+def test_smoke_checked_is_its_own_weaker_level_never_safe():
+    """When the app itself doesn't start (its settings need a server, a secret, a file), a step with no badge was only
+    "unverified", whatever verify did check there. "smoke" names the weaker check that passed: every pin installed and
+    imported, and for Django the pinned apps in a minimal project with Django's system checks; for Flask the imports
+    alone. It is never safe, and a gap in it (a pin left out, a system check error, an app dropped) keeps the step
+    unverified."""
+    from lockstep.cli import step_verdicts
+    from lockstep.verify import _smoke
+    deep = {"apps": ["rest_framework"], "checks": [], "checks_error": None}
+    django = ["django", "djangorestframework"]
+    assert _smoke(django, [], [], ["your app (config.settings, setup): KeyError: 'SECRET'"], deep) == \
+        {"kind": "django", "passed": True, "apps": 1}
+    assert _smoke(django, [], [], [], {**deep, "checks": ["admin.E408: ..."]})["why"].startswith("Django's system checks")
+    assert not _smoke(django, [], [], [], {**deep, "checks": None, "checks_error": "apps dropped: x"})["passed"]
+    assert not _smoke(django, [], ["lxml 4.6.3 (no libxml2 headers)"], [], deep)["passed"]
+    assert not _smoke(django, [], [], ["django-weasyprint (django_weasyprint): OSError: cannot load library"], deep)["passed"]
+    assert not _smoke(django, [], [], ["django-allauth (allauth.account in INSTALLED_APPS): ImproperlyConfigured: ..."],
+                      deep)["passed"]  # everycheese: the app then failed the same way
+    assert _smoke(django, [], [], ["django-allauth (allauth.mfa.urls): an optional part: it needs qrcode, ..."], deep)["passed"]
+    assert _smoke(["flask", "flask-login"], [], [], [], None) == {"kind": "imports", "passed": True}
+    steps = [{"n": n, "summary": "", "action": "upgrade", "moves": [], "lockstep": n == 2} for n in (1, 2, 3)]
+    steps[2]["major"] = [1]
+    smoke = {"kind": "django", "passed": True}
+    rows = [{"n": 1, "status": "ok", "smoke": smoke, "app_started": None},
+            {"n": 2, "status": "ok", "smoke": {"kind": "django", "passed": False, "why": "x"}},
+            {"n": 3, "status": "ok", "smoke": smoke}]
+    assert step_verdicts(steps, rows) == {1: "smoke", 2: "unverified", 3: "flagged"}  # a badge still flags
+    rows[0]["app_started"] = {"kind": "django", "complete": True}
+    assert step_verdicts(steps, rows)[1] == "safe"  # the app started: the stronger check decides
+
+
 def test_each_step_has_one_do_line_and_one_badge_vocabulary():
     """One "do this" line per step; MAJOR and TEST (reasons) as in the explorer, not "TEST: major
     version"."""
