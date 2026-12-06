@@ -116,6 +116,8 @@ says where:
   `COMPATIBLE_WITH`, 29,374 `UNDECLARED`.
 - Dec 3, the claim sweep: Python 3.12 breaks urllib3 before 1.26.5 and requests before 2.25 (vendored six):
   29,334 `UNDECLARED`, the rest unchanged.
+- Dec 5: webpack 4.47.0 runs on Node.js 18 and later (its WebAssembly MD4), so the webpack 4 line, judged by its newest
+  patch, gains Node.js 18–26: 65,349 `COMPATIBLE_WITH`, the rest unchanged.
 
 ## The naive baseline, dropped
 
