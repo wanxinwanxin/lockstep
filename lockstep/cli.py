@@ -421,13 +421,20 @@ RETRY_BUDGET = 180.0  # check's second search, when its first fell back to a par
 
 def not_read_line(nr: dict) -> str:
     """check's "Not read:" line: what optional requirement files and extras add, which plans and verify leave out."""
-    names = nr["names"]
-    return (" and ".join(nr["sources"]) + " add "
-            + (f"{len(names)} package{'s' if len(names) != 1 else ''} that plans and verify leave out ("
-               + ", ".join(names[:8]) + (", …; lockstep scan lists them all" if len(names) > 8 else "") + ")"
-               if names else "packages that plans and verify leave out")
-            + (f" ({', '.join(nr['in_code'])} builds its extras in code)" if nr.get("in_code") else "")
-            + ". If the app runs with them, add them to requirements.txt and check again.")
+    names, parts = nr["names"], []
+    code = nr.get("requires_in_code") or []
+    if code:  # setup.py's install_requires, built in code: what it adds isn't known
+        parts.append(f"{' and '.join(code)} build{'s' if len(code) == 1 else ''} install_requires in code, which the scan "
+                     "doesn't run")
+    if nr["sources"]:
+        parts.append(" and ".join(nr["sources"]) + " add "
+                     + (f"{len(names)} package{'s' if len(names) != 1 else ''} that plans and verify leave out ("
+                        + ", ".join(names[:8]) + (", …; lockstep scan lists them all" if len(names) > 8 else "") + ")"
+                        if names else "packages that plans and verify leave out")
+                     + (f" ({', '.join(nr['in_code'])} builds its extras in code)" if nr.get("in_code") else ""))
+    elif code:
+        parts[-1] += ", so plans and verify leave out what it adds"
+    return "; ".join(parts) + ". If the app runs with them, add them to requirements.txt and check again."
 
 
 def cmd_check(args) -> None:

@@ -18,6 +18,7 @@ package) becomes one note saying what was skipped and why.
 """
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -254,6 +255,9 @@ class Findings:
         # what optional files and extras name, which the scan doesn't read as the app's: (file, extra or "", names;
         # None when setup.py builds them in code)
         self.optional: list[tuple[str, str, list[str] | None]] = []
+        # setup.py files whose install_requires is built in code, with the .txt files that code names (a requirements
+        # file the scan reads anyway covers it): (setup.py, names of .txt files in it)
+        self.requires_in_code: list[tuple[str, list[str]]] = []
         self._noted: set = set()
         # where each requirement came from: True for development-only sources (requirements/local.txt, Poetry's dev
         # group, Pipfile [dev-packages]); a name only ever seen there is dev-only, set aside by the planner
@@ -515,17 +519,46 @@ def _optional(f: Findings, path: str, extra: str, names: list[str] | None) -> No
         f.optional.append((path, extra, names))
 
 
+def _setup_strings(node, assigned: dict, depth: int = 0) -> tuple[list[str], bool]:
+    """The strings a setup() argument lists, and whether that is all of it: a list or tuple of string literals, a name
+    assigned one, or a sum of those (`base + ["gunicorn"]`). Anything else is built in code."""
+    if depth > 4:
+        return [], False
+    if isinstance(node, ast.Name) and node.id in assigned:
+        return _setup_strings(assigned[node.id], assigned, depth + 1)
+    if isinstance(node, (ast.List, ast.Tuple)):
+        out = [e.value for e in node.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+        return out, len(out) == len(node.elts)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        a, ok_a = _setup_strings(node.left, assigned, depth + 1)
+        b, ok_b = _setup_strings(node.right, assigned, depth + 1)
+        return a + b, ok_a and ok_b
+    return [], False
+
+
 def parse_setup_py(f: Findings, path: str, text: str) -> None:
-    """setup.py's extras_require, for the note on what the scan doesn't read. Read as code, never run."""
-    import ast
+    """setup.py's install_requires, read as setup.cfg's is (pretalx/pretalx v1.0.0 lists its 31 packages there and
+    nowhere else), and its extras_require, for the note on what the scan doesn't read. Read as code, never run: an
+    install_requires built in code is named on check's "Not read:" line, unless that code reads a requirements file
+    the scan reads too."""
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):
+        f.notes.append(f"{path}: not valid Python; its install_requires and extras weren't read")
         return
     assigned = {t.id: n.value for n in ast.walk(tree) if isinstance(n, ast.Assign) for t in n.targets
                 if isinstance(t, ast.Name)}
     for node in ast.walk(tree):
         for kw in getattr(node, "keywords", None) or []:
+            if kw.arg == "install_requires":
+                items, whole = _setup_strings(kw.value, assigned)
+                for item in items:
+                    _python_req(f, item, path)
+                if not whole:
+                    txt = sorted({c.value for c in ast.walk(tree) if isinstance(c, ast.Constant)
+                                  and isinstance(c.value, str) and c.value.strip().endswith(".txt")})
+                    f.requires_in_code.append((path, txt))
+                continue
             if kw.arg != "extras_require":
                 continue
             value = assigned.get(kw.value.id) if isinstance(kw.value, ast.Name) else kw.value
@@ -1115,11 +1148,24 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
             for n in left:
                 unread.setdefault(_norm(n), n)
     not_read = None
-    if sources:
+    # an install_requires built in code (read from a file, or put together in a function): not read, unless the code
+    # names a requirements file the scan reads anyway (`open("requirements.txt").read().splitlines()`)
+    requires_in_code = []
+    for path, txt in f.requires_in_code:
+        here = path.rsplit("/", 1)[0] if "/" in path else ""
+        if not any(os.path.normpath(os.path.join(here, t.strip())) in files for t in txt):
+            requires_in_code.append(path)
+    if requires_in_code:
+        notes.append(f"install_requires not read: {' and '.join(requires_in_code)} "
+                     f"build{'s' if len(requires_in_code) == 1 else ''} it in code, which the scan doesn't run, so what it "
+                     "adds is left out of plans and verify; if the app runs with it, list it in requirements.txt and "
+                     "check again")
+    if sources or requires_in_code:
         where = [p if extras == [""] else f"{p}'s extras ({', '.join(e for e in extras if e and e != 'extras_require') or 'extras_require'})"
                  for p, extras in sources.items()]
         names = sorted(unread.values(), key=str.lower)
-        not_read = {"sources": where, "names": names, "in_code": sorted(set(in_code))}
+        not_read = {"sources": where, "names": names, "in_code": sorted(set(in_code)), "requires_in_code": requires_in_code}
+    if sources:
         said = (f"{len(names)} package{'s' if len(names) != 1 else ''} that no file the scan reads lists: {', '.join(names)}"
                 if names else "packages")
         notes.append(f"optional dependencies not read: {' and '.join(where)} add {said}"

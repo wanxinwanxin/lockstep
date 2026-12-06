@@ -1658,6 +1658,44 @@ def test_the_scan_names_what_optional_files_and_extras_add(tmp_path):
     assert scan_project(str(plain)).not_read is None
 
 
+def test_setup_py_install_requires_is_read_and_code_built_ones_are_named(tmp_path):
+    """pretalx/pretalx v1.0.0 lists its 31 packages only in src/setup.py's install_requires, which the scan skipped:
+    "nothing the graph covers was found", with nothing said. A literal list (or a sum of them) is read as setup.cfg's
+    is; one built in code is named on check's "Not read:" line, unless the code reads a requirements file the scan
+    reads anyway."""
+    from lockstep.cli import not_read_line
+    from lockstep.scan import scan_project
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "setup.py").write_text(
+        "from setuptools import setup\nBASE = ['Django>=2.2.1,<2.3.0', 'celery==4.3.*']\n"
+        "setup(name='talks', install_requires=BASE + ['whitenoise==4.1.*', 'pytz'],\n"
+        "      extras_require={'postgres': ['psycopg2-binary']})\n")
+    st = scan_project(str(tmp_path))
+    assert st.components["django"].cycle == "2.2" and st.components["celery"].cycle == "4.3"
+    assert st.pins["whitenoise"] == "whitenoise==4.1.*" and "pytz" in st.pins
+    assert st.not_read["requires_in_code"] == [] and st.not_read["names"] == ["psycopg2-binary"]
+    # built in code from a file the scan reads: covered, nothing to say
+    reads = tmp_path / "reads"
+    reads.mkdir()
+    (reads / "requirements.txt").write_text("Flask==1.1.4\n")
+    (reads / "setup.py").write_text("from setuptools import setup\nsetup(name='a', install_requires="
+                                    "open('requirements.txt').read().splitlines())\n")
+    st = scan_project(str(reads))
+    assert st.not_read is None and st.components["flask"].cycle == "1.1"
+    # built by a function the scan can't run: said, in the notes and on check's line
+    code = tmp_path / "code"
+    code.mkdir()
+    (code / "requirements.txt").write_text("Flask==1.1.4\n")
+    (code / "setup.py").write_text("from setuptools import setup\nfrom deps import load\n"
+                                   "setup(name='b', install_requires=load('deps.cfg') + ['click==7.1.2'])\n")
+    st = scan_project(str(code))
+    assert st.not_read["requires_in_code"] == ["setup.py"] and st.pins["click"] == "click==7.1.2"
+    assert any(n.startswith("install_requires not read: setup.py builds it in code") for n in st.notes)
+    assert not_read_line(st.not_read) == ("setup.py builds install_requires in code, which the scan doesn't run, so plans "
+                                          "and verify leave out what it adds. If the app runs with them, add them to "
+                                          "requirements.txt and check again.")
+
+
 def test_a_repo_naming_no_python_gets_one_released_by_its_commit_date(tmp_path, monkeypatch):
     """JackStouffer/Flask-Foundation (committed Aug 2021, no Python named anywhere) was assumed to run Python 3.15, the
     newest its pins allow: a stack nobody ever ran. The assumed Python is now no newer than the newest released by the
