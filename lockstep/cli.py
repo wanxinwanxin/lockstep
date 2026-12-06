@@ -727,7 +727,8 @@ def _steps_text(ns: list[int]) -> str:
 
 
 def _app_reasons(rows: list[dict]) -> str:
-    """Why verify didn't start the app, step by step, the same reason given once with its steps (at most three)."""
+    """Why verify didn't start the app, step by step, the same reason given once with its steps: every reason, so no
+    step's is hidden (bootcamp's steps 23-27 once read "and 1 more reasons")."""
     by: dict[str, list[int]] = {}
     for r in rows:
         if r.get("app_started"):
@@ -744,7 +745,7 @@ def _app_reasons(rows: list[dict]) -> str:
         # one reason across Pythons: 3.10 names the class in a TypeError ("Signal.__init__() got ..."), 3.8 doesn't
         by.setdefault(re.sub(r"\b[A-Za-z_]\w*\.(__\w+__\(\))", r"\1", why)[:160], []).append(r["n"])
     parts = [f"{_steps_text(ns)}: {why}" for why, ns in by.items()]
-    return "; ".join(parts[:3]) + (f"; and {len(parts) - 3} more reasons (lockstep verify)" if len(parts) > 3 else "")
+    return "; ".join(parts)
 
 
 def _app_summary(rows: list[dict], app: dict | None) -> str | None:

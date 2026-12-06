@@ -30,7 +30,7 @@ from .pins import _higher, find_uv
 
 # Imported inside each step's venv: the top-level modules of each named distribution, one at a time
 IMPORT_SCRIPT = r'''
-import importlib, importlib.metadata as md, json, os, sys, traceback
+import importlib, importlib.metadata as md, json, os, re, sys, traceback
 names = json.loads(sys.argv[1])
 owner = {}
 for d in md.distributions():  # packages_distributions() is Python 3.10+
@@ -53,8 +53,13 @@ if any(n.lower() == "django" for n in names):
 SKIP = {"tests", "test", "testing", "docs", "examples", "benchmarks", "scripts", "conftest", "setup"}
 TOOLS = {"pip", "setuptools", "wheel", "distribute", "pip-tools"}  # the environment's, not the app's: never imported
 names = [n for n in names if n.lower() not in TOOLS]
+norm = lambda n: n.lower().replace("_", "-").replace(".", "-")
 out = {"owner": owner, "dists": {},
-       "versions": {d.metadata["Name"].lower().replace("_", "-").replace(".", "-"): d.version for d in md.distributions()}}
+       "versions": {norm(d.metadata["Name"]): d.version for d in md.distributions()},
+       # what each installed distribution requires (not its extras'): a failure in a package that runs with a stand-in
+       "requires": {norm(d.metadata["Name"]): [norm(m.group(1)) for r in d.requires or [] if "extra ==" not in r
+                                               for m in [re.match(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)", r)] if m]
+                    for d in md.distributions()}}
 for name in names:
     try:
         dist = md.distribution(name)
@@ -577,8 +582,10 @@ MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or director
                   "development packages are installed", "libxml2", "xslt-config",
                   # an archive uv can't unpack (pypdf2 1.26.0): the tool's limit here, not the stack's failure
                   "Invalid tar file", "Failed to extract archive")
+SOURCE_BUILD = "a source build"  # failed here, with no wheel for this machine and no known cause in the step's Python
 # how a cause reads in a report ("lxml 6.2.1 (no libxml2 or libxslt headers here: ...)")
-MACHINE_SAID = {"development packages are installed": "no libxml2 or libxslt headers", "libxml2": "no libxml2 headers",
+MACHINE_SAID = {SOURCE_BUILD: "its source build failed here",
+                "development packages are installed": "no libxml2 or libxslt headers", "libxml2": "no libxml2 headers",
                 "xslt-config": "no libxslt headers", "fatal error:": "a C header is missing",
                 "headers or library files could not be found": "no zlib or libjpeg headers",
                 "required dependency when compiling Pillow": "no zlib or libjpeg headers"}
@@ -621,6 +628,26 @@ def _run(cmd: list[str], timeout: float, **kw) -> tuple[int, str, str]:
         return 127, "", str(exc)
 
 
+def _said(err: str, lines: int = 4, width: int = 400) -> str:
+    """The last lines of a failed install as one line: no traceback frames, file paths or uv's hints, and cut between
+    lines, never inside one (bootcamp's Fix line printed 'File "/home/…/uv-py3.8/builds-v0/.tmp…/Dependencies.py",
+    line 1297, in cythonize_one' and uv's hint, and a cut from the left once began mid-path: 'athons/02e0…')."""
+    raw = [x.rstrip() for x in err.strip().splitlines() if x.strip()]
+    kept = []
+    for k, x in enumerate(raw):
+        s = x.strip().lstrip("×├╰│─▶ ")  # uv's tree of causes
+        if not s or s.startswith(('File "', "hint:", "help:", "Traceback (most recent call last)")) or \
+                set(s) <= set("^~ ") or (k and raw[k - 1].strip().startswith('File "')):
+            continue  # a traceback frame and its source line, a caret line, uv's advice
+        kept.append(re.sub(r"(?<![\w.])/(?:[^\s/'\"]+/)+", "", s))  # /tmp/x/venv/lib/a.py -> a.py
+    out: list[str] = []
+    for s in reversed(kept[-lines:]):
+        if out and len(" / ".join([s] + out)) > width:
+            break
+        out.insert(0, s if len(s) <= width else s[:width - 1] + "…")
+    return " / ".join(out)
+
+
 def _wheels_elsewhere(pkg: str, ver: str, python: str) -> bool:
     """Does PyPI have wheels of pkg==ver for x86_64 Linux at this Python, and none for this machine's platform?"""
     import urllib.request
@@ -630,10 +657,22 @@ def _wheels_elsewhere(pkg: str, ver: str, python: str) -> bool:
     except Exception:
         return False
     tag = "cp" + "".join(python.split(".")[:2])
-    arch = platform.machine().lower()
-    here = [f for f in files if arch in f.lower() or ("arm64" if arch == "aarch64" else arch) in f.lower()
-            or "universal2" in f or f.endswith("-none-any.whl")]
-    x86 = [f for f in files if "x86_64" in f and "linux" in f and (tag in f or "abi3" in f or "py3-none" in f)]
+    arch, system = platform.machine().lower(), platform.system().lower()
+    arches = {arch, {"aarch64": "arm64", "arm64": "aarch64"}.get(arch, arch)}
+
+    def for_python(f: str) -> bool:
+        return f"-{tag}-" in f or "abi3" in f or "-py3-" in f or "py2.py3" in f
+
+    # a wheel this machine can install: this Python, this OS and architecture. gevent 24.2.1 has aarch64 wheels for
+    # Python 3.10+ and a macOS universal2 one for 3.8, none for 3.8 on Linux aarch64: vitorfs/bootcamp read "14 fail"
+    # where its source build failed here, and a server installs the x86_64 wheel
+    def for_here(f: str) -> bool:
+        f = f.lower()
+        if system == "darwin":
+            return "macosx" in f and ("universal2" in f or any(a in f for a in arches))
+        return system in f and "musllinux" not in f and any(a in f for a in arches)
+    here = [f for f in files if f.endswith("-none-any.whl") or (for_here(f) and for_python(f))]
+    x86 = [f for f in files if "x86_64" in f and "manylinux" in f and for_python(f)]
     return bool(x86) and not here
 
 
@@ -708,13 +747,16 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             # opencv-python 4.4, numpy 1.17 on an ARM machine: PyPI has x86_64 wheels a server installs, none for this
             # platform, and the source build fails here: this machine's limit, not the step's
             machine = f"no wheel for {platform.machine()} (PyPI has x86_64 wheels)"
+        elif pkg and ver and not cause and not machine and "Failed to build" in err:
+            # no wheel this machine can install, and the source build failed here for no reason known to be the
+            # step's Python: a server may have the wheel, or what the build needs. Not checked, never the step failing
+            machine = SOURCE_BUILD
         if pkg and cause and python_fail is None:
             python_fail = {"package": _norm(pkg), "version": ver, "python_cause": cause,
                            "detail": f"{pkg} {ver} doesn't build: {cause} (gone in this Python)"}
         if not pkg or not (cause or machine):
-            tail = [x.strip() for x in err.strip().splitlines() if x.strip()][-4:]
             return {"status": "install-failed", "package": _norm(pkg) if pkg else None, "version": ver,
-                    "python_cause": None, "detail": (f"{pkg} {ver} doesn't build: " if pkg else "") + " / ".join(tail)[-400:],
+                    "python_cause": None, "detail": (f"{pkg} {ver} doesn't build: " if pkg else "") + _said(err),
                     "seconds": time.monotonic() - t0}
         if pkg and cause and _norm(pkg) not in {_norm(Requirement(x).name) for x in todo}:
             break  # a dependency of a pin (pathtools under watchdog 0.10) that this Python can't build: report it
@@ -771,9 +813,18 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         inconclusive += deep["inconclusive"]
         seen = {(f["imported"], f["module"]) for f in failures}
         failures += [f for f in deep["failures"] if (f["imported"], f["module"]) not in seen]
+    # a pin this machine couldn't build, left out, that uv installed anyway at another version as another pin's
+    # dependency (privacyidea v3.3: cryptography 2.8 has no aarch64 wheel; pyOpenSSL 19.1.0 then got cryptography 46
+    # and failed with it): what runs with that stand-in says nothing about the step
+    stand_in = {}
+    for x in skipped:
+        bits = x.split(" ")
+        n = _norm(bits[0])
+        if len(bits) > 1 and n in data.get("versions", {}) and data["versions"][n] != bits[1]:
+            stand_in[n] = (bits[1], data["versions"][n])
     keep = []
     for f in failures:
-        why = _not_here(f, data["owner"], skipped)
+        why = _not_here(f, data["owner"], skipped) or _with_stand_in(f, stand_in, data)
         if why:
             inconclusive.append(f"{f.get('imported') or f['package']} ({f['module']}): {why}")
         else:
@@ -817,7 +868,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         imported += 1 if started.get("app") else 0
         inconclusive += started["inconclusive"]
         for f in started["failures"]:  # the app's database driver, which this machine couldn't build: not checked
-            why = _not_here(f, data["owner"], skipped, optional=False)
+            why = _not_here(f, data["owner"], skipped, optional=False) or _with_stand_in(f, stand_in, data)
             if why:
                 inconclusive.append(f"{f.get('imported') or f['package']} ({f['module']}): {why}")
             else:
@@ -855,6 +906,24 @@ def _not_here(f: dict, owner: dict, skipped: list[str], optional: bool = True) -
         return (f"an optional part: it needs {top}, which {f.get('imported') or f['package']} doesn't install, not "
                 "checked")
     return None
+
+
+def _with_stand_in(f: dict, stand_in: dict, data: dict) -> str | None:
+    """A failure in, or through, a package that runs with a stand-in: a pin this machine couldn't build (left out
+    above) that uv installed at another version as another pin's dependency. None: a real failure, or no stand-in."""
+    if not stand_in:
+        return None
+    owner, requires = data.get("owner") or {}, data.get("requires") or {}
+    who = {_norm(x) for x in (f.get("package"), f.get("imported"), f.get("provider")) if x and x != "your app"}
+    tops = {top for top, dist in owner.items() if _norm(dist) in stand_in}
+    frames = set(re.findall(r'site-packages/([\w]+)', f.get("traceback") or ""))
+    hit = next((n for n in stand_in if n in who or any(n in requires.get(w, []) for w in who)), None) or \
+        next((_norm(owner[t]) for t in sorted(tops & frames)), None)
+    if hit is None:
+        return None
+    pinned, got = stand_in[hit]
+    return (f"needs {hit} {pinned}, which this machine couldn't build (left out above); uv installed {hit} {got} in "
+            "its place, so not checked here")
 
 
 def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: dict) -> dict | None:

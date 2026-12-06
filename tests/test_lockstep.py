@@ -1352,6 +1352,55 @@ def test_what_this_machine_cant_run_is_never_the_stacks_failure():
     assert _plain(_verify_summary(rows, app)).startswith(f"your app not started at any step (steps 5, 9: {said.format('')})")
 
 
+def test_a_package_that_runs_with_a_stand_in_is_not_checked_and_every_reason_is_named():
+    """privacyidea v3.3 read "your current stack already fails: pyopenssl 19.1.0": cryptography 2.8 has no aarch64 wheel
+    and doesn't build here, so verify left it out, and uv installed cryptography 47 as pyOpenSSL's dependency, with which
+    pyOpenSSL 19.1 fails. That is this machine's limit: not checked, never the app failing. And bootcamp's summary named
+    three reasons the app wasn't started, then "and 1 more reasons": every reason is named."""
+    from lockstep.cli import _app_reasons
+    from lockstep.verify import _with_stand_in
+    data = {"owner": {"OpenSSL": "pyOpenSSL", "cryptography": "cryptography", "flask_babel": "Flask-Babel"},
+            "requires": {"pyopenssl": ["cryptography", "six"], "flask-babel": ["babel", "flask", "jinja2"]}}
+    stand_in = {"cryptography": ("2.8", "47.0.0")}
+    err = "AttributeError: module 'lib' has no attribute 'X509_V_FLAG_NOTIFY_POLICY'"
+    app = {"package": "pyopenssl", "imported": "pyopenssl", "module": "your app (privacyidea.app, import)",
+           "error": err, "provider": "python", "traceback": 'File "/v/lib/python3.8/site-packages/OpenSSL/crypto.py"'}
+    assert _with_stand_in(app, stand_in, data) == ("needs cryptography 2.8, which this machine couldn't build (left out "
+                                                   "above); uv installed cryptography 47.0.0 in its place, so not checked here")
+    # the traceback runs through the stand-in's own code
+    assert _with_stand_in(dict(app, package="requests", imported="requests",
+                               traceback='File "/v/site-packages/cryptography/x509.py"'), stand_in, data)
+    babel = {"package": "flask-babel", "imported": "flask-babel", "module": "flask_babel", "provider": "werkzeug",
+             "error": "ImportError: cannot import name 'ImmutableDict' from 'werkzeug'", "traceback": ""}
+    assert _with_stand_in(babel, stand_in, data) is None and _with_stand_in(app, {}, data) is None
+    rows = [{"n": n, "status": "unchecked", "detail": f"reason {n}"} for n in range(1, 6)]
+    assert _app_reasons(rows) == "; ".join(f"step {n}: reason {n}" for n in range(1, 6))
+
+
+def test_a_source_build_that_fails_here_is_not_the_steps_failure(monkeypatch):
+    """vitorfs/bootcamp: gevent 24.2.1 has no wheel for Python 3.8 on Linux aarch64 (x86_64 has one), and its source
+    build failed here, so steps 14-22 read "fail" and the Fix line printed a traceback frame with a path. A source build
+    that fails here for no reason known to be the step's Python is this machine's limit: left out and named, the rest
+    checked. The error, where one is shown, has no frames, paths or uv's hint."""
+    import tempfile
+    import lockstep.verify as V
+    err = ("  × Failed to build `gevent==24.2.1`\n  ╰─▶ Call to `setuptools.build_meta.build_wheel` failed (exit status: 1)\n"
+           "      Traceback (most recent call last):\n        File \"/home/u/.cache/lockstep/uv-py3.8/builds-v0/.tmpX/lib/"
+           "python3.8/site-packages/Cython/Build/Dependencies.py\", line 1297, in cythonize_one\n"
+           "          raise CompileError(None, pyx_file)\n      Cython.Compiler.Errors.CompileError: src/gevent/libev/corecext.pyx\n"
+           "      hint: Build failures usually indicate a problem with the package or the build environment")
+    assert V._said(err) == ("Failed to build `gevent==24.2.1` / Call to `setuptools.build_meta.build_wheel` failed (exit "
+                            "status: 1) / Cython.Compiler.Errors.CompileError: src/gevent/libev/corecext.pyx")
+    data = {"owner": {"flask": "Flask"}, "dists": {"flask": {"version": "1.1.4", "modules": ["flask"], "failed": []}},
+            "versions": {"flask": "1.1.4"}, "requires": {}}
+    calls = iter([(0, "", ""), (1, "", err), (0, "", ""), (0, "@@JSON@@" + json.dumps(data), "")])
+    monkeypatch.setattr(V, "_run", lambda *a, **k: next(calls))
+    monkeypatch.setattr(V, "_wheels_elsewhere", lambda *a: False)  # offline: no x86_64 wheel either
+    res = V.check_step("uv", ["flask==1.1.4", "gevent==24.2.1"], "3.8", Path(tempfile.mkdtemp()), "t")
+    assert res["status"] == "ok" and res["skipped"] == [
+        "gevent 24.2.1 (its source build failed here: no wheel here and this machine can't build it)"]
+
+
 def test_a_plan_that_falls_back_is_searched_for_again_with_a_longer_budget(monkeypatch):
     """TabbycatDebate/tabbycat: the 30 s search ran out and fell back to moving Django alone (all 7 steps TEST, verify
     0 of 12, 10 m 45 s); with --budget 180 the plan moves DRF to 3.15.1 and Channels to 3.0.5 first. check now searches
