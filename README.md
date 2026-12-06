@@ -224,7 +224,10 @@ sweep](docs/try-other-repos.md#claim-sweep)).
   the spine alone. When no strict order exists at all, the last resort allows undeclared support and flags each such
   step TEST; for Flask, the planner first tries aiming it at its newest line.
 - **When something won't install.** A pin with no release for a step becomes one "replace or remove X first" deploy
-  (or "replace X with Y", when the graph knows the successor); a pin a newer release fixes is raised, never lowered.
+  (or "replace X with Y", when the graph knows the successor); a pin a newer release fixes is raised, never lowered,
+  and one only an older release would free (httpbin's meinheld) is replaced or removed too. A step uv can't install
+  because what it moves needs a newer Python (InvenTree's django-mptt 0.22, through django-js-asset 4) is planned again
+  by `verify` and `check` with that floor in the graph ([planner](docs/planner.md)).
 - **What verify checks.** It installs each step and imports every package. For Django, each app's models, urls and
   views in a minimal project, and Django's system checks on it (the smoke check, when your app doesn't start), then
   your own project: the settings module your `manage.py` or deploy files name

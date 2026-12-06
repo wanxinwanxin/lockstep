@@ -320,8 +320,22 @@ release of it that installs) or, when no release does, gets one "Replace or remo
 the steps after it are checked without it. 18F/calc pins cg-django-uaa 1.3.0, which requires Django < 2.1, and
 django-uswds-forms 1.0.0 (Django < 2): two such deploys, where before every step from Django 2.0 on was BLOCKED (25
 lines). A package in the graph with no release for the line the goal needs (Flask-Script, which Flask 2.0 breaks) is
-planned around the same way. Releases older than the graph move in one UNVERIFIED deploy per ecosystem (calc: 3
-deploys, not 11).
+planned around the same way. A pin is never lowered: when only an older release would install (postmanlabs/httpbin
+v0.9.2 pins meinheld 0.6.1, which needs greenlet <0.5; unpinned, uv picks meinheld 0.5, and every release above the
+pin keeps the cap), no release above the pin allows the step, so it gets the same deploy. Releases older than the
+graph move in one UNVERIFIED deploy per ecosystem (calc: 3 deploys, not 11).
+
+**A Python floor uv finds.** The graph has each release's own Python floor, not its dependencies' (inventree/InvenTree
+0.2.0: django-mptt 0.22 says Python 3.9 and up, but needs django-js-asset 4, which needs 3.10). A step uv can't
+resolve for that reason says which Python it needs; `lockstep verify` (and `check`) then records FAILS_WITH between
+that release and each older Python, asks uv about the package's other lines too (0.20 and 0.21 need it as well), and
+plans again before installing anything. InvenTree's django-mptt then stops at 0.19 until its Python step, where it had
+been BLOCKED at step 12.
+
+**A Python from the OS.** A Dockerfile on an Ubuntu or Debian image that installs `python3` (or `python3-pip`,
+`python3-dev`) with apt runs the OS release's Python, whatever `runtime.txt` says for another host: httpbin's Python
+3.6 comes with Ubuntu 18.04 and moves with each Ubuntu step (3.8, 3.10, 3.12), where the plan had moved Ubuntu to
+24.04 with Python still at 3.6.
 
 ## The plan for priya-shop
 
