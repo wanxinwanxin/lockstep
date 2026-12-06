@@ -1410,7 +1410,9 @@ def test_a_package_that_runs_with_a_stand_in_is_not_checked_and_every_reason_is_
              "error": "ImportError: cannot import name 'ImmutableDict' from 'werkzeug'", "traceback": ""}
     assert _with_stand_in(babel, stand_in, data) is None and _with_stand_in(app, {}, data) is None
     rows = [{"n": n, "status": "unchecked", "detail": f"reason {n}"} for n in range(1, 6)]
-    assert _app_reasons(rows) == "; ".join(f"step {n}: reason {n}" for n in range(1, 6))
+    rows.append({"n": 6, "status": "install-failed", "detail": "Because flask-sqlalchemy==3.0.5 depends on sqlalchemy>=1.4.18"})
+    assert _app_reasons(rows) == "; ".join([f"step {n}: reason {n}" for n in range(1, 6)] + [
+        "step 6: the step doesn't install (Because flask-sqlalchemy==3.0.5 depends on sqlalchemy>=1.4.18)"])
 
 
 def test_a_source_build_that_fails_here_is_not_the_steps_failure(monkeypatch):

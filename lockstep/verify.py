@@ -869,8 +869,9 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         inconclusive += started["inconclusive"]
         for f in started["failures"]:  # the app's database driver, which this machine couldn't build: not checked
             why = _not_here(f, data["owner"], skipped, optional=False) or _with_stand_in(f, stand_in, data)
-            if why:
-                inconclusive.append(f"{f.get('imported') or f['package']} ({f['module']}): {why}")
+            if why:  # "your app (...): ...", so the summary gives it as the reason the app wasn't started
+                inconclusive.append(f"{f['module']}: {why}" if str(f.get("module", "")).startswith("your app")
+                                    else f"{f.get('imported') or f['package']} ({f['module']}): {why}")
             else:
                 failures.append(f)
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,

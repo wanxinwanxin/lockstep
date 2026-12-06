@@ -735,8 +735,8 @@ def _app_reasons(rows: list[dict]) -> str:
             continue
         if r["status"] == "unchecked":
             why = r.get("detail") or "not checked"
-        elif r["status"] == "install-failed":
-            why = "the step doesn't install here"
+        elif r["status"] == "install-failed":  # what this machine can't build is left out, so this is the step's
+            why = "the step doesn't install" + (f" ({r['detail'][:140]})" if r.get("detail") else "")
         else:
             mine = [f for f in r.get("failures") or [] if str(f.get("module", "")).startswith("your app")]
             said = [x for x in r.get("inconclusive") or [] if x.startswith("your ")]
