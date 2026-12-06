@@ -130,8 +130,12 @@ part of the 30 s plan budget. For each step it reports:
   (`distutils` or `imp` gone), not this machine (a missing compiler or `pg_config`);
 - **not checked**: when uv has no build of the step's Python for this platform (3.6 and 3.7 on ARM64). Not a failure,
   and never a fact;
-- **left out, can't be built here**: a package with no wheel for this machine that the machine can't build (no
-  `pg_config`, no compiler) is named and left out, and the rest of the step is still installed and imported;
+- **left out, can't be built here**: a package with no wheel for this machine (this Python, OS and architecture) that
+  the machine can't build (no `pg_config`, no compiler, or a source build that fails here for no reason known to be the
+  step's Python: vitorfs/bootcamp's gevent 24.2.1, whose Python 3.8 Linux wheels are x86_64 only) is named and left out,
+  and the rest of the step is still installed and imported. When another pin then brings in a different version of it
+  (privacyidea v3.3: cryptography 2.8 left out, and pyOpenSSL 19.1 got cryptography 47 from uv), what fails in or
+  through that stand-in is "not checked", never the step's or the app's failure;
 - a pin found only in a lock file (perhaps a stale `Pipfile.lock` the app no longer uses) never blocks a step: when it
   alone conflicts, the step is installed without it, and it is named;
 - a package **outside the graph** that fails to import gets a tested fix: the step is installed again with that package
