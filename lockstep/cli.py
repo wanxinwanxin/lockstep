@@ -600,8 +600,11 @@ def cmd_check(args) -> None:
                 if smoked:  # its own line, never with Safe: the app didn't start there
                     by = {r["n"]: r for r in rows}
                     kinds = {(by.get(n, {}).get("smoke") or {}).get("kind") for n in smoked}
-                    what = ("installed, every package imported, the pinned Django apps set up in a minimal project and "
-                            "Django's system checks passed" if kinds == {"django"} else
+                    apps = any((by.get(n, {}).get("smoke") or {}).get("apps") for n in smoked)
+                    what = (("installed, every package imported, the pinned Django apps set up in a minimal project and "
+                             "Django's system checks passed" if apps else
+                             "installed, every package imported, Django set up in a minimal project (no pinned package "
+                             "is a Django app) and Django's system checks passed") if kinds == {"django"} else
                             "installed and every package imported (imports only: nothing of your app ran)"
                             if kinds == {"imports"} else
                             "installed and every package imported (Django steps: also the pinned apps in a minimal "
