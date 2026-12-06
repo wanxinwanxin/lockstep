@@ -246,6 +246,11 @@ successors it generates, turned into seconds at the rate of the machine the budg
 where a second of budget takes from half a second to a second). So the same stack gets the same plan on a busy
 machine or a fast one: on wall-clock seconds, `feldroy/everycheese` planned 15 deploys in one run and 17 in the next.
 A wall-clock guard at four times the budget stops a search on a much slower machine, and the plan's notes say so.
+That holds for `lockstep plan`. `check` adds verify's rounds, which run against its time limit on the wall clock (10
+minutes by default): it starts another round only if one as long as the last still fits, and each round can change
+the plan it prints (a fix verify found, applied as a deploy or a raise). So on a faster machine `check` can print a
+different plan for the same stack: `TabbycatDebate/tabbycat` got one round in the sixth claim sweep and two in the
+seventh, which added a deploy that replaces or removes r-django-jet ([claim sweep](try-other-repos.md#claim-sweep)).
 
 A plan gets 30 s (`lockstep plan --budget SECONDS`; MCP `budget`), the set-aside fallback below included. Inside it the
 exact search hands over to the faster one after 4 s once past 8,000 states, or with fewer than 2,000 (too slow to
