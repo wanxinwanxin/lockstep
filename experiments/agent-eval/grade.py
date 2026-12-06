@@ -288,6 +288,13 @@ def write_results_md(results: list[dict]) -> None:
               "Django 4.0-5.0, now 4 undeclared pairs each, so B falls from 3 to 2 and B2 from 5 to 4 plans today's "
               "graph passes; A stays at 1, Lockstep's own plans at 5 of 6 (94 stacks, down from 103, as adjacent library "
               "bumps now share a deploy). The uv row is unchanged.",
+              "- Dec 5: regraded with that day's code and graph. Lockstep's own plans: 92 stacks (was 94), still 5 of 6 "
+              "passing, and no agent plan's grade changes. T1 is 13 deploys, not 14: webpack 4.47.0 runs on Node.js 18 "
+              "and later (webpack#17628), so there is no webpack 5 step, and the Node.js step installs 4.47.0. T6 is 17, "
+              "not 18: since Dec 4 (commit 475b480), a library whose only statement about Python is its classifiers is "
+              "kept when every release that declares the new Python is past a breaking release, so Celery 4.4, which "
+              "the start stack already runs undeclared on Python 3.9, stays instead of crossing Celery 5. The plans "
+              "don't depend on machine load: T6 planned the same twice, and at each commit of a bisect.",
               "- Audit before publishing: the first grading counted 7 broken stacks in T1-A that were the grader's fault. "
               "psycopg2 2.9.10 declares Python 3.8, but the graph had grouped it with 2.9.11-2.9.12 by its Windows-only "
               "wheels. The graph now reads only Linux wheels, and every plan, A, B and Lockstep's own, was regraded with it.",
