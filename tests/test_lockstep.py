@@ -1556,3 +1556,31 @@ def test_the_scan_names_what_optional_files_and_extras_add(tmp_path):
     plain.mkdir()
     (plain / "requirements.txt").write_text("Flask==1.1.4\n")
     assert scan_project(str(plain)).not_read is None
+
+
+def test_a_repo_naming_no_python_gets_one_released_by_its_commit_date(tmp_path, monkeypatch):
+    """JackStouffer/Flask-Foundation (committed Aug 2021, no Python named anywhere) was assumed to run Python 3.15, the
+    newest its pins allow: a stack nobody ever ran. The assumed Python is now no newer than the newest released by the
+    commit's date (one GitHub API call, or a repository root's git log). With no date, the rule is as before."""
+    import os
+    import shutil
+    from lockstep import scan as S
+    if not shutil.which("git"):
+        pytest.skip("needs git")
+    repo = tmp_path / "app"
+    repo.mkdir()
+    (repo / "requirements.txt").write_text("Django==3.2.25\n")
+    assert api.scan(str(repo))["components"]["python"]["cycle"] == "3.10"  # no date: the newest Django 3.2 declares
+    who = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
+           "GIT_COMMITTER_EMAIL": "t@example.invalid", "GIT_AUTHOR_DATE": "2021-08-14T12:00:00",
+           "GIT_COMMITTER_DATE": "2021-08-14T12:00:00"}
+    for cmd in (["init", "-q"], ["add", "requirements.txt"], ["commit", "-q", "-m", "app"]):
+        subprocess.run(["git", "-C", str(repo), *cmd], env={**os.environ, **who}, check=True, capture_output=True)
+    res = api.scan(str(repo))
+    assert res["components"]["python"]["cycle"] == "3.9"  # 3.10 came out in Oct 2021
+    assert any("the newest released by the date of the commit scanned (2021-08-14)" in n for n in res["notes"])
+    (repo / "sub").mkdir()
+    assert S.commit_date(str(repo / "sub")) is None  # not a repository's root: its git log may be another project's
+    monkeypatch.setattr(S, "_http", lambda url, api=False: json.dumps(
+        {"commit": {"committer": {"date": "2018-01-15T09:30:00Z"}}}).encode() if url.endswith("/commits/a170e7c") else b"")
+    assert S.commit_date("MaxHalford/flask-boilerplate@a170e7c") == "2018-01-15"

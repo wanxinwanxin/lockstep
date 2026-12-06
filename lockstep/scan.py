@@ -100,6 +100,35 @@ def _http(url: str, api: bool = False) -> bytes:
         return resp.read()
 
 
+def commit_date(target: str) -> str | None:
+    """The date of the commit a scan reads (YYYY-MM-DD), for the Python a repo that names none most likely ran: one
+    GitHub API call; past its rate limit, the archive's newest file time (codeload stamps each file with the commit's
+    time), if the scan read it; for a directory, its git log, only at a repository's root. None when unknown."""
+    import datetime as dt
+    gh = _github_ref(target)
+    if gh:
+        owner, repo, ref = gh
+        try:
+            doc = json.loads(_http(f"https://api.github.com/repos/{owner}/{repo}/commits/{urllib.parse.quote(ref)}",
+                                   api=True))
+            return str(doc["commit"]["committer"]["date"])[:10]
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, TypeError):
+            from .project import _COPIES
+            got = _COPIES.get(f"https://github.com/{owner}/{repo}/tree/{ref}")
+            times = [f.stat().st_mtime for f in got.rglob("*") if f.is_file()] if isinstance(got, Path) else []
+            return dt.datetime.fromtimestamp(max(times), dt.timezone.utc).date().isoformat() if times else None
+    root = Path(target)
+    if not (root / ".git").exists():
+        return None
+    import subprocess
+    try:
+        out = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%cs"], capture_output=True, text=True,
+                             timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip() if re.match(r"^\d{4}-\d{2}-\d{2}$", out.stdout.strip()) else None
+
+
 def _skipped_dir(path: str) -> bool:
     """Dependencies, build output, and test, docs or example trees (testkit-tests/, e2e-tests/): not the deployment."""
     return any(part in SKIP_DIRS or part.lower().startswith("test") or part.lower().endswith(("tests", "-test"))

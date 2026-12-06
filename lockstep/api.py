@@ -697,12 +697,27 @@ def infer_python(conn, st: Stack) -> None:
     if not common:
         return
     best = max(common, key=Version)
+    # no newer than the newest Python released by the commit's date: what the repo most likely ran, not one that came
+    # out years after it (Flask-Foundation, committed Aug 2021, got Python 3.15)
+    from .scan import commit_date
+    committed = commit_date(st.source) if st.source else None
+    dated = None
+    if committed:
+        out = {r["c"] for r in G.rows(conn, "MATCH (r:Release {product: 'python'}) WHERE r.released IS NOT NULL "
+                                           "RETURN r.cycle AS c, toString(r.released) AS d") if r["d"][:10] <= committed}
+        if {py for py in common if py in out} and max((py for py in common if py in out), key=Version) != best:
+            dated = best = max((py for py in common if py in out), key=Version)
     limits = [r for r in sorted(runs) if max(runs[r], key=Version) == best][:3]
     st.components["python"] = Component(best, "self")
     st.notes = [n for n in st.notes if not n.startswith("no Python version found")]
     names = [index[r.rsplit("-", 1)[0]]["title"] + " " + r.rsplit("-", 1)[1] for r in limits]
     why = (", ".join(names) + (" runs" if len(names) == 1 else " run") + " on nothing newer") if names \
         else "no pinned package declares anything newer"
+    if dated:
+        st.notes.append(f"no Python version found (runtime.txt, .python-version, a Dockerfile, pyproject.toml): assumed "
+                        f"Python {best}, the newest released by the date of the commit scanned ({committed}) that every "
+                        "pinned package runs on. If you run another, set it in a lockstep.yml")
+        return
     st.notes.append(f"no Python version found (runtime.txt, .python-version, a Dockerfile, pyproject.toml): assumed "
                     f"Python {best}, the newest every pinned package runs on ({why}). If you run another, set it in "
                     "a lockstep.yml")
