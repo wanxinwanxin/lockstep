@@ -1131,9 +1131,11 @@ def _cycle_key(v: str) -> tuple:
 def python_floors(res: dict, checks: dict, store) -> list[str]:
     """Steps uv can't resolve because what they move needs a newer Python than the step runs (inventree/InvenTree
     0.2.0: django-mptt 0.22 needs django-js-asset 4, which needs Python >=3.10, at a Python 3.9 step, planned before
-    the Python step). The graph has django-mptt's own floor (3.9), not its dependency's. Each release the step moved
-    that uv names gets FAILS_WITH to every Python below the floor, so the next plan moves Python first. Returns what
-    was recorded."""
+    the Python step). The graph has django-mptt's own floor (3.9), not its dependency's. That release, and each other
+    release line of the package past the step before's that uv also can't resolve on the step's Python (0.21 needs
+    django-js-asset 4 too; asked of uv, one cached resolve each, not assumed), gets FAILS_WITH to every Python below
+    the floor uv names, so the next plan moves Python first. Returns what was recorded."""
+    from .pins import find_uv, resolve
     states, found = checks.get("states") or [], []
     for i, s in enumerate(res["steps"], 1):
         c = checks["steps"].get(s["n"]) or {}
@@ -1141,21 +1143,36 @@ def python_floors(res: dict, checks: dict, store) -> list[str]:
         floor = r.get("python_floor")
         if not floor or not py or _cycle_key(py) >= _cycle_key(floor):
             continue
-        st = states[i] if i < len(states) else {}
-        found += [(st[p], floor, py, r.get("detail") or "") for p in r.get("moved_named") or [] if st.get(p)]
+        st, before = states[i] if i < len(states) else {}, states[i - 1] if i - 1 < len(states) else {}
+        names = {_norm(Requirement(x).name): Requirement(x).name for x in c.get("lines") or []}
+        found += [(p, st[p], before.get(p), names.get(p, p), floor, py, r.get("detail") or "")
+                  for p in r.get("moved_named") or [] if st.get(p)]
     if not found:
         return []
-    facts = []
+    uv, facts = find_uv(), []
     with G.open_store(store) as conn:
         pythons = G.rows(conn, "MATCH (r:Release {product: 'python'}) RETURN r.name AS name, r.cycle AS cycle")
-        for a, floor, py, detail in found:
-            below = [x["name"] for x in pythons if _cycle_key(x["cycle"]) < _cycle_key(floor)]
-            title = G.rows(conn, "MATCH (r:Release {name: $a}) RETURN r.product AS p, r.cycle AS c", {"a": a})
-            what = f"{title[0]['p']} {title[0]['c']}" if title else a
-            for b in below:
-                record(conn, a, b, {"error": f"{what} needs Python {floor} or newer through a dependency, so uv can't "
-                                             f"install it on Python {py}: {detail[:240]}", "traceback": ""}, py)
-            facts.append(f"{what} needs Python {floor}+ (uv: {detail[:160]})")
+        for product, a, was, dist, floor, py, detail in found:
+            rels = G.rows(conn, "MATCH (r:Release {product: $p}) RETURN r.name AS name, r.cycle AS cycle, "
+                                "r.latest AS latest", {"p": product})
+            cycle = {x["name"]: x["cycle"] for x in rels}
+            low = _cycle_key(cycle.get(was, "0")) if was else (0,)
+            hits = {a: floor}
+            for x in rels:  # the package's other lines the plan could pick instead: what does uv say of each?
+                if x["name"] == a or not x["latest"] or _cycle_key(x["cycle"]) <= low or not uv:
+                    continue
+                other = resolve(uv, [f"{dist}=={x['latest']}"], py, set())
+                if other.get("status") == "blocked" and other.get("python_floor") \
+                        and _cycle_key(other["python_floor"]) > _cycle_key(py):
+                    hits[x["name"]] = other["python_floor"]
+            for rel, need in hits.items():
+                for b in [x["name"] for x in pythons if _cycle_key(x["cycle"]) < _cycle_key(need)]:
+                    record(conn, rel, b, {"error": f"{product} {cycle.get(rel, rel)} needs Python {need} or newer "
+                                                   f"through a dependency, so uv can't install it on Python {py}: "
+                                                   f"{detail[:240]}", "traceback": ""}, py)
+            lines = sorted(cycle.get(rel, rel) for rel in hits)
+            facts.append(f"{product} {', '.join(lines)} need{'s' if len(lines) == 1 else ''} Python {floor}+ "
+                         f"(uv: {detail[:160]})")
     return facts
 
 
