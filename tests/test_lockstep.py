@@ -2493,3 +2493,28 @@ def test_a_major_beside_a_breaking_release_says_which_majors_the_notes_cover(tmp
     assert [b["release"] for b in step["breaking"]] == ["pillow-10.0"] and [m["majors"] for m in step["major"]] == [[8, 9]]
     assert ("Major version: Pillow 7.2 → Pillow 10.4 crosses major versions 8, 9, and the graph's migration notes cover "
             "only 10 (the breaking release above): read the changelog and test this step.") in step["why"]
+
+
+def test_a_symlink_inside_the_project_is_kept_when_its_code_is_fetched():
+    """alectrocute/flaskSaaS@5896baa69b's app/config.py is a symlink to config_dev.py (its Makefile sets it). verify
+    fetched the repo's tarball without symlinks, so `app.config` didn't import (ImportStringError) and the app never
+    started. A link to a file in the same project is kept; one out of it, or absolute, is not."""
+    import tarfile
+    from lockstep.project import _inside_link
+
+    def link(name, to):
+        t = tarfile.TarInfo(name)
+        t.type, t.linkname = tarfile.SYMTYPE, to
+        return t
+    assert _inside_link(link("flaskSaaS-5896baa69b/app/config.py", "config_dev.py"))
+    assert _inside_link(link("p-1/a/b.py", "../c/b.py"))
+    assert not _inside_link(link("p-1/a.py", "../../etc/passwd")) and not _inside_link(link("p-1/a.py", "/etc/passwd"))
+    assert not _inside_link(tarfile.TarInfo("p-1/a.py"))
+    # and the error it gave, Werkzeug's import_string failing on the app's own config module, isn't Werkzeug's failure
+    from lockstep.verify import _app_result
+    t = {"module": "app", "stage": "import", "kind": "ImportStringError", "absent": None,
+         "error": "ImportStringError: import_string() failed for 'app.config'. Possible reasons are:",
+         "traceback": 'File "/w/app/__init__.py", line 6, in <module>\n    app.config.from_object(\'app.config\')\n'
+                      'File "/w/venv/lib/python3.8/site-packages/werkzeug/utils.py", line 558, in import_string\n'}
+    res = _app_result({"app": None, "tried": [t]}, {"werkzeug": "Werkzeug", "flask": "Flask"}, "Flask app")
+    assert res["failures"] == [] and res["inconclusive"][0].startswith("your app (app, import): ImportStringError")

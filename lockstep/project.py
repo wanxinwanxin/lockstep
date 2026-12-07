@@ -9,6 +9,7 @@ nothing.
 from __future__ import annotations
 
 import atexit
+import os
 import re
 import shutil
 import tempfile
@@ -26,6 +27,16 @@ ASSETS = (".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff", ".woff2", "
 SOURCE: list = [None]  # the project being checked: its stack's source (a GitHub tree URL, or a directory)
 _COPIES: dict[str, Path | str] = {}  # source -> a copy of its code, or why there is none
 _LOCK = threading.Lock()
+
+
+def _inside_link(member) -> bool:
+    """A symlink in the archive to a file in the same project: kept (alectrocute/flaskSaaS's app/config.py links to
+    config_dev.py, as its Makefile sets it; dropped, `app.config` didn't import and the app never started)."""
+    if not member.issym() or member.linkname.startswith("/"):
+        return False
+    target = os.path.normpath(os.path.join(os.path.dirname(member.name), member.linkname))
+    top = member.name.split("/", 1)[0]
+    return not target.startswith("..") and target.split("/", 1)[0] == top
 
 
 def fetch(source: str | None, dest: Path) -> Path | dict | None:
@@ -50,7 +61,7 @@ def fetch(source: str | None, dest: Path) -> Path | dict | None:
             dest.mkdir(parents=True, exist_ok=True)
             with tarfile.open(tgz) as tf:  # no binary media: the app's start never reads them
                 members = [x for x in tf.getmembers() if not x.name.startswith("/") and ".." not in x.name.split("/")
-                           and (x.isdir() or x.isfile() and not x.name.lower().endswith(ASSETS))]
+                           and (x.isdir() or x.isfile() and not x.name.lower().endswith(ASSETS) or _inside_link(x))]
                 tf.extractall(dest, members=members, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
             tops = [p for p in dest.iterdir() if p.is_dir()]
             return tops[0] if len(tops) == 1 else dest
