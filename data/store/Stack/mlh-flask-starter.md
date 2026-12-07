@@ -31,6 +31,7 @@ pins:
   - sqlalchemy==1.3.0
   - urllib3==1.24.1
   - werkzeug==0.14.1
+settings: []
 source: https://github.com/MLH/mlh-hackathon-flask-starter/tree/94ce6a8fb7
 unknown: []
 USES:

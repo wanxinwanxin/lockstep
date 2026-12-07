@@ -7,6 +7,7 @@ lock_only: []
 name: dashboard-2022
 npm_locked: []
 pins: []
+settings: []
 source: ""
 unknown: []
 USES:

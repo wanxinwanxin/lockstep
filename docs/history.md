@@ -129,6 +129,14 @@ says where:
   pairs became undeclared: 65,097 `COMPATIBLE_WITH`, 29,600 `UNDECLARED`. bakerydemo-2021's plan went from 36 to 38
   deploys, PostgreSQL moving up with Django (9.6 → 10 → 11 → 16) instead of 9.6 → 16 under Django 3.2, then
   Django 4.0 on PostgreSQL 16, which it never declared; the other example plans are unchanged.
+- Dec 6, night: a missing field is never a declaration. A release that says nothing about Python (no
+  `requires_python`, classifiers or wheels on PyPI: Flask-Bcrypt 0.7.1, Flask-Mail 0.9.1, itsdangerous 0.24) or
+  Node.js (no `engines` field: bootstrap 4, jquery 3, react-dom 17) was compatible with every release of it, labelled
+  `requires_python` or `no-engines-field`, so a step that needed such a pair had no badge; each pair is now `UNDECLARED`,
+  and that step says TEST. An `engines` range with a space after its operator (express 4: `>= 0.10.0`) was read as
+  saying nothing; it is read now. 65,097 → 63,589 `COMPATIBLE_WITH`, 29,600 → 30,926 `UNDECLARED`. albumy's plan moves
+  Flask-Mail to 0.10, which declares its Python, before the Python 3.12 deploy (python-dotenv moves a deploy later,
+  MAJOR); the other example plans are unchanged.
 
 ## Claim sweep: earlier runs
 

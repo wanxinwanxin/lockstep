@@ -118,7 +118,7 @@ How these numbers moved, run by run: [history](docs/history.md).
   enumerate in a query. Relate proves every step: `lockstep prove priya-shop` rebuilds the stack after each saved step
   from its `Step` nodes and runs one Cypher query per step, which checks every `REQUIRES` edge between the step's
   releases against a `COMPATIBLE_WITH` edge ([the query](docs/cypher.md#prove-a-plan)). CI runs it on the six example
-  plans (1,088 edges over 88 steps, none unmet), and the explorer runs the same check live on each step.
+  plans (1,094 edges over 88 steps, none unmet), and the explorer runs the same check live on each step.
 - **Mode:** directory, using Relate's **markdown-vault** snapshot codec (`data/store/`). Every node is a markdown file
   and every relationship is a wikilink in its frontmatter.
 - **Why this mode:**
@@ -133,19 +133,19 @@ How these numbers moved, run by run: [history](docs/history.md).
 
   | Node | What it is |
   |---|---|
-  | `Product` | 300 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 292 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,301 releases, 65,097 `COMPATIBLE_WITH`, 29,600 `UNDECLARED` and 86 `FAILS_WITH` edges (`FAILS_WITH`: pairs that failed to import when installed together). Requirements come from PyPI's JSON API, or from the wheel's own METADATA where the API shows none. The browser explorer loads a subset, the 46 core products and the example stacks (807 releases, 8,648 `COMPATIBLE_WITH`), so it opens in about 4 s on a quiet machine (five cold loads from GitHub Pages on Dec 3, load 1 on a 2-core VM: 3.3–4.5 s, median 3.8 s; 6–7 s on a busy machine); the CLI and MCP use the whole graph |
+  | `Product` | 300 products: Ubuntu, Debian, Python, Node.js, PostgreSQL, MySQL, MariaDB, Django, and 292 PyPI/npm packages picked by rule from what real apps pin, including the 100 most-downloaded Django and Flask plugins ([coverage](docs/coverage.md)). 4,301 releases, 63,589 `COMPATIBLE_WITH`, 30,926 `UNDECLARED` and 86 `FAILS_WITH` edges (`FAILS_WITH`: pairs that failed to import when installed together). Requirements come from PyPI's JSON API, or from the wheel's own METADATA where the API shows none. The browser explorer loads a subset, the 46 core products and the example stacks (807 releases, 8,606 `COMPATIBLE_WITH`), so it opens in about 4 s on a quiet machine (five cold loads from GitHub Pages on Dec 3, load 1 on a 2-core VM: 3.3–4.5 s, median 3.8 s; 6–7 s on a busy machine); the CLI and MCP use the whole graph |
   | `Release` | one release line (Django 4.2, Python 3.12, Ubuntu 24.04, webpack 5 …), with release date, end-of-life date, latest patch |
   | `Stack` | an application: the releases it `USES`, and whether each comes from the OS packages or is installed by the app |
   | `Plan`, `Step` | a saved upgrade plan; each step `MOVES` releases forward, `BECAUSE` of other releases, `THEN` the next step |
 
   | Relationship | Meaning | Source |
   |---|---|---|
-  | `(Release)-[:REQUIRES {spec, evidence, source}]->(Product)` | a release declares a constraint on a product | PyPI wheels, classifiers, `requires_python`, `requires_dist`; npm `engines`; Django docs |
+  | `(Release)-[:REQUIRES {spec, evidence, source}]->(Product)` | a release declares a constraint on a product (evidence `none`: it says nothing about Python or Node.js, so each pair is `UNDECLARED`) | PyPI wheels, classifiers, `requires_python`, `requires_dist`; npm `engines`; Django docs |
   | `(Release)-[:COMPATIBLE_WITH {evidence, source}]->(Release)` | the constraint holds for that concrete release | derived from the line above |
   | `(OS Release)-[:SHIPS {package}]->(Release)` | Ubuntu 22.04 ships Python 3.10, PostgreSQL 14, MySQL 8.0 and MariaDB 10.6 | Launchpad, sources.debian.org |
   | `(Release)-[:NEXT]->(Release)` | the next release line of the same product | endoflife.date, registries |
   | `(Product)-[:REPLACED_BY]->(Product)` | node-sass → sass, flask-restplus → flask-restx, django-rest-auth → dj-rest-auth, PyCrypto → PyCryptodome: each unmaintained, each with a cited successor | npm, project README, PyPI |
-  | `(Release)-[:UNDECLARED {declared, source}]->(Release)` | allowed by the release's requirements, but newer than anything its classifiers declare | PyPI metadata |
+  | `(Release)-[:UNDECLARED {declared, source}]->(Release)` | nothing rules the pair out, and nothing declares it: newer than anything the release's classifiers declare, or the release says nothing at all (no `requires_python`, classifiers or wheels; no `engines`). A step that needs one says TEST | PyPI and npm metadata |
   | `(Stack)-[:USES {provided_by}]->(Release)` | what an app runs on | `lockstep scan` |
 
 ## Setup and run
@@ -300,7 +300,7 @@ server just fails to start and Lockstep's still works. The skill in
 how: plan, one step at a time, lockstep steps in one deploy, flagged steps tested. Setup for other projects and a real
 Claude Code run: [Lockstep for coding agents](docs/agents.md). Queries to try: [Cypher worth trying](docs/cypher.md).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (112 tests, offline, about 6 minutes on a quiet machine and 16 on a busy one; they include a check that every
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (114 tests, offline, about 6 minutes on a quiet machine and 16 on a busy one; they include a check that every
 intermediate stack of each example plan is declared compatible, the pin checks with a stand-in resolver, and
 browser/Python planner parity if Node.js is installed). CI runs them on every push ([Tests](.github/workflows/tests.yml)).
 **Rebuild from the public sources:** `.venv/bin/lockstep fetch && .venv/bin/lockstep build --plans --until 2027-12-01`
@@ -342,7 +342,7 @@ browser/Python planner parity if Node.js is installed). CI runs them on every pu
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges, and `lockstep prove` checks every saved step with one Cypher query per step (CI runs it on all six plans). Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 112 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 114 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) with migration notes, versions outside the graph flagged, never dropped. Measured with Claude Code: without Lockstep, 4 of 69 stacks don't resolve and 29 feature releases are skipped; with it, 0 of 104 and 0 ([agent eval](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |

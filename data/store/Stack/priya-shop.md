@@ -6,6 +6,7 @@ lock_only: []
 name: priya-shop
 npm_locked: []
 pins: []
+settings: []
 source: examples/priya-shop.yml
 unknown: []
 USES:

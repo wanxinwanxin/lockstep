@@ -44,7 +44,6 @@ summary: |-
   Upgrade: Flask 1.1 → 2.2 — in lockstep with click 7.1 → 8.0, itsdangerous 1.1 → 2.0, Jinja2 2.11 → 3.0, Werkzeug 1.0 → 2.2, Flask-SQLAlchemy 2.4 → 3.0, SQLAlchemy 1.3.24 → 1.4, MarkupSafe 1.1 → 2.1
 track: server
 unchecked_pins:
-  - Flask-Mail 0.9 says nothing about which Flask versions it supports
   - flask-whooshee 0.7.0 declares no requirement on Flask-SQLAlchemy in its PyPI metadata (an old source release), though it needs it
 untested: false
 unverified: false
@@ -163,6 +162,7 @@ Declared compatible:
 - Flask 2.2.5 supports Python 3.8 (requires_python).
 - Flask 2.2.5 supports Werkzeug 2.2 (requires_dist).
 - Flask-Login 0.6.3 supports Flask 2.2 (requires_dist).
+- Flask-Mail 0.10.0 supports Flask 2.2 (requires_dist).
 - Flask-SQLAlchemy 3.0.5 supports Flask 2.2 (requires_dist).
 - Flask-WTF 1.2.1 supports Flask 2.2 (requires_dist).
 - click 8.0.4 supports Python 3.8 (requires_python).
@@ -185,7 +185,6 @@ Test (pins outside the graph, or set aside):
 - flask-moment 0.9.0 declares Flask with no version, and came out in 2019-08, before Flask 2.0, a breaking release: that says nothing about 2.2
 
 Not checked (pins outside the graph):
-- Flask-Mail 0.9 says nothing about which Flask versions it supports
 - flask-whooshee 0.7.0 declares no requirement on Flask-SQLAlchemy in its PyPI metadata (an old source release), though it needs it
 
 Resolver:

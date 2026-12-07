@@ -217,6 +217,29 @@ def test_jump_skips_feature_releases(store):
     assert len(django) < 6 and django[-1] == "django-5.2"
 
 
+def test_a_missing_field_is_never_a_declaration(store):
+    """A review on jamescurtin/demo-cookiecutter-flask: "Flask-Bcrypt 0.7.1 supports Python 3.12 (requires_python)",
+    where PyPI has no requires_python (nor classifiers or wheels), and "bootstrap 4.6.2 supports Node.js 24
+    (no-engines-field)" listed as declared, so that step had no badge. A release that says nothing about Python or
+    Node.js is UNDECLARED with each of their releases, so a step that needs the pair says TEST; and an engines range
+    with a space after its operator (express 4: ">= 0.10.0") is read, not taken as saying nothing."""
+    from lockstep.build import NO_PYTHON
+
+    def edges(conn, a: str, b: str) -> dict:
+        q = "MATCH (:Release {name: $a})-[e:%s]->(:Release {name: $b}) RETURN e.%s AS x"
+        return {t: [r["x"] for r in G.rows(conn, q % (t, k), {"a": a, "b": b})]
+                for t, k in (("COMPATIBLE_WITH", "evidence"), ("UNDECLARED", "declared"))}
+    with G.open_store(store, read_only=True) as conn:
+        assert edges(conn, "flask-bcrypt-0.7", "python-3.12") == {"COMPATIBLE_WITH": [], "UNDECLARED": [NO_PYTHON]}
+        assert edges(conn, "bootstrap-4", "nodejs-24") == {"COMPATIBLE_WITH": [],
+                                                          "UNDECLARED": ["nothing about Node.js: no engines field"]}
+        assert edges(conn, "express-4", "nodejs-24") == {"COMPATIBLE_WITH": ["engines"], "UNDECLARED": []}
+        assert edges(conn, "express-5", "nodejs-16") == {"COMPATIBLE_WITH": [], "UNDECLARED": []}  # ">= 18"
+        left = G.rows(conn, "MATCH ()-[e:COMPATIBLE_WITH]->() WHERE e.evidence IN ['no-engines-field', 'unparsed-engines'] "
+                            "RETURN count(e) AS n")
+        assert left == [{"n": 0}]
+
+
 def test_bakerydemo_needs_one_undeclared_pair(store):
     plan = api.plan("bakerydemo-2021", UNTIL, store=store)
     untested = [tuple(p) for s in plan["steps"] for p in s["untested"]]

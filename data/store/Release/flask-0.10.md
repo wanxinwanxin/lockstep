@@ -31,36 +31,6 @@ COMPATIBLE_WITH:
   - evidence: changelog
     source: https://jinja.palletsprojects.com/en/stable/changes/#version-3-1-0
     target: "[[Release/jinja2-3.0]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.10]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.11]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.12]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.13]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.14]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.15]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.6]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.7]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.8]]"
-  - evidence: requires_python
-    source: https://pypi.org/project/flask/0.10.1/
-    target: "[[Release/python-3.9]]"
 NEXT:
   - "[[Release/flask-0.11]]"
 RELEASE_OF:
@@ -74,10 +44,41 @@ REQUIRES:
     source: https://flask.palletsprojects.com/en/stable/changes/#version-2-0-0
     spec: Jinja2 2.10.1–3.0 (Jinja2 3.1 removed Markup and escape, which Flask before 2.0 imports from it; Flask 2.0.0 is the first release for Jinja2 3.1)
     target: "[[Product/jinja2]]"
-  - evidence: requires_python
+  - evidence: none
     source: https://pypi.org/project/flask/0.10.1/
-    spec: Python 3.6–3.15
+    spec: nothing about Python
     target: "[[Product/python]]"
+UNDECLARED:
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.10]]"
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.11]]"
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.12]]"
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.13]]"
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.14]]"
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.15]]"
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.6]]"
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.7]]"
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.8]]"
+  - declared: "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+    source: https://pypi.org/project/flask/0.10.1/
+    target: "[[Release/python-3.9]]"
 ---
 
 Flask 0.10, latest patch 0.10.1, released 2013-06-13.

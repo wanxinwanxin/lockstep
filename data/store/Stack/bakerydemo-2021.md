@@ -22,6 +22,7 @@ pins:
   - wagtail<2.14,>=2.13
   - wagtailfontawesome<1.2,>=1.1.3
   - whitenoise<5.1,>=5.0
+settings: []
 source: https://github.com/wagtail/bakerydemo/tree/7803f451d2
 unknown: []
 USES:

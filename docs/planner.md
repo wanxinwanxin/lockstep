@@ -17,7 +17,9 @@ enough:
 - **MAJOR:** the step moves a library to a new major version that `breaking.yml` has no notes for (semver: the API may
   change; not for runtimes, databases, OS releases or calendar versions). Read the changelog.
 - **TEST:** the step relies on support nobody declared, with the reasons in parentheses: an *undeclared pair* (the
-  package's requirements allow it, its classifiers never declared it), *pins outside the graph* that don't declare
+  package's requirements allow it, its classifiers never declared it; or the release says nothing at all, no
+  `requires_python`, classifiers or wheels on PyPI, no `engines` on npm: Flask-Bcrypt 0.7.1, bootstrap 4, as a missing
+  field is never a declaration), *pins outside the graph* that don't declare
   what the step moves to (below), or *set-aside pins*: a component the plan set aside stays installed as pinned, and
   its graph edges don't declare what the step moves to. Every pin a step installs is checked there, at the version
   installed there: one the plan raised at an earlier step is read at its new version (babybuddy's easy-thumbnails 2.8.1,

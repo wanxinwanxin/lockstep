@@ -34,6 +34,7 @@ pins:
   - werkzeug==1.0.1
   - whoosh==2.7.4
   - wtforms==2.2.1
+settings: []
 source: https://github.com/greyli/albumy/tree/dfb591fd50
 unknown: []
 USES:

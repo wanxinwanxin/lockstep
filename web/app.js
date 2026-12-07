@@ -314,7 +314,7 @@ function parseBody(body) {
   return out;
 }
 
-const evTag = (t) => t.replace(/\(([^()]*?)\)\.?$/, (m, ev) => /^(classifier|wheel|engines|django-docs|requires_python|requires_dist|runs today|readme-matrix|issue-tracker|changelog|import-check|no-engines-field)$/.test(ev) ? `<span class="ev">${esc(ev)}</span>` : esc(m));
+const evTag = (t) => t.replace(/\(([^()]*?)\)\.?$/, (m, ev) => /^(classifier|wheel|engines|django-docs|requires_python|requires_dist|runs today|readme-matrix|issue-tracker|changelog|import-check)$/.test(ev) ? `<span class="ev">${esc(ev)}</span>` : esc(m));
 
 const PROOF = `UNWIND $state AS name
 MATCH (a:Release {name: name})-[req:REQUIRES]->(:Product)<-[:RELEASE_OF]-(b:Release)

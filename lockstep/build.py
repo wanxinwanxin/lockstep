@@ -263,14 +263,24 @@ def _major(cycle: str) -> int | None:
     return int(m.group(0)) if m else None
 
 
-def _node_compat(engines: str | None, node: dict) -> tuple[bool, str]:
+NO_PYTHON = "nothing about Python: no requires_python, classifiers or wheels on PyPI"
+
+
+def _declares_python(c: dict) -> bool:
+    """Does a PyPI release say anything about which Python it runs on?"""
+    return bool(c.get("requires_python") or c.get("python_classifiers") or c.get("wheel_tags"))
+
+
+def _engines_spec(engines: str | None) -> semantic_version.NpmSpec | None:
+    """An npm engines.node range, read as npm reads it (express 4: ">= 0.10.0", with a space after the operator);
+    None when there is none, or it isn't a range (then it declares nothing)."""
     if not engines:
-        return True, "no-engines-field"
-    version = node.get("latest") or f"{node['cycle']}.0.0"
+        return None
+    text = re.sub(r"(>=|<=|>|<|=|\^|~)\s+(?=\d)", r"\1", engines.strip())
     try:
-        return semantic_version.NpmSpec(engines).match(semantic_version.Version(version)), "engines"
+        return semantic_version.NpmSpec(text)
     except ValueError:
-        return True, "unparsed-engines"
+        return None
 
 
 INSTALLERS = {"setuptools", "pip", "wheel", "hatchling"}
@@ -391,7 +401,14 @@ def build_graph_data() -> GraphData:
                 continue
             a["needs"] = _needs(c) or None
             src = c["source"]
-            if "python" in wants:
+            if "python" in wants and not _declares_python(c):
+                # nothing on PyPI says which Python it runs on (Flask-Bcrypt 0.7.1: no requires_python, classifiers or
+                # wheels): a missing field is never a declaration, so each pair is UNDECLARED, and a step that needs
+                # one says TEST. Its REQUIRES edge (evidence "none") keeps the pair in the planner's view
+                for py in pythons:
+                    g.undeclared.append({"from": a["name"], "to": py["name"], "source": src, "declared": NO_PYTHON})
+                _add_requires(g, a, "python", "nothing about Python", "none", src)
+            elif "python" in wants:
                 ok_cycles, evidence = [], "requires_python"
                 for py in pythons:
                     ok, ev = _python_compat(c, py)
@@ -539,13 +556,23 @@ def build_graph_data() -> GraphData:
                         _add_compat(g, a, node, cur["evidence"], cur["source"])
                 _add_requires(g, a, "nodejs", f"Node.js {_range_text(sorted(allowed, key=_v))}", cur["evidence"], cur["source"])
                 continue
-            evidence = "engines"
+            engines = c.get("engines_node")
+            said = _engines_spec(engines)
+            if said is None:
+                # bootstrap 4.6.2 has no engines field: that says nothing about Node.js 24, so each pair is UNDECLARED,
+                # and a step that needs one says TEST (its REQUIRES edge, evidence "none", keeps it in the planner's view)
+                why = (f"no Node.js range: its engines field is \"{engines}\"" if engines
+                       else "nothing about Node.js: no engines field")
+                for node in nodes:
+                    g.undeclared.append({"from": a["name"], "to": node["name"], "source": c["source"], "declared": why})
+                _add_requires(g, a, "nodejs", "nothing about Node.js" + (f" (engines \"{engines}\")" if engines else ""),
+                              "none", c["source"])
+                continue
             for node in nodes:
-                ok, evidence = _node_compat(c.get("engines_node"), node)
-                if ok:
+                if said.match(semantic_version.Version(node.get("latest") or f"{node['cycle']}.0.0")):
                     ok_cycles.append(node["cycle"])
-                    _add_compat(g, a, node, evidence, c["source"])
-            _add_requires(g, a, "nodejs", f"Node.js {c.get('engines_node') or 'any'} (engines)", evidence, c["source"])
+                    _add_compat(g, a, node, "engines", c["source"])
+            _add_requires(g, a, "nodejs", f"Node.js {engines} (engines)", "engines", c["source"])
     for name, cur in by_product.items():
         rb = cur.get("replaced_by")
         if rb:

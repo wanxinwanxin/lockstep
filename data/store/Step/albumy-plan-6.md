@@ -68,7 +68,7 @@ Declared compatible:
 - click 8.0.4 supports Python 3.12 (requires_python).
 - Flask 2.2.5 supports Python 3.12 (requires_python).
 - Flask-Login 0.6.3 supports Python 3.12 (requires_python).
-- Flask-Mail 0.9.1 supports Python 3.12 (requires_python).
+- Flask-Mail 0.10.0 supports Python 3.12 (requires_python).
 - Flask-SQLAlchemy 3.0.5 supports Python 3.12 (requires_python).
 - Flask-WTF 1.2.1 supports Python 3.12 (requires_python).
 - itsdangerous 2.0.1 supports Python 3.12 (requires_python).
