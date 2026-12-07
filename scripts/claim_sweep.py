@@ -113,9 +113,13 @@ def run(listing: Path, raw: Path) -> None:
             out_f.unlink(missing_ok=True)
             err_f.unlink(missing_ok=True)
             if stopped == "memory":
-                print(f"{time.strftime('%H:%M')} {target}: stopped, memory under {STOP_MB} MB; again when there is room",
-                      flush=True)
-                continue
+                # CLAIM_SWEEP_NO_RETRY: a stop is final (the shared VM's rule after a second stop), the next repo goes on
+                again = not os.environ.get("CLAIM_SWEEP_NO_RETRY")
+                print(f"{time.strftime('%H:%M')} {target}: stopped, memory under {STOP_MB} MB; "
+                      + ("again when there is room" if again else "not retried"), flush=True)
+                if again:
+                    continue
+                break
             body = {"crash": "no result within 15 minutes"} if stopped else \
                 json.loads(stdout) if stdout.strip().startswith("{") else \
                 {"crash": (stderr or stdout).strip()[-600:], "code": proc.returncode}
