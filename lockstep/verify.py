@@ -95,7 +95,7 @@ print("@@JSON@@" + json.dumps(out))
 # called. With Flask-SQLAlchemy on SQLite, db.create_all() too, in a scratch file: tomasrasymas/flask-restful-api-template
 # imports with SQLAlchemy 1.4 and Flask-SQLAlchemy 2.3.2, and fails there.
 FLASK_APP_SCRIPT = r'''
-import importlib, inspect, json, os, sys, traceback
+import importlib, inspect, json, os, re, sys, traceback
 root, cands = sys.argv[1], json.loads(sys.argv[2])
 sys.path.insert(0, root)
 os.chdir(root)
@@ -165,8 +165,10 @@ for mod, attr in cands:
             out["app"]["db"] = "db.create_all() on SQLite"
         except BaseException as e:
             # SQLite is verify's stand-in for the app's database: a column type it can't create there (SamR1/FitTrackee's
-            # ARRAY, PostgreSQL's) says nothing about the step, which read "Fix: step 8 ... can't render ARRAY"
-            said = f"{type(e).__name__}: {e}".split("\n")[0][:200]
+            # ARRAY, PostgreSQL's) says nothing about the step, which read "Fix: step 8 ... can't render ARRAY". Class
+            # paths and addresses shortened first, so the column's type survives the clip and the text is the same each run
+            said = re.sub(r" object at 0x[0-9a-fA-F]+", "", f"{type(e).__name__}: {e}".split("\n")[0])
+            said = re.sub(r"<(?:class ')?(?:[\w]+\.)*(\w+)'?>", r"\1", said)[:200]
             if type(e).__name__ in ("CompileError", "UnsupportedCompilationError", "NotSupportedError") or (
                     type(e).__name__ == "OperationalError" and "sqlite" in type(e).__module__ + str(e).lower()):
                 out["app"]["db_stand_in"] = said

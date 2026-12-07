@@ -2096,6 +2096,22 @@ def test_the_sqlite_stand_in_is_not_the_steps_failure():
                               "not checked (needs PostgreSQL): SQLite, verify's stand-in database, can't create its "
                               "tables (CompileError")
     assert summary.endswith("…; step 3: your app (fittrackee, create_app): ImportError: cannot import name 'x')")
+    # the app script shortens SQLAlchemy's class paths and addresses before its 200-character clip: FitTrackee's
+    # re-check said "needs its own database", ARRAY clipped off the end of the error
+    import re
+    from lockstep.verify import FLASK_APP_SCRIPT
+    lines = [ln.strip() for ln in FLASK_APP_SCRIPT.splitlines() if ln.strip().startswith("said = ")]
+    CompileError = type("CompileError", (Exception,), {})
+    real = CompileError("(in table 'activities', column 'bounds'): Compiler <sqlalchemy.dialects.sqlite.base."
+                        "SQLiteTypeCompiler object at 0xe2aa27b2c760> can't render element of type <class "
+                        "'sqlalchemy.sql.sqltypes.ARRAY'>")
+    env = {"re": re, "e": real}
+    for ln in lines:
+        exec(ln, env)
+    assert env["said"] == ("CompileError: (in table 'activities', column 'bounds'): Compiler SQLiteTypeCompiler can't "
+                           "render element of type ARRAY")
+    res = _app_result({"app": dict(app, db_stand_in=env["said"]), "tried": []}, {}, "Flask app")
+    assert "not checked (needs PostgreSQL)" in res["inconclusive"][0]
 
 
 def test_a_safe_step_says_what_it_was_checked_with(store):
