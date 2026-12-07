@@ -60,27 +60,17 @@ is the spine alone: none of their libraries fit in the time left, so every one i
 ## Claim sweep
 
 Does a deploy the plan puts no badge on actually start the app? `lockstep check owner/repo@ref`, as a judge runs it,
-on 20 repos nobody tuned on (nine runs; the table is the last, on the code of Dec 6 evening, commit `532079f`, with
-one repo checked again on `0cb8c8b`, below the table): none was used before by the coverage measurement, the holdout,
-the crash sweep or any review. They are what a judge finds first: GitHub's most-starred results for "flask app",
-"django tutorial" and similar searches, apps and tutorials only (no libraries), 15–45 pins, each at its last commit
-before 2022-07-01 (so from 2018–2022), 10 Flask and 10 Django ([the list](../proof/claim-sweep/repos.txt), [the
-script](../scripts/claim_sweep.py), [per-repo results](../proof/claim-sweep/results.json), [eighth
-run](../proof/claim-sweep/results-eighth-run.json), [seventh run](../proof/claim-sweep/results-seventh-run.json),
-[sixth run](../proof/claim-sweep/results-sixth-run.json), [fifth run](../proof/claim-sweep/results-fifth-run.json),
-[fourth run](../proof/claim-sweep/results-fourth-run.json), [third run](../proof/claim-sweep/results-third-run.json),
-[first run](../proof/claim-sweep/results-first-run.json)). Run on Dec 3 to 6, one at a time, on a 2-core ARM64 VM
-shared with other projects; in the last six runs each repo started only with more than 3.5 GB of memory available (3
-GB in the earlier runs), and in the last four, only with the 1-minute load under 6 and no other project's headless
-browser running. "0 false claims" is about these 20 repos only. Six repos other people chose, all of which Lockstep
-was tuned on afterwards, are [reported apart](#repos-the-developer-didnt-choose-reported-apart). The last four runs
-are on the fixes of Dec 5 (verify's settings and Flask app discovery, configuration errors a deploy brings, caps below
-curated breaking releases, and a search budget that counts work); the last three also on the evening's (a repo that
-names no Python starts from the newest one out by its commit's date, a requirement whose name starts with "http" is no
-longer skipped as a URL, a known Node.js break of an npm package only the lock file pins flags the Node.js deploy, and
-webpack 4.47.0 for Node.js 18 and later); the last two also on Dec 6's, and the last on Dec 6 evening's (a development
-tool the app loads is planned, not set aside; a package installed from the project's own folder that imports the app
-is checked with the app; a pair uv blocks is recorded and planned around before installing; below the table).
+on 20 repos nobody tuned on: none was used before by the coverage measurement, the holdout, the crash sweep or any
+review. They are what a judge finds first: GitHub's most-starred results for "flask app", "django tutorial" and
+similar searches, apps and tutorials only (no libraries), 15–45 pins, each at its last commit before 2022-07-01 (so
+from 2018–2022), 10 Flask and 10 Django ([the list](../proof/claim-sweep/repos.txt), [the
+script](../scripts/claim_sweep.py), [per-repo results](../proof/claim-sweep/results.json)). The table below is the
+ninth run (Dec 6, on commit `532079f`, with one repo checked again on `0cb8c8b`, said below the table): one repo at a
+time on a 2-core ARM64 VM shared with other projects, each started only with more than 3.5 GB of memory available, the
+1-minute load under 6 and no other project's headless browser running. The eight runs before it, Dec 3 to 6, and what
+changed between them: [history](history.md#claim-sweep-earlier-runs). "0 false claims" is about these 20 repos only.
+Six repos other people chose, all of which Lockstep was tuned on afterwards, are [reported
+apart](#repos-the-developer-didnt-choose-reported-apart).
 
 For each deploy (a "replace or remove" deploy is a code change, counted apart):
 
@@ -136,12 +126,6 @@ too: of 54 deploys where it passed, the app started at 45 and failed at 9, all 9
 deploy removed (`distutils`, Python 3.12; `force_text` and `ugettext_lazy`, Django 4.0), in the ninth run; in the
 eighth, where it was dropped, 9 of 60. So it isn't shown as a verdict.
 
-**How this was counted before Dec 5:** "claimed" was a deploy with no TEST, UNVERIFIED or BLOCKED badge, or one verify
-installed: in the fifth run, 105, with MAJOR and BREAKING deploys in it and the 37 where verify couldn't start the
-app, and "0 false claims in 105" read as if all 105 were safe. They weren't called safe: a MAJOR deploy says read the
-changelog, and a deploy verify couldn't check is unverified. Each results file keeps that count too, in `claimed`,
-`app_started` and `false_claims` (the ninth run: 123 claimed, the app started at 57, 0 false claims).
-
 | Repo, at | App | `check` | Deploys | No badge | Safe | Unverified | False claims | Carried over | Flagged | MAJOR alone: app starts / fails / not checked |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `miguelgrinberg/microblog-api@505fc1608d` | Flask | 120 s | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 4 / 0 / 0 |
@@ -166,103 +150,11 @@ changelog, and a deploy verify couldn't check is unverified. Each results file k
 | `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` | Django | 222 s | 12 | 4 | 0 | 3 | 0 | 1 | 8 | 0 / 0 / 1 |
 | **Total** | | | 220 (+6 code) | 38 | 16 | 12 | 0 | 10 | 182 | 22 / 3 / 13 |
 
-**Earlier runs.** The eighth run (Dec 6, on 7e8535c, before the changes of Dec 6 evening; [its
-results](../proof/claim-sweep/results-eighth-run.json)), counted as above: 38 of 220 deploys with no badge, 15 safe,
-12 unverified, 0 false claims, 11 carried over, 182 flagged. The ninth differs at 4 of the 20, and nowhere in a claim:
-a pair uv blocks is now recorded and planned around before installing (`liangliangyy/DjangoBlog`: elasticsearch
-7.17.13 requires urllib3 below 2 on Python below 3.10, so urllib3 moves to 1.26.20 and its 3 BLOCKED deploys are gone;
-2 → 3 with no badge, all 3 unverified, as its app can't load MySQLdb without mysqlclient); a development tool the app
-loads is planned, not set aside (`veryacademy/django-ecommerce-project`'s urls import django-debug-toolbar, which now
-moves at two deploys and makes one of them MAJOR: 7 → 6 with no badge, 6 → 5 carried over, and 1 → 2 MAJOR deploys
-that fail, `force_text` carried over at both); and verify got further where this machine was busy in the eighth run
-(`apryor6/flask_api_example`: pandas built within the time limit, so its 2 unverified deploys are now 1 safe and 1
-carried over, and its MAJOR deploy fails, as in the seventh run; `hermanTenuki/ASCII-Generator.site`: the stack as it
-is installed in time, and a second round raised django-rosetta to 0.9.9 at its Django 4.0 deploy, so its carried-over
-deploy is now unverified, opencv-python left out). The run found one thing wrong, not in a claim: at
-`veryacademy/django-ecommerce-project`'s first seven steps, verify imported django-debug-toolbar's views on their own,
-which on Django 3.1 fails with a circular import while the app starts, and `check` said the stack as it is already
-fails. Fixed in `cd0b8c3` (where the app starts, the app's start checks that import); that repo was checked again on
-`0cb8c8b`, and its row above is that check. The seventh run (Dec 5, on 853155c, before the changes of Dec 6; [its
-results](../proof/claim-sweep/results-seventh-run.json)), counted as above: 36 of 220 deploys with no badge, 15 safe,
-10 unverified, 0 false claims, 11 carried over, 184 flagged. The eighth differs at 7 of the 20, and nowhere in a
-claim: two plans changed with the graph, where Django's documented database floors now count only for the database
-releases out by that Django release's end of life (`cfpb/consumerfinance.gov`: PostgreSQL 10 → 11 → 16 in two deploys,
-36 → 37; `Vivify-Ideas/python-django-drf-boilerplate`: its PostgreSQL 16 deploy moves after Django 4.2, and with
-django-filter set aside, Django REST framework moves in two deploys with no badge, 2 → 4 with no badge, 10 → 8
-flagged; one of the new ones is unverified, the other carried over: newrelic 6.4 on Python 3.12); a source build that
-fails here for no reason known to be the step's Python is now this machine's limit, left out and named, not the step
-failing (`liangliangyy/DjangoBlog`: gevent 21.12 on Python 3.11, so 2 carried over → 2 unverified;
-`hermanTenuki/ASCII-Generator.site`: opencv-python 4.4, so its later steps install, 2 unverified → 1 unverified and 1
-carried over, django-rosetta on Django 4.0); verify got further, and its fixes added a "replace or remove" deploy
-(`toddbirchard/flasklogin-tutorial`: uwsgi 2.0.20, which didn't build here in the seventh run, built this time, and
-asset 0.6.13 needs `pkg_resources`, which Python 3.12 doesn't ship; `stacklens/django_blog_tutorial`: a second round
-of verify, django-notifications-hq 1.5.0 importing `django.utils.six`, 13 → 12 deploys and 1 code change); and
-`apryor6/flask_api_example` compiled pandas from source on a loaded machine, past check's limits, so one round instead
-of two (2 → 1 code changes; its MAJOR deploy failed in the seventh run, and wasn't checked this time). The sixth run
-(Dec 5, on the fixes of Dec 5 but not the evening's; [its results](../proof/claim-sweep/results-sixth-run.json)),
-counted as above: 36 of 215 deploys with no badge, 15 safe, 10 unverified, 0 false claims, 11 carried over, 179
-flagged. The seventh differs at 2 of the 20: `JackStouffer/Flask-Foundation`: deploys 0 → 3, flagged 0 → 3 (it names
-no Python: the sixth run assumed 3.15, the newest its pins allow, which left nothing to plan; the seventh starts from
-3.9, the newest out by its commit's date (2021-08-14), and plans its end of life: two deploys flagged MAJOR, then
-Python 3.12 (BREAKING, TEST). Verify checks none of them: jsmin 2.2.2, which it pins, doesn't build with today's
-setuptools (`use_2to3`), and neither does the stack as it is); `MaxHalford/flask-boilerplate`: deploys 1 → 3, flagged
-1 → 3 (it names no Python: the sixth run assumed 3.15, which left only Flask-WTF to move; the seventh starts from 3.6,
-the newest out by its commit's date (2018-01-15), and plans its end of life: two deploys flagged UNVERIFIED or MAJOR,
-which verify can't check (uv has no Python 3.6 download), then Python 3.12 with Gunicorn 22 (BREAKING, TEST), where
-the app fails: Flask 0.10 leaves Jinja2 unpinned, and Jinja2 3.1 removed the `Markup` it imports). The fifth run (Dec
-4 night to Dec 5, before the fixes of Dec 5; [its results](../proof/claim-sweep/results-fifth-run.json)): 37 of 220
-deploys with no badge, 14 safe, 10 unverified, 0 false claims, 13 carried over, 183 flagged. The sixth differed from
-it at 4 of the 20, each where a search or set-aside choice that the fifth run timed in seconds on a busy machine is
-now budgeted in work (one of the fixes of Dec 5): `apryor6/flask_api_example`: deploys 12 → 7, with no badge 1 → 2,
-unverified 0 → 2, carried over 1 → 0, flagged 11 → 5 (its spine-first search added back none of its 12 libraries
-within the budget, where the fifth run added back jsonschema, attrs and NumPy; they are set aside, flagged TEST, and
-its 2 deploys with no badge before Python moves are unverified: NumPy 1.17 doesn't build here, as today);
-`cfpb/consumerfinance.gov`: deploys 34 → 36, flagged 34 → 36 (its set-aside choice set aside dj-database-url where the
-fifth run set aside django-cors-headers and django-health-check; every deploy is still flagged);
-`nuvic/flask_for_startups`: deploys 6 → 5, with no badge 1 → 2, safe 1 → 2, flagged 5 → 3 (its shortest-plan search
-finished, where the fifth run's ran out and a faster search planned 6: the 4 MAJOR moves share one deploy, and verify
-started the app at both deploys with no badge); `Vivify-Ideas/python-django-drf-boilerplate`: deploys 13 → 12, with no
-badge 5 → 2, unverified 4 → 2, carried over 1 → 0, flagged 8 → 10 (its set-aside choice set aside django-model-utils
-where the fifth run set aside django-filter and social-auth-app-django; django-filter's major moves now badge 2
-deploys MAJOR). Counted the old way ("claimed"): the fourth and fifth runs came after four repos other people chose
-(below) found deploys with no badge that broke the app, or a plan that fell short. The changes since put a badge on
-more deploys: every pin a deploy installs is checked (components the plan set aside, pins it raised at an earlier
-deploy, the project's own `-e .` and git requirements); a pin with no upper bound that a breaking release came out
-after says TEST at the deploy that crosses it; and verify's Django check runs Django's system checks (`manage.py
-check`) and imports every app's template tags. The fourth run (Dec 4 afternoon) had 0 false claims in 105 claimed,
-with the app started at 55 of 67. In the fifth, `check` searched again for 180 s when the 30 s search fell back: it
-did at 6 of the 20, and 5 of them then planned in full (cfgov, Django-CRM and Vivify plan more deploys than in the
-fourth run); moviegeek still fell back.
-
-**The third run** (Dec 4 morning) had 0 false claims in 118 claimed deploys, with the app started at 55 of the 67
-checked. **The second run** (Dec 3; stopped after 17 repos by the VM's memory limit, the last three run later that
-day) had 0 false claims in 119 claimed deploys and reached the app at 45 of them (43 started). Reading it found three
-things verify did that a deployed app doesn't, all fixed for the third run: it extracted the repo
-without its stylesheets and scripts (`toddbirchard/flasklogin-tutorial` rebuilds missing bundles at start); it started
-apps in development mode (`DEBUG=1`, `FLASK_ENV=development`: two Flask tutorials then compile assets with a `cssmin`
-they don't install), where the plan is for production deploys; and it left out the packages the plan sets aside as
-development-only even when the app imports one when it starts (veryacademy's urls `import debug_toolbar`
-unconditionally): verify now installs the project's own pin of such a package for the app's start, and says so.
-Those three reached the app at 22 more claimed deploys.
-
-**What the first run found, and what changed** (first run: 2 false claims in 93 claimed deploys verify could judge,
-2.2%, and one crash):
-
-- **A crash**: a tutorial with spaces in its folder names (`veryacademy/django-ecommerce-project`, "Part-01 Django
-  Models Views and Testing/") crashed the scan. File paths are now quoted.
-- **False claim, no resolver check**: `liangliangyy/DjangoBlog` starts on `FROM python:3`, an unknown Python, so the
-  per-step `uv pip compile` check didn't run at all, and a declared deploy moved urllib3 to 2.2 under the repo's
-  `elasticsearch 7.17` (`urllib3<2`). Every step that has a Python is now resolved: those deploys say BLOCKED.
-- **False claim, Python 3.12 and old requests**: `antkahn/flask-api-starter-kit` pins requests 2.22, which caps urllib3
-  below 1.26, and urllib3 before 1.26.5 vendors a six that Python 3.12 broke (`No module named
-  'urllib3.packages.six.moves'`). A curated fact, checked in the wheels, now has the plan move requests to 2.25+ before
-  Python 3.12; its app then starts at every deploy verify can run.
-- **Measured more**: in the first run the app check reached only 27 claimed deploys. psycopg2 that can't build here
-  installs as psycopg2-binary (the same code); a build that fails where PyPI has only x86_64 wheels, or that needs
-  pkg-config, is this machine's limit; Flask apps under `src/`, made by `init_app()`, or by `create_app(name)` with
-  their own config names (`dev`, `prod`); the database variable names tutorials read; big repos' tarballs streamed; and
-  a setting the app never got (`'NoneType' object has no attribute ...` inside SQLAlchemy) is "not checked", never the
-  package's failure.
+**One repo checked again.** In the run on `532079f`, verify imported django-debug-toolbar's views on their own at
+`veryacademy/django-ecommerce-project`'s first seven steps; on Django 3.1 that fails with a circular import while the
+app starts, and `check` said the stack as it is already fails. Fixed in `cd0b8c3` (where the app starts, the app's
+start checks that import), and that repo was checked again on `0cb8c8b`: its row above is that check, and no other
+repo's results have a circular import.
 
 ### Repos the developer didn't choose, reported apart
 
