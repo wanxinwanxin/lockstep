@@ -1893,14 +1893,16 @@ def test_a_known_node_break_of_a_package_only_the_lock_file_pins_flags_the_node_
     assert any(n.startswith("webpack@4.41.3: only in the lock file") for n in res["notes"])
     plan = api.plan("vue-app", UNTIL, store=scratch_store)
     node = next(s for s in plan["steps"] if any(m["to"] == "nodejs-24" for m in s["moves"]))
-    assert "TEST (a lock-file package)" in _tags(node)
+    # vue has no engines field, so it says nothing about Node.js 24: an undeclared pair, whatever the lock file pins
+    assert _tags(node) == ["TEST (undeclared pair, a lock-file package)"]
+    assert [p for p in node["untested"] if p[0].startswith("vue-")] == [[p[0], "nodejs-24"] for p in node["untested"]]
     assert "webpack 4.41.3, which only your lock file pins" in node["outside_test"][0]["text"]
     assert "4.47.0 runs on Node.js 18 and later" in node["outside_test"][0]["text"]
     (app / "yarn.lock").write_text(lock.replace("{v}", "4.47.0"))
     api.scan(str(app), name="vue-app", save=True, store=scratch_store)
     node = next(s for s in api.plan("vue-app", UNTIL, store=scratch_store)["steps"]
                 if any(m["to"] == "nodejs-24" for m in s["moves"]))
-    assert not node["outside_test"] and not _tags(node)
+    assert not node["outside_test"] and _tags(node) == ["TEST (undeclared pair)"]
     # package-lock.json, version 1: copies nested under the package that needs them count too
     v1 = {"dependencies": {"@vue/cli-service": {"version": "4.1.1", "dependencies": {"webpack": {"version": "4.41.3"}}},
                            "webpack": {"version": "5.90.0"}}}
