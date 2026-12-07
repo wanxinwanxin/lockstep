@@ -2472,3 +2472,19 @@ def test_a_module_named_settings_that_only_reads_them_is_not_the_projects_settin
     assert _scan_line(sc) == ("2 components in the graph, Python 3.8 (assumed: the repo names none; --set "
                               "python=<version>)")
     assert _scan_line(dict(sc, notes=[])) == "2 components in the graph, Python 3.8"
+
+
+def test_a_major_beside_a_breaking_release_says_which_majors_the_notes_cover(tmp_path, scratch_store):
+    """OpenSlides/OpenSlides@3.1's Pillow step read MAJOR "the graph has no migration notes for it" beside BREAKING with
+    Pillow 10's notes. Pillow 7.2 -> 10.4 crosses 8 and 9 (no notes) and 10 (notes): the MAJOR line says the notes cover
+    only 10."""
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "requirements.txt").write_text("Pillow==7.2.0\nFlask==1.1.2\n")
+    (app / "runtime.txt").write_text("python-3.8.10\n")
+    api.scan(str(app), name="px", save=True, store=scratch_store)
+    plan = api.plan("px", UNTIL, store=scratch_store)
+    step = next(s for s in plan["steps"] if "Pillow 7.2 → 10.4" in s["summary"])
+    assert [b["release"] for b in step["breaking"]] == ["pillow-10.0"] and [m["majors"] for m in step["major"]] == [[8, 9]]
+    assert ("Major version: Pillow 7.2 → Pillow 10.4 crosses major versions 8, 9, and the graph's migration notes cover "
+            "only 10 (the breaking release above): read the changelog and test this step.") in step["why"]

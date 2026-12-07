@@ -1522,8 +1522,14 @@ class Planner:
                     step.major.append({"release": b, "from": a, "majors": majors})
                     which = (f"is a new major version" if len(majors) == 1 and self.rel(b)["cycle"].split(".")[0] == str(majors[0])
                              else f"crosses major version{'s' if len(majors) > 1 else ''} {', '.join(map(str, majors))}")
-                    step.why.append(f"Major version: {self.title(a)} → {self.title(b)} {which}, and the graph has no "
-                                    "migration notes for it: read the changelog and test this step.")
+                    # the same move crosses a breaking release with notes (OpenSlides' Pillow step: 8 and 9 have none,
+                    # 10 has): say which majors the notes cover, not "no migration notes" beside them
+                    noted = sorted({int(re.match(r"\d+", self.rel(r)["cycle"]).group(0)) for r in self.breaks(a, b)})
+                    notes = (f"the graph's migration notes cover only {', '.join(map(str, noted))} (the breaking "
+                             f"release{'s' if len(noted) > 1 else ''} above)" if noted
+                             else "the graph has no migration notes for it")
+                    step.why.append(f"Major version: {self.title(a)} → {self.title(b)} {which}, and {notes}: read the "
+                                    "changelog and test this step.")
             # Partners of a component left outside the graph: how they run with it isn't checked
             moved_products = {self.product(b) for _, b in step.moves}
             for p, cycle in sorted(self.excluded.items()):

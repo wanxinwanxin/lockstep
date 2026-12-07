@@ -1138,8 +1138,12 @@ export class Planner {
           step.major.push({ release: b, from: a, majors });
           const which = majors.length === 1 && this.rel(b).cycle.split(".")[0] === String(majors[0]) ? "is a new major version"
             : `crosses major version${majors.length > 1 ? "s" : ""} ${majors.join(", ")}`;
-          step.why.push(`Major version: ${this.title(a)} → ${this.title(b)} ${which}, and the graph has no ` +
-                        "migration notes for it: read the changelog and test this step.");
+          // the same move crosses a breaking release with notes (OpenSlides' Pillow step): say which majors they cover
+          const noted = [...new Set(this.breaks(a, b).map((r) => parseInt(/^\d+/.exec(this.rel(r).cycle)[0], 10)))].sort((x, y) => x - y);
+          const notes = noted.length ? `the graph's migration notes cover only ${noted.join(", ")} (the breaking ` +
+            `release${noted.length > 1 ? "s" : ""} above)` : "the graph has no migration notes for it";
+          step.why.push(`Major version: ${this.title(a)} → ${this.title(b)} ${which}, and ${notes}: read the ` +
+                        "changelog and test this step.");
         }
       }
       // Declared compatible now: every constraint touching a moved release holds in the new state
