@@ -32,8 +32,9 @@ Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?st
 
 **Headline numbers.**
 - **71 of 71**: CI deploys every planned stack of four real repos and runs the app ([evidence](#evidence)).
-- **0 false claims** on 20 repos nobody tuned on (the ninth claim sweep, Dec 6): `check` called 16 deploys safe, and
-  no deploy it left without a badge failed for a cause the plan brought ([what to expect](#what-to-expect-on-repos-it-hasnt-seen)).
+- **0 false claims among the 38 deploys it left without a badge**, of 220 on 20 repos nobody tuned on (the ninth claim
+  sweep, Dec 6): verify started the app at 16 of them (**safe**), and none failed for a cause the plan brought. The
+  other 182 carry a badge: test them ([what to expect](#what-to-expect-on-repos-it-hasnt-seen)).
 - **0 of 104** stacks unresolvable when Claude Code planned with Lockstep, against 4 of 69 without
   ([agent eval](experiments/agent-eval/RESULTS.md)).
 

@@ -119,6 +119,12 @@ def test_claim_sweep_numbers_match_the_results():
     m = re.search(r"of (\d+) deploys where it passed, the app started at (\d+) and failed at (\d+)",
                   " ".join(_text("docs/try-other-repos.md").split()))
     assert m and [int(x) for x in m.groups()] == [ran, held["smoke_app_started"], held["smoke_app_fails"]]
+    # the headline: the false claims beside what they are counted among, and what was flagged instead
+    m = re.search(r"\*\*(\d+) false claims among the (\d+) deploys it left without a badge\*\*, of (\d+) on 20 repos nobody "
+                  r"tuned on \(the ninth claim sweep, Dec 6\): verify started the app at (\d+) of them \(\*\*safe\*\*\), and "
+                  r"none failed for a cause the plan brought\. The other (\d+) carry a badge", readme)
+    assert m and [int(x) for x in m.groups()] == [held["unbadged_fails"], held["unbadged"], held["deploys"], held["safe"],
+                                                  held["flagged"]], "the README's headline"
     m = re.search(r"(\d+) false claims among their (\d+) deploys with no badge, (\d+) safe and (\d+) unverified", readme)
     assert m and [int(x) for x in m.groups()] == [out["unbadged_fails"], out["unbadged"], out["safe"], out["unverified"]]
     docs = _text("docs/try-other-repos.md")
