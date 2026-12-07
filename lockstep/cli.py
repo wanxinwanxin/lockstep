@@ -444,6 +444,20 @@ def _wrapped(label: str, text: str) -> None:
 RETRY_BUDGET = 180.0  # check's second search, when its first fell back to a partial plan
 
 
+def _unchecked(sc: dict) -> str:
+    """What a scan found that the graph doesn't cover, so no plan checks it: versions outside the graph (a Python
+    newer or older than it), packages and images not in the catalog, an OS it couldn't name."""
+    parts = [f"{p} {c['cycle']} (outside the versions the graph covers)" for p, c in sorted(sc.get("outside_graph", {}).items())]
+    for n in sc.get("notes") or []:
+        m = re.match(r"(\d+) (packages not in the catalog|images outside the catalog), not checked: (.*)", n)
+        if m:
+            what = m[2].replace("packages", "package").replace("images", "image") if m[1] == "1" else m[2]
+            parts.append(f"{m[1]} {what} ({m[3]})")
+        elif n.startswith("no Ubuntu or Debian release found"):
+            parts.append("the OS (no Ubuntu or Debian release named)")
+    return "; ".join(parts)
+
+
 def not_read_line(nr: dict) -> str:
     """check's "Not read:" line: what optional requirement files and extras add, which plans and verify leave out."""
     names, parts = nr["names"], []
@@ -502,6 +516,14 @@ def cmd_check(args) -> None:
                 _wrapped("Not read:", not_read_line(sc["not_read"]))
             if pl["problems"]:
                 print(f"  {bold('Plan:')}    " + red("no complete plan: ") + pl["problems"][0][:200])
+            elif not steps:
+                # nothing to move (DogukanUrker/FlaskBlog at HEAD, Python 3.14): what the plan checked, and what it didn't
+                n = len(pl.get("start") or {})
+                _wrapped("Plan:", f"0 deploys: none of the {n} component{'s' if n != 1 else ''} it plans for is past end of "
+                         f"life on {pl['until']} or deprecated, so {'they meet' if n != 1 else 'it meets'} the goal as "
+                         f"{'they are' if n != 1 else 'it is'}")
+                if _unchecked(sc):
+                    _wrapped("Not checked:", _unchecked(sc))
             else:
                 print(f"  {bold('Plan:')}    {len(steps)} deploy{'s' if len(steps) != 1 else ''}"
                       + (" (" + ", ".join(f"{n} {t}" for t, n in flags.items()) + ")" if flags else "")
@@ -537,7 +559,7 @@ def cmd_check(args) -> None:
                 sys.stderr.write("\r\033[K")
             if not args.json:
                 show(res)
-                if not args.no_verify:
+                if not args.no_verify and res["steps"]:
                     print(dim("  installing and importing each step (lockstep verify)…"), flush=True)
             shown.append(res)
         ver = None
@@ -666,6 +688,8 @@ def cmd_check(args) -> None:
                 fix = f"step {bad[0]['n']}: {what}" + (f" → {f['hint']}" if f.get("hint") else "")
         elif ver and ver.get("error"):
             print(f"  {bold('Verify:')}  not run: {ver['error']}")
+        elif ver and ver.get("not_run"):
+            print(f"  {bold('Verify:')}  not run: {ver['not_run']}")
         if fix:
             _wrapped("Fix:", fix)
         if ver and ver.get("rounds"):
@@ -675,8 +699,12 @@ def cmd_check(args) -> None:
                          f"{cut_rows[0]['n']}–{cut_rows[-1]['n']} not checked. For every step: lockstep scan "
                          f"{args.target} --save, then lockstep verify {name} (or check --time-limit 1800).")
         py = "python" in sc["components"]
-        _wrapped("Next:", f"lockstep scan {args.target} --save, then lockstep plan {name} -v for every step's reasons"
-                 + ("" if args.no_verify or not py else f" and lockstep verify {name} for each step's imports") + ".")
+        if not pl["steps"] and not pl["problems"]:  # no step to explain or verify
+            _wrapped("Next:", f"lockstep scan {args.target} --save, then lockstep status {name} for each component's end "
+                     f"of life, or lockstep plan {name} --until <a later date> to look further ahead.")
+        else:
+            _wrapped("Next:", f"lockstep scan {args.target} --save, then lockstep plan {name} -v for every step's reasons"
+                     + ("" if args.no_verify or not py else f" and lockstep verify {name} for each step's imports") + ".")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

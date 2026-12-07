@@ -1636,6 +1636,12 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 app["dev_pins"] = {n: st0.pins[n] for n in res.get("dev") or [] if n in st0.pins}
             if on_plan and rnd == 1:
                 on_plan(res)
+            if not res["steps"] and not res.get("problems"):
+                # nothing to move (nickjj/docker-flask-example at HEAD, Python 3.15): nothing to install either. Its
+                # reason said "the stack has no Python version", as the plan checks no pins without a step
+                return {"stack": stack, "rounds": [], "seconds": time.monotonic() - t0, "plan": res, "checks": checks,
+                        "caps": [], "app": app, "here": None, "not_run": "no deploys to check",
+                        "platform": f"{platform.system()} {platform.machine()}"}
             states = checks.get("states") or [{}]
             steps = [{"n": 0, "summary": "the stack as it is", "lines": checks.get("start_lines") or [],
                       "python": checks.get("start_python"), "python_outside": checks.get("start_python_outside"),

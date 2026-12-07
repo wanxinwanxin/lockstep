@@ -2222,6 +2222,32 @@ def test_a_safe_step_says_what_it_was_checked_with(store):
                                "found in the last round)")
 
 
+def test_a_stack_with_nothing_to_move_says_what_was_checked(tmp_path, scratch_store, monkeypatch, capsys):
+    """nickjj/docker-flask-example and DogukanUrker/FlaskBlog at HEAD (Python 3.15, 3.14): check printed "Plan: 0
+    deploys", then "installing and importing each step", then nothing, and verify's reason read "the stack has no Python
+    version" (the plan checks no pins without a step). Now: what the plan checked, what it didn't, and why verify didn't
+    run; Next: names what is left to do."""
+    import json
+    from lockstep import verify as V
+    from lockstep.cli import main
+    monkeypatch.setattr(V, "find_uv", lambda: "uv")  # never called to install: there is nothing to install
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "Dockerfile").write_text("FROM python:3.13-slim\n")
+    (app / "requirements.txt").write_text("Flask==3.1.0\nnot-a-package-anyone-knows==1.0\n")
+    argv = ["--store", str(scratch_store), "check", str(app), "--until", "2027-12-01"]
+    main(argv)
+    out = " ".join(capsys.readouterr().out.split())  # as one line: the summary wraps at 104 characters
+    assert "0 deploys: none of the 2 components" in out and "is past end of life on 2027-12-01 or deprecated, so they meet the goal" in out
+    assert "Not checked:" in out and "1 package not in the catalog (not-a-package-anyone-knows)" in out
+    assert "installing and importing" not in out and "Verify: not run: no deploys to check" in out
+    assert "lockstep status app" in out and "-v for every step's reasons" not in out
+    main(argv + ["--json"])
+    res = json.loads(capsys.readouterr().out)
+    assert res["verify"]["not_run"] == "no deploys to check" and not res["verify"]["rounds"]
+    assert "no Python version" not in json.dumps(res["verify"])
+
+
 def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
     """hjlarry/flask-shop@18a7265832: elasticsearch 7.17.13 requires urllib3<2 on Python below 3.10 (and <3 from 3.10).
     The graph keeps one edge per pair, so it had urllib3 2.2 compatible, and step 7 moved urllib3 to 2.2 at Python 3.8:
