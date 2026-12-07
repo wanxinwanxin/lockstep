@@ -1182,21 +1182,66 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
             "checks": checks, "checks_error": data.get("checks_error") or (f"apps dropped: {', '.join(drop)}" if drop else None)}
 
 
+def _dist_of(top: str, dists) -> str | None:
+    """The distribution among `dists` that provides module `top`, by name (import_export: django-import-export)."""
+    return next((d for d in sorted(dists) if top and (d.replace("-", "_") == top or d.replace("-", "_").endswith("_" + top))), None)
+
+
+def _last_paren(text: str) -> str:
+    """What the last parentheses at the end of text say ("psycopg2 2.8.6 (nor ...) (pg_config: ...)": "pg_config: ..."),
+    or "" when it doesn't end with one."""
+    depth = 0
+    for i in range(len(text) - 1, -1, -1):
+        if text[i] == ")":
+            depth += 1
+        elif text[i] == "(" and depth:
+            depth -= 1
+            if depth == 0:
+                return text[i + 1:-1]
+        elif not depth:
+            return ""
+    return ""
+
+
+def _app_missing(r: dict, st: dict, steps: list[dict], gone: set[str]) -> None:
+    """The app's start couldn't import a module this plan removed (centerofci/mathesar's steps 10-16 read `No module
+    named 'clevercsv'` once step 10 replaces or removes clevercsv) or one verify left out on this machine (its steps 1-2:
+    psycopg2 2.8.6, which doesn't build here): say which, not the bare error, and never as a configuration failure
+    the step brought (Django wraps a missing database driver in ImproperlyConfigured)."""
+    names = lambda lines: {_norm(Requirement(x).name) for x in lines}
+    left = {_norm(m.group(0)): _last_paren(x) for x in r.get("skipped") or [] if (m := re.match(r"[A-Za-z0-9][\w.\-]*", x))}
+    lines = r.get("inconclusive") or []
+    for i, line in enumerate(lines):
+        m = re.search(r"No module named '([\w.]+)'", line) if line.startswith("your app (") and "): " in line else None
+        top = m.group(1).split(".")[0].lower() if m else ""
+        hit, out = _dist_of(top, gone), _dist_of(top, left)
+        if not (hit or out):
+            continue
+        head = line.split("): ", 1)[0] + ")"
+        if hit:
+            at = next((s["n"] for s in steps if s["n"] and hit not in names(s["lines"])), st["n"])
+            lines[i] = f"{head}: imports {top}" + (f", from {hit}" if hit.replace("-", "_") != top else "") + \
+                f", which step {at} replaces or removes: that code change is yours"
+        else:
+            lines[i] = f"{head}: needs {out}, which verify left out here" + (f" ({left[out]})" if left[out] else "") + \
+                ", so not checked"
+        r["app_config"] = [c for c in r.get("app_config") or [] if m.group(0) not in (c.get("error") or "")]
+
+
 def _yours(r: dict, st: dict, steps: list[dict]) -> None:
     """A failure to find a module that a package this plan removed provided (babybuddy: `No module named 'import_export'`
     once a deploy replaces or removes django-import-export) is the code change that deploy asks for, which verify
     can't make: not checked, never a failure of the step."""
-    if r.get("status") != "fails" or not st["n"]:
-        return
     names = lambda lines: {_norm(Requirement(x).name) for x in lines}
-    gone = names(steps[0]["lines"]) - names(st["lines"])
-    if not gone:
+    gone = names(steps[0]["lines"]) - names(st["lines"]) if st["n"] else set()
+    _app_missing(r, st, steps, gone)
+    if r.get("status") != "fails" or not gone:
         return
     keep = []
     for f in r.get("failures") or []:
         m = re.search(r"No module named '([\w.]+)'", f.get("error") or "")
         top = m.group(1).split(".")[0].lower() if m else ""
-        hit = next((d for d in sorted(gone) if top and (d.replace("-", "_") == top or d.replace("-", "_").endswith("_" + top))), None)
+        hit = _dist_of(top, gone)
         if hit and not f.get("preexisting"):
             r.setdefault("inconclusive", []).append(
                 f"{f['module']}: imports {top}, from {hit}, which an earlier deploy replaces or removes: that code "

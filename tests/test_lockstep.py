@@ -1387,6 +1387,36 @@ def test_an_import_of_a_package_the_plan_removed_is_the_users_change():
     assert r["status"] == "fails"  # a module no removed package provided: still the step's failure
 
 
+def test_an_app_that_cannot_start_says_which_package_is_missing_and_why():
+    """centerofci/mathesar@ee6bcbc04a: check read "not at steps 1-2: ... ImproperlyConfigured: Error loading psycopg2
+    module: No module named 'psycopg2'" where psycopg2 2.8.6 doesn't build on this machine (left out), and "steps 10-16:
+    ... No module named 'clevercsv'" where step 10 removes clevercsv. The app's reason names the package and why it is
+    missing, and a missing package is never a configuration failure the step brought."""
+    from lockstep.verify import _yours
+    steps = [{"n": 0, "lines": ["django==3.1.14", "clevercsv==0.6.8", "psycopg2==2.8.6"]},
+             {"n": 1, "lines": ["django==3.1.14", "clevercsv==0.6.8", "psycopg2==2.8.6"]},
+             {"n": 10, "lines": ["django==4.2.30", "psycopg2==2.9.12"]},
+             {"n": 11, "lines": ["django==4.2.30", "psycopg2==2.9.12"]}]
+    driver = "ImproperlyConfigured: Error loading psycopg2 module: No module named 'psycopg2'"
+    r = {"status": "ok", "skipped": ["psycopg2 2.8.6 (nor psycopg2-binary, its prebuilt twin) (pg_config: no wheel here and "
+                                     "this machine can't build it)"],
+         "inconclusive": [f"your app (config.settings, django.setup()): {driver}"],
+         "app_config": [{"module": "your app (config.settings, django.setup())", "error": driver}]}
+    _yours(r, steps[1], steps)
+    assert r["inconclusive"] == ["your app (config.settings, django.setup()): needs psycopg2, which verify left out here "
+                                 "(pg_config: no wheel here and this machine can't build it), so not checked"]
+    assert r["app_config"] == []
+    for st in steps[2:]:
+        r = {"status": "ok", "inconclusive": ["your app (config.settings, its urls): ModuleNotFoundError: No module named "
+                                              "'clevercsv'"]}
+        _yours(r, st, steps)
+        assert r["inconclusive"] == ["your app (config.settings, its urls): imports clevercsv, which step 10 replaces or "
+                                     "removes: that code change is yours"]
+    r = {"status": "ok", "inconclusive": ["your app (config.settings, its urls): ModuleNotFoundError: No module named 'x'"]}
+    _yours(r, steps[2], steps)
+    assert r["inconclusive"] == ["your app (config.settings, its urls): ModuleNotFoundError: No module named 'x'"]
+
+
 def test_the_project_itself_and_a_git_requirement_stay_in_the_pin_set(tmp_path, monkeypatch):
     """flaskbb/flaskbb@354bebc: requirements.txt ends with `-e .`, and its plugins require FlaskBB. check dropped the
     line, uv looked for FlaskBB on PyPI, the stack as it is "didn't resolve", and verify checked 0 of 9 steps. Now `-e .`
