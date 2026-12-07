@@ -400,6 +400,19 @@ def _keep_direct(f: Findings, name: str, url: str, extras=(), marker=None) -> No
                     + (f"; {marker}" if marker is not None else ""))
 
 
+def _https(f: Findings, url: str, path: str) -> str:
+    """git:// on GitHub as git+https://: GitHub stopped serving the unauthenticated git protocol in 2022, so
+    centerofci/mathesar's git+git://github.com/centerofci/sqlalchemy-filters can't be fetched as written (verify failed
+    every step on it). The same repository over https; the scan says so."""
+    m = re.match(r"^(?:git\+)?git://github\.com/(.+)$", url)
+    if not m:
+        return url
+    new = "git+https://github.com/" + m.group(1)
+    f.notes.append(f"{path}: {url.split('@')[0].split('#')[0]} is read as {new.split('@')[0].split('#')[0]} (GitHub no "
+                   "longer serves the git:// protocol; the same repository over https)")
+    return new
+
+
 def _direct(f: Findings, line: str, path: str) -> bool:
     """A requirement pip installs from source, not an index: the project itself (`-e .`), a directory in it, or a VCS
     or archive URL (git+https://github.com/justanr/flask-allows.git@<branch>#egg=flask-allows). Kept as a PEP 508
@@ -414,11 +427,11 @@ def _direct(f: Findings, line: str, path: str) -> bool:
             f.local.append((os.path.normpath(url.removeprefix("file:")), path, bool(f.dev)))
             return True
         extras = [e.strip() for e in (named.group(2) or "").split(",") if e.strip()]
-        _keep_direct(f, _norm(named.group(1)), url, extras)
+        _keep_direct(f, _norm(named.group(1)), _https(f, url, path), extras)
         return True
-    if target.startswith(SOURCE_URL):
+    if target.startswith(SOURCE_URL) or target.startswith("git://"):
         egg = re.search(r"[#&]egg=([A-Za-z0-9][\w.\-]*)", target)
-        url = re.sub(r"egg=[^&]*&?", "", target).rstrip("#&")
+        url = _https(f, re.sub(r"egg=[^&]*&?", "", target).rstrip("#&"), path)
         if egg:
             _keep_direct(f, _norm(egg.group(1)), url)
         else:

@@ -2177,6 +2177,32 @@ def test_vendored_front_end_code_is_skipped_and_postgresql_9_5_kept(tmp_path):
     assert st.unknown["postgresql"].cycle == "9.5"  # older than the graph's 9.6: kept, and moved in first
 
 
+def test_a_git_protocol_requirement_is_fetched_over_https_or_left_out(tmp_path, monkeypatch):
+    """centerofci/mathesar@ee6bcbc04a requires git+git://github.com/centerofci/sqlalchemy-filters@models_to_tables.
+    GitHub stopped serving git:// in 2022, and verify failed all 14 steps on it. The scan reads it over https and says
+    so; and a requirement installed from a URL that still doesn't install is left out of the step, named, and the rest
+    of the step is checked."""
+    from lockstep import verify as V
+    from lockstep.scan import scan_project
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "requirements.txt").write_text(
+        "Django==3.1.14\ngit+git://github.com/centerofci/sqlalchemy-filters@models_to_tables#egg=sqlalchemy_filters\n")
+    st = scan_project(str(app))
+    assert st.pins["sqlalchemy-filters"] == ("sqlalchemy-filters @ git+https://github.com/centerofci/sqlalchemy-filters"
+                                             "@models_to_tables")
+    assert any("is read as git+https://github.com/centerofci/sqlalchemy-filters (GitHub no longer serves the git:// "
+               "protocol" in n for n in st.notes)
+    said = iter([(1, "", "error: Failed to download and build `sqlalchemy-filters @ git+https://github.com/x/gone@main`\n"
+                         "  Caused by: Git operation failed"), (0, "", ""),
+                 (0, '@@JSON@@{"dists": {}, "owner": {}, "versions": {"requests": "2.31.0"}}', "")])
+    monkeypatch.setattr(V, "_run", lambda cmd, timeout, **kw: (0, "", "") if "venv" in cmd else next(said))
+    r = V.check_step("uv", ["requests==2.31.0", "sqlalchemy-filters @ git+https://github.com/x/gone@main"], "3.10",
+                     tmp_path, "t")
+    assert r["status"] == "ok" and r["skipped"] == [
+        "sqlalchemy-filters (from git+https://github.com/x/gone, which didn't install here: Caused by: Git operation failed)"]
+
+
 def test_a_floating_python_3_tag_is_no_python_named(tmp_path):
     """centerofci/mathesar@ee6bcbc04a builds FROM python:3-buster. The scan read Python "3", older than the graph:
     contradictory notes, no Python step planned. A tag with no minor version floats (the newest 3.x when the image was

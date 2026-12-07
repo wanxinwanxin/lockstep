@@ -814,6 +814,17 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         if "No solution found" in err and base and "setuptools" in err:
             base = []  # a package here needs a newer setuptools than the image's: install the one it needs
             continue
+        url = re.search(r"`([A-Za-z0-9][\w.\-]*) @ ([^`]+)`", err)
+        if url and any(_norm(Requirement(x).name) == _norm(url.group(1)) for x in todo):
+            # a requirement installed from a URL that doesn't install here (a dead git:// host, a branch gone): not a
+            # version the plan moves, so left out and named, and the rest of the step checked (centerofci/mathesar's
+            # git+git:// requirement failed all 14 of its steps)
+            skipped.append(f"{_norm(url.group(1))} (from {url.group(2).split('@')[0]}, which didn't install here: "
+                           f"{_said(err, 1, 140)})")
+            todo = [x for x in todo if _norm(Requirement(x).name) != _norm(url.group(1))]
+            if not todo:
+                break
+            continue
         m = re.search(r"Failed to (?:build|download|prepare distributions?)[^`]*`([^`]+)`", err)
         pkg, ver = (m.group(1).split("==") + [""])[:2] if m else (None, None)
         cause = next((c for c in PYTHON_CAUSES if c in err), None)
