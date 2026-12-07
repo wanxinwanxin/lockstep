@@ -534,6 +534,14 @@ def cmd_check(args) -> None:
                 _wrapped("Python:", f"{left[0]} is older than the graph covers ({left[1]}) and no release in it fits the "
                          f"rest of the stack, so the plan leaves Python at {left[0]} and checks none of the Python "
                          "packages; move it by hand first, then check again (or --set python=<version>)")
+            newer = [n.split(" is newer than the graph covers")[0] for n in pl["notes"] if " is newer than the graph covers (" in n]
+            if newer:  # left as they are (above): how old the graph is, and the refresh, which nothing requires
+                when = api.data_date(store)
+                _wrapped("Graph:", f"{', '.join(newer)} {'is' if len(newer) == 1 else 'are'} newer than the graph"
+                         + (f", whose newest release is from {when}" if when else "") + ": left as "
+                         + ("it is" if len(newer) == 1 else "they are") + ", and the steps that move "
+                         + ("its" if len(newer) == 1 else "their") + " partners are flagged UNVERIFIED. Optional, to "
+                         "check them too: lockstep fetch && lockstep build")
             cut = next((n for n in pl["notes"] if re.match(r"The \d+ s search|Planned the spine|Planning stopped|Set aside|"
                                                          r"No order that keeps", n)), None)
             if cut:
@@ -828,7 +836,7 @@ def _scan_line(sc: dict) -> str:
     assumed = {"python": " (assumed: the repo names none; --set python=<version>)"} if any(
         n.startswith("no Python version found") and "assumed Python" in n for n in sc["notes"]) else {}
     return (f"{len(sc['components']) + older} components in the graph"
-            + (f" ({older} on releases older than it covers)" if older else "")
+            + (f" ({older} on release{'s' if older != 1 else ''} it doesn't have)" if older else "")
             + "".join(f", {t} {sc['components'][p]['cycle']}{assumed.get(p, '')}"
                       for p, t in (("python", "Python"), ("nodejs", "Node.js")) if p in sc["components"])
             + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])

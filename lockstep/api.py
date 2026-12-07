@@ -83,6 +83,13 @@ def load_stack(conn, name: str) -> Stack:
 
 # --------------------------------------------------------------------------
 
+def data_date(store: Path | str = STORE_DIR) -> str | None:
+    """The newest release date in the graph: how far its data runs (the store records no build date)."""
+    with G.open_store(store, read_only=True) as conn:
+        rows = G.rows(conn, "MATCH (r:Release) WHERE r.released IS NOT NULL RETURN max(r.released) AS m")
+    return str(rows[0]["m"]) if rows and rows[0]["m"] else None
+
+
 def stacks(store: Path | str = STORE_DIR) -> list[dict]:
     with G.open_store(store, read_only=True) as conn:
         return _clean(G.rows(conn, """

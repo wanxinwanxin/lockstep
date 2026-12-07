@@ -225,8 +225,21 @@ class Planner:
             first = self.rel(rs[0])
             covers = f"{first['title']} {first['cycle']} and later"
             if _v(comp.cycle) > _v(self.rel(rs[-1])["cycle"]):
-                self.entry_problems.append(f"{first['title']} {comp.cycle} is newer than the graph covers; rebuild the graph "
-                                           "(lockstep fetch && lockstep build).")
+                if p in OS_PRODUCTS or comp.provided_by == "os" or first["kind"] == "runtime":
+                    # every package runs on these: left as they are, no step would be checked
+                    self.entry_problems.append(f"{first['title']} {comp.cycle} is newer than the graph covers; rebuild the "
+                                               "graph (lockstep fetch && lockstep build).")
+                    continue
+                # a package newer than the graph (mealie-recipes/mealie at HEAD: openai 3.62.2, the graph's newest openai
+                # is 3) is left as it is, as one older than the graph that no release fits: refused, it stopped the plan
+                # for all 30 components. Fast-moving packages get there first as the graph ages
+                self.excluded[p] = comp.cycle
+                n_partners = len(self.partners.get(p, set()) & set(self.start))
+                self.notes.append(f"{first['title']} {comp.cycle} is newer than the graph covers (its newest {first['title']} "
+                                  f"release in the graph: {self.rel(rs[-1])['cycle']}), so the plan leaves it as it is: steps "
+                                  f"that move its {n_partners} partner{'s' if n_partners != 1 else ''} in the stack are "
+                                  "flagged UNVERIFIED. A newer graph would check them (optional: lockstep fetch && "
+                                  "lockstep build).")
                 continue
             if p in OS_PRODUCTS or comp.provided_by == "os":
                 self.entry_problems.append(f"{first['title']} {comp.cycle} is older than the graph covers ({covers}). Upgrade it "

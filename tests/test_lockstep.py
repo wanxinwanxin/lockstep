@@ -2248,6 +2248,27 @@ def test_a_stack_with_nothing_to_move_says_what_was_checked(tmp_path, scratch_st
     assert "no Python version" not in json.dumps(res["verify"])
 
 
+def test_a_package_newer_than_the_graph_is_left_as_it_is(tmp_path, scratch_store):
+    """mealie-recipes/mealie at HEAD pins openai 3.62.2; the graph's newest openai is 3 (fetched in December 2026). The
+    plan was refused for all 30 components: "openai 3.62.2 is newer than the graph covers; rebuild the graph". Fast-moving
+    packages get there first as the graph ages. Now it is left as it is, as a version older than the graph that no
+    release fits: the steps that move its partners are flagged UNVERIFIED, and the note names the graph's newest."""
+    from lockstep.cli import _scan_line
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "Dockerfile").write_text("FROM python:3.9-slim\n")
+    (app / "requirements.txt").write_text("openai==99.1.0\nDjango==4.2.20\n")
+    sc = api.scan(str(app), name="nw", save=True, store=scratch_store)
+    assert set(sc["outside_graph"]) == {"openai"} and "1 on release it doesn't have" in _scan_line(sc)
+    plan = api.plan("nw", UNTIL, store=scratch_store)
+    assert not plan["problems"] and plan["steps"]
+    note = next(n for n in plan["notes"] if n.startswith("openai 99.1.0 is newer than the graph covers (its newest openai"))
+    assert "so the plan leaves it as it is" in note and "lockstep fetch && lockstep build" in note
+    py = next(s for s in plan["steps"] if any(m["to"].startswith("python-") for m in s["moves"]))
+    assert py["unverified"] and any("openai 99.1.0 is outside the graph" in w for w in py["why"])
+    assert api.data_date(scratch_store) >= "2026-12-01"
+
+
 def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
     """hjlarry/flask-shop@18a7265832: elasticsearch 7.17.13 requires urllib3<2 on Python below 3.10 (and <3 from 3.10).
     The graph keeps one edge per pair, so it had urllib3 2.2 compatible, and step 7 moved urllib3 to 2.2 at Python 3.8:
