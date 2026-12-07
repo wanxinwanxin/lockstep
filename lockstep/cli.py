@@ -832,7 +832,7 @@ def _app_summary(rows: list[dict], app: dict | None) -> str | None:
 
 def _verify_summary(rows: list[dict], app: dict | None = None, here: str | None = None) -> str:
     """Steps that install and import everything checked; those with parts not checked (modules that need a configured
-    app, packages this machine can't build), counted apart and never as passing; failures; steps not checked at all.
+    app or that the app's start checks instead, packages this machine can't build), counted apart and never as passing; failures; steps not checked at all.
     First, when verify couldn't run the stack as it is on this machine, that (never the stack's failure), then, when it
     didn't start the project's own app at every step, that and why."""
     full = [r for r in rows if r["status"] == "ok" and not r.get("inconclusive") and not r.get("skipped")]
@@ -842,8 +842,8 @@ def _verify_summary(rows: list[dict], app: dict | None = None, here: str | None 
     none = len(rows) - len(full) - len(part) - len(bad) - len(today)
     bits = [(green if not bad else str)(f"{len(full)} of {len(rows)} steps install and import everything checked")]
     if part:
-        bits.append(yellow(f"{len(part)} import with parts not checked (modules that need a configured app, or "
-                           "packages this machine can't build)"))
+        bits.append(yellow(f"{len(part)} import with parts not checked (modules that need a configured app or that "
+                           "your app's start checks instead, or packages this machine can't build)"))
     if bad:
         bits.append(red(f"{len(bad)} fail"))
     if today:

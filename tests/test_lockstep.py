@@ -1959,6 +1959,10 @@ def test_a_circular_import_on_its_own_is_checked_with_the_app():
     assert keep == [gone]
     assert moved == ["django-debug-toolbar (debug_toolbar.views): imports in a circle when imported on its own, and "
                      "your app starts with this step, so it is checked with your app, not on its own"]
+    from lockstep.cli import _verify_summary  # and check counts the step as partly checked, saying why
+    said = _verify_summary([{"n": 1, "status": "ok", "inconclusive": moved}])
+    assert "1 import with parts not checked (modules that need a configured app or that your app's start "\
+        "checks instead" in said
 
 
 def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
