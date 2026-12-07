@@ -225,9 +225,12 @@ which is what MAJOR warns about. Six repos other people chose, all of them tuned
 the seventh run (Dec 5): 0 false claims among their 11 deploys with no badge, 3 safe and 4 unverified ([claim
 sweep](docs/try-other-repos.md#claim-sweep)).
 
-- **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
-  first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes
-  (`--time-limit`) and reports the steps checked so far; the plan itself is printed before the installs start.
+- **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine). Planning
+  takes from a few seconds to 30 s on most repos; on a big one it takes minutes: when the 30 s search runs out,
+  `check` searches again for up to 180 s and then plans the spine first, so the plan alone can take 3 to 4 minutes
+  (SamR1/FitTrackee: about 3.5 min). Then each step takes a few seconds to a minute to install and import. It
+  starts no new install after 10 minutes (`--time-limit`) and reports the steps checked so far; the plan itself is
+  printed before the installs start.
 - **What is planned.** The packages the graph covers, about half of a real repo's pins. The others stay at your pins
   and are checked at each step from their own PyPI metadata and by uv. Development tools (pylint, black, pytest, and npm's ESLint, Prettier, Jest, …)
   are set aside by name. A deploy moves at most 5 unrelated packages; a lockstep takes what it needs.
