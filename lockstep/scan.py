@@ -894,18 +894,70 @@ def _image(f: Findings, image: str, where: str) -> None:
         f.other_images.add(image)
 
 
-def parse_dockerfile(f: Findings, path: str, text: str) -> None:
+class _TextLoader(yaml.SafeLoader):
+    """YAML with every scalar kept as written: a build arg of 3.10 is "3.10", not 3.1 (anchors and << merges work)."""
+
+
+_TextLoader.yaml_implicit_resolvers = {
+    k: [(tag, rx) for tag, rx in v if tag not in ("tag:yaml.org,2002:float", "tag:yaml.org,2002:int")]
+    for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
+
+
+def compose_build_args(files: dict[str, str]) -> dict[str, tuple[str, str]]:
+    """The build args compose files pass to a Dockerfile: {name: (value, file)}. jamescurtin/demo-cookiecutter-flask's
+    Dockerfile reads FROM python:${INSTALL_PYTHON_VERSION}-slim-buster with no usable default, and its
+    docker-compose.yml gives INSTALL_PYTHON_VERSION: 3.8 (through a YAML anchor)."""
+    out: dict[str, tuple[str, str]] = {}
+    for path in sorted(files, key=lambda p: (p.count("/"), p)):
+        if not re.match(r"(docker-)?compose.*\.ya?ml$", path.rsplit("/", 1)[-1]):
+            continue
+        try:
+            doc = yaml.load(files[path], Loader=_TextLoader) or {}
+        except yaml.YAMLError:
+            continue
+        services = doc.get("services") if isinstance(doc, dict) else None
+        for svc in services.values() if isinstance(services, dict) else []:
+            build = svc.get("build") if isinstance(svc, dict) else None
+            args = build.get("args") if isinstance(build, dict) else None
+            pairs = args.items() if isinstance(args, dict) else (
+                (x.split("=", 1) + [""])[:2] for x in args if isinstance(x, str)) if isinstance(args, list) else []
+            for k, v in pairs:
+                v = _substitute(str(v or ""), {})
+                if isinstance(k, str) and v and "$" not in v:
+                    out.setdefault(k, (v, path))
+    return out
+
+
+def _substitute(text: str, args: dict[str, str]) -> str:
+    """$NAME, ${NAME} and ${NAME:-default} (or ${NAME-default}) with the build args known; others left as they are."""
+    def one(m: re.Match) -> str:
+        name = m.group(1) or m.group(3)
+        if name in args:
+            return args[name]
+        return m.group(2) if m.group(2) is not None else m.group(0)
+    return re.sub(r"\$\{(\w+)(?::?-([^}]*))?\}|\$(\w+)", one, text)
+
+
+def parse_dockerfile(f: Findings, path: str, text: str, given: dict[str, tuple[str, str]] | None = None) -> None:
+    """given: build args from compose files ({name: (value, file)}), which override an ARG's default, as
+    docker compose build does."""
     args: dict[str, str] = {}
+    passed: dict[str, str] = {}  # the build args compose gave, by name: said where the version came from
     stages: set[str] = set()
     os_image = False
     lines = _logical_lines(text)
     for line in lines:
-        m = re.match(r"^\s*ARG\s+(\w+)=(\S+)", line, re.I)
+        m = re.match(r"^\s*ARG\s+(\w+)(?:=(\S+))?", line, re.I)
         if m:
-            args[m.group(1)] = m.group(2).strip('"\'')
+            if given and m.group(1) in given:
+                args[m.group(1)], passed[m.group(1)] = given[m.group(1)][0], given[m.group(1)][1]
+            elif m.group(2):
+                value = _substitute(m.group(2).strip('"\''), args)
+                if "$" not in value and re.search(r"\d", value):  # not ${X:-PYTHON_VERSION_NOT_SET}
+                    args[m.group(1)] = value
         m = re.match(r"^\s*FROM\s+(?:--platform=\S+\s+)?(\S+)(?:\s+AS\s+(\S+))?", line, re.I)
         if m:
-            image = re.sub(r"\$\{?(\w+)\}?", lambda a: args.get(a.group(1), a.group(0)), m.group(1))
+            image = _substitute(m.group(1), args)
             if m.group(2):
                 stages.add(m.group(2).lower())
             if image.lower() in stages:
@@ -913,7 +965,8 @@ def parse_dockerfile(f: Findings, path: str, text: str) -> None:
             if "$" in image:
                 f.notes.append(f"{path}: FROM {m.group(1)} depends on a build argument with no default; skipped")
             else:
-                _image(f, image, path)
+                used = [f"{k}: {args[k]} from {passed[k]}" for k in passed if re.search(rf"\$\{{?{k}\b", m.group(1))]
+                _image(f, image, path + (f" (build arg {', '.join(used)})" if used else ""))
                 base = image.removeprefix("docker.io/").removeprefix("library/").split(":")[0].lower()
                 os_image = base in ("ubuntu", "debian")  # the last FROM is the image the app runs in
     for line in lines:
@@ -1031,6 +1084,7 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     components: versions to set, as its `components:` would (lockstep scan --set nodejs=14)."""
     files, default_name, source, early = collect_files(str(target))
     f = Findings()
+    build_args = compose_build_args(files)
     override = None
     locks = []
     for path in sorted(files, key=lambda p: (p.count("/"), p)):
@@ -1047,7 +1101,7 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
         elif base in ("poetry.lock", "Pipfile.lock", "package-lock.json", "yarn.lock"):
             locks.append(path)
         elif base.startswith("Dockerfile") or base.endswith(".Dockerfile") or base == "Containerfile":
-            parse_dockerfile(f, path, text)
+            parse_dockerfile(f, path, text, build_args)
         elif re.match(r"(docker-)?compose.*\.ya?ml$", base):
             parse_compose(f, path, text)
         elif base == "package.json":

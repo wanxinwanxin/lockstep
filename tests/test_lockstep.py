@@ -2052,6 +2052,34 @@ def test_vendored_front_end_code_is_skipped_and_postgresql_9_5_kept(tmp_path):
     assert st.unknown["postgresql"].cycle == "9.5"  # older than the graph's 9.6: kept, and moved in first
 
 
+def test_a_dockerfile_version_from_compose_build_args(tmp_path):
+    """jamescurtin/demo-cookiecutter-flask@3df96c713b: the Dockerfile says FROM python:${INSTALL_PYTHON_VERSION}-slim-buster
+    with no usable default, and docker-compose.yml passes INSTALL_PYTHON_VERSION: 3.8 (and INSTALL_NODE_VERSION: 12)
+    through a YAML anchor. The scan skipped the FROM and assumed Python 3.9, on which the plan's step 1 doesn't resolve.
+    Compose build args fill the Dockerfile's, as docker compose build does; 3.10 stays 3.10."""
+    from lockstep.scan import scan_project
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "Dockerfile").write_text(
+        "ARG INSTALL_PYTHON_VERSION=${INSTALL_PYTHON_VERSION:-PYTHON_VERSION_NOT_SET}\n"
+        "ARG INSTALL_NODE_VERSION=${INSTALL_NODE_VERSION:-NODE_VERSION_NOT_SET}\n"
+        "FROM node:${INSTALL_NODE_VERSION}-buster-slim AS node\n"
+        "FROM python:${INSTALL_PYTHON_VERSION}-slim-buster AS builder\n")
+    (app / "docker-compose.yml").write_text(
+        'version: "3.6"\nx-build-args: &build_args\n  INSTALL_PYTHON_VERSION: 3.8\n  INSTALL_NODE_VERSION: 12\n'
+        "services:\n  flask-dev:\n    build:\n      context: .\n      args:\n        <<: *build_args\n")
+    (app / "requirements.txt").write_text("Flask==1.1.2\n")
+    st = scan_project(str(app))
+    assert st.components["python"].cycle == "3.8" and st.components["nodejs"].cycle == "12"
+    assert st.components["debian"].cycle == "10"  # python:3.8-slim-buster
+    assert not any("depends on a build argument" in n for n in st.notes)
+    (app / "docker-compose.yml").write_text("services:\n  web:\n    build:\n      args:\n        - INSTALL_PYTHON_VERSION=3.10\n")
+    assert scan_project(str(app)).components["python"].cycle == "3.10"
+    (app / "docker-compose.yml").write_text("services:\n  web:\n    image: postgres:13\n")  # no build args: skipped, said
+    st = scan_project(str(app))
+    assert any("depends on a build argument with no default; skipped" in n for n in st.notes)
+
+
 def test_crispy_forms_2_gets_the_template_pack_the_settings_name(tmp_path, scratch_store):
     """vitorfs/colossus sets CRISPY_TEMPLATE_PACK = 'bootstrap4', and its plan moved django-crispy-forms to 2.0 with
     nothing else: 2.0 moved the Bootstrap template packs into packages of their own, so every form render fails without
