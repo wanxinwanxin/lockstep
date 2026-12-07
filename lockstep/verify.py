@@ -580,7 +580,9 @@ USE_TZ = True
 # A source build that fails on one of these failed because of the step's Python, not this machine (pg_config, a compiler)
 PYTHON_CAUSES = ("No module named 'distutils'", "No module named 'imp'", "No module named 'asynchat'",
                  "No module named 'asyncore'", "module 'collections' has no attribute", "SafeConfigParser",
-                 "cannot import name 'html5lib'", "'_PyLong_AsByteArray'", "Py_UNICODE", "use_2to3 is invalid")
+                 "cannot import name 'html5lib'", "'_PyLong_AsByteArray'", "Py_UNICODE", "use_2to3 is invalid",
+                 # setuptools before 58, which use_2to3 needs, doesn't run on Python 3.12 (pkgutil.ImpImporter)
+                 "'ImpImporter'")
 # ...and these because this machine lacks a system library or a compiler: not a fact about the versions
 MACHINE_CAUSES = ("pg_config", "command 'gcc' failed", "No such file or directory: 'gcc'", "fatal error:",
                   "mysql_config", "pkg-config", "libpq-fe.h", "Microsoft Visual C++", "Unable to locate a Java", "cargo", "rustc",
@@ -598,6 +600,7 @@ MACHINE_SAID = {SOURCE_BUILD: "its source build failed here",
                 "required dependency when compiling Pillow": "no zlib or libjpeg headers"}
 PREBUILT = {"psycopg2": "psycopg2-binary"}  # a package's prebuilt twin: same code, same module, wheels everywhere
 OLD_SETUPTOOLS = "setuptools<60"  # the build backend old sdists still build with (django-allauth 0.41-0.43)
+NO_2TO3 = "setuptools<58"  # the last setuptools with use_2to3, which old sdists' setup.py pass (feedparser 5.2.1)
 # in verify venvs below Python 3.12, as python images have one (with pkg_resources): python:3.9-3.11 images shipped
 # setuptools 57-65, whose pkg_resources still reads old metadata like Celery 5.0's "pytz (>dev)"; 66 dropped that,
 # and flaskbb/flaskbb's app then failed at import on this machine, not in a deploy
@@ -655,13 +658,53 @@ def _said(err: str, lines: int = 4, width: int = 400) -> str:
     return " / ".join(out)
 
 
+def _cause_said(cause: str, gone: bool = False) -> str:
+    """A build failure's cause in the step's Python, as check says it: "No module named 'imp' (gone in this Python)";
+    gone: as a reason in brackets ("No module named 'imp' is gone")."""
+    if "use_2to3" in cause:
+        return "its setup.py uses use_2to3, which setuptools 58 removed" if gone else f"{cause} (setuptools 58 removed it)"
+    if cause.startswith("no wheel for Python"):
+        return cause
+    return f"{cause} is gone" if gone else f"{cause} (gone in this Python)"
+
+
+_WHEELS: dict[tuple[str, str], list[str] | None] = {}
+
+
+def _wheel_files(pkg: str, ver: str) -> list[str] | None:
+    """The wheel files PyPI has for pkg==ver (None when PyPI couldn't be read)."""
+    if (pkg, ver) not in _WHEELS:
+        import urllib.request
+        try:
+            with urllib.request.urlopen(f"https://pypi.org/pypi/{pkg}/{ver}/json", timeout=20) as resp:
+                _WHEELS[(pkg, ver)] = [f["filename"] for f in json.loads(resp.read()).get("urls", [])
+                                       if f["filename"].endswith(".whl")]
+        except Exception:
+            return None
+    return _WHEELS[(pkg, ver)]
+
+
+def _no_wheel_for_python(pkg: str, ver: str, python: str, files: list[str] | None = None) -> str | None:
+    """Why pkg==ver can't install on this Python anywhere: PyPI has CPython wheels for other Pythons and none for this
+    one, on any platform, nor a pure-Python one ("no wheel for Python 3.12 on any platform; its wheels are for Python
+    3.6–3.11"). None otherwise."""
+    files = _wheel_files(pkg, ver) if files is None else files
+    if not files or any(f.endswith("-none-any.whl") or "abi3" in f or "-py3-" in f or "py2.py3" in f for f in files):
+        return None
+    tag = "cp" + "".join(python.split(".")[:2])
+    if any(f"-{tag}-" in f for f in files):
+        return None
+    minors = sorted({int(m.group(1)) for f in files for m in [re.search(r"-cp3(\d+)-", f)] if m})
+    if not minors:
+        return None
+    seen = f"3.{minors[0]}" + (f"–3.{minors[-1]}" if len(minors) > 1 else "")
+    return f"no wheel for Python {'.'.join(python.split('.')[:2])} on any platform; its wheels are for Python {seen}"
+
+
 def _wheels_elsewhere(pkg: str, ver: str, python: str) -> bool:
     """Does PyPI have wheels of pkg==ver for x86_64 Linux at this Python, and none for this machine's platform?"""
-    import urllib.request
-    try:
-        with urllib.request.urlopen(f"https://pypi.org/pypi/{pkg}/{ver}/json", timeout=20) as resp:
-            files = [f["filename"] for f in json.loads(resp.read()).get("urls", []) if f["filename"].endswith(".whl")]
-    except Exception:
+    files = _wheel_files(pkg, ver)
+    if files is None:
         return False
     tag = "cp" + "".join(python.split(".")[:2])
     arch, system = platform.machine().lower(), platform.system().lower()
@@ -701,7 +744,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         return {"status": "unchecked", "detail": f"uv can't provide Python {python} here ({why})"}
     py = str(venv / "bin" / "python")
     t0 = time.monotonic()
-    build_old = False             # retried with an older setuptools for old sdists' setup.py
+    build_old: str | None = None  # an older setuptools, as a build constraint, retried for old sdists' setup.py
     skipped: list[str] = []       # packages this machine can't build: left out, named, and the rest still checked
     substituted: list[str] = []   # the same code prebuilt in its place (psycopg2 -> psycopg2-binary), named
     python_fail = None            # a package whose build fails because of this Python: a real finding
@@ -728,11 +771,10 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         if code == 0:
             break
         err = shown(err, where)
-        # an old sdist whose setup.py uses what today's setuptools removed (django-allauth 0.4x: convert_path): pip
-        # fails on it too; with setuptools<60 as a build constraint it builds, so try that once and say so
-        if not build_old and re.search(r"from 'setuptools'|No module named 'pkg_resources'|setuptools\.\w+' has no attribute", err):
-            (work / "build-constraint.txt").write_text(OLD_SETUPTOOLS + "\n")
-            build_old = True
+        older = _older_setuptools(err, build_old)
+        if older:
+            (work / "build-constraint.txt").write_text(older + "\n")
+            build_old = older
             continue
         if code == 124:  # this machine was too slow, not the step at fault: not checked, never a failure
             return {"status": "unchecked", "detail": f"the install took longer than {timeout:.0f} s on this machine"}
@@ -750,6 +792,11 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         pkg, ver = (m.group(1).split("==") + [""])[:2] if m else (None, None)
         cause = next((c for c in PYTHON_CAUSES if c in err), None)
         machine = None if cause else next((c for c in MACHINE_CAUSES if c in err), None)
+        if pkg and ver and not cause and not machine and "Failed to build" in err:
+            # greenlet 1.1.3 on Python 3.12: wheels for 3.6-3.11 and none for 3.12 on any platform, and the source build
+            # fails. Not this machine's limit (DjangoBlog read "doesn't build on this machine"): the release predates
+            # this Python, so the step's
+            cause = _no_wheel_for_python(pkg, ver, python)
         if pkg and ver and not cause and not machine and _wheels_elsewhere(pkg, ver, python):
             # opencv-python 4.4, numpy 1.17 on an ARM machine: PyPI has x86_64 wheels a server installs, none for this
             # platform, and the source build fails here: this machine's limit, not the step's
@@ -760,7 +807,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             machine = SOURCE_BUILD
         if pkg and cause and python_fail is None:
             python_fail = {"package": _norm(pkg), "version": ver, "python_cause": cause,
-                           "detail": f"{pkg} {ver} doesn't build: {cause} (gone in this Python)"}
+                           "detail": f"{pkg} {ver} doesn't build: {_cause_said(cause)}"}
         if not pkg or not (cause or machine):
             return {"status": "install-failed", "package": _norm(pkg) if pkg else None, "version": ver,
                     "python_cause": None, "detail": (f"{pkg} {ver} doesn't build: " if pkg else "") + _said(err),
@@ -894,7 +941,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     return {"status": "fails" if failures else "ok", "failures": failures, "imported": imported, "skipped": skipped,
             "substituted": substituted, "dev_installed": dev_installed,
             "smoke": _smoke(names, failures, skipped, inconclusive, deep),
-            "build_constraint": OLD_SETUPTOOLS if build_old else None,
+            "build_constraint": build_old,
             "inconclusive": inconclusive, "versions": data.get("versions", {}), "seconds": time.monotonic() - t0,
             "django_apps": deep and deep["apps"], "app_started": started and started.get("app"),
             "app_config": (started.get("config") or []) if started and not started.get("app") else []}
@@ -948,6 +995,18 @@ def _circular(failures: list[dict]) -> tuple[list[dict], list[str]]:
         else:
             keep.append(f)
     return keep, moved
+
+
+def _older_setuptools(err: str, tried: str | None) -> str | None:
+    """The older setuptools to build with, as a build constraint, when an old sdist's setup.py uses what today's
+    removed (pip fails on it too, so check says so): django-allauth 0.4x's convert_path, setuptools<60; feedparser
+    5.2.1's use_2to3, which setuptools 58 removed, not the step's Python (djangopackages read "gone in this Python"),
+    setuptools<58. None: not that, or already tried."""
+    if "use_2to3 is invalid" in err:
+        return NO_2TO3 if tried != NO_2TO3 else None
+    if not tried and re.search(r"from 'setuptools'|No module named 'pkg_resources'|setuptools\.\w+' has no attribute", err):
+        return OLD_SETUPTOOLS
+    return None
 
 
 def _app_module(f: dict, root: Path | None) -> str | None:
@@ -1434,7 +1493,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 via = (checks.get("start") or {}).get("via") or {}
                 pinned_names = {_norm(Requirement(x).name) for x in st["lines"]}
                 needs = [d for d in via.get(pkg) or [] if d in pinned_names and d not in st["state"]]
-                what = f"{pkg} {ver} doesn't build on Python {st['python']} ({cause} is gone)"
+                what = f"{pkg} {ver} doesn't build on Python {st['python']} ({_cause_said(cause, gone=True)})"
                 if pkg in pinned_names and not needs:
                     return what + f": replace or remove it first"
                 lines = [x for x in st["lines"] if _norm(Requirement(x).name) not in {pkg, *needs}] + needs

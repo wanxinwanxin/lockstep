@@ -1965,6 +1965,34 @@ def test_a_circular_import_on_its_own_is_checked_with_the_app():
         "checks instead" in said
 
 
+def test_use_2to3_is_setuptools_not_python():
+    """djangopackages/djangopackages@2b54b0ae95: feedparser 5.2.1's setup.py passes use_2to3, which setuptools 58
+    removed, and check said it doesn't build because it is "gone in this Python". It builds with setuptools<58 as a
+    build constraint (pip fails on it too, so check says so), as django-allauth 0.4x does with setuptools<60."""
+    from lockstep.verify import NO_2TO3, OLD_SETUPTOOLS, _older_setuptools
+    said = "error in feedparser setup command: use_2to3 is invalid."
+    assert _older_setuptools(said, None) == NO_2TO3 == "setuptools<58"
+    assert _older_setuptools(said, OLD_SETUPTOOLS) == NO_2TO3  # 58 and 59 are below 60, and have no use_2to3 either
+    assert _older_setuptools(said, NO_2TO3) is None  # tried: the failure is reported
+    assert _older_setuptools("cannot import name 'convert_path' from 'setuptools'", None) == OLD_SETUPTOOLS
+    assert _older_setuptools("pg_config executable not found", None) is None
+
+
+def test_no_wheel_for_this_python_anywhere_is_the_pythons():
+    """liangliangyy/DjangoBlog@f59d739de5 at Python 3.12: greenlet 1.1.3.post0 has wheels for Python 3.6-3.11 and none
+    for 3.12 on any platform, and its source build fails; check said it "doesn't build on this machine". That is the
+    step's Python, not this machine: the release predates it."""
+    from lockstep.verify import _cause_said, _no_wheel_for_python
+    files = ["greenlet-1.1.3.post0-cp36-cp36m-manylinux1_x86_64.whl", "greenlet-1.1.3.post0-cp311-cp311-win_amd64.whl",
+             "greenlet-1.1.3.post0-cp310-cp310-manylinux_2_17_aarch64.whl"]
+    said = _no_wheel_for_python("greenlet", "1.1.3.post0", "3.12", files)
+    assert said == "no wheel for Python 3.12 on any platform; its wheels are for Python 3.6–3.11" == _cause_said(said)
+    assert _no_wheel_for_python("greenlet", "1.1.3.post0", "3.10", files) is None  # a wheel for it: this machine's
+    assert _no_wheel_for_python("x", "1", "3.12", ["x-1-py3-none-any.whl"]) is None
+    assert _no_wheel_for_python("x", "1", "3.12", []) is None  # an sdist only: a build that fails is this machine's
+    assert _cause_said("No module named 'imp'") == "No module named 'imp' (gone in this Python)"
+
+
 def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
     """hjlarry/flask-shop@18a7265832: elasticsearch 7.17.13 requires urllib3<2 on Python below 3.10 (and <3 from 3.10).
     The graph keeps one edge per pair, so it had urllib3 2.2 compatible, and step 7 moved urllib3 to 2.2 at Python 3.8:
