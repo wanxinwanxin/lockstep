@@ -874,7 +874,14 @@ def _image(f: Findings, image: str, where: str) -> None:
             f.note_once(("img", image), f"{where}: image {image} names no {f.index[product]['title']} version; "
                         "not checked (set it in lockstep.yml)")
             return
-        f.add(product, version, f"{where} (image {image})", provided_by="self")
+        if product == "python" and re.fullmatch(r"\d+", version.split("-")[0]):
+            # python:3, python:3-buster: a floating tag, whatever 3.x was newest when the image was built
+            # (centerofci/mathesar read "Python 3, older than the graph", and no Python step was planned)
+            f.note_once(("img", image), f"{where}: image {image} names Python {version.split('-')[0]} with no minor "
+                        "version, a floating tag (the newest one when the image was built), so it is taken as no Python "
+                        "version named; set it with --set python=<version>")
+        else:
+            f.add(product, version, f"{where} (image {image})", provided_by="self")
         if product in ("python", "nodejs"):
             if "alpine" in tag:
                 f.note_once(("img", image), f"{where}: image {image} is Alpine Linux, which is outside the catalog "

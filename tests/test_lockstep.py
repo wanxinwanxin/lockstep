@@ -2177,6 +2177,23 @@ def test_vendored_front_end_code_is_skipped_and_postgresql_9_5_kept(tmp_path):
     assert st.unknown["postgresql"].cycle == "9.5"  # older than the graph's 9.6: kept, and moved in first
 
 
+def test_a_floating_python_3_tag_is_no_python_named(tmp_path):
+    """centerofci/mathesar@ee6bcbc04a builds FROM python:3-buster. The scan read Python "3", older than the graph:
+    contradictory notes, no Python step planned. A tag with no minor version floats (the newest 3.x when the image was
+    built): it names no Python, so the plan assumes one as for an unnamed Python, and says so. Its Debian counts."""
+    from lockstep.scan import scan_project
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "Dockerfile").write_text("FROM python:3-buster\nRUN pip install -r requirements.txt\n")
+    (app / "requirements.txt").write_text("Django==3.1.14\n")
+    st = scan_project(str(app))
+    assert "python" not in st.components and "python" not in st.unknown and st.components["debian"].cycle == "10"
+    assert any("image python:3-buster names Python 3 with no minor version, a floating tag" in n for n in st.notes)
+    assert not any("older than the graph" in n for n in st.notes)
+    (app / "Dockerfile").write_text("FROM python:3.8-buster\n")
+    assert scan_project(str(app)).components["python"].cycle == "3.8"
+
+
 def test_a_dockerfile_version_from_compose_build_args(tmp_path):
     """jamescurtin/demo-cookiecutter-flask@3df96c713b: the Dockerfile says FROM python:${INSTALL_PYTHON_VERSION}-slim-buster
     with no usable default, and docker-compose.yml passes INSTALL_PYTHON_VERSION: 3.8 (and INSTALL_NODE_VERSION: 12)
