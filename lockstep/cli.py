@@ -553,7 +553,7 @@ def cmd_check(args) -> None:
             left = max(60.0, args.time_limit - (time.monotonic() - started))
             try:
                 ver = verify(name, _date(args.until), store, progress=progress, budget_plan=args.budget, budget=left,
-                             on_plan=on_plan, retry_plan=retry)
+                             on_plan=on_plan, retry_plan=retry, settings=args.settings)
             except Exception as exc:  # report it, and still show the plan
                 ver = {"error": f"verify error: {type(exc).__name__}: {exc}"[:300]}
             pl = ver.get("plan") or api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
@@ -597,6 +597,11 @@ def cmd_check(args) -> None:
                          f"{'it' if one else 'them'} for any platform, and none is installed")
             if rows and (ver.get("app") or {}).get("instead_of"):
                 _wrapped("Settings:", f"your app was started with {ver['app']['settings']}: {_instead_of(ver['app'])}")
+            elif rows and (ver.get("app") or {}).get("from") == "the project's settings modules":
+                # a guess (OpenSlides names its settings at run time): say so, and how to name another
+                _wrapped("Settings:", f"your app was started with {ver['app']['settings']}, which verify picked: "
+                         "manage.py and the deploy files name none; to start it with another, check again with "
+                         "--settings <module>")
             if rows and (ver.get("app") or {}).get("env_file"):
                 _wrapped("Env:", f"your app was started with the variables in your {ver['app']['env_file']}, with "
                          "production mode, a test secret and a scratch SQLite database set over them")
@@ -677,7 +682,8 @@ def cmd_verify(args) -> None:
         if sys.stderr.isatty():
             sys.stderr.write(f"\r\033[K  {text}…")
             sys.stderr.flush()
-    res = verify(args.stack, _date(args.until), args.store, rounds=args.rounds, budget=args.budget, progress=progress)
+    res = verify(args.stack, _date(args.until), args.store, rounds=args.rounds, budget=args.budget, progress=progress,
+                 settings=args.settings)
     if sys.stderr.isatty():
         sys.stderr.write("\r\033[K")
     if args.json:
@@ -1012,6 +1018,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--set", metavar="P=V", help="versions the scan can't find, comma-separated: nodejs=14,python=3.8")
     p.add_argument("--time-limit", type=float, default=600, metavar="SECONDS",
                    help="the whole check, scan to verify (default 600); past it, the steps checked so far")
+    p.add_argument("--settings", metavar="MODULE", help="the Django settings module to start your app with (as "
+                   "DJANGO_SETTINGS_MODULE), when verify picks the wrong one or finds none")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_check)
 
@@ -1021,6 +1029,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--rounds", type=int, default=3, help="re-plan and re-check after recording failures (default 3)")
     p.add_argument("--budget", type=float, default=900, metavar="SECONDS", help="time for all installs (default 900)")
     p.add_argument("-v", "--verbose", action="store_true", help="also repeat, at each step, the failures the current stack already has")
+    p.add_argument("--settings", metavar="MODULE", help="the Django settings module to start your app with (as "
+                   "DJANGO_SETTINGS_MODULE), when verify picks the wrong one or finds none")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_verify)
 

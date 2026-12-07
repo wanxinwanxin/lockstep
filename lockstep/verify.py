@@ -258,9 +258,9 @@ def _flask_candidates(root: Path) -> list[list]:
     return uniq
 
 
-def django_project(source: str | None, work: Path) -> dict | None:
-    """The Django project to set up at each step: the settings module its manage.py names (at the top, or one or two
-    folders down, as in src/manage.py). None: nothing to check."""
+def django_project(source: str | None, work: Path, settings: str | None = None) -> dict | None:
+    """The Django project to set up at each step: the settings module given (check's --settings), else the one its
+    manage.py names (at the top, or one or two folders down, as in src/manage.py). None: nothing to check."""
     root = _project_root(source, work)
     if not isinstance(root, Path):
         return root
@@ -268,6 +268,12 @@ def django_project(source: str | None, work: Path) -> dict | None:
                     if not _skipped_part(p.relative_to(root))), key=lambda p: len(p.parts))
     exists = lambda base, mod: (base / (mod.replace(".", "/") + ".py")).is_file() or \
         (base / mod.replace(".", "/") / "__init__.py").is_file()
+    if settings:
+        base = next((b for b in [m.parent for m in found] + [root] if exists(b, settings)), None)
+        if base is None:
+            return {"skip": f"--settings {settings}: no such module in the project (a dotted path from the folder "
+                            "manage.py is in)"}
+        return {"kind": "django", "root": str(base), "settings": settings, "from": "--settings", "alternatives": []}
     for manage in found:
         m = re.search(r"DJANGO_SETTINGS_MODULE['\"]\s*,\s*['\"]([\w.]+)['\"]", manage.read_text(errors="ignore"))
         if m and exists(manage.parent, m.group(1)):
@@ -286,7 +292,8 @@ def django_project(source: str | None, work: Path) -> dict | None:
             return {"kind": "django", "root": str(base), "settings": mods[0], "from": "the project's settings modules",
                     "alternatives": _fallbacks(base, mods[0])}
     if found:
-        return {"skip": "found no settings module: manage.py, the deploy files and the project name none"}
+        return {"skip": "found no settings module: manage.py, the deploy files and the project name none (name one with "
+                        "--settings)"}
     return {"skip": "found no manage.py"}
 
 
@@ -319,17 +326,34 @@ def _deploy_settings(root: Path, base: Path) -> list[tuple[str, str]]:
     return out
 
 
+# what a Django settings module has: Django's own settings assigned at the top level, or another settings module's
+# star import (config/settings/local.py: `from .base import *`)
+_SETTINGS_TEXT = re.compile(r"^(?:(?:INSTALLED_APPS|DATABASES|ROOT_URLCONF|SECRET_KEY|MIDDLEWARE)\s*\+?=|from\s+[\w.]+\s+"
+                            r"import\s+\*)", re.M)
+
+
+def _is_settings(p: Path) -> bool:
+    """A Django settings module, not a module of that name that reads them (OpenSlides/OpenSlides@3.1:
+    openslides/saml/settings.py, its SAML plugin's helpers, imports django.conf.settings and onelogin and sets none;
+    verify set the project up with it and failed at every step)."""
+    try:
+        text = p.read_text(errors="ignore")[:200_000]
+    except OSError:
+        return False
+    return not re.search(r"^from\s+django\.conf\s+import\s+[^\n]*\bsettings\b", text, re.M) or bool(_SETTINGS_TEXT.search(text))
+
+
 def _settings_modules(base: Path) -> list[str]:
     """The project's settings modules (a settings.py, or a settings/ package's modules), production-like first."""
     mods = []
     for p in list(base.glob("*/settings.py")) + list(base.glob("*/*/settings.py")):
-        if not _skipped_part(p.relative_to(base)):
+        if not _skipped_part(p.relative_to(base)) and _is_settings(p):
             mods.append(".".join(p.relative_to(base).with_suffix("").parts))
     for pkg in list(base.glob("*/settings/__init__.py")) + list(base.glob("*/*/settings/__init__.py")):
         if _skipped_part(pkg.relative_to(base)):
             continue
         for p in sorted(pkg.parent.glob("*.py")):
-            if p.name != "__init__.py":
+            if p.name != "__init__.py" and _is_settings(p):
                 mods.append(".".join(p.relative_to(base).with_suffix("").parts))
     rank = lambda m: (bool(_NOT_DEPLOY.search(m.lower())),
                       next((k for k, w in enumerate(("production", "prod", "base", "common", "settings"))
@@ -1517,8 +1541,10 @@ def pair_conflicts(res: dict, checks: dict, store) -> list[str]:
 
 
 def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: int = 3, budget: float = 900,
-           progress=None, budget_plan: float | None = None, on_plan=None, retry_plan: float | None = None) -> dict:
-    """Plan, install and import each step; record failures between releases in the graph and plan again."""
+           progress=None, budget_plan: float | None = None, on_plan=None, retry_plan: float | None = None,
+           settings: str | None = None) -> dict:
+    """Plan, install and import each step; record failures between releases in the graph and plan again. settings:
+    the Django settings module to start the app with, when the project names none verify finds (--settings)."""
     from . import api
     uv = find_uv()
     if not uv:
@@ -1532,7 +1558,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             st0 = api.load_stack(conn, stack)
         from .project import use
         use(st0.source)  # the project's own code, for a requirement on it (-e .)
-        app = (django_project(st0.source, work) if "django" in st0.components else
+        app = (django_project(st0.source, work, settings) if "django" in st0.components else
                flask_project(st0.source, work) if "flask" in st0.components or "flask" in st0.pins else None)
         last_round = 0.0
         prev = None  # the last complete round: (history entry, plan, checks)

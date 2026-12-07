@@ -2418,3 +2418,32 @@ def test_a_fallback_import_that_fails_is_the_first_import_s_failure():
     assert _cap_ladder("werkzeug", "3.1.3") == ["werkzeug<3.1", "werkzeug<3.0", "werkzeug<2.0", "werkzeug<1.0"]
     assert _cap_ladder("jinja2", "3.1.6") == ["jinja2<3.1", "jinja2<3.0", "jinja2<2.0", "jinja2<1.0"]
     assert _cap_ladder("x", "2024.1") == ["x<2024.1", "x<2024.0", "x<2023.0", "x<2022.0", "x<2021.0"]
+
+
+def test_a_module_named_settings_that_only_reads_them_is_not_the_projects_settings(tmp_path):
+    """OpenSlides/OpenSlides@3.1 names its settings at run time (manage.py runs openslides.__main__, which writes a
+    settings.py), so verify took the project's settings modules and picked openslides.saml.settings, its SAML plugin's
+    helpers (they import django.conf.settings and onelogin): the app failed on onelogin at every step. A module is a
+    settings module only if it sets Django's settings or star-imports another's; --settings names one outright."""
+    from lockstep import verify as V
+    proj, work = tmp_path / "proj", tmp_path / "work"
+    for d in ("openslides/saml", "tests"):
+        (proj / d).mkdir(parents=True)
+    work.mkdir()
+    (proj / "manage.py").write_text("from openslides.__main__ import main\n")
+    (proj / "openslides" / "__init__.py").write_text("")
+    (proj / "openslides" / "global_settings.py").write_text("INSTALLED_APPS = ['openslides.core']\n")
+    (proj / "openslides" / "saml" / "settings.py").write_text(
+        "from django.conf import settings\nfrom onelogin.saml2.settings import OneLogin_Saml2_Settings\n")
+    (proj / "tests" / "__init__.py").write_text("")
+    (proj / "tests" / "settings.py").write_text("from openslides.global_settings import *  # noqa\nSECRET_KEY = 'x'\n")
+    # the tests folder isn't searched (fixtures), so none is found: said, with how to name one
+    assert V.django_project(str(proj), work) == {"skip": "found no settings module: manage.py, the deploy files and the "
+                                                         "project name none (name one with --settings)"}
+    (proj / "openslides" / "settings.py").write_text("")  # an empty one, as the other tests' fixtures: still a candidate
+    (tmp_path / "work2").mkdir()  # the project is copied once per work folder
+    assert V.django_project(str(proj), tmp_path / "work2")["settings"] == "openslides.settings"
+    assert V.django_project(str(proj), work, settings="tests.settings")["settings"] == "tests.settings"
+    app = V.django_project(str(proj), work, settings="openslides.global_settings")
+    assert (app["settings"], app["from"], app["alternatives"]) == ("openslides.global_settings", "--settings", [])
+    assert V.django_project(str(proj), work, settings="openslides.nope")["skip"].startswith("--settings openslides.nope: ")
