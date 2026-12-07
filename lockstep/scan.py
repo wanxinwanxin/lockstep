@@ -489,14 +489,20 @@ DEV_TOOLS = {"pylint", "pylint-django", "pylint-plugin-utils", "pylint-celery", 
              "flake8", "pyflakes", "pycodestyle", "pep8", "mccabe", "autopep8", "yapf", "ruff", "pytest", "coverage",
              "codecov", "mypy", "mypy-extensions", "pre-commit", "tox", "nox", "bandit", "ipython", "ipdb", "pdbpp",
              "pytest-django", "pytest-cov", "pytest-mock", "pytest-flask", "pytest-xdist", "factory-boy", "freezegun",
-             "responses", "nose", "mock", "twine", "sphinx", "django-debug-toolbar", "django-stubs", "watchdog-dev"}
+             "responses", "nose", "mock", "twine", "sphinx", "django-debug-toolbar", "django-stubs", "watchdog-dev",
+             # npm's: linters, formatters, test runners and dev servers (SamR1/FitTrackee's plan made Prettier 1 -> 2 its
+             # first deploy); build tools a deploy runs (webpack, babel, sass, typescript) stay planned
+             "eslint", "babel-eslint", "prettier", "jest", "mocha", "chai", "supertest", "nodemon", "webpack-dev-server",
+             "tslint", "husky", "lint-staged", "cypress", "sinon", "nyc", "karma"}
 
 
 INSTALLER_TOOLS = {"pip", "setuptools", "wheel", "distribute", "pip-tools"}
 
 
 def dev_tool(name: str) -> bool:
-    return name in DEV_TOOLS or name.startswith(("flake8-", "pytest-", "types-", "sphinx-", "mypy-"))
+    return name in DEV_TOOLS or name.startswith(("flake8-", "pytest-", "types-", "sphinx-", "mypy-", "eslint-",
+                                                 "@typescript-eslint/", "@testing-library/", "jest-", "stylelint",
+                                                 "karma-", "@commitlint/"))
 
 
 # The module a development tool imports as, where it isn't its name with "-" as "_"

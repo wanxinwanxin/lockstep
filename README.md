@@ -229,7 +229,7 @@ sweep](docs/try-other-repos.md#claim-sweep)).
   first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes
   (`--time-limit`) and reports the steps checked so far; the plan itself is printed before the installs start.
 - **What is planned.** The packages the graph covers, about half of a real repo's pins. The others stay at your pins
-  and are checked at each step from their own PyPI metadata and by uv. Development tools (pylint, black, pytest, …)
+  and are checked at each step from their own PyPI metadata and by uv. Development tools (pylint, black, pytest, and npm's ESLint, Prettier, Jest, …)
   are set aside by name. A deploy moves at most 5 unrelated packages; a lockstep takes what it needs.
 - **No Python named.** When no file names a Python (runtime.txt, .python-version, a Dockerfile, pyproject.toml), the
   scan assumes the newest one every pinned package runs on that was out by the date of the commit scanned, and says

@@ -2203,6 +2203,24 @@ def test_a_git_protocol_requirement_is_fetched_over_https_or_left_out(tmp_path, 
         "sqlalchemy-filters (from git+https://github.com/x/gone, which didn't install here: Caused by: Git operation failed)"]
 
 
+def test_js_development_tools_are_set_aside_by_name(tmp_path, scratch_store):
+    """SamR1/FitTrackee@13306ad800: the plan's first deploy moved Prettier 1 -> 2, and another moved ESLint 7 -> 10.
+    Linters, formatters, test runners and dev servers don't run in production, as pylint and pytest don't: set aside by
+    name, the same rule. Build tools a deploy runs (webpack) stay planned."""
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "package.json").write_text('{"dependencies": {"react": "16.13.1", "webpack": "4.44.0"}, "devDependencies": '
+                                      '{"prettier": "2.0.5", "eslint": "7.2.0", "eslint-config-prettier": "6.11.0", '
+                                      '"jest": "26.0.1"}}')
+    (app / ".nvmrc").write_text("14\n")
+    res = api.scan(str(app), name="js-app", save=True, store=scratch_store)
+    assert any("development-only requirements (development tools by name: eslint, eslint-config-prettier, jest, "
+               "prettier)" in n for n in res["notes"])
+    plan = api.plan("js-app", UNTIL, store=scratch_store)
+    moved = {m["from"].rsplit("-", 1)[0] for s in plan["steps"] for m in s["moves"]}
+    assert moved and not moved & {"eslint", "eslint-config-prettier", "jest", "prettier"}
+
+
 def test_a_floating_python_3_tag_is_no_python_named(tmp_path):
     """centerofci/mathesar@ee6bcbc04a builds FROM python:3-buster. The scan read Python "3", older than the graph:
     contradictory notes, no Python step planned. A tag with no minor version floats (the newest 3.x when the image was
