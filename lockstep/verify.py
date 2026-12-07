@@ -1045,6 +1045,9 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
     if started and started.get("app"):
         failures, moved = _circular(failures)
         inconclusive += moved
+    elif app is not None:  # the app didn't start here (milesmcc/shynet's step 0: psycopg2 couldn't be built here)
+        failures, moved = _circular(failures, started=False)
+        inconclusive += moved
     if started:
         imported += 1 if started.get("app") else 0
         inconclusive += started["inconclusive"]
@@ -1098,17 +1101,21 @@ MODULE_OF = {"mysqlclient": "mysqldb", "psycopg2-binary": "psycopg2", "pillow": 
              "python-ldap": "ldap", "pycrypto": "crypto", "pycryptodome": "crypto"}
 
 
-def _circular(failures: list[dict]) -> tuple[list[dict], list[str]]:
+def _circular(failures: list[dict], started: bool = True) -> tuple[list[dict], list[str]]:
     """Package modules that failed only by importing in a circle, imported first and on their own, at a step where the
     app starts: (the other failures, a line for each of those). veryacademy/django-ecommerce-project imports
     debug_toolbar's urls; on Django 3.1, debug_toolbar.views imported first on its own fails ("partially initialized
     module ... most likely due to a circular import"), and check said "your current stack already fails". The app's own
-    start is the check of the order it imports them in."""
+    start is the check of the order it imports them in. Where the app didn't start here (milesmcc/shynet's stack as it
+    is: psycopg2 couldn't be built), such a module isn't checked, never a failure ("your current stack already fails"
+    over debug_toolbar.views again)."""
     keep, moved = [], []
     for f in failures:
         if "most likely due to a circular import" in (f.get("error") or ""):
             moved.append(f"{f.get('imported') or f['package']} ({f['module']}): imports in a circle when imported on its "
-                          "own, and your app starts with this step, so it is checked with your app, not on its own")
+                          + ("own, and your app starts with this step, so it is checked with your app, not on its own"
+                             if started else "own, which only your app's start checks, and your app didn't start here: "
+                                             "not checked"))
         else:
             keep.append(f)
     return keep, moved
@@ -1258,8 +1265,10 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
 
 
 def _dist_of(top: str, dists) -> str | None:
-    """The distribution among `dists` that provides module `top`, by name (import_export: django-import-export)."""
-    return next((d for d in sorted(dists) if top and (d.replace("-", "_") == top or d.replace("-", "_").endswith("_" + top))), None)
+    """The distribution among `dists` that provides module `top`, by name (import_export: django-import-export;
+    psycopg2: psycopg2-binary, its prebuilt twin)."""
+    return next((d for d in sorted(dists) if top and (d.replace("-", "_") == top or d.replace("-", "_").endswith("_" + top)
+                                                      or d.removesuffix("-binary") == top)), None)
 
 
 def _last_paren(text: str) -> str:

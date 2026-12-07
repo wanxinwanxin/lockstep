@@ -1415,6 +1415,21 @@ def test_an_app_that_cannot_start_says_which_package_is_missing_and_why():
     r = {"status": "ok", "inconclusive": ["your app (config.settings, its urls): ModuleNotFoundError: No module named 'x'"]}
     _yours(r, steps[2], steps)
     assert r["inconclusive"] == ["your app (config.settings, its urls): ModuleNotFoundError: No module named 'x'"]
+    # milesmcc/shynet: the pin left out is psycopg2-binary, the module psycopg2 (its prebuilt twin's name)
+    r = {"status": "fails", "skipped": ["psycopg2-binary 2.8.6 (pg_config: no wheel here and this machine can't build it)"],
+         "inconclusive": [f"your app (shynet.settings, django.setup()): {driver}"]}
+    _yours(r, steps[0], steps)
+    assert r["inconclusive"] == ["your app (shynet.settings, django.setup()): needs psycopg2-binary, which verify left out "
+                                 "here (pg_config: no wheel here and this machine can't build it), so not checked"]
+    # and where the app didn't start, a module that imports in a circle on its own isn't the stack's failure either
+    # (shynet's check said "your current stack already fails" over debug_toolbar.views)
+    from lockstep.verify import _circular
+    loop = {"package": "django-debug-toolbar", "imported": "django-debug-toolbar", "module": "debug_toolbar.views",
+            "error": "AttributeError: partially initialized module 'debug_toolbar.views' has no attribute 'render_panel' "
+                     "(most likely due to a circular import)"}
+    assert _circular([loop], started=False) == ([], [
+        "django-debug-toolbar (debug_toolbar.views): imports in a circle when imported on its own, which only your app's "
+        "start checks, and your app didn't start here: not checked"])
 
 
 def test_the_project_itself_and_a_git_requirement_stay_in_the_pin_set(tmp_path, monkeypatch):
