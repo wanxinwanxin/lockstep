@@ -2372,3 +2372,49 @@ def test_crispy_forms_2_gets_the_template_pack_the_settings_name(tmp_path, scrat
     with G.open_store(scratch_store) as conn:
         G.save_stack(conn, st)
     assert not any(s["also"] for s in api.plan(st.name, UNTIL, store=scratch_store)["steps"])
+
+
+FLASK_010_ON_WERKZEUG_3 = """Traceback (most recent call last):
+  File "/w/venv/lib/python3.12/site-packages/flask/helpers.py", line 26, in <module>
+    from werkzeug.urls import url_quote
+ImportError: cannot import name 'url_quote' from 'werkzeug.urls' (/w/venv/lib/python3.12/site-packages/werkzeug/urls.py)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 20, in <module>
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+  File "/w/app/__init__.py", line 1, in <module>
+    from flask import Flask
+  File "/w/venv/lib/python3.12/site-packages/flask/__init__.py", line 21, in <module>
+    from .app import Flask, Request, Response
+  File "/w/venv/lib/python3.12/site-packages/flask/helpers.py", line 28, in <module>
+    from urlparse import quote as url_quote
+ModuleNotFoundError: No module named 'urlparse'
+"""
+
+
+def test_a_fallback_import_that_fails_is_the_first_import_s_failure():
+    """alectrocute/flaskSaaS@5896baa69b: Flask 0.10.1 tries `from werkzeug.urls import url_quote` and, on ImportError,
+    Python 2's `from urlparse import quote`. With Werkzeug 3 check said "your app imports urlparse" and never capped
+    Werkzeug (the last error named no package). The first error is the cause: Flask's failure, Werkzeug its provider,
+    so the stack as it is gets a werkzeug cap to try, down to <1.0. A module no package provides that a package's own
+    line imports is that package's import, not the app's."""
+    from lockstep.verify import _app_result, _cap_ladder, _unchain
+    t = {"module": "app", "stage": "import", "kind": "ModuleNotFoundError", "absent": "urlparse",
+         "error": "ModuleNotFoundError: No module named 'urlparse'", "traceback": FLASK_010_ON_WERKZEUG_3}
+    assert _unchain(t)["error"] == ("ImportError: cannot import name 'url_quote' from 'werkzeug.urls' (the fallback "
+                                    "import then: No module named 'urlparse')")
+    owner = {"flask": "Flask", "werkzeug": "Werkzeug", "app": "app"}
+    res = _app_result({"app": None, "tried": [t]}, owner, "Flask app")
+    assert [(f["package"], f["provider"]) for f in res["failures"]] == [("flask", "werkzeug")]
+    assert not any("imports urlparse" in x for x in res["inconclusive"]) and res["absent"] == []
+    # not chained: a package's own line imports a module nothing provides
+    plain = FLASK_010_ON_WERKZEUG_3.split("During handling")[1]
+    res = _app_result({"app": None, "tried": [dict(t, traceback=plain)]}, owner, "Flask app")
+    assert res["inconclusive"] == ["your app (app, import): flask imports urlparse, which the requirements verify "
+                                   "installed don't provide"]
+    assert _unchain(dict(t, traceback=plain)) == dict(t, traceback=plain)
+    assert _cap_ladder("werkzeug", "3.1.3") == ["werkzeug<3.1", "werkzeug<3.0", "werkzeug<2.0", "werkzeug<1.0"]
+    assert _cap_ladder("jinja2", "3.1.6") == ["jinja2<3.1", "jinja2<3.0", "jinja2<2.0", "jinja2<1.0"]
+    assert _cap_ladder("x", "2024.1") == ["x<2024.1", "x<2024.0", "x<2023.0", "x<2022.0", "x<2021.0"]

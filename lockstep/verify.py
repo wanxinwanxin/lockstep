@@ -478,18 +478,24 @@ def _app_result(data: dict, owner: dict, what: str, had: set | None = None) -> d
     debug_toolbar, a development-only pin): verify couldn't start the app, never a failure of the stack or the step."""
     failures, inconclusive, absent, config = [], [], [], []
     for t in data["tried"]:
+        t = _unchain(t)
         f = {"module": f"your app ({t['module']}, {t['stage']})", "kind": t["kind"], "error": t["error"],
              "traceback": t["traceback"]}
         gone = t.get("absent")
+        frames = re.findall(r'File "([^"]+)"', t["traceback"])
         if gone and gone not in REMOVED_STDLIB and gone not in ("pkg_resources", "six") and (had is None or gone not in had):
             absent.append(gone)
-            inconclusive.append(f"your app ({t['module']}, {t['stage']}): imports {gone}, which the requirements "
-                                "verify installed don't provide")
+            # the import statement is a package's own line (Flask 0.10.1's `from urlparse import quote`), not the app's
+            # nor one a package makes for it (Django importing INSTALLED_APPS: `import_module(entry)`): name the package
+            last = list(re.finditer(r'File "([^"]+)", line \d+, in [^\n]*\n([^\n]*)', t["traceback"]))
+            who = _importer(f, owner) if last and "site-packages" in last[-1].group(1) and re.match(
+                rf"\s*(from\s+{re.escape(gone)}[\s.]|import\s+{re.escape(gone)}\b)", last[-1].group(2)) else None
+            inconclusive.append(f"your app ({t['module']}, {t['stage']}): " + (f"{who} imports {gone}" if who else
+                                f"imports {gone}") + ", which the requirements verify installed don't provide")
             continue
         importer = _importer(f, owner)
         # the failing line is the app's own (veryacademy's views: `from django.utils.encoding import force_text`): the
         # last package frame is only Django importing its urls, so the failure is the app's, the provider Django's
-        frames = re.findall(r'File "([^"]+)"', t["traceback"])
         if frames and "site-packages" not in frames[-1] and "/lib/python3" not in frames[-1] and not frames[-1].startswith("<"):
             importer = None
         prov = _provider(f, owner, importer or "")
@@ -911,7 +917,7 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         if res.get("missing"):
             continue
         imported += len(res["modules"]) - len(res["failed"])
-        for f in res["failed"]:
+        for f in map(_unchain, res["failed"]):
             if f["kind"] in INCONCLUSIVE:
                 inconclusive.append(f"{name} ({f['module']}): {f['error'][:120]}")
                 continue
@@ -1064,6 +1070,18 @@ def _older_setuptools(err: str, tried: str | None) -> str | None:
     return None
 
 
+def _cap_ladder(prov: str, version: str) -> list[str]:
+    """The caps to try, in turn, on a dependency that moved on under the stack as it is: one minor line down at a time,
+    then below this major, then below each one before (Werkzeug 3.1.9 under Flask 1.1: <3.1, <3.0, <2.0; under
+    alectrocute/flaskSaaS's Flask 0.10.1, which needs <1.0, the ladder stopped at <2.0)."""
+    parts = version.split(".")
+    if not (parts[0].isdigit() and len(parts) > 1 and parts[1].isdigit()):
+        return []
+    major, minor = int(parts[0]), int(parts[1])
+    return ([f"{prov}<{major}.{m}" for m in range(minor, 0, -1)][:3] + [f"{prov}<{major}.0"]
+            + [f"{prov}<{k}.0" for k in range(major - 1, 0, -1)][:3])
+
+
 def _floating_deps(failures: list[dict], pinned: set[str], via: dict[str, list[str]], vers: dict[str, str],
                    have: set[str]) -> dict[str, str]:
     """Caps to try when the stack as it is fails in a pinned package's own code and no import names what changed
@@ -1160,9 +1178,9 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
             return {"apps": data["apps"], "imported": 0, "failures": failures,
                     "inconclusive": inconclusive + [f"Django apps not checked: setup failed outside them: {setup['error'][:160]}"]}
         dist = _norm(owner.get(app.split(".")[0], app.split(".")[0]))
-        f = {"module": app, "kind": setup["kind"], "error": setup["error"], "traceback": setup["traceback"]}
-        if setup["kind"] in INCONCLUSIVE:
-            inconclusive.append(f"{dist} ({app} in INSTALLED_APPS): {setup['error'][:120]}")
+        f = _unchain({"module": app, "kind": setup["kind"], "error": setup["error"], "traceback": setup["traceback"]})
+        if f["kind"] in INCONCLUSIVE:
+            inconclusive.append(f"{dist} ({app} in INSTALLED_APPS): {f['error'][:120]}")
         else:
             failures.append({"package": dist, "imported": dist, "version": "", **f,
                              "provider": _provider(f, owner, dist)})
@@ -1170,6 +1188,7 @@ def _django_apps(py: str, names: list[str], settings: Path, work: Path, owner: d
     else:
         return {"apps": [], "imported": 0, "failures": failures, "inconclusive": inconclusive}
     for f in data["failed"]:
+        f = _unchain(f)
         dist = _norm(f.pop("dist"))
         if f["kind"] in INCONCLUSIVE:
             inconclusive.append(f"{dist} ({f['module']}): {f['error'][:120]}")
@@ -1332,6 +1351,27 @@ def _could_not_run(rows: list[dict]) -> str | None:
     if base["status"] == "unchecked" and "can't provide Python" not in (base.get("detail") or ""):
         return base.get("detail") or "the stack as it is wasn't checked"
     return None
+
+
+CHAINED = "During handling of the above exception, another exception occurred"
+
+
+def _unchain(f: dict) -> dict:
+    """A fallback import that failed after the first one did, as the first failure. Flask 0.10.1's helpers try `from
+    werkzeug.urls import url_quote` and, on ImportError, Python 2's `from urlparse import quote`: with Werkzeug 3 the
+    last error is "No module named 'urlparse'", which named no package, so alectrocute/flaskSaaS read "your app imports
+    urlparse" and verify never capped Werkzeug. The first error, Werkzeug's, is the cause."""
+    err, tb = f.get("error") or "", f.get("traceback") or ""
+    if CHAINED not in tb or not err.startswith("ModuleNotFoundError: No module named '"):
+        return f
+    first = re.findall(r"^((?:ImportError|ModuleNotFoundError): [^\n]+)", tb.split(CHAINED)[-2], re.M)
+    if not first:
+        return f
+    cause = re.sub(r" \(/[^)]*\)$", "", first[-1])  # the module's path, as Python prints it
+    if cause == err:
+        return f
+    return {**f, "kind": cause.split(":")[0], "absent": None,
+            "error": f"{cause} (the fallback import then: {err.split(': ', 1)[1]})"}
 
 
 def _provider(f: dict, owner: dict, importer: str) -> str | None:
@@ -1565,14 +1605,9 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     prov = f.get("provider")
                     if not prov or prov == "python" or prov in pinned or prov not in vers or prov in steps_down:
                         continue
-                    parts = vers[prov].split(".")
-                    if not (parts[0].isdigit() and len(parts) > 1 and parts[1].isdigit()):
-                        continue
-                    major, minor = int(parts[0]), int(parts[1])
-                    # one minor line down at a time, then below this major, then below the one before (Werkzeug
-                    # 3.1.9 under Flask 1.1: <3.1, <3.0, <2.0)
-                    steps_down[prov] = ([f"{prov}<{major}.{m}" for m in range(minor, 0, -1)][:3] + [f"{prov}<{major}.0"]
-                                        + ([f"{prov}<{major - 1}.0"] if major > 1 else []))
+                    ladder = _cap_ladder(prov, vers[prov])
+                    if ladder:
+                        steps_down[prov] = ladder
                 # no import names one: the dependencies the failing package's pin leaves floating (_floating_deps)
                 guessed = _floating_deps(r.get("failures") or [], pinned, (checks.get("start") or {}).get("via") or {},
                                          vers, set(steps_down))
