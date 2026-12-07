@@ -916,6 +916,11 @@ def test_failures_the_current_stack_already_has_are_not_the_plans():
     assert today and "alembic 0.9.6 with sqlalchemy 1.3.15" in today[0]
     assert rows[1].get("preexisting_only") and not rows[2].get("preexisting_only")
     assert [f["preexisting"] for f in rows[2]["failures"]] == [True, False]
+    # a long error ends at a word (veryacademy's read "has no attribute 'rende)")
+    loop = {"package": "django-debug-toolbar", "module": "debug_toolbar.views", "error": "AttributeError: partially "
+            "initialized module 'debug_toolbar.views' has no attribute 'render_panel' (most likely due to a circular import)"}
+    assert _mark_preexisting([{"n": 0, "status": "fails", "failures": [loop], "versions": {"django-debug-toolbar": "3.2.4"}}]) \
+        == ["django-debug-toolbar 3.2.4 (AttributeError: partially initialized module 'debug_toolbar.views' has no attribute…)"]
 
 
 def test_verify_survives_a_removal_fix_and_contains_a_steps_error(scratch_store, monkeypatch):

@@ -1131,13 +1131,14 @@ def _mark_preexisting(rows: list[dict]) -> list[str]:
             r["preexisting_only"] = True
     if inst:
         return []  # the stack as it is didn't install on this machine: verify couldn't run it here (_could_not_run)
+    from .cli import _clip
     vers = base.get("versions") or {}
     causes = {}
     for f in base.get("failures") or []:
         prov = f.get("provider")
         who = f"{f['package']} {vers.get(f['package'], '')}".strip()
         cause = (f"{who} with {prov} {vers.get(prov, '')}".strip() if prov and prov not in ("python", f["package"])
-                 else who) + f" ({(f.get('error') or '').split(' (/')[0][:90]})"
+                 else who) + f" ({_clip((f.get('error') or '').split(' (/')[0], 90)})"
         causes.setdefault((f["package"], prov), cause + (f": {f['unplannable']}" if f.get("unplannable") else ""))
     return list(causes.values())
 
