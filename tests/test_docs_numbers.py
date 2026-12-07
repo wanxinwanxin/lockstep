@@ -141,7 +141,7 @@ def test_claim_sweep_numbers_match_the_results():
 
 def test_store_counts_match_the_docs_and_the_video():
     """Products, releases and edges, as the README, the explorer's export and the video's scenes give them, against the
-    store; and the explorer's subset (807 releases, 8,648 `COMPATIBLE_WITH`) against web/graph.json."""
+    store; and the explorer's subset (its releases and `COMPATIBLE_WITH`, as the README gives them) against web/graph.json."""
     from lockstep import graph as G
     from lockstep.catalog import STORE_DIR
     with G.open_store(STORE_DIR, read_only=True) as conn:
