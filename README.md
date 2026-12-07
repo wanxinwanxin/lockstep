@@ -197,17 +197,16 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
 a deploy **safe** only when it has no badge and verify installed it, imported every package and started your app
 there; a deploy with no badge where verify couldn't start the app is listed as **unverified**, and any badge (MAJOR
 too) means test it. On 20 more repos nobody tuned on, the plan put no badge on 38 of 220 deploys: verify started the
-app at 15 (**safe**), none failed for a cause the plan brought (**0 false claims**), 11 fail the way an earlier
+app at 16 (**safe**), none failed for a cause the plan brought (**0 false claims**), 10 fail the way an earlier
 flagged deploy already did, and 12 are unverified: on Python 3.6–3.7, which uv has no download of and this machine
-doesn't have (3), where the stack as it is already fails or doesn't install here (2), where this machine can't build
-or install a pin in time (6), or where check's time limit ran out (1). The other 182 carry a badge, mostly TEST. A
-weaker check where the app doesn't start (every pin installed and imported; for Django, the pinned apps in a minimal
-project with Django's system checks) isn't shown as a verdict: where the app's own check ran too, the app failed at 9
-of the 60 deploys where it passed, all in the app's own code using APIs the deploy removed. Starting the app isn't
-running its tests: a reviewer who ran one repo's tests found a break at a MAJOR deploy where the app starts, which is
-what MAJOR warns about. Six repos other people chose, all of them tuned on since, are reported apart, from the seventh
-run (Dec 5): 0 false claims among their 11 deploys with no badge, 3 safe and 4 unverified ([claim
-sweep](docs/try-other-repos.md#claim-sweep)).
+doesn't have (3), where the stack as it is already fails or doesn't install here (2), or where this machine can't
+build or install a pin in time (7). The other 182 carry a badge, mostly TEST. A weaker check where the app doesn't
+start (every pin installed and imported; for Django, the pinned apps in a minimal project with Django's system checks)
+isn't shown as a verdict: where the app's own check ran too, the app failed at 9 of the 54 deploys where it passed,
+all in the app's own code using APIs the deploy removed. Starting the app isn't running its tests: a reviewer who ran
+one repo's tests found a break at a MAJOR deploy where the app starts, which is what MAJOR warns about. Six repos
+other people chose, all of them tuned on since, are reported apart, from the seventh run (Dec 5): 0 false claims among
+their 11 deploys with no badge, 3 safe and 4 unverified ([claim sweep](docs/try-other-repos.md#claim-sweep)).
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
   first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes
