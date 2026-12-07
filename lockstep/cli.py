@@ -516,6 +516,11 @@ def cmd_check(args) -> None:
             if cut:
                 first = cut.split(". ")[0].rstrip(".").replace("each with a note below", "each with a note in lockstep plan -v")
                 _wrapped("Note:", first + ".")
+            again = next((n for n in pl["notes"] if n.startswith("Planned again before installing: ")), None)
+            if again:  # verify's re-plan before installing: recorded in check's copy of the store, not yours
+                _wrapped("Replanned:", again.split(". That is now in the graph")[0].removeprefix("Planned again before installing: ")
+                         + f". This plan is made with that fact, recorded in check's copy of the graph (lockstep verify "
+                         f"{name} records it in yours).")
             if pl.get("fell_back"):
                 used = pl.get("retried") or pl.get("budget_used") or 30
                 _wrapped("Budget:", f"this is a partial plan: the {used:.0f} s search ran out"
