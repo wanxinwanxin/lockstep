@@ -1879,6 +1879,45 @@ def test_a_known_node_break_of_a_package_only_the_lock_file_pins_flags_the_node_
     assert js_lock_versions("package-lock.json", json.dumps(v1), {"webpack"}) == {"webpack": {"4.41.3", "5.90.0"}}
 
 
+def test_a_development_tool_the_app_loads_is_planned_not_set_aside(tmp_path, scratch_store):
+    """vitorfs/colossus@45275766a9 pins django-debug-toolbar 1.11 in requirements/base.txt, and settings.py names it in
+    INSTALLED_APPS and MIDDLEWARE. It was set aside as a development tool by name, so nothing moved it and Django 3.0
+    broke it (django.utils.six), while the scan said a plan moves it into the graph first. A development tool by name
+    that the app's own code imports, or a settings module names, is planned; one only development settings or tests use
+    stays set aside, and the scan says no plan moves it."""
+    from lockstep.scan import _dev_code, scan_project
+    assert _dev_code("config/settings/local.py") and _dev_code("app/tests_views.py") and _dev_code("conftest.py")
+    assert not _dev_code("colossus/settings.py") and not _dev_code("colossus/urls.py")
+    app = tmp_path / "colossus"
+    (app / "requirements").mkdir(parents=True)
+    (app / "colossus").mkdir()
+    (app / "requirements" / "base.txt").write_text("Django==2.1.5\ndjango-debug-toolbar==1.11\nipython==7.2.0\n")
+    (app / "requirements.txt").write_text("-r requirements/base.txt\n")
+    (app / "runtime.txt").write_text("python-3.6.8\n")
+    settings = "INSTALLED_APPS = [\n    'django.contrib.admin',\n    'debug_toolbar',\n]\n"
+    (app / "colossus" / "settings.py").write_text(settings)
+    (app / "colossus" / "local.py").write_text("import IPython\n")  # development settings: not the app's
+    st = scan_project(str(app))
+    assert st.dev == ["ipython"]
+    assert any(n.startswith("django-debug-toolbar: a development tool by name, but the app loads it "
+                            "(django-debug-toolbar in colossus/settings.py)") for n in st.notes)
+    older = next(n for n in st.notes if n.startswith("django-debug-toolbar 1.11"))
+    assert older.endswith("a plan moves it into the graph first, in a step flagged UNVERIFIED, or says why it can't")
+    with G.open_store(scratch_store) as conn:
+        G.save_stack(conn, st)
+    res = api.plan(st.name, UNTIL, store=scratch_store)
+    moved = [s["n"] for s in res["steps"] for m in s["moves"] if m["to"].startswith("django-debug-toolbar")]
+    django3 = next(s["n"] for s in res["steps"] for m in s["moves"] if m["to"] == "django-3.0")
+    assert moved and moved[0] < django3  # into the graph, and to a release that runs on Django 3.0, first
+    # only development settings load it: set aside, and the scan no longer says a plan moves it
+    (app / "colossus" / "settings.py").write_text(settings.replace("    'debug_toolbar',\n", ""))
+    (app / "colossus" / "settings_local.py").write_text(settings)
+    st = scan_project(str(app))
+    assert st.dev == ["django-debug-toolbar", "ipython"]
+    older = next(n for n in st.notes if n.startswith("django-debug-toolbar 1.11"))
+    assert older.endswith(": kept, and set aside with the development-only requirements, so no plan moves it")
+
+
 def test_a_local_plugin_that_imports_the_app_is_checked_with_the_app():
     """hjlarry/flask-shop@18a7265832 installs its plugin with `-e ./plugin_example`, and the plugin imports flaskshop,
     the app's own package, which only the app's folder has. Imported on its own it failed, and check said "your current

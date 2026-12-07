@@ -482,6 +482,58 @@ def dev_tool(name: str) -> bool:
     return name in DEV_TOOLS or name.startswith(("flake8-", "pytest-", "types-", "sphinx-", "mypy-"))
 
 
+# The module a development tool imports as, where it isn't its name with "-" as "_"
+TOOL_MODULES = {"django-debug-toolbar": "debug_toolbar", "factory-boy": "factory", "ipython": "IPython",
+                "pytest-xdist": "xdist"}
+
+
+def _dev_code(rel: str) -> bool:
+    """A file of the project's that runs only in development: tests, development settings (settings/local.py,
+    settings_dev.py), task runners."""
+    parts = rel.lower().split("/")
+    stem = parts[-1].removesuffix(".py")
+    toks = [t for x in parts[:-1] + [stem] for t in re.split(r"[-_.]", x) if t]
+    return stem.startswith("test") or stem.endswith("_test") or stem in ("conftest", "setup", "noxfile", "fabfile",
+                                                                          "tasks", "tox") \
+        or any(t in DEV_NAMES for t in toks)
+
+
+def app_uses(source: str | None, names: list[str]) -> dict[str, str]:
+    """Development tools by name that the project's own code loads outside development: imported by a module that
+    isn't a test or development settings, or named in a settings module (INSTALLED_APPS, MIDDLEWARE). vitorfs/colossus
+    pins django-debug-toolbar 1.11 in requirements/base.txt and its settings.py loads it in INSTALLED_APPS and
+    MIDDLEWARE: set aside, nothing moved it, and Django 3.0 then broke it (django.utils.six). {name: the first file}."""
+    if not names:
+        return {}
+    if source and Path(source).is_dir():
+        base = Path(source)
+    else:
+        from .project import root, use
+        use(source)
+        got = root()
+        if isinstance(got, str):
+            return {}
+        base = got
+    mods = {n: TOOL_MODULES.get(n, n.replace("-", "_")) for n in names}
+    found: dict[str, str] = {}
+    for path in sorted(base.rglob("*.py")):
+        rel = path.relative_to(base).as_posix()
+        if rel.count("/") >= MAX_DEPTH or _skipped_dir(rel) or _dev_code(rel):
+            continue
+        try:
+            text = path.read_text(errors="replace")
+        except OSError:
+            continue
+        settings = "settings" in rel.lower()
+        for n, mod in mods.items():
+            if n in found:
+                continue
+            if re.search(rf"^\s*(?:from|import)\s+{re.escape(mod)}\b", text, re.M) or \
+                    settings and re.search(rf"""['"]{re.escape(mod)}(?:\.[\w.]+)?['"]""", text):
+                found[n] = rel
+    return found
+
+
 def dev_file(path: str) -> bool:
     """requirements/local.txt, requirements-dev.txt, dev-requirements.txt, requirements/test.txt: development only."""
     parts = path.lower().rsplit("/", 2)
@@ -1083,7 +1135,7 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
             unknown[product] = Component(cycle, provided_by)
             if Version(cycle) < Version(oldest) if re.match(r"^\d+(\.\d+)*$", cycle) else True:
                 notes.append(f"{product} {cycle} ({where}) is older than the graph covers ({oldest} and later): kept, and a "
-                             "plan moves it into the graph first, in a step flagged UNVERIFIED")
+                             "plan moves it into the graph first, in a step flagged UNVERIFIED, or says why it can't")
             else:
                 notes.append(f"{product} {cycle} ({where}) is not a release line the graph has: kept; a plan will say what "
                              "to do")
@@ -1155,6 +1207,13 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
                      "left out of the plan and its checks")
     by_file = {n for n, flags in f.devness.items() if flags and all(flags) and (n in comps or n in unknown or n in f.pins)}
     by_name = {n for n in set(comps) | set(unknown) | set(f.pins) if dev_tool(n)} - by_file
+    # a development tool by name that the app loads (in a requirements file production installs, too) is planned
+    used = app_uses(source, sorted(by_name))
+    if used:
+        by_name -= set(used)
+        notes.append(f"{', '.join(sorted(used))}: a development tool by name, but the app loads "
+                     f"{'it' if len(used) == 1 else 'them'} ({', '.join(f'{n} in {w}' for n, w in sorted(used.items()))}), "
+                     f"so plans move {'it' if len(used) == 1 else 'them'} with the rest instead of setting {'it' if len(used) == 1 else 'them'} aside")
     dev = sorted(by_file | by_name)
     if dev and len([p for p in dev if p in comps or p in unknown]) < len(comps) + len(unknown):
         why = ([f"only in dev requirement files: {', '.join(sorted(by_file)[:6])}{', ...' if len(by_file) > 6 else ''}"]
@@ -1163,6 +1222,11 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
         notes.append(f"{len(dev)} development-only requirements ({'; '.join(why)}): plans set them aside")
     else:
         dev = []
+    for i, n in enumerate(notes):  # one set aside moves in no step: say so where the scan said a plan moves it
+        m = re.match(r"([\w.-]+) \S+ \(.*\) is older than the graph covers", n)
+        if m and m.group(1) in dev:
+            notes[i] = n.split(": kept, and a plan")[0] + ": kept, and set aside with the development-only requirements, " \
+                "so no plan moves it"
     # Optional requirement files and extras: what they name that no file the scan reads does. Not planned or verified,
     # so say so (calibre-web's optional-requirements.txt and setup.cfg extras hid Flask-Dance, which caps SQLAlchemy)
     read = set(f.pins) | set(f.direct)
