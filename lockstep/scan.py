@@ -261,6 +261,9 @@ class Findings:
         # setup.py files whose install_requires is built in code, with the .txt files that code names (a requirements
         # file the scan reads anyway covers it): (setup.py, names of .txt files in it)
         self.requires_in_code: list[tuple[str, list[str]]] = []
+        # the same for extras built in code: setup.py -> the .txt files its code names (OpenSlides@3.1 reads
+        # requirements/big_mode.txt into extras_require={"big_mode": ...}, a file its requirements.txt includes)
+        self.extras_in_code: dict[str, list[str]] = {}
         # runtimes a Dockerfile built on an Ubuntu or Debian image installs with apt: product -> (version it names, or
         # None for the OS's default, where). They come from the OS release, whatever runtime.txt says (httpbin)
         self.apt: dict[str, tuple[str | None, str]] = {}
@@ -666,15 +669,21 @@ def parse_setup_py(f: Findings, path: str, text: str) -> None:
                 continue
             if kw.arg != "extras_require":
                 continue
+            txt = sorted({c.value.strip() for c in ast.walk(tree) if isinstance(c, ast.Constant)
+                          and isinstance(c.value, str) and c.value.strip().endswith(".txt")})
             value = assigned.get(kw.value.id) if isinstance(kw.value, ast.Name) else kw.value
             if not isinstance(value, ast.Dict):
                 _optional(f, path, "extras_require", None)  # built in code: say it's there
+                f.extras_in_code[path] = txt
                 continue
             for k, v in zip(value.keys, value.values):
                 if isinstance(k, ast.Constant) and isinstance(k.value, str):
                     items = v.elts if isinstance(v, (ast.List, ast.Tuple, ast.Set)) else []
                     names = [e.value for e in items if isinstance(e, ast.Constant) and isinstance(e.value, str)]
-                    _optional(f, path, k.value, _req_names(names) if len(names) == len(items) and items else None)
+                    listed = len(names) == len(items) and items
+                    _optional(f, path, k.value, _req_names(names) if listed else None)
+                    if not listed:
+                        f.extras_in_code[path] = txt
 
 
 def parse_requirements(f: Findings, path: str, text: str) -> None:
@@ -1357,7 +1366,13 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     unread: dict[str, str] = {}  # normalized name -> as written
     sources: dict[str, list[str]] = {}  # file -> its extras with packages not read ("" for a whole file)
     in_code = []  # setup.py files whose extras_require is built in code: there, but not listed
+    optional_files = {p for p, e, _ in f.optional if e == ""}
     for path, extra, names in f.optional:
+        here = path.rsplit("/", 1)[0] if "/" in path else ""
+        txt = f.extras_in_code.get(path) or []
+        if names is None and txt and all(os.path.normpath(os.path.join(here, t)) in files
+                                         and os.path.normpath(os.path.join(here, t)) not in optional_files for t in txt):
+            continue  # built in code from requirements files the scan reads anyway: read
         left = [n for n in (names or []) if _norm(n) not in read and not dev_tool(_norm(n)) and _norm(n) not in INSTALLER_TOOLS]
         if names is None:
             in_code.append(path)
