@@ -1984,3 +1984,26 @@ def test_a_failing_step_with_no_badge_is_named_and_reasons_end_at_a_word():
             {"n": 16, "status": "fails", "failures": [dict(six), {"package": "x", "module": "x", "error": "new"}]}]
     steps = [{"n": n} for n in (9, 10, 13, 14, 15, 16)]
     assert _carried_from(steps, rows) == {13: 9, 15: 14}  # 16 brings a failure of its own
+
+
+def test_an_engines_floor_is_not_the_node_version_in_use(tmp_path):
+    """hjlarry/flask-shop@18a7265832's package.json says engines: node >=4. The scan took Node.js 4 (older than the
+    graph covers), the plan added a Node.js 4 -> 8 deploy, and the scan also said no Node.js version was found. A floor
+    says which Node.js the code allows, not which one runs it: one older than the graph covers isn't taken as the version
+    in use, and one it covers is assumed and named as a range."""
+    from lockstep.scan import scan_project
+    app = tmp_path / "shop"
+    app.mkdir()
+    (app / "package.json").write_text('{"dependencies": {"react": "^16.8.0"}, "engines": {"node": ">=4"}}')
+    st = scan_project(str(app))
+    assert "nodejs" not in st.components and "nodejs" not in st.unknown
+    note = next(n for n in st.notes if n.startswith("no Node.js version found"))
+    assert "engines gives only a floor, >=4, older than the graph covers" in note
+    (app / "package.json").write_text('{"dependencies": {"react": "^16.8.0"}, "engines": {"node": ">=14"}}')
+    st = scan_project(str(app))
+    assert st.components["nodejs"].cycle == "14" and not any(n.startswith("no Node.js version") for n in st.notes)
+    assert any(n.startswith("nodejs: package.json (engines) gives a range (>=14), not a version; assumed 14")
+               for n in st.notes)
+    (app / ".nvmrc").write_text("6\n")  # a version in use, older than the graph covers: kept, and moved in first
+    st = scan_project(str(app))
+    assert st.unknown["nodejs"].cycle == "6" and not any(n.startswith("no Node.js version") for n in st.notes)

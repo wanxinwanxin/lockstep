@@ -239,6 +239,7 @@ class Findings:
         self.unknown: set[str] = set()
         self.loose: dict[str, tuple[str, str]] = {}       # product -> (spec, where): a range, lowest version assumed
         self.unpinned: dict[str, str] = {}                # product -> where: no version at all
+        self.node_floor: tuple[str, str] | None = None    # (spec, where): engines' floor older than the graph covers
         self.locked: dict[str, tuple[str, str]] = {}      # name -> (version, lock file)
         self.locked_dev: set[str] = set()                 # names a lock file lists only for development
         self.lock_only: set[str] = set()                  # pins that come only from a lock file
@@ -947,7 +948,17 @@ def parse_package_json(f: Findings, path: str, text: str) -> None:
     if isinstance(node, str):
         m = re.search(r"\d+", node)
         if m:
-            f.add("nodejs", m.group(0), path + " (engines)", strong=False)
+            # a floor (">=4") says which Node.js the code allows, not which one runs it: one older than the graph covers
+            # isn't taken as the version in use (hjlarry/flask-shop's ">=4" got a Node.js 4 -> 8 deploy, while the scan
+            # also said no Node.js version was found); one the graph covers is assumed, and the scan says so
+            floor = node.strip().startswith(">") and "<" not in node and "||" not in node
+            known = known_cycles("nodejs")
+            if floor and known and int(m.group(0)) < min(int(c) for c in known if c.isdigit()):
+                f.node_floor = (node.strip(), path)
+            else:
+                f.add("nodejs", m.group(0), path + " (engines)", strong=False)
+                if floor and (f.found.get("nodejs") or ("", "", ""))[2] == path + " (engines)":
+                    f.loose["nodejs"] = (node.strip(), path + " (engines)")
 
 
 def parse_version_file(f: Findings, path: str, text: str) -> None:
@@ -1145,7 +1156,8 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     for product, (spec, where) in sorted(f.loose.items()):
         if product in comps:
             notes.append(f"{product}: {where} gives a range ({spec}), not a version; assumed {comps[product].cycle}, "
-                         "the oldest it allows (pin it, or commit a lock file)")
+                         "the oldest it allows " + ("(set it with --set nodejs=<version>)" if product == "nodejs" else
+                                                    "(pin it, or commit a lock file)"))
     if f.unpinned:
         names = sorted(f.unpinned)
         notes.append(f"{len(names)} packages in the catalog have no version ({', '.join(f'{n} in {f.unpinned[n]}' for n in names[:6])}"
@@ -1154,9 +1166,12 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     if "pypi" in kinds and "python" not in comps:
         notes.append("no Python version found (e.g. FROM python:slim), so Python compatibility is not checked; "
                      "set it in a lockstep.yml")
-    if "npm" in kinds and "nodejs" not in comps:
-        notes.append("no Node.js version found, so Node.js compatibility is not checked; set it with --set nodejs=<version> "
-                     "or in a lockstep.yml")
+    if "npm" in kinds and "nodejs" not in comps and "nodejs" not in unknown:
+        floor = f.node_floor
+        notes.append("no Node.js version found" + (f" ({floor[1]}'s engines gives only a floor, {floor[0]}, older than the "
+                                                   "graph covers, which says which Node.js the code allows, not which one "
+                                                   "runs it)" if floor else "")
+                     + ", so Node.js compatibility is not checked; set it with --set nodejs=<version> or in a lockstep.yml")
     if f.unknown:
         names = sorted(f.unknown)
         notes.append(f"{len(names)} packages not in the catalog, not checked: " + ", ".join(names[:12]) + (" …" if len(names) > 12 else ""))
