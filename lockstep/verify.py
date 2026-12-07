@@ -1009,6 +1009,24 @@ def _older_setuptools(err: str, tried: str | None) -> str | None:
     return None
 
 
+def _floating_deps(failures: list[dict], pinned: set[str], via: dict[str, list[str]], vers: dict[str, str],
+                   have: set[str]) -> dict[str, str]:
+    """Caps to try when the stack as it is fails in a pinned package's own code and no import names what changed
+    (jamescurtin/demo-cookiecutter-flask: environs 9.3.0 passes missing= to marshmallow's fields, which marshmallow 4.0
+    removed: a TypeError in environs' call). Each dependency of that package the project doesn't pin (uv's "via"),
+    capped below the major uv picked: {dependency: cap}. verify keeps only the caps that clear the failure."""
+    out = {}
+    for f in failures:
+        who = _norm(f.get("package") or "")
+        if f.get("provider") or who not in pinned:
+            continue
+        for d, users in via.items():
+            major = vers.get(d, "").split(".")[0]
+            if who in users and d not in pinned and d not in have and major.isdigit() and int(major) > 0:
+                out[d] = f"{d}<{major}.0"
+    return out
+
+
 def _app_module(f: dict, root: Path | None) -> str | None:
     """The project's own module a failed import of its own code (a package installed from a folder of it, -e ./plugin)
     found missing: a package or module at the project's top level, which installing that folder doesn't install."""
@@ -1455,6 +1473,10 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     # 3.1.9 under Flask 1.1: <3.1, <3.0, <2.0)
                     steps_down[prov] = ([f"{prov}<{major}.{m}" for m in range(minor, 0, -1)][:3] + [f"{prov}<{major}.0"]
                                         + ([f"{prov}<{major - 1}.0"] if major > 1 else []))
+                # no import names one: the dependencies the failing package's pin leaves floating (_floating_deps)
+                guessed = _floating_deps(r.get("failures") or [], pinned, (checks.get("start") or {}).get("via") or {},
+                                         vers, set(steps_down))
+                steps_down.update({d: [c] for d, c in guessed.items()})
                 if not steps_down:
                     return []
                 at = {p: 0 for p in steps_down}
@@ -1479,7 +1501,19 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 if r2 is None:
                     return []
                 gone = first - {_key(f) for f in r2.get("failures") or []}
-                return sorted(c for p, c in caps.items() if p not in still) if gone else []
+                if not gone:
+                    return []
+                keep = {p: c for p, c in caps.items() if p not in still}
+                for p in sorted(set(guessed) & set(keep)) if len(keep) > 1 else []:
+                    # a guessed cap the failure doesn't need (python-dotenv<1.0 beside marshmallow<4.0): left out
+                    if not room():
+                        break
+                    rest = {q: c for q, c in keep.items() if q != p}
+                    r3 = check_step(uv, st["lines"] + sorted(rest.values()), st["python"], work,
+                                    f"{rnd}-0-caps-{p}", lock_only=as_locked(st))
+                    if r3["status"] in ("ok", "fails") and not gone & {_key(f) for f in r3.get("failures") or []}:
+                        keep = rest
+                return sorted(keep.values())
 
             def successor(pkg: str) -> str | None:
                 """The package the graph says replaces this one (django-rest-auth: dj-rest-auth), if any."""

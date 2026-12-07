@@ -1993,6 +1993,24 @@ def test_no_wheel_for_this_python_anywhere_is_the_pythons():
     assert _cause_said("No module named 'imp'") == "No module named 'imp' (gone in this Python)"
 
 
+def test_a_failure_no_import_names_is_capped_through_the_failing_packages_dependencies():
+    """jamescurtin/demo-cookiecutter-flask@3df96c713b: the stack as it is fails because environs 9.3.0 (pinned) passes
+    missing= to marshmallow's fields, which marshmallow 4.0 removed; marshmallow isn't pinned. The error names no
+    module, so the Caps line, which finds jinja2<3.1 from "cannot import name", missed marshmallow<4. The failing
+    package's floating dependencies are tried capped below the major uv picked; verify keeps the caps that clear it."""
+    from lockstep.verify import _floating_deps
+    failed = [{"package": "environs", "provider": None, "module": "your app (autoapp, import)",
+               "error": "TypeError: Field.__init__() got an unexpected keyword argument 'missing'"}]
+    via = {"marshmallow": ["environs"], "python-dotenv": ["environs"], "werkzeug": ["flask"], "flask": []}
+    vers = {"marshmallow": "4.0.1", "python-dotenv": "1.1.1", "werkzeug": "1.0.1", "environs": "9.3.0"}
+    assert _floating_deps(failed, {"environs", "flask", "werkzeug"}, via, vers, set()) == {
+        "marshmallow": "marshmallow<4.0", "python-dotenv": "python-dotenv<1.0"}
+    assert _floating_deps(failed, {"environs", "marshmallow"}, via, vers, set()) == {"python-dotenv": "python-dotenv<1.0"}
+    named = [dict(failed[0], provider="jinja2")]  # an import names it: the provider's own caps, not these
+    assert _floating_deps(named, {"environs"}, via, vers, set()) == {}
+    assert _floating_deps(failed, {"flask"}, via, vers, set()) == {}  # not a pin of the project's: nothing to cap around
+
+
 def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
     """hjlarry/flask-shop@18a7265832: elasticsearch 7.17.13 requires urllib3<2 on Python below 3.10 (and <3 from 3.10).
     The graph keeps one edge per pair, so it had urllib3 2.2 compatible, and step 7 moved urllib3 to 2.2 at Python 3.8:
