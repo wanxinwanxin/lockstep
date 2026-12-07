@@ -2072,6 +2072,24 @@ def test_the_app_starts_with_the_projects_example_env_file(tmp_path):
     assert env_example(tmp_path / "none") == (None, {}) and "EnvError" in INCONCLUSIVE
 
 
+def test_a_safe_step_says_what_it_was_checked_with(store):
+    """jamescurtin/demo-cookiecutter-flask: verify capped jinja2 and itsdangerous (the stack as it is needs them) and
+    started the app with .env.example's variables, and check called steps 1-3 safe; the caps were said once, in a note
+    and the Caps: line, and no step's do: line or the Safe: line said so. The first step's do: line adds the caps, and
+    Safe: names both conditions."""
+    from lockstep.cli import _do_line, _safe_with
+    plan = api.plan("mlh-flask-starter", UNTIL, store=store, floors=[{"package": "jinja2", "cap": "jinja2<3.1", "at": []}])
+    first = plan["steps"][0]
+    assert first["caps"] == ["jinja2<3.1"] and not any(s.get("caps") for s in plan["steps"][1:])
+    assert _do_line(first).startswith("add jinja2<3.1 to your requirements (the stack as it is needs them; every step "
+                                      "is checked with them); ")
+    ver = {"caps": ["jinja2<3.1", "itsdangerous<2.1"], "rounds": [{"caps_used": ["jinja2<3.1", "itsdangerous<2.1"]}],
+           "app": {"env_file": ".env.example"}}
+    assert _safe_with(ver) == (", with jinja2<3.1, itsdangerous<2.1 added (step 1's do: line) and with the variables of "
+                               "your .env.example")
+    assert _safe_with({"caps": [], "rounds": [{}], "app": {}}) == ""
+
+
 def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
     """hjlarry/flask-shop@18a7265832: elasticsearch 7.17.13 requires urllib3<2 on Python below 3.10 (and <3 from 3.10).
     The graph keeps one edge per pair, so it had urllib3 2.2 compatible, and step 7 moved urllib3 to 2.2 at Python 3.8:

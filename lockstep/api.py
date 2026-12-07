@@ -657,6 +657,11 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
                    "unchecked_pins": checks["steps"].get(s.n, empty)["unchecked"],
                    "resolver": checks["steps"].get(s.n, empty)["resolver"]} for s in p.steps],
     }
+    caps = [f["cap"] for f in floors or [] if f.get("cap")]
+    if caps and out["steps"]:
+        # the caps verify found the stack as it is needs (jinja2<3.1): every step is planned and checked with them, so
+        # the first step's do: line says to add them, not only a note (a safe step's condition, said where it is acted on)
+        out["steps"][0]["caps"] = caps
     if checks_out:
         out["_checks"] = checks
     return out

@@ -367,8 +367,10 @@ def _do_line(s: dict) -> str:
     """What to change for this deploy, in one line: the OS, runtime and database moves, then the requirement lines."""
     from .catalog import product_index
     index = product_index()
+    caps = f"add {' '.join(s['caps'])} to your requirements (the stack as it is needs them; every step is checked " \
+        "with them); " if s.get("caps") else ""
     if s.get("action") == "remove":
-        return s["summary"].replace(" first", "") + " (code and requirements), in its own deploy"
+        return caps + s["summary"].replace(" first", "") + " (code and requirements), in its own deploy"
     infra = []
     moves = s.get("moves") or [{"to": t} for t in s.get("to_releases") or []]  # a saved step lists its releases
     for m in moves:
@@ -386,7 +388,7 @@ def _do_line(s: dict) -> str:
     if not parts:
         parts = ["deploy the versions above"]
     flagged = any(t.startswith(("BREAKING", "MAJOR", "TEST", "UNVERIFIED")) for t in _tags(s))
-    return "; ".join(parts) + ("; then test it" if flagged else "")
+    return caps + "; ".join(parts) + ("; then test it" if flagged else "")
 
 
 def _print_pin_lines(s: dict, seen: dict, verbose: bool) -> None:
@@ -621,7 +623,8 @@ def cmd_check(args) -> None:
                 label = lambda ns: " (LOCKSTEP is a label, not a badge: its packages move in one deploy)" \
                     if locked & set(ns) else ""
                 _wrapped("Safe:", (_steps_text(safe) + f" (no badge; verify installed {'it' if len(safe) == 1 else 'each'}, "
-                                   "imported every package and started your app there)" + label(safe)) if safe else "no step: a step is safe only with no badge "
+                                   "imported every package and started your app there" + _safe_with(ver) + ")"
+                                   + label(safe)) if safe else "no step: a step is safe only with no badge "
                          "where verify installed it, imported every package and started your app")
                 if unsure:
                     one = len(unsure) == 1
@@ -766,6 +769,17 @@ def cmd_verify(args) -> None:
         for t in today:
             print(f"    - {t}")
     print("\n  " + _verify_summary(rows, res.get("app"), res.get("here")) + dim(f"  ({res['seconds']:.0f} s)"))
+
+
+def _safe_with(ver: dict) -> str:
+    """What a safe claim was checked with beyond the step's own pins: the caps verify added (on the first step's do:
+    line) and the variables of the project's example env file, so the claim names its conditions."""
+    caps = ver.get("caps") or []
+    used = caps and set((ver.get("rounds") or [{}])[-1].get("caps_used") or []) >= set(caps)
+    env = (ver.get("app") or {}).get("env_file")
+    said = ([f"with {', '.join(caps)} added (step 1's do: line)"] if used else []) \
+        + ([f"with the variables of your {env}"] if env else [])
+    return (", " + " and ".join(said)) if said else ""
 
 
 def _instead_of(app: dict) -> str:
