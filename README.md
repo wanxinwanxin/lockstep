@@ -8,21 +8,34 @@ stack in between still works**, and the Relate graph explains each step.
 | [![Demo video, 1 min 52 s, narrated: click to watch](docs/img/video-thumb.png)](video/demo.mp4) | [![The explorer: click a step, see the graph behind it](docs/img/explorer.gif)](https://wanxinwanxin.github.io/lockstep/?step=2) |
 |---|---|
 
-> **Judge in 60 seconds**
-> 1. **No install:** https://wanxinwanxin.github.io/lockstep/ runs Relate in your tab. Click step **2**, then
->    **Ask the graph**.
-> 2. **Clone and plan** (no keys):
->    `git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .`
->    then `.venv/bin/lockstep plan priya-shop --until 2027-12-01`: 13 deploys, each with a `do:` line.
-> 3. **Your repo:** `.venv/bin/lockstep check owner/repo` scans, plans, and installs and imports each step, then prints
->    a short summary (your clone's store is untouched). `testdrivenio/flask-on-docker@957eb97a1c` takes about 2 min the
->    first time (uv fills its cache) and about a minute after: steps 1–3 fail the way the app already fails today
->    (Flask 1.1.1 pinned, Werkzeug not), and at steps 4–6 its app starts (from `services/web`). Step 6, with no badge,
->    is the one it calls safe; steps 1–2 have no badge either, but the app didn't start there, so it calls them
->    unverified. Add `--set nodejs=14` when it can't find your Node.js. Plans for repos it hasn't seen are rougher:
->    [what to expect](#what-to-expect-on-repos-it-hasnt-seen). The checklist: [For judges](#for-judges).
-> 4. **Relate proves the plan:** `.venv/bin/lockstep prove priya-shop`: one Cypher query per saved step checks every
->    `REQUIRES` edge between its releases against a `COMPATIBLE_WITH` edge (130 edges, none unmet).
+## In one minute
+
+**What it does.** Point it at a project (a folder, or `owner/repo` on GitHub). It reads the versions you run, plans
+the fewest deploys to supported releases, and says what each deploy rests on: pairs the packages declare compatible,
+or a badge (BREAKING, MAJOR, TEST, UNVERIFIED, BLOCKED) saying what to test. `check` then installs and imports each
+deploy and starts your app there.
+
+**Three commands** (no keys, no server; Python 3.10+):
+
+```bash
+git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .
+```
+
+| Command | What you get |
+|---|---|
+| `.venv/bin/lockstep plan priya-shop --until 2027-12-01` | 13 deploys for a 2020 Django app, each with a `do:` line |
+| `.venv/bin/lockstep prove priya-shop` | Relate checks every saved step, one Cypher query each (130 edges, none unmet) |
+| `.venv/bin/lockstep check owner/repo` | your repo: scan, plan, install and import each deploy, start your app ([what to expect](#what-to-expect-on-repos-it-hasnt-seen)) |
+
+Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?step=2) runs Relate in your tab (click
+**Ask the graph**). The judging checklist: [For judges](#for-judges).
+
+**Headline numbers.**
+- **71 of 71**: CI deploys every planned stack of four real repos and runs the app ([evidence](#evidence)).
+- **0 false claims** on 20 repos nobody tuned on (the ninth claim sweep, Dec 6): `check` called 16 deploys safe, and
+  no deploy it left without a badge failed for a cause the plan brought ([what to expect](#what-to-expect-on-repos-it-hasnt-seen)).
+- **0 of 104** stacks unresolvable when Claude Code planned with Lockstep, against 4 of 69 without
+  ([agent eval](experiments/agent-eval/RESULTS.md)).
 
 ## Use case
 
@@ -162,6 +175,12 @@ On your own project (a directory, or any public GitHub repo at a ref), in one co
 .venv/bin/lockstep check owner/repo        # scan, plan, install and import each step; a short summary
 ```
 
+`testdrivenio/flask-on-docker@957eb97a1c` takes about 2 min the first time (uv fills its cache) and about a minute
+after: steps 1–3 fail the way the app already fails today (Flask 1.1.1 pinned, Werkzeug not), and at steps 4–6 its app
+starts (from `services/web`). Step 6, with no badge, is the one it calls safe; steps 1–2 have no badge either, but the
+app didn't start there, so it calls them unverified ([its output](docs/planner.md#installed-and-imported-lockstep-verify)). Add `--set nodejs=14` when it
+can't find your Node.js.
+
 Or step by step, writing to a scratch copy of the store so the committed `data/store` stays as it is (if you write to
 `data/store` itself, `git checkout data/store && git clean -fd data/store` undoes it: Relate's write-ahead log is a new
 file):
@@ -196,17 +215,15 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
 [Thirty public repos from 2017–2021](docs/try-other-repos.md#crash-sweep), checked cold, show the range. `check` calls
 a deploy **safe** only when it has no badge and verify installed it, imported every package and started your app
 there; a deploy with no badge where verify couldn't start the app is listed as **unverified**, and any badge (MAJOR
-too) means test it. On 20 more repos nobody tuned on, the plan put no badge on 38 of 220 deploys: verify started the
-app at 16 (**safe**), none failed for a cause the plan brought (**0 false claims**), 10 fail the way an earlier
-flagged deploy already did, and 12 are unverified: on Python 3.6–3.7, which uv has no download of and this machine
-doesn't have (3), where the stack as it is already fails or doesn't install here (2), or where this machine can't
-build or install a pin in time (7). The other 182 carry a badge, mostly TEST. A weaker check where the app doesn't
-start (every pin installed and imported; for Django, the pinned apps in a minimal project with Django's system checks)
-isn't shown as a verdict: where the app's own check ran too, the app failed at 9 of the 54 deploys where it passed,
-all in the app's own code using APIs the deploy removed. Starting the app isn't running its tests: a reviewer who ran
-one repo's tests found a break at a MAJOR deploy where the app starts, which is what MAJOR warns about. Six repos
-other people chose, all of them tuned on since, are reported apart, from the seventh run (Dec 5): 0 false claims among
-their 11 deploys with no badge, 3 safe and 4 unverified ([claim sweep](docs/try-other-repos.md#claim-sweep)).
+too) means test it. On 20 more repos nobody tuned on (the ninth claim sweep, Dec 6), the plan put no badge on 38 of
+220 deploys: verify started the app at 16 (**safe**), none failed for a cause the plan brought (**0 false claims**),
+10 fail the way an earlier flagged deploy already did, and 12 are unverified: on Python 3.6–3.7, which uv has no
+download of and this machine doesn't have (3), where the stack as it is already fails or doesn't install here (2), or
+where this machine can't build or install a pin in time (7). The other 182 carry a badge, mostly TEST. Starting the
+app isn't running its tests: a reviewer who ran one repo's tests found a break at a MAJOR deploy where the app starts,
+which is what MAJOR warns about. Six repos other people chose, all of them tuned on since, are reported apart, from
+the seventh run (Dec 5): 0 false claims among their 11 deploys with no badge, 3 safe and 4 unverified ([claim
+sweep](docs/try-other-repos.md#claim-sweep)).
 
 - **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine): about 30 s to plan (up to about a minute when it has to plan the spine
   first), then a few seconds to a minute per step to install and import it. It starts no new install after 10 minutes
@@ -283,7 +300,7 @@ server just fails to start and Lockstep's still works. The skill in
 how: plan, one step at a time, lockstep steps in one deploy, flagged steps tested. Setup for other projects and a real
 Claude Code run: [Lockstep for coding agents](docs/agents.md). Queries to try: [Cypher worth trying](docs/cypher.md).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (108 tests, offline, about 6 minutes on a quiet machine and 16 on a busy one; they include a check that every
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (112 tests, offline, about 6 minutes on a quiet machine and 16 on a busy one; they include a check that every
 intermediate stack of each example plan is declared compatible, the pin checks with a stand-in resolver, and
 browser/Python planner parity if Node.js is installed). CI runs them on every push ([Tests](.github/workflows/tests.yml)).
 **Rebuild from the public sources:** `.venv/bin/lockstep fetch && .venv/bin/lockstep build --plans --until 2027-12-01`
@@ -325,7 +342,7 @@ browser/Python planner parity if Node.js is installed). CI runs them on every pu
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges, and `lockstep prove` checks every saved step with one Cypher query per step (CI runs it on all six plans). Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 108 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 112 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) with migration notes, versions outside the graph flagged, never dropped. Measured with Claude Code: without Lockstep, 4 of 69 stacks don't resolve and 29 feature releases are skipped; with it, 0 of 104 and 0 ([agent eval](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |
