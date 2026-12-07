@@ -678,7 +678,10 @@ ENV_SETUPTOOLS = "setuptools<66"
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError",
-                "EnvError"}  # environs: an environment variable the app reads isn't set here
+                "EnvError",  # environs: an environment variable the app reads isn't set here
+                # Werkzeug's import_string: the module the app's config names didn't import here (flaskSaaS's
+                # app.config, a symlink verify once dropped), the app's own setup, not Werkzeug's failure
+                "ImportStringError"}
 # Of those, the ones a package can raise because it changed, with the same settings and environment (django-allauth
 # 0.56 raises ImproperlyConfigured until settings.MIDDLEWARE has its AccountMiddleware; Flask-SQLAlchemy 3.0 a
 # RuntimeError outside an app context): where the step before started the app, they are the step's (verify())
