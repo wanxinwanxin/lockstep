@@ -2557,3 +2557,45 @@ def test_a_python_older_than_the_graph_is_moved_into_it_first(tmp_path, scratch_
     left = {"notes": ["Python 3.5 is older than the graph covers (Python 3.6 and later), and no Python release in the "
                       "graph fits the rest of the stack, so the plan leaves it as it is"]}
     assert _python_left(left) == ("3.5", "Python 3.6 and later")
+
+
+def test_a_pin_held_by_a_package_in_the_graph_moves_that_package(tmp_path, scratch_store, monkeypatch):
+    """milesmcc/shynet@9cb030ecbd: vine 1.3.0 doesn't import on Python 3.12 (inspect.formatargspec), and celery 4.4.7
+    requires exactly it, so check's "Replace or remove vine==1.3.0 first" was advice no one could follow. Given vine
+    unpinned, uv picks 1.3.0 again: the pin that holds it is named, no removal is planned, and since Python is the
+    cause, celery 4.4 FAILS_WITH Python 3.12 is recorded, so the next round moves Celery before Python 3.12."""
+    from lockstep import verify as V
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "requirements.txt").write_text("celery==4.4.7\nvine==1.3.0\n")
+    (app / "runtime.txt").write_text("python-3.8.10\n")
+    api.scan(str(app), name="sy", save=True, store=scratch_store)
+    real = api.plan
+
+    def plan(*a, **k):  # uv's resolution of the start: vine is there because celery requires it
+        res = real(*a, **k)
+        if "_checks" in res:
+            res["_checks"].setdefault("start", {})["via"] = {"vine": ["celery"]}
+        return res
+    monkeypatch.setattr(api, "plan", plan)
+    ok = {"status": "ok", "failures": [], "imported": 3, "skipped": [], "inconclusive": [], "versions": {}, "seconds": 0}
+
+    def fake(uv, lines, python, work, label, timeout=240, lock_only=None, app=None, had=None, probe=None):
+        celery = next((x.split("==")[1] for x in lines if x.startswith("celery==")), "")
+        if python == "3.12" and celery.startswith("4."):
+            return {**ok, "status": "fails", "versions": {"vine": "1.3.0", "celery": celery}, "failures": [{
+                "package": "vine", "imported": "vine", "version": "1.3.0", "module": "vine", "kind": "AttributeError",
+                "error": "AttributeError: module 'inspect' has no attribute 'formatargspec'", "traceback": "",
+                "provider": "python"}]}
+        return ok
+    monkeypatch.setattr(V, "check_step", fake)
+    monkeypatch.setattr(V, "find_uv", lambda: "uv")
+    res = V.verify("sy", UNTIL, scratch_store, rounds=2)
+    first = res["rounds"][0]
+    hint = next(f["hint"] for r in first["rows"] for f in r.get("failures") or [] if f["package"] == "vine")
+    assert hint.startswith("vine 1.3.0 is held here by celery 4.4.7, which requires it, so it can't move or go while that "
+                           "stays: celery must move first: recorded celery-4.4 FAILS_WITH python-3.12")
+    assert not any("vine" in x for x in first["raised"])  # no "replace or remove vine" deploy
+    assert first["recorded"] == [("celery-4.4", "python-3.12")]
+    moves = [m["to"] for s in res["plan"]["steps"] for m in s["moves"]]
+    assert moves.index(next(m for m in moves if m.startswith("celery-5"))) < moves.index("python-3.12")

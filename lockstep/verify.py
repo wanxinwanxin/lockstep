@@ -1717,6 +1717,46 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             def where(pkg: str) -> str:
                 return "set aside by the plan" if pkg in st0.components else "outside the graph"
 
+            def held_by(pkg: str, st: dict, new: str | None, was: str | None) -> list[str]:
+                """The step's pins in the graph that hold pkg where it is: uv, given pkg unpinned, picked the same release
+                again, and they require it (uv's resolution of the start says so)."""
+                if not new or not was or _higher(new, was):
+                    return []
+                via = (checks.get("start") or {}).get("via") or {}
+                pinned_names = {_norm(Requirement(x).name) for x in st["lines"]}
+                return [d for d in via.get(pkg) or [] if d in st["state"] and d in pinned_names]
+
+            def parent_fix(pkg: str, was: str, st: dict, fail: dict | None) -> str:
+                """milesmcc/shynet: vine 1.3.0 doesn't import on Python 3.12 (inspect.formatargspec), and celery 4.4.7
+                requires exactly it, so "replace or remove vine==1.3.0 first" couldn't be done. The pin that holds it
+                must move: said so, and where Python is the cause, that pin's release FAILS_WITH this Python is
+                recorded, so the next round plans it forward (Celery 4.4 -> 5) before this step."""
+                held = held_by(pkg, st, was, was)
+                pins = {_norm(Requirement(x).name): x.split("==")[1] for x in st["lines"] if "==" in x}
+                who = ", ".join(f"{d} {pins.get(d, '')}".strip() for d in held)
+                said = (f"{pkg} {was} is held here by {who}, which require{'s' if len(held) == 1 else ''} it, so it can't "
+                        f"move or go while {'that stays' if len(held) == 1 else 'those stay'}: "
+                        f"{' or '.join(held)} must move first")
+                b = st["state"].get("python")
+                if not (st["n"] and b and (fail or {}).get("provider") == "python"):
+                    return said + " (this plan doesn't move it)"
+                facts = []
+                with G.open_store(store) as conn:
+                    for d in held:
+                        a = st["state"][d]
+                        if not G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(:Product {name: 'python'}) "
+                                            "RETURN count(*) AS n", {"a": a})[0]["n"]:
+                            continue
+                        record(conn, a, b, {"error": f"{d} {pins.get(d, '')} requires {pkg} {was}, which doesn't import on "
+                                                     f"Python {st['python']}: " + (fail or {}).get("error", "")[:200],
+                                            "traceback": (fail or {}).get("traceback", "")}, st["python"])
+                        recorded.append((a, b))
+                        facts.append(f"{a} FAILS_WITH {b}")
+                if fail is not None:
+                    fail.setdefault("facts", []).extend(facts)
+                return said + (f": recorded {', '.join(facts)}, so the next round moves {' and '.join(held)} before this "
+                               "step" if facts else " (this plan doesn't move it)")
+
             def loose_fix(pkg: str, st: dict, rnd: int, fail: dict | None = None) -> str:
                 """A package outside the graph fails to import: install the step again with it unpinned. Does uv's pick
                 import? Then raise the pin to it; does none? Then replace or remove it first."""
@@ -1736,6 +1776,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                   + (" (the next round plans it in)" if st["n"] and st.get("at") else ""))
                     if st["n"] and st.get("at") and not any(f["package"] == pkg for f in floors):
                         new_floors.append({"package": pkg, "version": new, "at": st["at"]})
+                elif held_by(pkg, st, new, was):
+                    fixed[pkg] = parent_fix(pkg, was, st, fail)
                 else:
                     succ = successor(pkg)
                     fixed[pkg] = (f"{pkg} is {where(pkg)}, so the plan doesn't move it, and no release of it imports "
