@@ -507,6 +507,11 @@ def cmd_check(args) -> None:
                       + (" (" + ", ".join(f"{n} {t}" for t, n in flags.items()) + ")" if flags else "")
                       + (f"; not planned: {', '.join(f'''{x['title']} {x['cycle']} → {x['newest']}''' for x in pl['behind'])}"
                          if pl.get("behind") else ""))
+            left = _python_left(pl)
+            if left:  # the whole Python side stays as it is: said plainly, first (OpenOversight's Python 3.5)
+                _wrapped("Python:", f"{left[0]} is older than the graph covers ({left[1]}) and no release in it fits the "
+                         f"rest of the stack, so the plan leaves Python at {left[0]} and checks none of the Python "
+                         "packages; move it by hand first, then check again (or --set python=<version>)")
             cut = next((n for n in pl["notes"] if re.match(r"The \d+ s search|Planned the spine|Planning stopped|Set aside|"
                                                          r"No order that keeps", n)), None)
             if cut:
@@ -581,8 +586,15 @@ def cmd_check(args) -> None:
             today = False
             if rows and all(r["status"] == "unchecked" and ("no Python packages" in (r.get("detail") or "")
                                                              or "no Python version" in (r.get("detail") or "")) for r in rows):
-                print(f"  {bold('Verify:')}  not run: the scan found no Python packages to install, and verify doesn't "
-                      "install or check npm packages")
+                # which of the two: no Python packages, or Python packages and no Python to install them on (OpenOversight
+                # read "the scan found no Python packages" with 16 pins listed)
+                left = _python_left(pl)
+                if any("no Python version" in (r.get("detail") or "") for r in rows):
+                    print(f"  {bold('Verify:')}  not run: " + (f"the plan leaves Python at {left[0]}, older than the "
+                          "graph covers (above)" if left else "the stack has no Python version (--set python=<version>)"))
+                else:
+                    print(f"  {bold('Verify:')}  not run: the scan found no Python packages to install, and verify "
+                          "doesn't install or check npm packages")
                 rows = []
             arm = sorted({m.group(1) for r in rows for m in [re.search(r"can't provide Python ([\d.]+)", r.get("detail") or "")] if m})
             if rows and arm:  # first: uv downloads no Python 3.6 or 3.7 for any platform (0.13: 3.8 and later)
@@ -769,6 +781,16 @@ def cmd_verify(args) -> None:
         for t in today:
             print(f"    - {t}")
     print("\n  " + _verify_summary(rows, res.get("app"), res.get("here")) + dim(f"  ({res['seconds']:.0f} s)"))
+
+
+def _python_left(pl: dict) -> tuple[str, str] | None:
+    """(version, what the graph covers) when the plan leaves the stack's Python as it is: older than the graph, and
+    no release in it fits the rest of the stack."""
+    for n in pl.get("notes") or []:
+        m = re.match(r"Python ([\d.]+) is older than the graph covers \(([^)]+)\), and no Python release", n)
+        if m:
+            return m.group(1), m.group(2)
+    return None
 
 
 def _scan_line(sc: dict) -> str:

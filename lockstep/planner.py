@@ -235,6 +235,19 @@ class Planner:
                     entry = r
                     break
             if entry is None:
+                # a release that fits but for pairs no release declares (packages that say nothing about Python, as
+                # lucyparsons/OpenOversight's itsdangerous 0.24 and python-dotenv 0.7): still the way in, the step flagged
+                # TEST for those pairs. Without it, Python 3.5 was left out and the whole Python side went unplanned
+                self.relaxed = True
+                self._fits_memo.clear()
+                for r in rs:
+                    trial[p] = r
+                    if self._fits(trial, p, r):
+                        entry = r
+                        break
+                self.relaxed = False
+                self._fits_memo.clear()
+            if entry is None:
                 self.excluded[p] = comp.cycle
                 n_partners = len(self.partners.get(p, set()) & set(self.start))
                 self.notes.append(f"{first['title']} {comp.cycle} is older than the graph covers ({covers}), and no "
@@ -251,7 +264,7 @@ class Planner:
         # When no release of a product is supported until the goal date, aim for its longest-supported one
         self.best_eol: dict[str, dt.date] = {}
         kinds = {self.sub.releases[r]["kind"] for r in self.start.values()}
-        if kinds & {"library", "framework"} and "python" not in self.start:
+        if kinds & {"library", "framework"} and "python" not in self.start and "python" not in self.excluded:
             self.notes.append("This stack has no Python version, so Python compatibility is not checked.")
         if "tool" in kinds and "nodejs" not in self.start:
             self.notes.append("This stack has no Node.js version, so Node.js compatibility is not checked.")

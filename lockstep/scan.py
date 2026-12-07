@@ -1304,7 +1304,9 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
         notes.append(f"{len(names)} packages in the catalog have no version ({', '.join(f'{n} in {f.unpinned[n]}' for n in names[:6])}"
                      f"{' …' if len(names) > 6 else ''}); left out (pin them, or commit a lock file)")
     kinds = {f.index[p]["ecosystem"] for p in comps}
-    if "pypi" in kinds and "python" not in comps:
+    # found, but older than the graph (lucyparsons/OpenOversight's python:3.5-buster): its own note says so, never
+    # "no Python version found" beside it
+    if "pypi" in kinds and "python" not in comps and "python" not in unknown:
         notes.append("no Python version found (e.g. FROM python:slim), so Python compatibility is not checked; "
                      "set it in a lockstep.yml")
     if "npm" in kinds and "nodejs" not in comps and "nodejs" not in unknown:

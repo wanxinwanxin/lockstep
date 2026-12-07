@@ -2532,3 +2532,28 @@ def test_the_steps_venv_gets_no_pythonpath(monkeypatch):
     code, out, _ = _run([sys.executable, "-c", "import os; print(os.environ.get('PYTHONPATH'), os.environ['X'])"], 30,
                         env={"PYTHONPATH": "/x", "X": "kept", "PATH": os.environ.get("PATH", "")})
     assert out.split() == ["None", "kept"]
+
+
+def test_a_python_older_than_the_graph_is_moved_into_it_first(tmp_path, scratch_store):
+    """lucyparsons/OpenOversight@9c057fa46c runs python:3.5-buster. Python 3.5 is older than the graph (3.6 on), and
+    the planner's way in, the oldest release that fits the rest of the stack, found none: its packages that say nothing
+    about Python (itsdangerous 0.24, python-dotenv 0.7) are UNDECLARED with every Python. So the whole Python side was
+    dropped: no Python step, "Verify: not run: the scan found no Python packages" with 16 pins listed, and the scan said
+    both "python 3.5 from Dockerfile" and "no Python version found". Undeclared pairs now don't bar the way in (the
+    step is flagged UNVERIFIED and TEST), and nothing says there is no Python."""
+    from lockstep.cli import _python_left
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "Dockerfile").write_text("FROM python:3.5-buster\n")
+    (app / "requirements.txt").write_text("Flask==1.0.2\nitsdangerous==0.24\npython-dotenv==0.7.1\nFlask-Mail==0.9.1\n")
+    res = api.scan(str(app), name="o35", save=True, store=scratch_store)
+    assert not any(n.startswith("no Python version found") for n in res["notes"])
+    plan = api.plan("o35", UNTIL, store=scratch_store)
+    first = plan["steps"][0]
+    assert first["summary"] == "Upgrade: Python 3.5 → 3.6" and first["unverified"] and first["untested"]
+    assert any(n.startswith("Python 3.5 is older than the graph covers, so step 1 moves it") for n in plan["notes"])
+    assert not any("has no Python version" in n for n in plan["notes"]) and _python_left(plan) is None
+    # where no release fits at all, check says so plainly, and why verify didn't run
+    left = {"notes": ["Python 3.5 is older than the graph covers (Python 3.6 and later), and no Python release in the "
+                      "graph fits the rest of the stack, so the plan leaves it as it is"]}
+    assert _python_left(left) == ("3.5", "Python 3.6 and later")
