@@ -1629,11 +1629,13 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 on_plan(res)
             states = checks.get("states") or [{}]
             steps = [{"n": 0, "summary": "the stack as it is", "lines": checks.get("start_lines") or [],
-                      "python": checks.get("start_python"), "state": states[0]}]
+                      "python": checks.get("start_python"), "python_outside": checks.get("start_python_outside"),
+                      "state": states[0]}]
             for i, s in enumerate(res["steps"], 1):
                 c = checks["steps"].get(s["n"], {})
                 steps.append({"n": s["n"], "summary": s["summary"], "lines": c.get("lines") or [],
-                              "python": c.get("python"), "state": states[i] if i < len(states) else {},
+                              "python": c.get("python"), "python_outside": c.get("python_outside"),
+                              "state": states[i] if i < len(states) else {},
                               "at": sorted(m["to"] for m in s.get("moves") or [])})
             new_floors = []
             recorded, rows = [], []
@@ -1825,8 +1827,10 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                     if progress:
                         progress(f"round {rnd}: installing and importing step {st['n']} of {len(steps) - 1}")
                     if not st["python"]:
-                        rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked",
-                                     "detail": "the stack has no Python version"})
+                        rows.append({"n": st["n"], "summary": st["summary"], "status": "unchecked", "detail":
+                                     f"uv can't provide Python {st['python_outside']} here (there is no uv download of "
+                                     "it, and none is installed)" if st.get("python_outside")
+                                     else "the stack has no Python version"})
                         continue
                     key = (tuple(st["lines"]), st["python"])
                     if key == last_key:  # an npm, database or OS-only step: the same Python install as the step before

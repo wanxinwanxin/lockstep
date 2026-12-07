@@ -2553,6 +2553,11 @@ def test_a_python_older_than_the_graph_is_moved_into_it_first(tmp_path, scratch_
     assert first["summary"] == "Upgrade: Python 3.5 → 3.6" and first["unverified"] and first["untested"]
     assert any(n.startswith("Python 3.5 is older than the graph covers, so step 1 moves it") for n in plan["notes"])
     assert not any("has no Python version" in n for n in plan["notes"]) and _python_left(plan) is None
+    # and verify is told the stack's Python before the step that moves it in (its check read "the stack has no Python
+    # version" for those steps): 3.5, never given to the resolver, which takes 3.6 and later only
+    checks = api.plan("o35", UNTIL, store=scratch_store, checks_out=True)["_checks"]
+    assert (checks["start_python"], checks["start_python_outside"]) == (None, "3.5")
+    assert (checks["steps"][1]["python"], checks["steps"][1]["python_outside"]) == ("3.6", None)
     # where no release fits at all, check says so plainly, and why verify didn't run
     left = {"notes": ["Python 3.5 is older than the graph covers (Python 3.6 and later), and no Python release in the "
                       "graph fits the rest of the stack, so the plan leaves it as it is"]}

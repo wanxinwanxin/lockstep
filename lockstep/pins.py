@@ -358,6 +358,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
     aside = _aside_graph(conn, stack, pins)
     floating = _floating_graph(conn, says, stack, pins, pypi_products)
     step_lines = []
+    outside_py: list[str | None] = []  # each state's Python when it's older than the graph (step_lines has None)
     patch_raised: set[str] = set()  # pins raised to their line's newest patch (_stale_patch), once
     removed: set[str] = set()   # replaced or removed by a "remove" step of the plan, from that step on
     removed_at = []
@@ -437,6 +438,10 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             _aside_breaks(i, st, lines, aside, stack, removed, raised, bumps)
         py = rels[st["python"]]["cycle"] if st.get("python") in rels else None
         step_lines.append((sorted(lines.values(), key=str.lower), py))
+        # a Python older than the graph, before the plan moves it in (OpenOversight's 3.5): not for the resolver (uv
+        # resolves for 3.6 and later only), but verify says that step's Python, never "the stack has no Python version"
+        was = str(raw_states[i].get("python") or "") if i < len(raw_states) else ""
+        outside_py.append(was.removeprefix("python-") if not py and was.startswith("python-") else None)
     online = (resolver or metadata) and pypi_reachable()
     uv = find_uv() if resolver else None
     if (resolver or metadata) and not online:
@@ -499,6 +504,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         if uv and len(results) == len(states) and results[0]["status"] != "unchecked" else []
     out["start"] = results[0]
     out["start_lines"], out["start_python"] = step_lines[0]
+    out["start_python_outside"] = outside_py[0]
     out["states"] = states  # {product: release} before and after each step (lockstep verify)
 
     # 3. Every pin a step installs against what the step moves: pins outside the graph by their own metadata, at the
@@ -625,6 +631,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         npm_raise = _node_patch_raises(node_patch, states[i - 1], st, rels)
         out["steps"][s.n] = {
             "lines": step_lines[i][0], "python": step_lines[i][1],  # the whole pin set after the step (lockstep verify)
+            "python_outside": outside_py[i],
             # the requirement lines this step changes, to paste into the project's pin file
             "edits": [x for n, x in now.items() if prev.get(n) != x] + [f"remove {n}" for n in prev if n not in now]
                      # npm packages a step moves, as package.json takes them
