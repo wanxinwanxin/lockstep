@@ -2599,3 +2599,18 @@ def test_a_pin_held_by_a_package_in_the_graph_moves_that_package(tmp_path, scrat
     assert first["recorded"] == [("celery-4.4", "python-3.12")]
     moves = [m["to"] for s in res["plan"]["steps"] for m in s["moves"]]
     assert moves.index(next(m for m in moves if m.startswith("celery-5"))) < moves.index("python-3.12")
+
+
+def test_flask_app_named_in_compose_is_found_in_the_folder_below(tmp_path):
+    """lucyparsons/OpenOversight@9c057fa46c: docker-compose.yml's web service sets FLASK_APP: app, and the app is
+    OpenOversight/app (its Dockerfile's last WORKDIR is that folder). verify looked for app at the top and in the deploy
+    folders, found none, and never started the app. The folder below that has the module named is tried first."""
+    from lockstep.verify import flask_project
+    proj, work = tmp_path / "oo", tmp_path / "work"
+    (proj / "OpenOversight" / "app").mkdir(parents=True)
+    work.mkdir()
+    (proj / "docker-compose.yml").write_text("services:\n  web:\n    environment:\n      FLASK_APP: app\n      FLASK_ENV: dev\n")
+    (proj / "OpenOversight" / "__init__.py").write_text("")
+    (proj / "OpenOversight" / "app" / "__init__.py").write_text("from flask import Flask\ndef create_app():\n    return Flask(__name__)\n")
+    app = flask_project(str(proj), work)
+    assert app == {"kind": "flask", "root": str(work / "project" / "OpenOversight"), "candidates": [["app", None]]}

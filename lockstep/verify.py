@@ -196,6 +196,9 @@ def flask_project(source: str | None, work: Path) -> dict | None:
     root = _project_root(source, work)
     if not isinstance(root, Path):
         return root
+    for base, mod, attr in _flask_named_below(root):
+        rest = [c for c in _flask_candidates(base) if c[0] != mod]
+        return {"kind": "flask", "root": str(base), "candidates": ([[mod, attr]] + rest)[:4]}
     for base in _flask_bases(root):
         uniq = _flask_candidates(base)
         if uniq:
@@ -222,13 +225,36 @@ _START_FILES = ("Procfile*", ".flaskenv", ".env", "Dockerfile*", "docker-compose
 _START_DIRS = ("", "conf/", "docker/", "deploy/", "scripts/", "bin/", "etc/")
 
 
+_FLASK_APP_RE = re.compile(r"FLASK_APP\s*[=:]\s*['\"]?([\w./]+?)(?:\.py)?(?::(\w+))?['\"\s]")
+
+
+def _flask_named_below(root: Path) -> list[tuple[Path, str, str | None]]:
+    """FLASK_APP that the top's deploy files name but that isn't at the top: the folder below that has it, as the
+    Dockerfile's WORKDIR would be (lucyparsons/OpenOversight: docker-compose.yml's FLASK_APP: app is OpenOversight/app,
+    its Dockerfile's last WORKDIR; verify found no app). [(folder, module, attribute)]."""
+    out = []
+    files = sorted({p for d in _START_DIRS for pat in _START_FILES for p in root.glob(d + pat) if p.is_file()})
+    for p in files:
+        for mm in _FLASK_APP_RE.finditer(p.read_text(errors="ignore")[:50000] + "\n"):
+            mod, attr = mm.group(1).replace("/", "."), mm.group(2)
+            rel = mod.replace(".", "/")
+            if (root / (rel + ".py")).is_file() or (root / rel / "__init__.py").is_file():
+                continue
+            n = len(rel.split("/"))
+            for depth in ("*/", "*/*/"):
+                for hit in sorted(root.glob(depth + rel + ".py")) + sorted(root.glob(depth + rel + "/__init__.py")):
+                    if not _skipped_part(hit.relative_to(root)):
+                        out.append((hit.parents[n] if hit.name == "__init__.py" else hit.parents[n - 1], mod, attr))
+    return out
+
+
 def _flask_candidates(root: Path) -> list[list]:
     cands: list[list] = []
     files = sorted({p for d in _START_DIRS for pat in _START_FILES for p in root.glob(d + pat) if p.is_file()},
                    key=lambda p: (len(p.relative_to(root).parts), not p.name.startswith(("Procfile", ".flaskenv")), str(p)))
     for p in files:
         text = p.read_text(errors="ignore")[:50000]
-        for mm in re.finditer(r"FLASK_APP\s*[=:]\s*['\"]?([\w./]+?)(?:\.py)?(?::(\w+))?['\"\s]", text + "\n"):
+        for mm in _FLASK_APP_RE.finditer(text + "\n"):
             cands.append([mm.group(1).replace("/", "."), mm.group(2)])
         for line in text.splitlines():
             if re.search(r"\bgunicorn\b", line):  # its app is the module:name argument, wherever the options put it
