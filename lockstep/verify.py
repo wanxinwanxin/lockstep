@@ -878,6 +878,9 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
                 again = _app_check(py, app, work, data["owner"], label + "-dev", had)
                 dev_installed = want
                 started = again
+    if started and started.get("app"):
+        failures, moved = _circular(failures)
+        inconclusive += moved
     if started:
         imported += 1 if started.get("app") else 0
         inconclusive += started["inconclusive"]
@@ -929,6 +932,22 @@ def _smoke(names: list[str], failures: list, skipped: list, inconclusive: list[s
 # a package's import name where it differs from the distribution's (mysqlclient: MySQLdb)
 MODULE_OF = {"mysqlclient": "mysqldb", "psycopg2-binary": "psycopg2", "pillow": "pil", "pyyaml": "yaml",
              "python-ldap": "ldap", "pycrypto": "crypto", "pycryptodome": "crypto"}
+
+
+def _circular(failures: list[dict]) -> tuple[list[dict], list[str]]:
+    """Package modules that failed only by importing in a circle, imported first and on their own, at a step where the
+    app starts: (the other failures, a line for each of those). veryacademy/django-ecommerce-project imports
+    debug_toolbar's urls; on Django 3.1, debug_toolbar.views imported first on its own fails ("partially initialized
+    module ... most likely due to a circular import"), and check said "your current stack already fails". The app's own
+    start is the check of the order it imports them in."""
+    keep, moved = [], []
+    for f in failures:
+        if "most likely due to a circular import" in (f.get("error") or ""):
+            moved.append(f"{f.get('imported') or f['package']} ({f['module']}): imports in a circle when imported on its "
+                          "own, and your app starts with this step, so it is checked with your app, not on its own")
+        else:
+            keep.append(f)
+    return keep, moved
 
 
 def _app_module(f: dict, root: Path | None) -> str | None:

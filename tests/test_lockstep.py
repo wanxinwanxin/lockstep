@@ -1940,6 +1940,22 @@ def test_a_local_plugin_that_imports_the_app_is_checked_with_the_app():
         assert _app_module(missing("flaskshop"), None) is None
 
 
+def test_a_circular_import_on_its_own_is_checked_with_the_app():
+    """veryacademy/django-ecommerce-project@85d194eab6's urls include debug_toolbar's, and the app starts on Django 3.1.
+    Imported first and on its own, debug_toolbar.views (3.2.4) imports in a circle, and check said "your current stack
+    already fails" over it. Where the app starts, that is the order of imports: the app's start checks it."""
+    from lockstep.verify import _circular
+    loop = {"package": "django-debug-toolbar", "imported": "django-debug-toolbar", "module": "debug_toolbar.views",
+            "kind": "AttributeError", "error": "AttributeError: partially initialized module 'debug_toolbar.views' has "
+            "no attribute 'render_panel' (most likely due to a circular import)"}
+    gone = {"package": "django-summernote", "imported": "django-summernote", "module": "django_summernote.urls",
+            "kind": "ImportError", "error": "ImportError: cannot import name 'url' from 'django.conf.urls'"}
+    keep, moved = _circular([loop, gone])
+    assert keep == [gone]
+    assert moved == ["django-debug-toolbar (debug_toolbar.views): imports in a circle when imported on its own, and "
+                     "your app starts with this step, so it is checked with your app, not on its own"]
+
+
 def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
     """hjlarry/flask-shop@18a7265832: elasticsearch 7.17.13 requires urllib3<2 on Python below 3.10 (and <3 from 3.10).
     The graph keeps one edge per pair, so it had urllib3 2.2 compatible, and step 7 moved urllib3 to 2.2 at Python 3.8:
