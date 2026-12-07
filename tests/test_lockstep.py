@@ -1864,6 +1864,23 @@ def test_setup_py_install_requires_is_read_and_code_built_ones_are_named(tmp_pat
                                     "open('requirements.txt').read().splitlines())\n")
     st = scan_project(str(reads))
     assert st.not_read is None and st.components["flask"].cycle == "1.1"
+    # OpenSlides@3.1: an extra built in code from a requirements file the scan reads (requirements.txt includes it):
+    # covered too, never "Not read: setup.py's extras (big_mode)"
+    big = tmp_path / "big"
+    (big / "requirements").mkdir(parents=True)
+    (big / "requirements.txt").write_text("-r requirements/production.txt\n-r requirements/big_mode.txt\n")
+    (big / "requirements" / "production.txt").write_text("Django>=2.1,<2.3\n")
+    (big / "requirements" / "big_mode.txt").write_text("psycopg2-binary>=2.7.3.2,<2.9\n")
+    (big / "setup.py").write_text(
+        "from setuptools import setup\nwith open('requirements/production.txt') as r:\n    install_requires = r.readlines()\n"
+        "with open('requirements/big_mode.txt') as r:\n    extras_requires = r.readlines()\n"
+        "setup(name='openslides', install_requires=install_requires, extras_require={'big_mode': extras_requires})\n")
+    st = scan_project(str(big))
+    assert st.not_read is None and "psycopg2-binary" in st.pins
+    # from a file the scan doesn't read (none at that path): said
+    (big / "setup.py").write_text((big / "setup.py").read_text().replace("requirements/big_mode.txt", "extras/big.txt"))
+    st = scan_project(str(big))
+    assert st.not_read["sources"] == ["setup.py's extras (big_mode)"]
     # built by a function the scan can't run: said, in the notes and on check's line
     code = tmp_path / "code"
     code.mkdir()
@@ -2447,3 +2464,11 @@ def test_a_module_named_settings_that_only_reads_them_is_not_the_projects_settin
     app = V.django_project(str(proj), work, settings="openslides.global_settings")
     assert (app["settings"], app["from"], app["alternatives"]) == ("openslides.global_settings", "--settings", [])
     assert V.django_project(str(proj), work, settings="openslides.nope")["skip"].startswith("--settings openslides.nope: ")
+    # its check said "Python 3.8" where the scan's note said it was assumed: the Scan: line says so too
+    from lockstep.cli import _scan_line
+    sc = {"components": {"python": {"cycle": "3.8"}, "django": {"cycle": "2.1"}}, "outside_graph": [],
+          "notes": ["no Python version found (runtime.txt, .python-version, a Dockerfile, pyproject.toml): assumed Python "
+                    "3.8, the newest released by the date of the commit scanned"]}
+    assert _scan_line(sc) == ("2 components in the graph, Python 3.8 (assumed: the repo names none; --set "
+                              "python=<version>)")
+    assert _scan_line(dict(sc, notes=[])) == "2 components in the graph, Python 3.8"

@@ -497,13 +497,7 @@ def cmd_check(args) -> None:
                 for t in [t.split(" (")[0].split(":")[0] for t in _tags(s)] + (["to replace or remove"] if s["action"] == "remove" else []):
                     flags[t] = flags.get(t, 0) + 1
             print()
-            older = len(sc["outside_graph"])
-            print(f"  {bold('Scan:')}    {len(sc['components']) + older} components in the graph"
-                  + (f" ({older} on releases older than it covers)" if older else "")
-                  + "".join(f", {t} {sc['components'][p]['cycle']}" for p, t in (("python", "Python"), ("nodejs", "Node.js"))
-                            if p in sc["components"])
-                  + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
-                     else "; no Node.js version found (--set nodejs=<version>)"))
+            print(f"  {bold('Scan:')}    {_scan_line(sc)}")
             if sc.get("not_read"):  # optional requirement files and extras: what they add isn't planned or verified
                 _wrapped("Not read:", not_read_line(sc["not_read"]))
             if pl["problems"]:
@@ -775,6 +769,20 @@ def cmd_verify(args) -> None:
         for t in today:
             print(f"    - {t}")
     print("\n  " + _verify_summary(rows, res.get("app"), res.get("here")) + dim(f"  ({res['seconds']:.0f} s)"))
+
+
+def _scan_line(sc: dict) -> str:
+    """check's Scan: line: the components found, and the Python and Node.js versions, saying when Python was assumed
+    (OpenSlides/OpenSlides@3.1 read "Python 3.8" as if the repo named it; the scan's note said it was assumed)."""
+    older = len(sc["outside_graph"])
+    assumed = {"python": " (assumed: the repo names none; --set python=<version>)"} if any(
+        n.startswith("no Python version found") and "assumed Python" in n for n in sc["notes"]) else {}
+    return (f"{len(sc['components']) + older} components in the graph"
+            + (f" ({older} on releases older than it covers)" if older else "")
+            + "".join(f", {t} {sc['components'][p]['cycle']}{assumed.get(p, '')}"
+                      for p, t in (("python", "Python"), ("nodejs", "Node.js")) if p in sc["components"])
+            + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
+               else "; no Node.js version found (--set nodejs=<version>)"))
 
 
 def _safe_with(ver: dict) -> str:
