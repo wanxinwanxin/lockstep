@@ -53,7 +53,8 @@ OTHER_ECOSYSTEMS = {
     "pubspec.yaml": "Dart", "Package.swift": "Swift", "deps.edn": "Clojure", "project.clj": "Clojure",
 }
 SKIP_DIRS = {"node_modules", ".venv", "venv", ".git", "dist", "build", "site-packages", "__pycache__", ".tox",
-             "tests", "test", "testing", "fixtures", "examples", "example", "samples", "docs", "vendor", "third_party"}
+             "tests", "test", "testing", "fixtures", "examples", "example", "samples", "docs", "vendor", "third_party",
+             "bower_components", "jspm_packages", "vendors"}  # vendored front-end code: its manifests are not the app's
 MAX_DEPTH = 5
 
 # Packages that share a release line (and constraints) with a catalog product
@@ -306,6 +307,8 @@ class Findings:
                 return major_minor
             if m.group(1) in known:
                 return m.group(1)
+            if major_minor and any(k.startswith(m.group(1) + ".") for k in known):
+                return major_minor  # PostgreSQL 9.5: before 10, its lines were 9.5 and 9.6, not 9
         if self.index[product]["cycle"] == "major" or major_minor is None:
             return m.group(1)
         return major_minor

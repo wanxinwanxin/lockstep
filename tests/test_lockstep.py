@@ -2034,6 +2034,24 @@ def test_an_engines_floor_is_not_the_node_version_in_use(tmp_path):
     assert st.unknown["nodejs"].cycle == "6" and not any(n.startswith("no Node.js version") for n in st.notes)
 
 
+def test_vendored_front_end_code_is_skipped_and_postgresql_9_5_kept(tmp_path):
+    """djangopackages/djangopackages@2b54b0ae95: the scan read static/bower_components/bootstrap/package.json and
+    composer.json (vendored front-end code, not the app's manifests), and its postgres:9.5 image read "PostgreSQL 9".
+    Before PostgreSQL 10, a release line was major.minor."""
+    from lockstep.scan import scan_project
+    app = tmp_path / "app"
+    vendored = app / "static" / "bower_components" / "bootstrap"
+    vendored.mkdir(parents=True)
+    (vendored / "package.json").write_text('{"dependencies": {"jquery": "1.9.1"}, "engines": {"node": ">=0.10.1"}}')
+    (vendored / "composer.json").write_text('{"require": {"robloach/component-installer": "*"}}')
+    (app / "requirements.txt").write_text("Django==2.2.10\n")
+    (app / "docker-compose.yml").write_text("services:\n  db:\n    image: postgres:9.5\n")
+    st = scan_project(str(app))
+    assert "jquery" not in st.components and "nodejs" not in st.components and "nodejs" not in st.unknown
+    assert not any("PHP" in n or "bower_components" in n for n in st.notes)
+    assert st.unknown["postgresql"].cycle == "9.5"  # older than the graph's 9.6: kept, and moved in first
+
+
 def test_crispy_forms_2_gets_the_template_pack_the_settings_name(tmp_path, scratch_store):
     """vitorfs/colossus sets CRISPY_TEMPLATE_PACK = 'bootstrap4', and its plan moved django-crispy-forms to 2.0 with
     nothing else: 2.0 moved the Bootstrap template packs into packages of their own, so every form render fails without
