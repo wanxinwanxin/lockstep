@@ -844,6 +844,24 @@ def test_releases_older_than_the_graph_move_in_together(store):
     assert not any(s.unverified for s in plan.steps[1:])
 
 
+def test_the_planners_memos_are_bounded_caches(store, monkeypatch):
+    """getredash/redash: the check's own process reached 1.8 GB planning (the claim-sweep runner stopped it under 2 GB
+    available). The undeclared-pairs memo kept up to 300,000 states, each keyed by its 54 (product, release) pairs, and
+    the set-aside trial planners kept theirs. Keyed by release names now, and emptied when a search returns. A cache: a
+    plan made while it starts over every thousand entries (bakerydemo's asks 187,000 times) is the same plan, and the
+    memos are empty after a search."""
+    from lockstep import planner as P
+    from lockstep.stack import Component, Stack
+    usual = api.plan("bakerydemo-2021", UNTIL, store=store)
+    monkeypatch.setattr(P, "UNDECLARED_MEMO_MAX", 1000)
+    assert api.plan("bakerydemo-2021", UNTIL, store=store) == usual
+    st = Stack(name="t", components={"python": Component("3.8"), "django": Component("3.2")},
+               unknown={"django-cors-headers": Component("2.0.2")})
+    with G.open_store(store, read_only=True) as conn:
+        pl = P.Planner(P.Subgraph.load(conn, ["python", "django", "django-cors-headers"]), st, UNTIL, {})
+    assert pl.search().steps and not pl._undeclared_memo and not pl._fits_memo
+
+
 def test_albumy_riders_take_the_oldest_release_that_fits(store):
     """greyli/albumy: Flask 1.1 -> 2.x took Werkzeug 2.1, Jinja2 3.1 and
     itsdangerous 2.2 along, which no longer have what its Flask extensions import. A rider takes the oldest release

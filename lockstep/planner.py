@@ -63,6 +63,11 @@ FAST_SECONDS = 5.0
 LAST_RESORT_SECONDS = 6.0  # kept back from the budget, so the last-resort search always gets to run  # each faster (weighted) attempt hands over after this; the plans it finds take well under a second
 MOVES_MAX = 5       # unrelated upgrades per deploy: a bigger plain deploy is cut into stacks that each keep every edge
 SPLIT_MIN = 5       # a faster search's lockstep step this big, crossing a breaking release, is split if it can be
+# The undeclared-pairs memo keeps at most this many states, then starts over (a cache: the work clock counts no
+# lookups, so the plan is the same). Each is keyed by the state's release names, which name their products: keyed by
+# (product, release) pairs, and kept by every set-aside trial planner, it took getredash/redash's plan (54 components)
+# to 2 GB, and the claim sweep's memory guard stopped it
+UNDECLARED_MEMO_MAX = 300_000
 PLAN_SECONDS = 30   # the whole plan, set-aside included (lockstep plan --budget); past it, the best plan found so far. Every budget here is on the work clock (lockstep/clock.py), so a plan doesn't depend on the machine's load
 
 
@@ -352,7 +357,7 @@ class Planner:
 
     def undeclared_pairs(self, state: dict[str, str]) -> frozenset[tuple[str, str]]:
         """Pairs in a state that only an UNDECLARED edge allows (memoized per state: the search asks often)."""
-        key = frozenset(state.items())
+        key = tuple(sorted(state.values()))  # a release name names its product: the state, in a tenth of the memory
         hit = self._undeclared_memo.get(key)
         if hit is None:
             out = set()
@@ -362,7 +367,7 @@ class Planner:
                     if b is not None and not self.declared_ok(a, b) and (a, b) in self.sub.undeclared:
                         out.add((a, b))
             hit = frozenset(out)
-            if len(self._undeclared_memo) > 300_000:
+            if len(self._undeclared_memo) >= UNDECLARED_MEMO_MAX:
                 self._undeclared_memo.clear()
             self._undeclared_memo[key] = hit
         return hit
@@ -1096,7 +1101,13 @@ class Planner:
         self.wall_deadline = clock.wall() + clock.WALL_FACTOR * seconds + 30
         self.fast_states = fast_states
         self.last_resort = last_resort
-        return self._search(max_states)
+        try:
+            return self._search(max_states)
+        finally:
+            # the memos are caches for this search: a planner kept alive after it (the set-aside trials keep theirs; redash
+            # had five at once) holds none of them
+            self._undeclared_memo.clear()
+            self._fits_memo.clear()
 
     def _search(self, max_states: int) -> Plan:
         # Entry steps first: versions outside the graph move to their entry release (self.start holds the result)
