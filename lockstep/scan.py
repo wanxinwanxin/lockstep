@@ -239,6 +239,7 @@ class Findings:
         self.notes: list[str] = []
         self.unknown: set[str] = set()
         self.loose: dict[str, tuple[str, str]] = {}       # product -> (spec, where): a range, lowest version assumed
+        self.newest: set[str] = set()  # of those, ranges with an upper bound: the newest line they allow, as pip installs
         self.unpinned: dict[str, str] = {}                # product -> where: no version at all
         self.node_floor: tuple[str, str] | None = None    # (spec, where): engines' floor older than the graph covers
         self.locked: dict[str, tuple[str, str]] = {}      # name -> (version, lock file)
@@ -375,9 +376,29 @@ def _from_specifier(f: Findings, name: str, spec: SpecifierSet, where: str, mark
         return
     if name in f.strong:
         return
-    f.add(name, lows[0], where, strong=False)
-    if not wild and f.spans_lines(name, spec, lows[0]):
+    # a range that spans release lines: with an upper bound, pip installs the newest release it allows
+    # (OpenSlides@3.1's Django>=2.1,<2.3 is 2.2, not 2.1, which made a pointless 2.1 -> 2.2 step); with none (>=2.20),
+    # the lowest, since the newest is today's release, which the code may never have run with
+    spans = not wild and f.spans_lines(name, spec, lows[0])
+    top = _newest_allowed(name, spec) if spans and any(s.operator in ("<", "<=", "~=") for s in spec) else None
+    f.add(name, top or lows[0], where, strong=False)
+    if spans:
         f.loose[name] = (str(spec), where)
+        (f.newest.add if top else f.newest.discard)(name)
+
+
+def _newest_allowed(name: str, spec: SpecifierSet) -> str | None:
+    """The newest release the graph knows that a range allows: a release line's latest or first version."""
+    from .stack import _pypi_cycles
+    best = None
+    for c in _pypi_cycles(name):
+        for v in (c.get("latest"), c.get("first")):
+            try:
+                if v and spec.contains(v, prereleases=False) and (best is None or Version(v) > Version(best)):
+                    best = v
+            except InvalidVersion:
+                continue
+    return best
 
 
 def _python_req(f: Findings, req_text: str, where: str) -> None:
@@ -1274,8 +1295,10 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     for product, (spec, where) in sorted(f.loose.items()):
         if product in comps:
             notes.append(f"{product}: {where} gives a range ({spec}), not a version; assumed {comps[product].cycle}, "
-                         "the oldest it allows " + ("(set it with --set nodejs=<version>)" if product == "nodejs" else
-                                                    "(pin it, or commit a lock file)"))
+                         + ("the newest line it allows, as pip installs it " if product in f.newest else
+                            "the oldest it allows ")
+                         + ("(set it with --set nodejs=<version>)" if product == "nodejs" else
+                            "(pin it, or commit a lock file)"))
     if f.unpinned:
         names = sorted(f.unpinned)
         notes.append(f"{len(names)} packages in the catalog have no version ({', '.join(f'{n} in {f.unpinned[n]}' for n in names[:6])}"

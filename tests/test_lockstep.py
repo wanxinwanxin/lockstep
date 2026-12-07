@@ -1877,6 +1877,11 @@ def test_setup_py_install_requires_is_read_and_code_built_ones_are_named(tmp_pat
         "setup(name='openslides', install_requires=install_requires, extras_require={'big_mode': extras_requires})\n")
     st = scan_project(str(big))
     assert st.not_read is None and "psycopg2-binary" in st.pins
+    # a range with an upper bound is read as pip installs it, the newest line it allows (OpenSlides' plan began with a
+    # pointless Django 2.1 -> 2.2 step); one with none stays at its lower bound
+    assert st.components["django"].cycle == "2.2" and st.components["psycopg2-binary"].cycle == "2.8.6"
+    assert ("django: requirements/production.txt gives a range (<2.3,>=2.1), not a version; assumed 2.2, the newest line "
+            "it allows, as pip installs it (pin it, or commit a lock file)") in st.notes
     # from a file the scan doesn't read (none at that path): said
     (big / "setup.py").write_text((big / "setup.py").read_text().replace("requirements/big_mode.txt", "extras/big.txt"))
     st = scan_project(str(big))

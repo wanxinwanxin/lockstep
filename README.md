@@ -233,7 +233,9 @@ sweep](docs/try-other-repos.md#claim-sweep)).
   printed before the installs start.
 - **What is planned.** The packages the graph covers, about half of a real repo's pins. The others stay at your pins
   and are checked at each step from their own PyPI metadata and by uv. Development tools (pylint, black, pytest, and npm's ESLint, Prettier, Jest, …)
-  are set aside by name. A deploy moves at most 5 unrelated packages; a lockstep takes what it needs.
+  are set aside by name. A deploy moves at most 5 unrelated packages; a lockstep takes what it needs. A range with an
+  upper bound (`Django>=2.1,<2.3`) is read as pip installs it, at the newest line it allows (2.2); one with none
+  (`requests>=2.20`) at its lower bound, since the newest is today's release. The scan says which it assumed.
 - **No Python named.** When no file names a Python (runtime.txt, .python-version, a Dockerfile, pyproject.toml), the
   scan assumes the newest one every pinned package runs on that was out by the date of the commit scanned, and says
   so: Python 3.9 for a repo committed in August 2021, not 3.15. Set it with `--set python=<version>` if you ran another.
