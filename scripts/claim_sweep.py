@@ -129,10 +129,14 @@ def run(listing: Path, raw: Path) -> None:
                 print(f"{time.strftime('%H:%M')} {target}: GitHub API rate limit; again in 10 minutes", flush=True)
                 time.sleep(600)
                 continue
+            if "Traceback (most recent call last)" in stderr and not body.get("crash"):
+                # a traceback printed beside a finished result is still one a user sees (the crash sweep counts it)
+                body["stderr_traceback"] = stderr[stderr.index("Traceback (most recent call last)"):][-3000:]
             body["target"], body["seconds"] = target, round(time.monotonic() - t0)
             out.write_text(json.dumps(body))
             print(f"{time.strftime('%H:%M')} {target}: {body['seconds']} s"
-                  + (f"  CRASH {body['crash'][:200]}" if body.get("crash") else ""), flush=True)
+                  + (f"  CRASH {body['crash'][:200]}" if body.get("crash") else "")
+                  + ("  TRACEBACK in stderr" if body.get("stderr_traceback") else ""), flush=True)
 
 
 def _own_code(f: dict) -> bool:
