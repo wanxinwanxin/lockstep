@@ -40,7 +40,8 @@ enough:
 The CLI, `lockstep check` and the explorer use these same six words. Each step in `lockstep plan` ends with one
 `do:` line, what to change for that deploy (`do: move to Python 3.12; pin django==4.2.30 sqlparse>=0.3.1; then test
 it`), and its first reason; `-v` gives every reason, every pin check and what the packages declare.
-- **UNVERIFIED:** the step moves a version older than the graph covers into the graph; test it by hand.
+- **UNVERIFIED:** the step moves a version older than the graph covers into the graph, or moves a partner of a version
+  the plan leaves as it is (older than the graph with no release that fits, or newer than the graph); test it by hand.
 - **BLOCKED:** the independent resolver can't install the step with the project's other pins (below).
 
 ### Checked against your own pins
@@ -406,7 +407,10 @@ CI runs it on the six example plans, and the explorer runs the same check live o
    flagged BREAKING with the migration notes, and costs more, so the planner crosses one only when the goal needs it
    (a FastAPI app keeps pydantic 1.10 when it can).
 8. A version older than the graph covers (FastAPI 0.54) is never dropped: the plan's first step moves it to the
-   oldest release that fits the rest of the stack, flagged UNVERIFIED, and every later step is checked.
+   oldest release that fits the rest of the stack, flagged UNVERIFIED, and every later step is checked. A package
+   newer than the graph (mealie at HEAD pins openai 3.62.2; the graph's newest openai is 3) is left as it is, and the
+   steps that move its partners are flagged UNVERIFIED; `check` says how far the graph's data runs, and `lockstep
+   fetch && lockstep build` refreshes it (optional). An OS or runtime newer than the graph still stops the plan.
 9. Products that share no edges (the Python server and the Node.js frontend build) are planned as separate tracks.
    When the exact search runs out of its budget (stacks with a dozen libraries that can move in any order), a weighted
    search (A* with the heuristic counted three, then eight times) finds a plan. Lockstep and TEST moves are weighted
