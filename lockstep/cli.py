@@ -775,9 +775,13 @@ def _safe_with(ver: dict) -> str:
     """What a safe claim was checked with beyond the step's own pins: the caps verify added (on the first step's do:
     line) and the variables of the project's example env file, so the claim names its conditions."""
     caps = ver.get("caps") or []
-    used = caps and set((ver.get("rounds") or [{}])[-1].get("caps_used") or []) >= set(caps)
+    used = [c for c in (ver.get("rounds") or [{}])[-1].get("caps_used") or [] if c in caps]
+    # the caps the last round found are on the do: line but weren't installed yet (testdrivenio/flask-on-docker: step
+    # 6 safe with jinja2<3.1 and itsdangerous<2.1, werkzeug<2.0 found then; the Safe: line named none of them)
+    rest = [c for c in caps if c not in used]
     env = (ver.get("app") or {}).get("env_file")
-    said = ([f"with {', '.join(caps)} added (step 1's do: line)"] if used else []) \
+    said = ([f"with {', '.join(used)} added (step 1's do: line" + (f"; not yet with {', '.join(rest)}, found in the "
+                                                                    "last round" if rest else "") + ")"] if used else []) \
         + ([f"with the variables of your {env}"] if env else [])
     return (", " + " and ".join(said)) if said else ""
 

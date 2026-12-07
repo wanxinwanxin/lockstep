@@ -2160,6 +2160,11 @@ def test_a_safe_step_says_what_it_was_checked_with(store):
     assert _safe_with(ver) == (", with jinja2<3.1, itsdangerous<2.1 added (step 1's do: line) and with the variables of "
                                "your .env.example")
     assert _safe_with({"caps": [], "rounds": [{}], "app": {}}) == ""
+    # testdrivenio/flask-on-docker: the last round found werkzeug<2.0 and checked every step with the other two
+    ver = {"caps": ["jinja2<3.1", "itsdangerous<2.1", "werkzeug<2.0"], "rounds": [{"caps_used": ["jinja2<3.1",
+                                                                                               "itsdangerous<2.1"]}]}
+    assert _safe_with(ver) == (", with jinja2<3.1, itsdangerous<2.1 added (step 1's do: line; not yet with werkzeug<2.0, "
+                               "found in the last round)")
 
 
 def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
