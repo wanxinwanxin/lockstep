@@ -499,13 +499,9 @@ def _dev_code(rel: str) -> bool:
         or any(t in DEV_NAMES for t in toks)
 
 
-def app_uses(source: str | None, names: list[str]) -> dict[str, str]:
-    """Development tools by name that the project's own code loads outside development: imported by a module that
-    isn't a test or development settings, or named in a settings module (INSTALLED_APPS, MIDDLEWARE). vitorfs/colossus
-    pins django-debug-toolbar 1.11 in requirements/base.txt and its settings.py loads it in INSTALLED_APPS and
-    MIDDLEWARE: set aside, nothing moved it, and Django 3.0 then broke it (django.utils.six). {name: the first file}."""
-    if not names:
-        return {}
+def _code_files(source: str | None):
+    """The project's own Python files outside tests and development settings, as (path, text): read from the
+    scanned directory, or from a copy of a GitHub repository's code (fetched once per run; verify reuses it)."""
     if source and Path(source).is_dir():
         base = Path(source)
     else:
@@ -513,18 +509,48 @@ def app_uses(source: str | None, names: list[str]) -> dict[str, str]:
         use(source)
         got = root()
         if isinstance(got, str):
-            return {}
+            return
         base = got
-    mods = {n: TOOL_MODULES.get(n, n.replace("-", "_")) for n in names}
-    found: dict[str, str] = {}
     for path in sorted(base.rglob("*.py")):
         rel = path.relative_to(base).as_posix()
         if rel.count("/") >= MAX_DEPTH or _skipped_dir(rel) or _dev_code(rel):
             continue
         try:
-            text = path.read_text(errors="replace")
+            yield rel, path.read_text(errors="replace")
         except OSError:
             continue
+
+
+# Settings a plan reads (with the step they matter at): CRISPY_TEMPLATE_PACK, since django-crispy-forms 2.0 moved its
+# Bootstrap template packs into packages of their own (api.also_lines)
+READ_SETTINGS = {"django-crispy-forms": "CRISPY_TEMPLATE_PACK"}
+
+
+def settings_read(source: str | None, names: set[str]) -> list[str]:
+    """["CRISPY_TEMPLATE_PACK=bootstrap4"]: the settings READ_SETTINGS names for the packages in `names`, as the
+    project's settings modules (not development ones) set them."""
+    want = {v for k, v in READ_SETTINGS.items() if k in names}
+    out = {}
+    for rel, text in (_code_files(source) if want else []):
+        if "settings" not in rel.lower():
+            continue
+        for key in sorted(want - set(out)):
+            m = re.search(rf"""^{key}\s*=\s*['"]([\w.-]+)['"]""", text, re.M)
+            if m:
+                out[key] = m.group(1)
+    return [f"{k}={v}" for k, v in sorted(out.items())]
+
+
+def app_uses(source: str | None, names: list[str]) -> dict[str, str]:
+    """Development tools by name that the project's own code loads outside development: imported by a module that
+    isn't a test or development settings, or named in a settings module (INSTALLED_APPS, MIDDLEWARE). vitorfs/colossus
+    pins django-debug-toolbar 1.11 in requirements/base.txt and its settings.py loads it in INSTALLED_APPS and
+    MIDDLEWARE: set aside, nothing moved it, and Django 3.0 then broke it (django.utils.six). {name: the first file}."""
+    if not names:
+        return {}
+    mods = {n: TOOL_MODULES.get(n, n.replace("-", "_")) for n in names}
+    found: dict[str, str] = {}
+    for rel, text in _code_files(source):
         settings = "settings" in rel.lower()
         for n, mod in mods.items():
             if n in found:
@@ -1284,7 +1310,8 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     st = Stack(name=name or override and override.get("name") or default_name, components=comps,
                description=f"scanned from {source}", source=source, notes=notes, unknown=unknown,
                pins={n: t for n, t in sorted(f.pins.items()) if n not in (override or {}).get("exclude", [])}, dev=dev,
-               lock_only=sorted(n for n in f.lock_only if n in f.pins), npm_locked=sorted(npm_locked))
+               lock_only=sorted(n for n in f.lock_only if n in f.pins), npm_locked=sorted(npm_locked),
+               settings=settings_read(source, (set(comps) | set(unknown) | set(f.pins)) - set(dev)))
     st.declared = f.declared  # not saved; used by scripts/coverage.py
     st.not_read = not_read    # not saved; check's "Not read:" line
     return st

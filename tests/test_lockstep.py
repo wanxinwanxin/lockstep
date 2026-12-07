@@ -2007,3 +2007,34 @@ def test_an_engines_floor_is_not_the_node_version_in_use(tmp_path):
     (app / ".nvmrc").write_text("6\n")  # a version in use, older than the graph covers: kept, and moved in first
     st = scan_project(str(app))
     assert st.unknown["nodejs"].cycle == "6" and not any(n.startswith("no Node.js version") for n in st.notes)
+
+
+def test_crispy_forms_2_gets_the_template_pack_the_settings_name(tmp_path, scratch_store):
+    """vitorfs/colossus sets CRISPY_TEMPLATE_PACK = 'bootstrap4', and its plan moved django-crispy-forms to 2.0 with
+    nothing else: 2.0 moved the Bootstrap template packs into packages of their own, so every form render fails without
+    crispy-bootstrap4. The scan reads the setting (from the app's settings, not development ones) and the step that
+    moves crispy-forms to 2 says what to add; a project that already pins the pack gets nothing."""
+    from lockstep.cli import _do_line
+    from lockstep.scan import scan_project
+    app = tmp_path / "forms"
+    (app / "forms").mkdir(parents=True)
+    (app / "requirements.txt").write_text("Django==3.2.25\ndjango-crispy-forms==1.14.0\n")
+    (app / "runtime.txt").write_text("python-3.10.12\n")
+    (app / "forms" / "settings.py").write_text("INSTALLED_APPS = ['crispy_forms']\nCRISPY_TEMPLATE_PACK = 'bootstrap4'\n")
+    (app / "forms" / "settings_local.py").write_text("CRISPY_TEMPLATE_PACK = 'bootstrap3'\n")  # development: not read
+    st = scan_project(str(app))
+    assert st.settings == ["CRISPY_TEMPLATE_PACK=bootstrap4"]
+    with G.open_store(scratch_store) as conn:
+        G.save_stack(conn, st)
+    res = api.plan(st.name, UNTIL, store=scratch_store, save=True)
+    step = next(s for s in res["steps"] for m in s["moves"]
+                if m["from"].startswith("django-crispy-forms-1") and m["to"].startswith("django-crispy-forms-2"))
+    assert step["also"] and step["also"][0].startswith('add crispy-bootstrap4 to your requirements and "crispy_bootstrap4" '
+                                                       "to INSTALLED_APPS: crispy-forms 2.0 moved the bootstrap4")
+    assert "add crispy-bootstrap4" in _do_line(step)
+    assert all(not s["also"] for s in res["steps"] if s is not step)
+    (app / "requirements.txt").write_text("Django==3.2.25\ndjango-crispy-forms==1.14.0\ncrispy-bootstrap4==2022.1\n")
+    st = scan_project(str(app))
+    with G.open_store(scratch_store) as conn:
+        G.save_stack(conn, st)
+    assert not any(s["also"] for s in api.plan(st.name, UNTIL, store=scratch_store)["steps"])

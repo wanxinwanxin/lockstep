@@ -39,6 +39,8 @@ class Stack:
     # npm packages only a JS lock file pins, not package.json, that a curated Node.js fact covers ("webpack@4.43.0",
     # under @vue/cli-service): not planned, but a Node.js step their known break falls on says TEST (pins.check_plan)
     npm_locked: list[str] = field(default_factory=list)
+    # Settings a plan reads, as the project's settings set them ("CRISPY_TEMPLATE_PACK=bootstrap4"): scan.READ_SETTINGS
+    settings: list[str] = field(default_factory=list)
 
     @property
     def os_product(self) -> str | None:
@@ -60,6 +62,8 @@ class Stack:
             doc["lock_only"] = list(self.lock_only)
         if self.npm_locked:
             doc["npm_locked"] = list(self.npm_locked)
+        if self.settings:
+            doc["settings"] = list(self.settings)
         return yaml.safe_dump(doc, sort_keys=False)
 
 
@@ -150,6 +154,7 @@ def load_stack(path: Path | str) -> Stack:
         dev=list(doc.get("dev") or []),
         lock_only=list(doc.get("lock_only") or []),
         npm_locked=list(doc.get("npm_locked") or []),
+        settings=list(doc.get("settings") or []),
     )
 
 

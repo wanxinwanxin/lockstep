@@ -382,6 +382,7 @@ def _do_line(s: dict) -> str:
     gone = [e[len("remove "):] for e in s.get("edits", []) if e.startswith("remove ")]
     parts = ([f"move to {', '.join(infra)}"] if infra else []) + ([f"pin {' '.join(py)}"] if py else []) \
         + ([f"npm install {' '.join(npm)}"] if npm else []) + ([f"drop {', '.join(gone)}"] if gone else [])
+    parts += s.get("also") or []  # what the step needs beyond its pins (api.also_lines)
     if not parts:
         parts = ["deploy the versions above"]
     flagged = any(t.startswith(("BREAKING", "MAJOR", "TEST", "UNVERIFIED")) for t in _tags(s))

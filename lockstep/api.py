@@ -57,7 +57,7 @@ def load_stack(conn, name: str) -> Stack:
     rows = G.rows(conn, """
         MATCH (s:Stack {name: $name})-[u:USES]->(r:Release)
         RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, s.dev AS dev, s.lock_only AS lock_only,
-               s.npm_locked AS npm_locked,
+               s.npm_locked AS npm_locked, s.settings AS settings,
                r.product AS product,
                r.cycle AS cycle, u.provided_by AS provided_by""", {"name": name})
     if not rows:
@@ -70,7 +70,8 @@ def load_stack(conn, name: str) -> Stack:
     from .stack import pins_dict
     return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "",
                  unknown=_unknown(rows[0]["unknown"]), pins=pins_dict(rows[0]["pins"]), dev=list(rows[0].get("dev") or []),
-                 lock_only=list(rows[0].get("lock_only") or []), npm_locked=list(rows[0].get("npm_locked") or []))
+                 lock_only=list(rows[0].get("lock_only") or []), npm_locked=list(rows[0].get("npm_locked") or []),
+                 settings=list(rows[0].get("settings") or []))
 
 
 # --------------------------------------------------------------------------
@@ -270,6 +271,27 @@ def _resolver_text(r: dict) -> str:
     return f"not checked by the resolver: {r['detail']}"
 
 
+# django-crispy-forms 2.0 moved its Bootstrap template packs into packages of their own (its 2.0a1 changelog): the
+# package for each CRISPY_TEMPLATE_PACK it used to ship
+CRISPY_PACKS = {"bootstrap": "crispy-forms-bootstrap2", "bootstrap3": "crispy-bootstrap3", "bootstrap4": "crispy-bootstrap4"}
+CRISPY_SOURCE = "https://github.com/django-crispy-forms/django-crispy-forms/blob/main/CHANGELOG.md#20a1-2023-01-18"
+
+
+def also_lines(st: Stack, moves) -> list[str]:
+    """What a step needs beyond its pins, from the project's settings: vitorfs/colossus sets CRISPY_TEMPLATE_PACK to
+    bootstrap4, and moving django-crispy-forms to 2.0 without crispy-bootstrap4 fails every form render."""
+    pack = dict(x.split("=", 1) for x in getattr(st, "settings", []) or [] if "=" in x).get("CRISPY_TEMPLATE_PACK")
+    pkg = CRISPY_PACKS.get(pack or "")
+    if not pkg or pkg in st.pins:
+        return []
+    major = lambda r: int(re.match(r"\d+", r.rsplit("-", 1)[1]).group(0)) if re.match(r"\d+", r.rsplit("-", 1)[1]) else 0
+    for a, b in moves:
+        if a.startswith("django-crispy-forms-") and b.startswith("django-crispy-forms-") and major(a) < 2 <= major(b):
+            return [f"add {pkg} to your requirements and \"{pkg.replace('-', '_')}\" to INSTALLED_APPS: crispy-forms 2.0 "
+                    f"moved the {pack} template pack (your CRISPY_TEMPLATE_PACK) into it ({CRISPY_SOURCE})"]
+    return []
+
+
 def _save_plan(conn, plan, checks: dict | None = None) -> str:
     name = f"{plan.stack}-plan"
     steps = []
@@ -278,6 +300,7 @@ def _save_plan(conn, plan, checks: dict | None = None) -> str:
         c = checks["steps"].get(s.n) or {}
         r = c.get("resolver") or {"status": "unchecked", "detail": "not run", "conflict": [], "left_out": []}
         body = "\n".join((["Pin:"] + [f"- {x}" for x in c["edits"]] + [""] if c.get("edits") else [])
+                         + (["Also:"] + [f"- {x}" for x in s.also] + [""] if getattr(s, "also", None) else [])
                          + ["Why now:"] + [f"- {w}" for w in s.why] + ["", "Declared compatible:"] + [f"- {w}" for w in s.safe]
                          + (["", "Raises pins outside the graph:"] + [f"- {b['text']}" for b in c["bumps"]] if c.get("bumps") else [])
                          + (["", "Test (pins outside the graph, or set aside):"] + [f"- {t['text']}" for t in c["outside_test"]] if c.get("outside_test") else [])
@@ -601,6 +624,8 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         p = plan_object(conn, st, until, tdict, jump, budget=budget, retry=retry)
         if progress:
             progress(f"planned {len(p.steps)} steps")
+        for s in p.steps:
+            s.also = also_lines(st, s.moves)
         checks = checked_plan(conn, p, st, resolver=check, metadata=check, progress=progress, floors=floors) if p.steps else \
             {"steps": {}, "notes": [], "outside": []}
         saved = _save_plan(conn, p, checks) if save and p.steps else None
@@ -625,6 +650,7 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
                                    for m in _outside_majors(checks["steps"].get(s.n, empty)["bumps"])], "safe": s.safe,
                    "because": s.because,
                    "edits": checks["steps"].get(s.n, empty).get("edits", []),
+                   "also": getattr(s, "also", []),
                    "bumps": checks["steps"].get(s.n, empty)["bumps"],
                    "conflicts": checks["steps"].get(s.n, empty)["conflicts"],
                    "outside_test": checks["steps"].get(s.n, empty)["outside_test"],
