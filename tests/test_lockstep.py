@@ -2579,6 +2579,22 @@ def test_a_python_older_than_the_graph_is_moved_into_it_first(tmp_path, scratch_
     assert _python_left(left) == ("3.5", "Python 3.6 and later")
 
 
+def test_a_stack_whose_every_version_is_older_than_the_graph_is_planned(tmp_path, scratch_store):
+    """gothinkster/django-realworld-example-app@29c9d42831 (2017): Django 1.10, DRF 3.4, django-extensions 1.7, PyJWT
+    1.4, six 1.10, all older than the graph covers. The scan said "a plan's first step moves it in (UNVERIFIED)" for
+    each, then check stopped: "has no components the graph covers, so there is nothing to plan" (no USES edge at all).
+    The plan now starts from the versions outside the graph, as it does when only some are."""
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "requirements.txt").write_text("Django==1.10.5\ndjangorestframework==3.4.4\nsix==1.10.0\n")
+    res = api.scan(str(app), name="rw", save=True, store=scratch_store)
+    assert res["saved"] and not res["components"] and set(res["outside_graph"]) == {"django", "djangorestframework", "six"}
+    plan = api.plan("rw", UNTIL, store=scratch_store)
+    assert plan["steps"] and plan["steps"][0]["unverified"]
+    moved_in = {m["to"].rsplit("-", 1)[0] for s in plan["steps"] if s["unverified"] for m in s["moves"]}
+    assert {"django", "djangorestframework", "six"} <= moved_in
+
+
 def test_a_pin_held_by_a_package_in_the_graph_moves_that_package(tmp_path, scratch_store, monkeypatch):
     """milesmcc/shynet@9cb030ecbd: vine 1.3.0 doesn't import on Python 3.12 (inspect.formatargspec), and celery 4.4.7
     requires exactly it, so check's "Replace or remove vine==1.3.0 first" was advice no one could follow. Given vine

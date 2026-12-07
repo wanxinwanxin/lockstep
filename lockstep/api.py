@@ -61,12 +61,19 @@ def load_stack(conn, name: str) -> Stack:
                r.product AS product,
                r.cycle AS cycle, u.provided_by AS provided_by""", {"name": name})
     if not rows:
+        # every version older than the graph covers (gothinkster/django-realworld-example-app, 2017: Django 1.10, DRF
+        # 3.4): no USES edge, but the stack is there, and the planner's entry steps move each version into the graph
+        rows = [dict(r, product=None) for r in G.rows(conn, """
+            MATCH (s:Stack {name: $name}) WHERE size(coalesce(s.unknown, [])) > 0
+            RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, s.dev AS dev,
+                   s.lock_only AS lock_only, s.npm_locked AS npm_locked, s.settings AS settings""", {"name": name})]
+    if not rows:
         names = [r["name"] for r in G.rows(conn, "MATCH (s:Stack) RETURN s.name AS name ORDER BY name")]
         if name in names:
             raise LookupError(f"stack {name!r} has no components the graph covers, so there is nothing to plan. "
                               "Scan again and read its notes, or add versions in a lockstep.yml.")
         raise LookupError(f"no stack named {name!r} in the store. Stacks: {', '.join(names) or 'none'}")
-    comps = {r["product"]: Component(r["cycle"], r["provided_by"] or "self") for r in rows}
+    comps = {r["product"]: Component(r["cycle"], r["provided_by"] or "self") for r in rows if r["product"]}
     from .stack import pins_dict
     return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "",
                  unknown=_unknown(rows[0]["unknown"]), pins=pins_dict(rows[0]["pins"]), dev=list(rows[0].get("dev") or []),
