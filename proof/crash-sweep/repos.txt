@@ -1,0 +1,35 @@
+# Crash sweep 2 (Dec 7): 32 repos nobody tuned on (none used before by any sweep, the coverage measurement, a review or the docs),
+# Django, Flask and FastAPI apps from GitHub's most-starred searches and well-known open-source apps; three eras: last commit before
+# 2021-07-01, last commit before 2023-07-01, and today's HEAD (versions newer than the graph covers).
+gothinkster/django-realworld-example-app@29c9d42831            # old 2017-04-27
+jonaswinkler/paperless-ng@3487b23e88                           # old 2021-06-19
+bradtraversy/myflaskapp@e30acefb17                             # old 2019-11-02
+jelmerdejong/flask-app-blueprint@a4bf7fdd66                    # old 2021-06-23
+JoMingyu/Flask-Large-Application-Example@c45122bf44            # old 2021-05-06
+talkpython/data-driven-web-apps-with-flask@60852486d5          # old 2021-05-13
+mattkohl/docker-flask-celery-redis@0c10f1b93c                  # old 2021-03-19
+tomwalker/django_quiz@63e61cb578                               # old 2019-03-07
+codingforentrepreneurs/Django-Rest-Framework-Tutorial@2ee606fb8b # mid 2022-02-23
+learningnoobi/twitter-api@1e3fe78542                           # mid 2022-01-04
+smahesh29/Django-WebApp@d0f9995806                             # old 2021-04-05
+allegro/ralph@82dfa035cb                                       # mid 2023-06-30
+getredash/redash@241dcfacd9                                    # mid 2023-06-30
+arXiv/arxiv-browse@6d04785e68                                  # mid 2023-06-30
+hackersandslackers/flask-sqlalchemy-tutorial@e5bd958ac1        # mid 2022-05-03
+thomas545/ecommerce_api@7349045712                             # mid 2023-04-16
+earthcomfy/django-ecommerce-api@a1e81bc1a6                     # mid 2022-09-25
+juanbeniteza/django-rest-framework-crud@93854bc814             # mid 2021-04-12
+rafsaf/minimal-fastapi-postgres-template@407f88c247            # mid 2023-02-05
+makeplane/plane@110eb39a51                                     # mid 2023-06-30
+python-discord/site@2a54fb2560                                 # mid 2023-06-27
+mozilla/addons-server@7bd1883f6f                               # mid 2023-06-30
+cookiecutter/cookiecutter-django@397100dcab                    # mid 2023-06-30
+simple-login/app@b946e9ff7d                                    # head 2026-12-07
+nickjj/docker-flask-example@d651354e46                         # head 2026-12-07
+DogukanUrker/FlaskBlog@0b1ae226a4                              # head 2026-12-07
+igorbenav/FastAPI-boilerplate@2d0ca1a79a                       # head 2026-12-07
+suitenumerique/meet@98b44dc045                                 # head 2026-12-07
+mealie-recipes/mealie@7e7479e7ce                               # head 2026-12-07
+lnbits/lnbits@13a6560abc                                       # head 2026-12-07
+pypi/warehouse@4d99e054e3                                      # head 2026-12-07
+zulip/zulip@0693f5b872                                         # head 2026-12-07
