@@ -862,6 +862,9 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         if not todo:
             break
     else:
+        if python_fail:  # one the step's Python can't build, among others: the step's (djangopackages at Python 3.12:
+            # feedparser 5.2.1 needs distutils even with setuptools<58; check said "this machine can't build")
+            return {"status": "install-failed", **python_fail, "skipped": skipped, "seconds": time.monotonic() - t0}
         return {"status": "unchecked", "detail": "too many packages this machine can't build: " + "; ".join(skipped)}
     if python_fail:
         return {"status": "install-failed", **python_fail, "skipped": skipped, "seconds": time.monotonic() - t0}

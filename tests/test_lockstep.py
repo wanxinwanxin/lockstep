@@ -2003,6 +2003,25 @@ def test_use_2to3_is_setuptools_not_python():
     assert _older_setuptools("pg_config executable not found", None) is None
 
 
+def test_a_build_the_steps_python_breaks_fails_the_step_among_builds_this_machine_cant(tmp_path, monkeypatch):
+    """djangopackages/djangopackages@2b54b0ae95 at Python 3.12: feedparser 5.2.1 needs use_2to3 (setuptools<58), and
+    setuptools<58 needs distutils, gone in 3.12; four more pins failed to build here for no known reason, and after six
+    tries check said "too many packages this machine can't build", feedparser among them. A failure the step's Python
+    causes is the step's, whatever else this machine can't build."""
+    from lockstep import verify as V
+    errs = iter(["Failed to build `feedparser==5.2.1`\n  error in feedparser setup command: use_2to3 is invalid.",
+                 "Failed to build `feedparser==5.2.1`\n  ModuleNotFoundError: No module named 'distutils'"]
+                + [f"Failed to build `{x}`\n  error: command 'cc' exited with 1" for x in
+                   ("uwsgi==2.0.17.1", "newrelic==2.106.1.88", "logutils==0.3.3", "django-secure==1.0.1")])
+    monkeypatch.setattr(V, "_run", lambda cmd, timeout, **kw: (0, "", "") if "venv" in cmd else (1, "", next(errs)))
+    monkeypatch.setattr(V, "_wheel_files", lambda pkg, ver: None)
+    lines = ["feedparser==5.2.1", "uwsgi==2.0.17.1", "newrelic==2.106.1.88", "logutils==0.3.3", "django-secure==1.0.1",
+             "django==5.0.14"]
+    r = V.check_step("uv", lines, "3.12", tmp_path, "t")
+    assert r["status"] == "install-failed" and r["package"] == "feedparser"
+    assert r["detail"] == "feedparser 5.2.1 doesn't build: No module named 'distutils' (gone in this Python)"
+
+
 def test_no_wheel_for_this_python_anywhere_is_the_pythons():
     """liangliangyy/DjangoBlog@f59d739de5 at Python 3.12: greenlet 1.1.3.post0 has wheels for Python 3.6-3.11 and none
     for 3.12 on any platform, and its source build fails; check said it "doesn't build on this machine". That is the
