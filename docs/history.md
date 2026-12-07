@@ -85,7 +85,8 @@ says where:
   `create_app()` at every step. verify imports; only CI's example checks run an app.
 - **Deploys stay small, and development tools stay out.** A deploy upgrades at most 5 unrelated packages (a lockstep
   takes what it needs); linters, formatters and test runners (pylint, isort, black, flake8, pytest, coverage, mypy,
-  pre-commit, …) are set aside by name even when `requirements.txt` pins them; and no fix ever lowers a pin.
+  pre-commit, …) are set aside by name even when `requirements.txt` pins them (since Dec 7, not one the app's own code or
+  settings load: colossus's django-debug-toolbar); and no fix ever lowers a pin.
 - **Flask apps get a framework plan.** Flask's lines from 0.10 are in the graph, and Flask anchors a plan as Django
   does. Flask has no end-of-life dates (Pallets fixes only its latest feature line), so when the plan for the stack as
   it is can only come from the last resort, it aims Flask at its newest line and searches again

@@ -332,6 +332,19 @@ that release and each older Python, asks uv about the package's other lines too 
 plans again before installing anything. InvenTree's django-mptt then stops at 0.19 until its Python step, where it had
 been BLOCKED at step 12.
 
+**A pair uv blocks.** The graph keeps one edge per pair of releases, for every Python, so a requirement that differs by
+Python is read as its widest: elasticsearch 7.17.13 requires urllib3 below 2 on Python before 3.10 and below 3 after,
+and the graph has them compatible. hjlarry/flask-shop's step 7 moved urllib3 to 2.2 at Python 3.8, and uv blocked it
+and the 6 deploys after it. When uv names such a pair (`elasticsearch==7.17.13 depends on urllib3<2`), `verify` (and
+`check`) records FAILS_WITH between that release and each release of the other the requirement excludes, and plans
+again before installing anything: flask-shop's urllib3 then goes to 1.26.20, and no step is BLOCKED.
+
+**A development tool the app loads.** Linters, test runners and debuggers are set aside by name (black, pytest,
+django-debug-toolbar), except one the app's own code imports or a settings module names, outside tests and
+development settings: vitorfs/colossus pins django-debug-toolbar 1.11 in `requirements/base.txt` and its `settings.py`
+puts it in `INSTALLED_APPS` and `MIDDLEWARE`, so its plan moves it into the graph first and to 3.2.1 before Django 3.0
+(1.11 imports `django.utils.six`, which 3.0 removed).
+
 **A Python from the OS.** A Dockerfile on an Ubuntu or Debian image that installs `python3` (or `python3-pip`,
 `python3-dev`) with apt runs the OS release's Python, whatever `runtime.txt` says for another host: httpbin's Python
 3.6 comes with Ubuntu 18.04 and moves with each Ubuntu step (3.8, 3.10, 3.12), where the plan had moved Ubuntu to
