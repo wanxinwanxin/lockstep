@@ -1938,3 +1938,31 @@ def test_a_local_plugin_that_imports_the_app_is_checked_with_the_app():
         assert _app_module({"kind": "ImportError", "error": "ImportError: cannot import name 'x' from 'flaskshop'"},
                            root) is None
         assert _app_module(missing("flaskshop"), None) is None
+
+
+def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
+    """hjlarry/flask-shop@18a7265832: elasticsearch 7.17.13 requires urllib3<2 on Python below 3.10 (and <3 from 3.10).
+    The graph keeps one edge per pair, so it had urllib3 2.2 compatible, and step 7 moved urllib3 to 2.2 at Python 3.8:
+    uv blocked it and the 6 deploys after it. verify records the pair uv names (FAILS_WITH to each urllib3 release the
+    requirement excludes, not to those it allows) and plans again before installing."""
+    from lockstep.verify import pair_conflicts
+    said = ("Because elasticsearch==7.17.13 depends on urllib3{python_full_version < '3.10'}>=1.21.1,<2 and you require "
+            "elasticsearch==7.17.13, we can conclude that you require urllib3>=1.21.1,<2. And because you require "
+            "urllib3==2.2.3, we can conclude that your requirements are unsatisfiable.")
+    start = {"python": "python-3.8", "elasticsearch": "elasticsearch-7.17.13", "urllib3": "urllib3-1.25.11"}
+    checks = {"states": [start, {**start, "urllib3": "urllib3-2.2"}, {**start, "urllib3": "urllib3-1.26.20"}],
+              "steps": {1: {"python": "3.8.20", "resolver": {"status": "blocked", "detail": said}},
+                        2: {"python": "3.8.20", "resolver": {"status": "ok"}}}}
+    facts = pair_conflicts({"steps": [{"n": 1}, {"n": 2}]}, checks, scratch_store)
+    assert facts == ["elasticsearch 7.17.13 requires urllib3<2,>=1.21.1 (python_full_version < '3.10'; the step runs "
+                     "Python 3.8.20)"]
+    with G.open_store(scratch_store, read_only=True) as conn:
+        fails = {r["b"] for r in G.rows(conn, "MATCH (:Release {name: 'elasticsearch-7.17.13'})-[f:FAILS_WITH]->(b:Release) "
+                                              "WHERE f.evidence = 'resolver' RETURN b.name AS b")}
+        compat = {r["b"] for r in G.rows(conn, "MATCH (:Release {name: 'elasticsearch-7.17.13'})-[:COMPATIBLE_WITH]->"
+                                               "(b:Release {product: 'urllib3'}) RETURN b.name AS b")}
+    assert {"urllib3-2.0", "urllib3-2.2", "urllib3-2.8"} <= fails and "urllib3-1.26.20" not in fails
+    assert "urllib3-2.2" not in compat and "urllib3-1.26.20" in compat
+    # a conflict the requirement doesn't explain (it allows the release the plan has) records nothing
+    checks["states"][1]["urllib3"] = "urllib3-1.26.20"
+    assert pair_conflicts({"steps": [{"n": 1}]}, checks, scratch_store) == []

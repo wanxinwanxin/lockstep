@@ -1170,13 +1170,14 @@ OPTIONAL MATCH (a)-[u:UNDECLARED]->(b)
 DELETE u
 WITH DISTINCT a, b
 MERGE (a)-[f:FAILS_WITH]->(b)
-SET f.evidence = 'import check', f.error = $error, f.traceback = $traceback, f.checked = $checked,
+SET f.evidence = $evidence, f.error = $error, f.traceback = $traceback, f.checked = $checked,
     f.python = $python, f.platform = $platform
 """
 
 
 def record(conn, a: str, b: str, failure: dict, python: str) -> None:
     conn.execute(FAILS_WITH, {"a": a, "b": b, "error": failure["error"], "traceback": failure["traceback"][-1500:],
+                              "evidence": failure.get("evidence") or "import check",
                               "checked": dt.date.today().isoformat(), "python": python,
                               "platform": f"{platform.system()} {platform.machine()}"})
 
@@ -1226,10 +1227,55 @@ def python_floors(res: dict, checks: dict, store) -> list[str]:
                 for b in [x["name"] for x in pythons if _cycle_key(x["cycle"]) < _cycle_key(need)]:
                     record(conn, rel, b, {"error": f"{product} {cycle.get(rel, rel)} needs Python {need} or newer "
                                                    f"through a dependency, so uv can't install it on Python {py}: "
-                                                   f"{detail[:240]}", "traceback": ""}, py)
+                                                   f"{detail[:240]}", "traceback": "", "evidence": "resolver"}, py)
             lines = sorted(cycle.get(rel, rel) for rel in hits)
             facts.append(f"{product} {', '.join(lines)} need{'s' if len(lines) == 1 else ''} Python {floor}+ "
                          f"(uv: {detail[:160]})")
+    return facts
+
+
+DEPENDS = re.compile(r"([A-Za-z0-9][\w.\-]*)==([\w.+\-]+) depends on ([A-Za-z0-9][\w.\-]*)(\{[^}]*\})?([<>=!~][^\s]*)")
+
+
+def pair_conflicts(res: dict, checks: dict, store) -> list[str]:
+    """Steps uv can't resolve because one release the plan has there requires another below the release the plan moved
+    it to (hjlarry/flask-shop: elasticsearch 7.17.13 requires urllib3<2 on Python below 3.10, and step 7 moved urllib3
+    to 2.2 at Python 3.8; 7 deploys BLOCKED). The graph keeps one edge per pair, for every Python, so it had them
+    compatible. Each release of the other package that the requirement excludes gets FAILS_WITH from the first, so the
+    next plan keeps them apart (whatever the Python: on 3.10 and later the pair would install). Returns what was
+    recorded."""
+    from packaging.specifiers import InvalidSpecifier, SpecifierSet
+    states, found = checks.get("states") or [], {}
+    for i, s in enumerate(res["steps"], 1):
+        r = (checks["steps"].get(s["n"]) or {}).get("resolver") or {}
+        st = states[i] if i < len(states) else {}
+        if r.get("status") != "blocked" or not st:
+            continue
+        for m in DEPENDS.finditer(r.get("detail") or ""):
+            a, b = _norm(m.group(1)), _norm(m.group(3))
+            if a in st and b in st and a != b and (st[a], b) not in found:
+                try:
+                    found[(st[a], b)] = (SpecifierSet(m.group(5).rstrip(",.")), m.group(4) or "", m.group(1), m.group(3),
+                                         st[b], (checks["steps"].get(s["n"]) or {}).get("python") or "")
+                except InvalidSpecifier:
+                    continue
+    if not found:
+        return []
+    facts = []
+    with G.open_store(store) as conn:
+        for (a, b), (spec, marker, a_name, b_name, moved, py) in found.items():
+            rels = G.rows(conn, "MATCH (r:Release {product: $p}) RETURN r.name AS name, r.cycle AS cycle, "
+                                "r.latest AS latest", {"p": b})
+            out = [x for x in rels if not spec.contains(x["latest"] or x["cycle"], prereleases=True)]
+            if not any(x["name"] == moved for x in out):
+                continue  # the requirement allows the release the plan has: the conflict is elsewhere
+            a_ver = a.rsplit("-", 1)[1]
+            when = f" ({marker.strip('{}')}; the step runs Python {py})" if marker else ""
+            for x in out:
+                record(conn, a, x["name"], {"error": f"{a_name} {a_ver} requires {b_name}{spec}{when}, so uv can't install "
+                                                     f"it with {b_name} {x['latest'] or x['cycle']}", "traceback": "",
+                                                     "evidence": "resolver"}, py)
+            facts.append(f"{a_name} {a_ver} requires {b_name}{spec}{when}")
     return facts
 
 
@@ -1270,18 +1316,18 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             for _ in range(2):
                 if budget - (time.monotonic() - t0) < 2 * (res.get("budget_used") or budget_plan or 30) + 120:
                     break
-                facts = python_floors(res, checks, store)
+                facts = python_floors(res, checks, store) or pair_conflicts(res, checks, store)
                 if not facts:
                     break
                 replanned += facts
                 if progress:
-                    progress(f"round {rnd}: planning again (a step needs a newer Python)")
+                    progress(f"round {rnd}: planning again (uv can't install a step)")
                 res = api.plan(stack, until, store=store, check=None, checks_out=True, budget=budget_plan, floors=floors)
                 checks = res.pop("_checks")
             if replanned:
                 res["notes"].insert(0, "Planned again before installing: uv couldn't install a step of the first plan "
-                                       "because " + "; ".join(replanned) + ". That is now in the graph (FAILS_WITH each "
-                                       "older Python), and this plan is made with it.")
+                                       "because " + "; ".join(replanned) + ". That is now in the graph (FAILS_WITH), "
+                                       "and this plan is made with it.")
             if app and not app.get("skip"):  # the pins the plan set aside as development-only, for the app's start
                 app["dev_pins"] = {n: st0.pins[n] for n in res.get("dev") or [] if n in st0.pins}
             if on_plan and rnd == 1:
