@@ -2036,6 +2036,23 @@ def test_a_failure_no_import_names_is_capped_through_the_failing_packages_depend
     assert _floating_deps(failed, {"flask"}, via, vers, set()) == {}  # not a pin of the project's: nothing to cap around
 
 
+def test_the_app_starts_with_the_projects_example_env_file(tmp_path):
+    """jamescurtin/demo-cookiecutter-flask: its Dockerfile copies .env.example in as .env, and its settings read
+    SEND_FILE_MAX_AGE_DEFAULT with environs. verify started the app without it, and check said the stack as it is
+    already fails (EnvError). The app is started with the example file's variables, under verify's own production mode,
+    secret and scratch database; an environs EnvError is configuration, "not checked", never the stack failing."""
+    from lockstep.verify import INCONCLUSIVE, _app_env, env_example
+    (tmp_path / ".env.example").write_text(
+        "# overrides for local development\nFLASK_ENV=development\nFLASK_DEBUG=1\nDATABASE_URL=sqlite:////tmp/dev.db\n"
+        "SECRET_KEY=not-so-secret\nSEND_FILE_MAX_AGE_DEFAULT=0\nexport GREETING=\"hello there\"\n")
+    name, found = env_example(tmp_path)
+    assert name == ".env.example" and found["SEND_FILE_MAX_AGE_DEFAULT"] == "0" and found["GREETING"] == "hello there"
+    env = _app_env(tmp_path, "t", tmp_path)
+    assert env["SEND_FILE_MAX_AGE_DEFAULT"] == "0" and env["FLASK_ENV"] == "production" and env["FLASK_DEBUG"] == "0"
+    assert env["SECRET_KEY"] == "lockstep-verify" and env["DATABASE_URL"].endswith("app-t.db")
+    assert env_example(tmp_path / "none") == (None, {}) and "EnvError" in INCONCLUSIVE
+
+
 def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
     """hjlarry/flask-shop@18a7265832: elasticsearch 7.17.13 requires urllib3<2 on Python below 3.10 (and <3 from 3.10).
     The graph keeps one edge per pair, so it had urllib3 2.2 compatible, and step 7 moved urllib3 to 2.2 at Python 3.8:

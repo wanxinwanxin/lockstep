@@ -595,6 +595,9 @@ def cmd_check(args) -> None:
                          f"{'it' if one else 'them'} for any platform, and none is installed")
             if rows and (ver.get("app") or {}).get("instead_of"):
                 _wrapped("Settings:", f"your app was started with {ver['app']['settings']}: {_instead_of(ver['app'])}")
+            if rows and (ver.get("app") or {}).get("env_file"):
+                _wrapped("Env:", f"your app was started with the variables in your {ver['app']['env_file']}, with "
+                         "production mode, a test secret and a scratch SQLite database set over them")
             if rows:
                 _wrapped("Verify:", _plain(_verify_summary(rows, ver.get("app"), ver.get("here")))
                          + (" (the stack as it is fails the same way today)" if today else "")

@@ -403,23 +403,48 @@ print("@@JSON@@" + json.dumps(out))
 '''
 
 
-def _app_env(work: Path, label: str) -> dict:
-    """What a deployed app usually gets from its environment, so settings that read it import: a secret, a scratch
-    SQLite database, any host, and production mode, as the plan's deploys are (debug on, toddbirchard's Flask tutorials
-    compile their assets at start, and need a cssmin they don't install)."""
+ENV_EXAMPLES = (".env.example", ".env.sample", ".env.template", ".env.dist", "example.env", "env.example")
+
+
+def env_example(root: str | Path | None) -> tuple[str | None, dict[str, str]]:
+    """The project's example environment file and its variables: what its Dockerfile copies in as .env
+    (jamescurtin/demo-cookiecutter-flask: COPY .env.example .env; its settings read SEND_FILE_MAX_AGE_DEFAULT with
+    environs, and the app doesn't start without it). (None, {}) when there is none."""
+    for name in ENV_EXAMPLES if root else ():
+        path = Path(root) / name
+        if path.is_file():
+            out = {}
+            for line in path.read_text(errors="replace").splitlines():
+                m = re.match(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=\s*(.*?)\s*$", line)
+                if m and not line.lstrip().startswith("#"):
+                    value = m.group(2)
+                    value = value[1:-1] if len(value) > 1 and value[0] == value[-1] and value[0] in "'\"" \
+                        else value.split(" #")[0].strip()
+                    out[m.group(1)] = value
+            return name, out
+    return None, {}
+
+
+def _app_env(work: Path, label: str, root: str | Path | None = None) -> dict:
+    """What a deployed app usually gets from its environment, so settings that read it import: the project's example
+    environment file (env_example), then a secret, a scratch SQLite database, any host, and production mode, as the
+    plan's deploys are (debug on, toddbirchard's Flask tutorials compile their assets at start, and need a cssmin they
+    don't install)."""
     db = f"sqlite:///{work}/app-{label}.db"
     # the names tutorials read their database from (flasky's DEV_DATABASE_URL, nuvic/flask_for_startups's DEV_DATABASE_URI)
     dbs = {f"{p}{n}": db for p in ("", "DEV_", "TEST_", "PROD_") for n in ("DATABASE_URL", "DATABASE_URI")}
-    return {**os.environ, **dbs, "SECRET_KEY": "lockstep-verify", "DJANGO_SECRET_KEY": "lockstep-verify",
+    return {**env_example(root)[1], **os.environ, **dbs, "SECRET_KEY": "lockstep-verify", "DJANGO_SECRET_KEY": "lockstep-verify",
             "FLASK_ENV": "production", "FLASK_DEBUG": "0", "SQLALCHEMY_DATABASE_URI": db, "DEBUG": "0",
             "DJANGO_DEBUG": "0", "ALLOWED_HOSTS": "*", "DJANGO_ALLOWED_HOSTS": "*"}
 
 
 def _app_check(py: str, app: dict, work: Path, owner: dict, label: str, had: set | None = None) -> dict:
     """Start the project's own app in the step's venv: Flask (_flask_app) or Django (its settings and urls)."""
+    if "env_file" not in app:
+        app["env_file"] = env_example(app.get("root"))[0]  # check says the app was started with its variables
     if app.get("kind") == "django":
         code, out, err = _run([py, "-c", DJANGO_PROJECT_SCRIPT, app["root"], app["settings"]], 90, cwd=app["root"],
-                              env=_app_env(work, label))
+                              env=_app_env(work, label, app["root"]))
         if "@@JSON@@" not in out:
             return {"failures": [], "inconclusive": [f"your Django project not checked: {(err or out).strip()[-160:] or 'no output'}"]}
         return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Django project", had)
@@ -431,7 +456,7 @@ def _flask_app(py: str, app: dict, work: Path, owner: dict, label: str, had: set
     # the app's own code that names a package (cannot import name 'X' from 'werkzeug') or a removed standard module is
     # the step's; configuration, database and missing-module errors are "not checked".
     code, out, err = _run([py, "-c", FLASK_APP_SCRIPT, app["root"], json.dumps(app["candidates"])], 90,
-                          cwd=app["root"], env=_app_env(work, label))
+                          cwd=app["root"], env=_app_env(work, label, app["root"]))
     if "@@JSON@@" not in out:
         return {"failures": [], "inconclusive": [f"your Flask app not checked: {(err or out).strip()[-160:] or 'no output'}"]}
     return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Flask app", had)
@@ -607,7 +632,8 @@ NO_2TO3 = "setuptools<58"  # the last setuptools with use_2to3, which old sdists
 ENV_SETUPTOOLS = "setuptools<66"
 # Not a version problem: the module wants a configured app, a server or credentials
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
-                "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError"}
+                "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError",
+                "EnvError"}  # environs: an environment variable the app reads isn't set here
 # Of those, the ones a package can raise because it changed, with the same settings and environment (django-allauth
 # 0.56 raises ImproperlyConfigured until settings.MIDDLEWARE has its AccountMiddleware; Flask-SQLAlchemy 3.0 a
 # RuntimeError outside an app context): where the step before started the app, they are the step's (verify())
