@@ -810,12 +810,20 @@ def _clip(text: str, n: int) -> str:
     return cut.rstrip(" ,;:/(") + "…"
 
 
+def _app_ran(r: dict) -> bool:
+    """The app started at this step, and its own check didn't fail there: SamR1/FitTrackee read "your app started at 8
+    of 15 steps" beside "8 fail", the 8 where create_app() ran and db.create_all() then failed."""
+    a = r.get("app_started") or {}
+    return bool(a) and not a.get("db_failed") and not any(
+        str(f.get("module", "")).startswith("your app") and not f.get("preexisting") for f in r.get("failures") or [])
+
+
 def _app_reasons(rows: list[dict]) -> str:
     """Why verify didn't start the app, step by step, the same reason given once with its steps: every reason, so no
     step's is hidden (bootcamp's steps 23-27 once read "and 1 more reasons")."""
     by: dict[str, list[int]] = {}
     for r in rows:
-        if r.get("app_started"):
+        if _app_ran(r):
             continue
         if r["status"] == "unchecked":
             why = r.get("detail") or "not checked"
@@ -839,7 +847,7 @@ def _app_summary(rows: list[dict], app: dict | None) -> str | None:
         return None
     if app.get("skip"):
         return f"your app not started ({app['skip']})"
-    started = [r for r in rows if r.get("app_started")]
+    started = [r for r in rows if _app_ran(r)]
     if not started:
         return f"your app not started at any step ({_app_reasons(rows)})" if rows else "your app not started"
     if len(started) < len(rows):

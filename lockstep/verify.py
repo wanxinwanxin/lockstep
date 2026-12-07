@@ -164,7 +164,14 @@ for mod, attr in cands:
                 db.create_all()
             out["app"]["db"] = "db.create_all() on SQLite"
         except BaseException as e:
-            failed(mod, "db.create_all()", e)
+            # SQLite is verify's stand-in for the app's database: a column type it can't create there (SamR1/FitTrackee's
+            # ARRAY, PostgreSQL's) says nothing about the step, which read "Fix: step 8 ... can't render ARRAY"
+            said = f"{type(e).__name__}: {e}".split("\n")[0][:200]
+            if type(e).__name__ in ("CompileError", "UnsupportedCompilationError", "NotSupportedError") or (
+                    type(e).__name__ == "OperationalError" and "sqlite" in type(e).__module__ + str(e).lower()):
+                out["app"]["db_stand_in"] = said
+            else:
+                failed(mod, "db.create_all()", e)
             out["app"]["db_failed"] = True
     break
 print("@@JSON@@" + json.dumps(out))
@@ -505,6 +512,12 @@ def _app_result(data: dict, owner: dict, what: str, had: set | None = None) -> d
                                **f, "provider": None})
     if data["app"] is None and not data["tried"]:
         inconclusive.append(f"your {what} not checked: no module it tried makes one")
+    stand_in = (data["app"] or {}).get("db_stand_in")
+    if stand_in:
+        db = "PostgreSQL" if re.search(r"\b(ARRAY|JSONB|HSTORE|INET|CIDR|TSVECTOR|UUID|INTERVAL|ENUM)\b", stand_in) \
+            else "its own database"
+        inconclusive.append(f"your app ({data['app']['module']}, db.create_all()): not checked (needs {db}): SQLite, "
+                            f"verify's stand-in database, can't create its tables ({stand_in})")
     partial = data["app"] is not None and data["app"].get("kind") == "django" and not data["app"].get("complete")
     return {"app": data["app"], "failures": failures, "inconclusive": inconclusive if data["app"] is None or failures
             or data["app"].get("db_failed") or partial else [], "absent": absent, "config": config}

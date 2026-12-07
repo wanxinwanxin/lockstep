@@ -2072,6 +2072,32 @@ def test_the_app_starts_with_the_projects_example_env_file(tmp_path):
     assert env_example(tmp_path / "none") == (None, {}) and "EnvError" in INCONCLUSIVE
 
 
+def test_the_sqlite_stand_in_is_not_the_steps_failure():
+    """SamR1/FitTrackee@13306ad800: verify runs db.create_all() on SQLite, its stand-in for the app's database, and
+    the app's models use PostgreSQL's ARRAY, which SQLite can't create. check said "Fix: step 8 ... can't render ARRAY",
+    carried it over to steps 9 and 12, and printed "your app started at 8 of 15 steps" beside "8 fail". A table the
+    stand-in can't create is "not checked (needs PostgreSQL)", and a step counts as started only where the app's own
+    check didn't fail."""
+    from lockstep.cli import _app_summary
+    from lockstep.verify import _app_result
+    said = ("CompileError: (in table 'users', column 'roles'): Compiler <sqlalchemy.dialects.sqlite.base.SQLiteTypeCompiler"
+            " object> can't render element of type ARRAY")
+    app = {"module": "fittrackee", "routes": 80, "db_failed": True, "db_stand_in": said}
+    res = _app_result({"app": app, "tried": []}, {}, "Flask app")
+    assert res["failures"] == [] and res["inconclusive"] == [
+        "your app (fittrackee, db.create_all()): not checked (needs PostgreSQL): SQLite, verify's stand-in database, "
+        f"can't create its tables ({said})"]
+    rows = [{"n": 1, "status": "ok", "app_started": app, "inconclusive": res["inconclusive"]},
+            {"n": 2, "status": "ok", "app_started": {"module": "fittrackee", "routes": 80}},
+            {"n": 3, "status": "fails", "app_started": {"module": "fittrackee", "routes": 80},
+             "failures": [{"module": "your app (fittrackee, create_app)", "error": "ImportError: cannot import name 'x'"}]}]
+    summary = _app_summary(rows, {"kind": "flask"})
+    assert summary.startswith("your app started at 1 of 3 steps (not at step 1: your app (fittrackee, db.create_all()): "
+                              "not checked (needs PostgreSQL): SQLite, verify's stand-in database, can't create its "
+                              "tables (CompileError")
+    assert summary.endswith("…; step 3: your app (fittrackee, create_app): ImportError: cannot import name 'x')")
+
+
 def test_a_safe_step_says_what_it_was_checked_with(store):
     """jamescurtin/demo-cookiecutter-flask: verify capped jinja2 and itsdangerous (the stack as it is needs them) and
     started the app with .env.example's variables, and check called steps 1-3 safe; the caps were said once, in a note
