@@ -1877,3 +1877,25 @@ def test_a_known_node_break_of_a_package_only_the_lock_file_pins_flags_the_node_
     v1 = {"dependencies": {"@vue/cli-service": {"version": "4.1.1", "dependencies": {"webpack": {"version": "4.41.3"}}},
                            "webpack": {"version": "5.90.0"}}}
     assert js_lock_versions("package-lock.json", json.dumps(v1), {"webpack"}) == {"webpack": {"4.41.3", "5.90.0"}}
+
+
+def test_a_local_plugin_that_imports_the_app_is_checked_with_the_app():
+    """hjlarry/flask-shop@18a7265832 installs its plugin with `-e ./plugin_example`, and the plugin imports flaskshop,
+    the app's own package, which only the app's folder has. Imported on its own it failed, and check said "your current
+    stack already fails". A package installed from the project's own folder that finds the app's own module missing is
+    not checked on its own: the app's check covers it."""
+    import tempfile
+    from lockstep.verify import _app_module
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / "flaskshop").mkdir()
+        (root / "flaskshop" / "__init__.py").write_text("")
+        (root / "autoapp.py").write_text("")
+        missing = lambda name: {"kind": "ModuleNotFoundError", "error": f"ModuleNotFoundError: No module named '{name}'"}
+        assert _app_module(missing("flaskshop"), root) == "flaskshop"
+        assert _app_module(missing("flaskshop.account.models"), root) == "flaskshop"
+        assert _app_module(missing("autoapp"), root) == "autoapp"
+        assert _app_module(missing("flask_restplus"), root) is None  # a package it needs: still a failure
+        assert _app_module({"kind": "ImportError", "error": "ImportError: cannot import name 'x' from 'flaskshop'"},
+                           root) is None
+        assert _app_module(missing("flaskshop"), None) is None

@@ -803,6 +803,8 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         return {"status": "unchecked", "detail": f"the import check itself failed: {(err or out).strip()[-300:]}"}
     data = json.loads(out.split("@@JSON@@", 1)[1])
     failures, imported, inconclusive = [], 0, []
+    from .project import PROJECT_URL
+    own = {_norm(Requirement(x).name) for x in todo if PROJECT_URL in x}
     for name, res in data["dists"].items():
         if res.get("missing"):
             continue
@@ -810,6 +812,11 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
         for f in res["failed"]:
             if f["kind"] in INCONCLUSIVE:
                 inconclusive.append(f"{name} ({f['module']}): {f['error'][:120]}")
+                continue
+            app_mod = _app_module(f, where) if _norm(name) in own else None
+            if app_mod:  # hjlarry/flask-shop's -e ./plugin_example imports flaskshop, which only the app's folder has
+                inconclusive.append(f"{name} ({f['module']}): imports your app's own code ({app_mod}), so it is checked "
+                                    "with your app, not on its own")
                 continue
             importer = _importer(f, data["owner"]) or _norm(name)  # import flask_wtf can fail in Flask's code
             failures.append({"package": importer, "imported": _norm(name), "version": res["version"], **f,
@@ -922,6 +929,16 @@ def _smoke(names: list[str], failures: list, skipped: list, inconclusive: list[s
 # a package's import name where it differs from the distribution's (mysqlclient: MySQLdb)
 MODULE_OF = {"mysqlclient": "mysqldb", "psycopg2-binary": "psycopg2", "pillow": "pil", "pyyaml": "yaml",
              "python-ldap": "ldap", "pycrypto": "crypto", "pycryptodome": "crypto"}
+
+
+def _app_module(f: dict, root: Path | None) -> str | None:
+    """The project's own module a failed import of its own code (a package installed from a folder of it, -e ./plugin)
+    found missing: a package or module at the project's top level, which installing that folder doesn't install."""
+    m = re.search(r"No module named '([\w.]+)'", f.get("error") or "") if f.get("kind") == "ModuleNotFoundError" else None
+    if not m or root is None:
+        return None
+    top = m.group(1).split(".")[0]
+    return top if (root / top / "__init__.py").is_file() or (root / f"{top}.py").is_file() else None
 
 
 def _not_here(f: dict, owner: dict, skipped: list[str], optional: bool = True) -> str | None:
