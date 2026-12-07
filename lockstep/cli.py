@@ -344,6 +344,25 @@ def step_verdicts(steps: list[dict], rows: list[dict]) -> dict[int, str]:
     return out
 
 
+def _carried_from(steps: list[dict], rows: list[dict]) -> dict[int, int]:
+    """Steps whose every failure an earlier step already had (as the claim sweep counts "carried over"): {step: the
+    step where its failure first appeared}. A failure is the package and its error, or the package that didn't build."""
+    by = {r["n"]: r for r in rows}
+    first: dict = {}
+    out = {}
+    for s in sorted(steps, key=lambda s: s["n"]):
+        r = by.get(s["n"]) or {}
+        keys = {(f.get("package"), (f.get("error") or "").split(" (/")[0][:120]) for f in r.get("failures") or []
+                if not f.get("preexisting")}
+        if r.get("status") == "install-failed":
+            keys.add(("install", r.get("package") or (r.get("detail") or "").split(" doesn't build")[0][:80]))
+        if keys and all(k in first for k in keys):
+            out[s["n"]] = min(first[k] for k in keys)
+        for k in keys:
+            first.setdefault(k, s["n"])
+    return out
+
+
 def _do_line(s: dict) -> str:
     """What to change for this deploy, in one line: the OS, runtime and database moves, then the requirement lines."""
     from .catalog import product_index
@@ -600,6 +619,23 @@ def cmd_check(args) -> None:
                     _wrapped("Unverified:", f"{_steps_text(unsure)}: no badge{label(unsure)}, but verify didn't start your app there "
                              f"(reasons above), so not safe until you test {'it' if one else 'them'} as you would a "
                              "flagged step")
+                failing = [n for n, v in verdict.items() if v == "fails" and not ({t.split(" (")[0].split(":")[0]
+                           for t in _tags(next(s for s in pl["steps"] if s["n"] == n))} & set(HEDGES))]
+                if failing:
+                    origin = _carried_from(pl["steps"], rows)
+                    carried = {n: origin[n] for n in failing if n in origin}
+                    by_origin: dict = {}
+                    for n, o in carried.items():
+                        by_origin.setdefault(o, []).append(n)
+                    new = [n for n in failing if n not in carried]
+                    parts = [f"{_steps_text(ns)} {'fails' if len(ns) == 1 else 'fail'} as step {o} does"
+                             for o, ns in sorted(by_origin.items())]
+                    if parts:
+                        _wrapped("Carried over:", "; ".join(parts) + ": no badge, but the failure first appears at "
+                                 "that earlier step, so fix it there")
+                    if new:
+                        _wrapped("Fails:", f"{_steps_text(new)}: no badge, but verify found {'it' if len(new) == 1 else 'them'} "
+                                 "failing for a cause the step brings (reasons above): test it as you would a flagged step")
             if bad:
                 f = next((x for x in bad[0].get("failures") or [] if not x.get("preexisting")),
                          (bad[0].get("failures") or [{}])[0])

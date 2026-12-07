@@ -97,7 +97,8 @@ For each deploy (a "replace or remove" deploy is a code change, counted apart):
   deploy that was flagged, still there at a later one with no badge (markdown 2.6.6 doesn't build on Python 3.12: the
   Python 3.12 deploy says TEST, and the WhiteNoise bump after it has no badge of its own; or the app's own code at a
   deploy flagged BREAKING, as `veryacademy/django-ecommerce-project`'s views import `force_text`, which Django 4.0
-  removed, until that code changes).
+  removed, until that code changes). `check` lists these under **Carried over:**, naming the step where the failure
+  first appears, and a false claim under **Fails:**.
 - **MAJOR alone**: the deploys whose only badge is MAJOR ("read the changelog"). There, the app starts; or it
   **fails**: the app, or a package the deploy installs, fails to install, import or start, not the way the stack as
   it is already does (carried-over failures included); or it **wasn't checked**.

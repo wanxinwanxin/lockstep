@@ -1966,3 +1966,21 @@ def test_a_pair_uv_blocks_is_recorded_for_the_next_plan(scratch_store):
     # a conflict the requirement doesn't explain (it allows the release the plan has) records nothing
     checks["states"][1]["urllib3"] = "urllib3-1.26.20"
     assert pair_conflicts({"steps": [{"n": 1}]}, checks, scratch_store) == []
+
+
+def test_a_failing_step_with_no_badge_is_named_and_reasons_end_at_a_word():
+    """vitorfs/colossus: step 13 (no badge) failed the way the flagged Django 4.0 step 9 did, and check listed it in
+    neither Safe nor Unverified; hjlarry/flask-shop's reasons ended mid-word ("so not ch"). A no-badge step that fails
+    is named: carried over from the step where its failure first appeared, or failing for a cause it brings."""
+    from lockstep.cli import _carried_from, _clip
+    assert _clip("so not checked here", 100) == "so not checked here"
+    assert _clip("uv installed cryptography 47.0.0 in its place, so not checked here", 52) == \
+        "uv installed cryptography 47.0.0 in its place, so…"
+    six = {"package": "your app", "module": "your app (colossus.settings)", "error": "ImportError: ugettext_lazy"}
+    rows = [{"n": 9, "status": "fails", "failures": [six]}, {"n": 10, "status": "ok"},
+            {"n": 13, "status": "fails", "failures": [dict(six)]},
+            {"n": 14, "status": "install-failed", "package": "pyrsistent"},
+            {"n": 15, "status": "install-failed", "package": "pyrsistent"},
+            {"n": 16, "status": "fails", "failures": [dict(six), {"package": "x", "module": "x", "error": "new"}]}]
+    steps = [{"n": n} for n in (9, 10, 13, 14, 15, 16)]
+    assert _carried_from(steps, rows) == {13: 9, 15: 14}  # 16 brings a failure of its own
