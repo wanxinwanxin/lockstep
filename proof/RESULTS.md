@@ -44,7 +44,7 @@ Before the deploys, the same workflow has Relate prove every saved step of the s
    The packages work together at every step (39 of 39): these are API removals in the app's code. Each is now in
    [`breaking.yml`](../data/curated/breaking.yml), so the plan flags those steps BREAKING, with the release notes.
 
-Every planned stack of the latest run, [47651880941](https://github.com/wanxinwanxin/lockstep/actions/runs/47651880941), made from its artifacts with [`proof/summary.py`](summary.py).
+Every planned stack of the latest run, [47745522701](https://github.com/wanxinwanxin/lockstep/actions/runs/47745522701), made from its artifacts with [`proof/summary.py`](summary.py).
 
 ## Details: albumy
 
@@ -191,5 +191,10 @@ Latest run (Dec 6, Django's docs' database floors counted like a bare `>=`):
 https://github.com/wanxinwanxin/lockstep/actions/runs/47651880941, 73 of 73 jobs: bakerydemo **39 of 39** (its plan now moves PostgreSQL up with Django, 9.6 → 10 → 11 → 16,
 38 deploys; its own 2021 code again runs unchanged until the Django 4.0 step, now step 14), django-on-docker **13 of 13**,
 the MLH Flask starter **12 of 12** and albumy **7 of 7**: 71 planned stacks, plus the plan job and a summary.
+
+Latest run (Dec 6, night, a missing field is never a declaration):
+https://github.com/wanxinwanxin/lockstep/actions/runs/47745522701, 73 of 73 jobs: albumy **7 of 7** (its plan now moves
+Flask-Mail to 0.10, which declares its Python, in step 1, and python-dotenv in step 2), bakerydemo **39 of 39**,
+django-on-docker **13 of 13** and the MLH Flask starter **12 of 12**: 71 planned stacks, plus the plan job and a summary.
 
 (The tables above come from the 38-stack run, when a "naive" job still ran.)
