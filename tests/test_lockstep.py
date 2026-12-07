@@ -2518,3 +2518,17 @@ def test_a_symlink_inside_the_project_is_kept_when_its_code_is_fetched():
                       'File "/w/venv/lib/python3.8/site-packages/werkzeug/utils.py", line 558, in import_string\n'}
     res = _app_result({"app": None, "tried": [t]}, {"werkzeug": "Werkzeug", "flask": "Flask"}, "Flask app")
     assert res["failures"] == [] and res["inconclusive"][0].startswith("your app (app, import): ImportStringError")
+
+
+def test_the_steps_venv_gets_no_pythonpath(monkeypatch):
+    """The claim sweep's runner sets PYTHONPATH to lockstep's checkout, and verify's subprocesses inherited it: the
+    app's Python saw that checkout, and lockstep 0.1.0 was listed among the step's packages. verify's commands run
+    without PYTHONPATH or PYTHONHOME, whatever environment they're given."""
+    import os
+    from lockstep.verify import _run
+    monkeypatch.setenv("PYTHONPATH", "/somewhere/else")
+    code, out, _ = _run([sys.executable, "-c", "import os; print(os.environ.get('PYTHONPATH'))"], 30)
+    assert code == 0 and out.strip() == "None"
+    code, out, _ = _run([sys.executable, "-c", "import os; print(os.environ.get('PYTHONPATH'), os.environ['X'])"], 30,
+                        env={"PYTHONPATH": "/x", "X": "kept", "PATH": os.environ.get("PATH", "")})
+    assert out.split() == ["None", "kept"]

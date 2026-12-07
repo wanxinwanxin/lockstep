@@ -703,6 +703,9 @@ def _names(lines: list[str]) -> list[str]:
 
 
 def _run(cmd: list[str], timeout: float, **kw) -> tuple[int, str, str]:
+    # the step's venv sees only what verify installed: a PYTHONPATH set where lockstep runs (the claim sweep's runner
+    # sets one) put lockstep's own checkout on the app's path, and lockstep 0.1.0 among the step's packages
+    kw["env"] = {k: v for k, v in (kw.get("env") or os.environ).items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kw)
         return res.returncode, res.stdout, res.stderr
