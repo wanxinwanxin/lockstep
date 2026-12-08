@@ -1051,6 +1051,13 @@ export class Planner {
   }
 
   title(n) { const r = this.rel(n); return `${r.title} ${r.cycle}`; }
+  // The version the project pins, for the release it starts from, where the graph's node for it is part of a release
+  // line named by a later patch (psycopg2-binary==2.8.5 is in the "2.8.6" node): computed by the CLI
+  // (api.pinned_version) and carried as the component's `pinned`, as lockstep/planner.py's _start_title names it
+  startTitle(n, start) {
+    const p = this.product(n), pin = this.stack.components[p]?.pinned;
+    return pin && start[p] === n ? `${this.rel(n).title} ${pin}` : this.title(n);
+  }
   exact(n) {
     const r = this.rel(n);
     return ["library", "tool", "framework"].includes(r.kind) && r.latest && r.latest !== r.cycle ? `${r.title} ${r.latest}` : this.title(n);
@@ -1075,7 +1082,7 @@ export class Planner {
     const end = states[states.length - 1];
     plan.steps.forEach((step, i) => {
       const before = states[i], after = states[i + 1];
-      const parts = step.moves.map(([a, b]) => this.product(a) === this.product(b) ? `${this.title(a)} → ${this.rel(b).cycle}` : `${this.title(a)} → ${this.title(b)}`);
+      const parts = step.moves.map(([a, b]) => this.product(a) === this.product(b) ? `${this.startTitle(a, states[0])} → ${this.rel(b).cycle}` : `${this.startTitle(a, states[0])} → ${this.title(b)}`);
       const verb = { "os-upgrade": "Upgrade the OS", replace: "Replace", upgrade: "Upgrade", lockstep: "Upgrade" }[step.action];
       const k = step.nPrimary;
       step.summary = `${verb}: ` + parts.slice(0, k).join(", ") + (parts.length > k ? " — in lockstep with " + parts.slice(k).join(", ") : "");

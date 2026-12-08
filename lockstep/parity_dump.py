@@ -32,7 +32,8 @@ def main() -> None:
         with G.open_store(store, read_only=True) as conn:
             p = api.plan_object(conn, st, dt.date.fromisoformat(UNTIL), {})
         plans.append({
-            "stack": {"name": st.name, "components": {k: {"cycle": c.cycle, "provided_by": c.provided_by}
+            "stack": {"name": st.name, "components": {k: {"cycle": c.cycle, "provided_by": c.provided_by,
+                                                          **api._pinned_in_part(st, k, c.cycle)}
                                                       for k, c in st.components.items()}},
             "steps": [{"summary": s.summary, "why": s.why, "safe": s.safe} for s in p.steps], "end": p.end,
         })

@@ -34,6 +34,14 @@ def export_web(store: Path, out: Path) -> Path:
         for r in G.rows(conn, "MATCH (s:Stack)-[:USES]->(r:Release) RETURN s.name AS s, r.product AS p"):
             uses.setdefault(r["s"], set()).add(r["p"])
         stacks = {s for s, ps in uses.items() if ps <= core}
+        # the version the project pins where the graph's node for it is named by a later patch, so a plan made in the
+        # tab names it as the CLI does ("psycopg2-binary 2.8.5 → 2.9.10", not the node's 2.8.6)
+        pinned = {}
+        for s in sorted(stacks):
+            st = api.load_stack(conn, s)
+            for p, c in st.components.items():
+                if v := api.pinned_version(st, p, c.cycle):
+                    pinned[(s, f"{p}-{c.cycle}")] = v
         used = {r["p"] for r in G.rows(conn, """
             MATCH (s:Stack)-[:USES]->(r:Release) WHERE s.name IN $stacks RETURN DISTINCT r.product AS p
             UNION
@@ -71,6 +79,8 @@ def export_web(store: Path, out: Path) -> Path:
                 item = {"a": r["a"], "b": r["b"]}
                 if r["p"]:
                     item["p"] = api._clean(r["p"])
+                if rtype == "USES" and (r["a"], r["b"]) in pinned:
+                    item["p"] = {**item.get("p", {}), "pinned": pinned[(r["a"], r["b"])]}
                 groups.setdefault(key, []).append(item)
             data["rels"][rtype] = groups
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -3113,6 +3113,11 @@ def test_a_step_names_the_version_the_project_pins_not_the_graph_node_holding_it
     assert any("SQLAlchemy 1.3.0 → 1.4" in s for s in steps) and not any("2.7.4 →" in s or "1.3.15 →" in s for s in steps)
     steps = [s["summary"] for s in api.plan("django-on-docker-2020", UNTIL, store=store)["steps"]]
     assert "Upgrade: psycopg2-binary 2.8.5 → 2.9.10" in steps  # psycopg2-binary==2.8.5, in the 2.8.6 node
+    # the explorer's data carries the pin, so a plan made in the browser tab names it too (web/planner.js startTitle,
+    # held to the same plans by test_browser_planner_parity)
+    web = json.loads((ROOT / "web" / "graph.json").read_text())
+    assert {"a": "django-on-docker-2020", "b": "psycopg2-binary-2.8.6", "p": {"provided_by": "self", "pinned": "2.8.5"}} \
+        in web["rels"]["USES"]["Stack>Release"]
     # a node that is a whole release line is named as a line ("Flask 1.0"), not as the patch pinned in it
     from lockstep.api import pinned_version
     from lockstep.stack import Stack

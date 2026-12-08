@@ -74,10 +74,10 @@ function statusClass(state, product) {
 // ------------------------------------------------------------------ stacks + chart
 
 function stackStart(name) {
-  const uses = rows(`MATCH (s:Stack {name: $s})-[u:USES]->(r:Release) RETURN r.product AS product, r.name AS rel, u.provided_by AS by`, { s: name });
-  const state = {}, provided = {};
-  for (const u of uses) { state[u.product] = u.rel; provided[u.product] = u.by || "self"; }
-  return { state, provided };
+  const uses = rows(`MATCH (s:Stack {name: $s})-[u:USES]->(r:Release) RETURN r.product AS product, r.name AS rel, u.provided_by AS by, u.pinned AS pinned`, { s: name });
+  const state = {}, provided = {}, pinned = {};
+  for (const u of uses) { state[u.product] = u.rel; provided[u.product] = u.by || "self"; if (u.pinned) pinned[u.product] = u.pinned; }
+  return { state, provided, pinned };
 }
 
 // A saved plan: Plan and Step nodes stored in the graph by `lockstep plan --save`
@@ -670,8 +670,8 @@ async function main() {
       const until = $("#goal").value;
       if (!until) return;
       const comps = customStacks[view.stack] || (() => {
-        const { state, provided } = stackStart(view.stack);
-        return Object.fromEntries(Object.entries(state).map(([p, r]) => [p, { cycle: R.get(r).cycle, provided_by: provided[p] }]));
+        const { state, provided, pinned } = stackStart(view.stack);
+        return Object.fromEntries(Object.entries(state).map(([p, r]) => [p, { cycle: R.get(r).cycle, provided_by: provided[p], ...(pinned[p] ? { pinned: pinned[p] } : {}) }]));
       })();
       $("#chart-goal").textContent = "Planning in this tab…";
       setTimeout(() => planHere(view.stack, comps, until), 20);
