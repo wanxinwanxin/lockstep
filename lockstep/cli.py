@@ -465,7 +465,7 @@ def _budget_line(target: str, pl: dict, took: float | None, limit: float) -> str
     head = f"this is a partial plan: the {used:.0f} s search ran out" + (" (after a 30 s one did)" if retried else "")
     more = max(180, int(used * 4))
     if not took:
-        return head + f". For a longer search: lockstep check {target} --budget {more}."
+        return head + f". A longer search may find a fuller plan, or the same one: lockstep check {target} --budget {more}."
     budgets = (pl.get("budget_used") or 30) + (retried or 0)  # the searches this plan took, in seconds of work
     est = took * more / budgets
     mins = max(1, round(est / 60))
@@ -473,8 +473,8 @@ def _budget_line(target: str, pl: dict, took: float | None, limit: float) -> str
         return head + (f". A longer search (--budget {more}) would plan for about {mins} min on this machine, scaled "
                        f"from this one's {took / 60:.1f} min, so none is suggested.")
     room = max(900, -(-int(est + limit) // 60) * 60)  # its planning, then the limit given for installing, in whole minutes
-    return head + (f". For a longer search: lockstep check {target} --budget {more} --time-limit {room} (about {mins} min "
-                   "of planning on this machine).")
+    return head + (f". A longer search may find a fuller plan, or the same one: lockstep check {target} --budget {more} "
+                   f"--time-limit {room} (about {mins} min of planning on this machine).")
 
 
 def _limit_line(cut: list[dict], limit: float, planned: float | None, target: str, name: str) -> str:
@@ -571,7 +571,7 @@ def cmd_check(args) -> None:
             if sc.get("not_read"):  # optional requirement files and extras: what they add isn't planned or verified
                 _wrapped("Not read:", not_read_line(sc["not_read"]))
             if pl["problems"]:
-                print(f"  {bold('Plan:')}    " + red("no complete plan: ") + pl["problems"][0][:200])
+                print(f"  {bold('Plan:')}    " + red("no complete plan: ") + _names_cut(pl["problems"][0], 200))
             elif not steps:
                 # nothing to move (DogukanUrker/FlaskBlog at HEAD, Python 3.14): what the plan checked, and what it didn't
                 n = len(pl.get("start") or {})
@@ -933,6 +933,28 @@ def _steps_text(ns: list[int]) -> str:
         else:
             runs.append([n, n])
     return ("steps " if len(ns) > 1 else "step ") + ", ".join(f"{a}–{b}" if b > a else str(a) for a, b in runs)
+
+
+def _names_cut(text: str, n: int) -> str:
+    """text in at most n characters, its longest list of names shortened at a name, with "+N more": check's Plan: line
+    read "… celery, dj-database-url, django, django-allauth, django-extensions, django-f" (pythonindia/junction)."""
+    if len(text) <= n:
+        return text
+    name = r"[\w@/-]+(?:\.[\w@/-]+)*"  # a dot inside a name (zope.interface), not the sentence's full stop
+    lists = list(re.finditer(rf"(?:{name}, )+{name}", text))
+    if not lists:
+        return _clip(text, n)
+    m = max(lists, key=lambda x: len(x.group(0)))
+    names = m.group(0).split(", ")
+    for k in range(len(names) - 1, 0, -1):
+        short = ", ".join(names[:k]) + f" +{len(names) - k} more"
+        if len(text[:m.start()] + short + text[m.end():]) <= n:
+            return text[:m.start()] + short + text[m.end():]
+    for k in range(len(names) - 1, 0, -1):  # the rest of the text doesn't fit either: up to the list's end
+        short = ", ".join(names[:k]) + f" +{len(names) - k} more…"
+        if len(text[:m.start()] + short) <= n:
+            return text[:m.start()] + short
+    return _clip(text, n)
 
 
 def _clip(text: str, n: int) -> str:

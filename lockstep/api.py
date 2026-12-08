@@ -451,7 +451,8 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
         p.fell_back = True
         what = cut[0] + " was" if len(cut) == 1 else ", ".join(cut[:-1]) + " and " + cut[-1] + " were"
         p.notes.append(f"Planning stopped at its {budget:.0f} s budget: {what} cut short, so this is the best plan found "
-                       f"in that time. For a longer search: lockstep plan {stack.name} --budget {max(180, int(budget * 4))}")
+                       f"in that time. A longer search may find a fuller plan, or the same one: lockstep plan {stack.name} --budget "
+                       f"{max(180, int(budget * 4))}")
     if aimed_note and not p.problems:
         p.notes.insert(0, aimed_note)
     elif aimed_note:  # aiming made it worse (a blocker it couldn't plan around): the last-resort plan stands
