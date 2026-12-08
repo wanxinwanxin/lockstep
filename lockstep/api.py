@@ -741,9 +741,11 @@ OLDEST_PYTHON_SAID = 4  # Python 3.4: the oldest a package outside the graph can
 
 def outside_python_bound(st: Stack) -> tuple[set[str], str] | None:
     """The Pythons the stack's versions outside the graph run on, by their own PyPI metadata: requires_python where they
-    set it (pip enforces it), else up to the newest Python their classifiers name. pythonindia/junction pins Django 1.9
-    (classifiers: Python 3.4, 3.5), and the scan assumed Python 3.8 from the packages in the graph alone. None: nothing
-    outside the graph says, or the PyPI checks are off (LOCKSTEP_CHECK=0)."""
+    set it (pip enforces it), else up to the newest Python their classifiers name; and, for those and for exact pins of
+    packages not in the catalog, only the Pythons they have Linux wheels for when every wheel is for one CPython version
+    (no pure-Python or abi3 wheel). pythonindia/junction pins Django 1.9 (classifiers: Python 3.4, 3.5), and the scan
+    assumed Python 3.8 from the packages in the graph alone. None: nothing outside the graph says, or the PyPI checks
+    are off (LOCKSTEP_CHECK=0)."""
     import os
 
     from packaging.specifiers import InvalidSpecifier, SpecifierSet
@@ -756,27 +758,44 @@ def outside_python_bound(st: Stack) -> tuple[set[str], str] | None:
     index = product_index()
     cands = {f"3.{i}" for i in range(OLDEST_PYTHON_SAID, 16)}
     allowed, said = set(cands), []
-    for p, comp in sorted(st.unknown.items()):
-        if index.get(p, {}).get("ecosystem") != "pypi":
-            continue
-        version = _pin_version((st.pins or {}).get(p) or "") or comp.cycle
+    outside = [(p, index[p]["title"], _pin_version((st.pins or {}).get(p) or "") or comp.cycle, True)
+               for p, comp in sorted(st.unknown.items()) if index.get(p, {}).get("ecosystem") == "pypi"]
+    # pins of packages not in the catalog, by their wheels alone: their classifiers are often stale, and a pure-Python
+    # release runs on Pythons newer than it names
+    outside += [(p, p, v, False) for p, line in sorted((st.pins or {}).items())
+                if index.get(p, {}).get("ecosystem") != "pypi" and (v := _pin_version(line))]
+    for p, name, version, declared in outside:
         meta = _fetch_meta(p, version)
         if not meta:
             continue
-        title = f"{index[p]['title']} {version}"
-        if meta.get("requires_python"):
+        title = f"{name} {version}"
+        ok, why = set(cands), []
+        if declared and meta.get("requires_python"):
             try:
                 spec = SpecifierSet(meta["requires_python"])
             except InvalidSpecifier:
-                continue
-            ok = {c for c in cands if spec.contains(f"{c}.0") or spec.contains(f"{c}.99")}
-            said.append(f"{title} requires Python {meta['requires_python']}")
-        elif meta.get("python_classifiers"):
+                spec = None
+            if spec is not None:
+                ok = {c for c in cands if spec.contains(f"{c}.0") or spec.contains(f"{c}.99")}
+                why.append(f"requires Python {meta['requires_python']}")
+        elif declared and meta.get("python_classifiers"):
             top = max(meta["python_classifiers"], key=Version)
             ok = {c for c in cands if Version(c) <= Version(top)}
-            said.append(f"{title} declares Python {', '.join(meta['python_classifiers'])} (classifiers)")
-        else:
+            why.append(f"declares Python {', '.join(meta['python_classifiers'])} (classifiers)")
+        # Linux wheels for some Pythons only, none pure-Python or abi3: no other Python installs it without a source
+        # build, the rule the graph's own releases are held to (lockstep/build.py) and verify's "no wheel for Python
+        # 3.10 on any platform". hermanTenuki/ASCII-Generator.site: opencv-python 4.4.0.44 (requires_python >=3.6,
+        # wheels cp36-cp38) and Python 3.10 assumed, so a step with no badge failed to install
+        tags = meta.get("wheel_tags") or []
+        cp = sorted(int(t[3:]) for t in tags if t.startswith("cp3") and t[3:].isdigit())
+        if cp and len(cp) == len(tags) and not meta.get("abi3"):
+            wheels = {c for c in cands if int(c.split(".")[1]) in cp}
+            if ok - wheels:
+                ok &= wheels
+                why.append(f"has Linux wheels for Python 3.{cp[0]}" + (f"–3.{cp[-1]}" if len(cp) > 1 else "") + " only")
+        if not why:
             continue
+        said.append(f"{title} " + " and ".join(why))
         allowed &= ok
     return (allowed, "; ".join(said)) if said else None
 

@@ -2980,6 +2980,37 @@ def test_the_assumed_python_is_bounded_by_the_versions_outside_the_graph(store, 
     assert assumed({"python_classifiers": ["3.4", "3.5"]})[0] == unbounded  # the PyPI checks off: as before
 
 
+def test_the_assumed_python_has_a_wheel_for_every_binary_only_pin(store, monkeypatch):
+    """The final claim sweep (Dec 8): hermanTenuki/ASCII-Generator.site names no Python, and the scan assumed 3.10, "the
+    newest every pinned package runs on" (NumPy 1.21, Pillow 9.0); but opencv-python 4.4.0.44, not in the catalog, has
+    Linux wheels for Python 3.6-3.8 only (requires_python >=3.6), and step 1, with no badge, failed to install it there:
+    a false claim. A pin whose wheels are all for one CPython version each (no pure-Python or abi3 wheel) caps the
+    assumed Python at the Pythons it has wheels for, as the graph's own releases are judged; its classifiers alone
+    don't (a pure-Python release runs on Pythons newer than it names)."""
+    import lockstep.pins as P
+    from lockstep.stack import Component, Stack
+    metas = {}
+    monkeypatch.setattr(P, "_fetch_meta", lambda name, version: metas.get((name, version)))
+    monkeypatch.setenv("LOCKSTEP_CHECK", "1")
+
+    def assumed(meta):
+        metas[("opencv-python", "4.4.0.44")] = {"requires_python": ">=3.6", "python_classifiers": [], "abi3": False, **meta}
+        st = Stack(name="h", components={"numpy": Component("1.21"), "pillow": Component("9.0")},
+                   pins={"numpy": "numpy==1.21.4", "pillow": "Pillow==9.0.0", "opencv-python": "opencv-python==4.4.0.44"})
+        with G.open_store(store, read_only=True) as conn:
+            api.infer_python(conn, st)
+        return st.components["python"].cycle, next(n for n in st.notes if n.startswith("no Python version found"))
+    cycle, note = assumed({"wheel_tags": ["cp36", "cp37", "cp38"]})
+    assert cycle == "3.8"
+    assert ("assumed Python 3.8, the newest every pinned package runs on (opencv-python 4.4.0.44 has Linux wheels for "
+            "Python 3.6–3.8 only)") in note
+    unbounded = assumed({"wheel_tags": []})[0]  # a source build only (no Linux wheel): nothing to go by
+    assert unbounded == "3.10"
+    assert assumed({"wheel_tags": ["cp36", "cp37", "cp38"], "abi3": True})[0] == unbounded  # abi3: newer Pythons too
+    assert assumed({"wheel_tags": ["cp38", "py3"]})[0] == unbounded  # a pure-Python wheel installs anywhere
+    assert assumed({"wheel_tags": [], "python_classifiers": ["3.6", "3.7"]})[0] == unbounded  # classifiers alone: no
+
+
 def test_the_plan_line_is_cut_at_a_name_and_a_longer_search_only_may_help(scratch_store):
     """Judge 22 on pythonindia/junction: check's Plan: line was cut mid-word ("django-f"), and the Budget: line's
     longer search ("about 4 min") gave the same plan, though it read as if it would find a better one."""
