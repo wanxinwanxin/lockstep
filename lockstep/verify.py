@@ -1519,13 +1519,24 @@ def _provider(f: dict, owner: dict, importer: str) -> str | None:
     return "python"  # the standard library: collections.Mapping, distutils, imp
 
 
+CAUSED = "The above exception was the direct cause of the following exception"
+
+
 def _importer(f: dict, owner: dict) -> str | None:
-    """The distribution whose code made the failing import: the last site-packages frame of the traceback."""
-    frames = re.findall(r'File "[^"]*site-packages/([\w.]+)[/"]', f["traceback"])
-    for top in reversed(frames):
-        top = top.removesuffix(".py")
-        if top in owner:
-            return _norm(owner[top])
+    """The distribution whose code made the failing import: the last site-packages frame of the traceback. A failure
+    another package wraps and raises again (Django's InvalidTemplateLibrary: "ImportError raised when trying to load
+    'compressor.templatetags.compress'") is the wrapped module's: vitorfs/parsifal's django-compressor 2.4.1 imports
+    force_text, gone in Django 4.0, and verify blamed Django, so the failure was never recorded against compressor."""
+    m = re.search(r"trying to load '([\w.]+)'", f.get("error") or "")
+    if m and m.group(1).split(".")[0] in owner:
+        return _norm(owner[m.group(1).split(".")[0]])
+    tb = f["traceback"]
+    for part in ([tb.split(CAUSED)[0]] if CAUSED in tb else []) + [tb]:
+        frames = re.findall(r'File "[^"]*site-packages/([\w.]+)[/"]', part)
+        for top in reversed(frames):
+            top = top.removesuffix(".py")
+            if top in owner:
+                return _norm(owner[top])
     return None
 
 

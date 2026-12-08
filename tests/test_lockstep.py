@@ -3278,3 +3278,27 @@ def test_the_budget_help_says_what_the_number_measures(capsys):
         with pytest.raises(SystemExit):
             main([cmd, "--help"])
         assert words in re.sub(r"\s+", " ", capsys.readouterr().out)
+
+
+def test_a_template_library_django_wraps_is_the_failing_packages_own_failure():
+    """vitorfs/parsifal: Django loads django-compressor 2.4.1's template tags, which import force_text (gone in Django
+    4.0), and raises InvalidTemplateLibrary from the ImportError. The last site-packages frame is Django's, so verify
+    blamed Django against itself and recorded nothing, and the plan never moved compressor. The module Django was
+    loading, named in the error (and the frames before "direct cause"), is the importer."""
+    import lockstep.verify as V
+    tb = ('Traceback (most recent call last):\n'
+          '  File "/w/lib/python3.9/site-packages/compressor/templatetags/compress.py", line 3, in <module>\n'
+          "    from django.utils.encoding import force_text\n"
+          "ImportError: cannot import name 'force_text' from 'django.utils.encoding'\n\n"
+          f"{V.CAUSED}:\n\nTraceback (most recent call last):\n"
+          '  File "/w/lib/python3.9/site-packages/django/template/backends/django.py", line 9\n')
+    err = ("InvalidTemplateLibrary: Invalid template library specified. ImportError raised when trying to load "
+           "'compressor.templatetags.compress': cannot import name 'force_text' from 'django.utils.encoding'")
+    owner = {"django": "Django", "compressor": "django-compressor"}
+    res = V._app_result({"app": {"module": "parsifal.settings", "routes": 3, "kind": "django"},
+                         "tried": [{"module": "parsifal.settings", "stage": "manage.py check", "kind": "InvalidTemplateLibrary",
+                                    "error": err, "traceback": tb, "absent": None}]}, owner, "Django project")
+    assert [(f["package"], f["provider"]) for f in res["failures"]] == [("django-compressor", "django")]
+    # without the message, the frames before "direct cause" name it too
+    f = {"error": "SomeWrapperError: failed", "traceback": tb}
+    assert V._importer(f, owner) == "django-compressor"
