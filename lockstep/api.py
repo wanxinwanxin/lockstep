@@ -732,9 +732,55 @@ def done(stack: str, n: int, store: Path | str = STORE_DIR, force: bool = False)
     return {"step": marked[0], "moved": moved, "already_done": False}
 
 
+OLDEST_PYTHON_SAID = 4  # Python 3.4: the oldest a package outside the graph can bound an assumed Python to
+
+
+def outside_python_bound(st: Stack) -> tuple[set[str], str] | None:
+    """The Pythons the stack's versions outside the graph run on, by their own PyPI metadata: requires_python where they
+    set it (pip enforces it), else up to the newest Python their classifiers name. pythonindia/junction pins Django 1.9
+    (classifiers: Python 3.4, 3.5), and the scan assumed Python 3.8 from the packages in the graph alone. None: nothing
+    outside the graph says, or the PyPI checks are off (LOCKSTEP_CHECK=0)."""
+    import os
+
+    from packaging.specifiers import InvalidSpecifier, SpecifierSet
+    from packaging.version import Version
+
+    from .catalog import product_index
+    from .pins import _fetch_meta, _pin_version
+    if os.environ.get("LOCKSTEP_CHECK", "1") == "0":
+        return None
+    index = product_index()
+    cands = {f"3.{i}" for i in range(OLDEST_PYTHON_SAID, 16)}
+    allowed, said = set(cands), []
+    for p, comp in sorted(st.unknown.items()):
+        if index.get(p, {}).get("ecosystem") != "pypi":
+            continue
+        version = _pin_version((st.pins or {}).get(p) or "") or comp.cycle
+        meta = _fetch_meta(p, version)
+        if not meta:
+            continue
+        title = f"{index[p]['title']} {version}"
+        if meta.get("requires_python"):
+            try:
+                spec = SpecifierSet(meta["requires_python"])
+            except InvalidSpecifier:
+                continue
+            ok = {c for c in cands if spec.contains(f"{c}.0") or spec.contains(f"{c}.99")}
+            said.append(f"{title} requires Python {meta['requires_python']}")
+        elif meta.get("python_classifiers"):
+            top = max(meta["python_classifiers"], key=Version)
+            ok = {c for c in cands if Version(c) <= Version(top)}
+            said.append(f"{title} declares Python {', '.join(meta['python_classifiers'])} (classifiers)")
+        else:
+            continue
+        allowed &= ok
+    return (allowed, "; ".join(said)) if said else None
+
+
 def infer_python(conn, st: Stack) -> None:
     """No Python version anywhere in the repo: assume the newest Python every pinned package runs on (declared, or
-    allowed but undeclared), no newer than the newest any of them declares; and say so."""
+    allowed but undeclared), no newer than the newest any of them declares, nor than the versions outside the graph run
+    on (outside_python_bound); and say so."""
     from packaging.version import Version
 
     from .catalog import product_index
@@ -742,6 +788,19 @@ def infer_python(conn, st: Stack) -> None:
     rels = [f"{p}-{c.cycle}" for p, c in st.components.items() if index.get(p, {}).get("ecosystem") == "pypi"]
     if "python" in st.components or "python" in st.unknown or not rels:
         return
+    outside = outside_python_bound(st)
+    if outside and outside[0]:
+        graph_pys = {r["c"] for r in G.rows(conn, "MATCH (r:Release {product: 'python'}) RETURN r.cycle AS c")}
+        if not outside[0] & graph_pys:
+            # every Python they run on is older than the graph: that one, outside the graph, moved in by the plan
+            best = max(outside[0], key=Version)
+            st.unknown["python"] = Component(best, "self")
+            st.notes = [n for n in st.notes if not n.startswith("no Python version found")]
+            st.notes.append(f"no Python version found (runtime.txt, .python-version, a Dockerfile, pyproject.toml): "
+                            f"assumed Python {best}, the newest the versions outside the graph run on ({outside[1]}), "
+                            "older than the graph covers: the plan moves it in first. If you run another, set it in a "
+                            "lockstep.yml")
+            return
     runs: dict[str, set] = {}
     declared: set = set()
     for row in G.rows(conn, """MATCH (r:Release)-[e:COMPATIBLE_WITH|UNDECLARED]->(py:Release {product: 'python'})
@@ -753,6 +812,9 @@ def infer_python(conn, st: Stack) -> None:
         return
     cap = max(declared, key=Version)
     common = {py for py in set.intersection(*runs.values()) if Version(py) <= Version(cap)}
+    bounded = None
+    if outside and outside[0] and common & outside[0] and common - outside[0]:
+        common, bounded = common & outside[0], outside[1]
     if not common:
         return
     best = max(common, key=Version)
@@ -772,6 +834,8 @@ def infer_python(conn, st: Stack) -> None:
     names = [index[r.rsplit("-", 1)[0]]["title"] + " " + r.rsplit("-", 1)[1] for r in limits]
     why = (", ".join(names) + (" runs" if len(names) == 1 else " run") + " on nothing newer") if names \
         else "no pinned package declares anything newer"
+    if bounded:
+        why = f"{bounded}"
     if dated:
         st.notes.append(f"no Python version found (runtime.txt, .python-version, a Dockerfile, pyproject.toml): assumed "
                         f"Python {best}, the newest released by the date of the commit scanned ({committed}) that every "

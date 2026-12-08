@@ -2941,3 +2941,35 @@ def test_an_out_of_graph_framework_moves_in_first_and_no_new_pair_with_it_is_dec
     from lockstep.cli import _tags
     assert all("runs today" not in line for s in tagged["steps"] for line in s["safe"])
     assert not any("outside_conflicts" in s for s in tagged["steps"]) or all(_tags(s) for s in tagged["steps"])
+
+
+def test_the_assumed_python_is_bounded_by_the_versions_outside_the_graph(store, monkeypatch):
+    """pythonindia/junction@69afa7a names no Python and pins Django 1.9 (classifiers: Python 3.4, 3.5), outside the
+    graph; the scan assumed Python 3.8 from the packages in the graph alone. Their own PyPI metadata bounds it now:
+    requires_python where set, else up to the newest Python their classifiers name; below the graph, the assumed
+    Python is outside it too, and the plan moves it in first."""
+    import lockstep.pins as P
+    from lockstep.stack import Component, Stack
+    metas = {}
+    monkeypatch.setattr(P, "_fetch_meta", lambda name, version: metas.get((name, version)))
+    monkeypatch.setenv("LOCKSTEP_CHECK", "1")
+
+    def assumed(meta):
+        metas[("django", "1.9")] = {"requires_python": None, "python_classifiers": [], **meta}
+        st = Stack(name="j", components={"djangorestframework": Component("3.11")}, unknown={"django": Component("1.9")},
+                   pins={"django": "Django==1.9"})
+        with G.open_store(store, read_only=True) as conn:
+            api.infer_python(conn, st)
+        py = st.components.get("python") or st.unknown.get("python")
+        return py.cycle, "python" in st.unknown, next(n for n in st.notes if n.startswith("no Python version found"))
+    cycle, outside, note = assumed({"python_classifiers": ["3.4", "3.5"]})
+    assert (cycle, outside) == ("3.5", True)
+    assert ("assumed Python 3.5, the newest the versions outside the graph run on (Django 1.9 declares Python 3.4, 3.5 "
+            "(classifiers)), older than the graph covers: the plan moves it in first") in note
+    cycle, outside, note = assumed({"python_classifiers": ["3.6", "3.7"]})
+    assert (cycle, outside) == ("3.7", False) and "(Django 1.9 declares Python 3.6, 3.7 (classifiers))" in note
+    cycle, outside, _ = assumed({"requires_python": ">=3.6, <3.8", "python_classifiers": ["3.4"]})  # requires_python wins
+    assert (cycle, outside) == ("3.7", False)
+    unbounded = assumed({})[0]  # nothing outside the graph says: as before
+    monkeypatch.setenv("LOCKSTEP_CHECK", "0")
+    assert assumed({"python_classifiers": ["3.4", "3.5"]})[0] == unbounded  # the PyPI checks off: as before

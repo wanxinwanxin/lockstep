@@ -894,8 +894,9 @@ def _scan_line(sc: dict) -> str:
         n.startswith("no Python version found") and "assumed Python" in n for n in sc["notes"]) else {}
     return (f"{len(sc['components']) + older} components in the graph"
             + (f" ({older} on release{'s' if older != 1 else ''} it doesn't have)" if older else "")
-            + "".join(f", {t} {sc['components'][p]['cycle']}{assumed.get(p, '')}"
-                      for p, t in (("python", "Python"), ("nodejs", "Node.js")) if p in sc["components"])
+            + "".join(f", {t} {(sc['components'].get(p) or sc['outside_graph'][p])['cycle']}{assumed.get(p, '')}"
+                      for p, t in (("python", "Python"), ("nodejs", "Node.js"))
+                      if p in sc["components"] or p in sc["outside_graph"])
             + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
                else "; no Node.js version found (--set nodejs=<version>)"))
 
