@@ -38,10 +38,15 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
   views in a minimal project, and Django's system checks on it, then your own project: the settings module your `manage.py` or deploy files name
   (`wsgi.py`, Dockerfile, docker-compose, Procfile, `app.json`), else the one it finds (it says so; name another with
   `--settings <module>`), `django.setup()`, its urls, Django's system checks
-  (what `manage.py check --settings=<module>` runs: admin classes, fields, urls) and every app's template tags. If it
+  (what `manage.py check --settings=<module>` runs: admin classes, fields, urls), every app's template tags, every
+  migration module (as `migrate` imports them, with no database: vitorfs/parsifal's migration imports
+  `django.utils.timezone.utc`, gone in Django 5.0, where `manage.py check` passed) and every other module of your own
+  apps, tests aside. No database is migrated and no page is rendered: a template that fails only when rendered
+  (crispy-forms 2.0's removed template packs) is the badge's to warn about, not verify's to catch. If it
   can't start your app, the summary says so first. For Flask, it starts your app: it fetches your repo's code (or copies the scanned
   directory), imports the module your Procfile, Dockerfile or `.flaskenv` names (else `app.py`, `wsgi.py` and the
-  like), calls `create_app()`, counts the routes, and on SQLite runs `db.create_all()` in a scratch file. So your app's
+  like), calls `create_app()`, counts the routes, on SQLite runs `db.create_all()` in a scratch file, and imports
+  every module of the app's package (tests aside), not only what creating the app reaches. So your app's
   code runs in the throwaway venv, with the variables of your `.env.example` (if you have one, as a Dockerfile that copies it in as `.env` gives them), then `SECRET_KEY`, production mode and a scratch SQLite `DATABASE_URL` set over them: run it on code you trust.
   Your current stack comes first: what it already fails on is reported as "not caused by this plan". When verify
   can't install it here (a resolve or build failure on this machine), the summary starts "verify could not run here",

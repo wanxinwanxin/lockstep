@@ -3147,3 +3147,39 @@ def test_a_python_is_assumed_even_when_no_python_runs_every_pin(tmp_path, scratc
         "no Python version found (e.g. FROM python:slim), so Python compatibility is not checked; set it in a lockstep.yml"]}
     assert _scan_line(bare).endswith("; no Python version found and none could be assumed, so no Python step is planned "
                                      "(--set python=<version>)")
+
+
+
+def test_safe_imports_migrations_and_every_module_and_says_what_it_ran():
+    """vitorfs/parsifal: steps 11-12 read "Safe" where manage.py check passed but `migrate` crashes (a migration
+    imports django.utils.timezone.utc, gone in Django 5.0). verify now imports every migration (no database) and every
+    module of the project's own apps (Flask: of its package), tests aside; the Safe: line says what that start ran and
+    what it didn't. Checked by hand on Django 5.0 and Flask 3.0 projects: the migration fails at "its migrations", a
+    signals module at "importing core.signals", a Flask module importing flask.Markup at "import"."""
+    import lockstep.verify as V
+    from lockstep.cli import _started_what, step_verdicts
+    assert "MigrationLoader(None, ignore_no_migrations=True)" in V.DJANGO_PROJECT_SCRIPT
+    assert "walk_packages" in V.DJANGO_PROJECT_SCRIPT and "walk_packages" in V.FLASK_APP_SCRIPT
+    tb = ('Traceback (most recent call last):\n  File "/w/lib/python3.12/site-packages/django/db/migrations/loader.py", '
+          'line 1\n  File "/p/reviews/migrations/0002_auto.py", line 3, in <module>\n'
+          '    from django.utils.timezone import utc\n')
+    err = "ImportError: cannot import name 'utc' from 'django.utils.timezone'"
+    res = V._app_result({"app": {"module": "parsifal.settings", "routes": 9, "kind": "django", "check": True},
+                         "tried": [{"module": "parsifal.settings", "stage": "its migrations", "kind": "ImportError",
+                                    "error": err, "traceback": tb, "absent": None}]}, {"django": "Django"}, "Django project")
+    assert [(f["package"], f["provider"], f["module"]) for f in res["failures"]] == [
+        ("your app", "django", "your app (parsifal.settings, its migrations)")]
+    # a Flask module that didn't import: never safe, even where the failure itself couldn't be pinned on the step
+    steps = [{"n": 1, "summary": "Upgrade: Flask 2.3 → 3.0"}, {"n": 2, "summary": "Upgrade: Flask 3.0 → 3.1"}]
+    rows = [{"n": 1, "status": "ok", "app_started": {"module": "app", "routes": 3, "modules": 5}},
+            {"n": 2, "status": "ok", "app_started": {"module": "app", "routes": 3, "modules": 0, "modules_failed": True}}]
+    assert step_verdicts(steps, rows) == {1: "safe", 2: "unverified"}
+    assert _started_what(rows, [1]) == "app created, every module of its package imported; no page rendered"
+    dj = [{"n": 4, "app_started": {"kind": "django", "complete": True, "migrations": 30, "modules": 12}}]
+    assert _started_what(dj, [4]) == ("its settings, urls and template tags loaded and manage.py check passed; every "
+                                      "migration and every module of its own apps imported; no database migrated, no "
+                                      "page rendered")
+    # a run saved before verify imported them (a replay): migrations aren't claimed
+    old = [{"n": 4, "app_started": {"kind": "django", "complete": True}}]
+    assert _started_what(old, [4]) == ("its settings, urls and template tags loaded and manage.py check passed; no "
+                                       "database migrated, no page rendered")

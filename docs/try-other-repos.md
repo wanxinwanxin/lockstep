@@ -82,7 +82,10 @@ For each deploy (a "replace or remove" deploy is a code change, counted apart):
   (Flask: its app or `create_app()`, and `db.create_all()` on SQLite; Django: the settings module its `manage.py` or
   deploy files name, or, when that one imports a package the requirements don't install, another of its settings
   modules; `django.setup()`, its urls, which import the views and models, Django's system checks as
-  `manage.py check` runs them, and every app's template tags). `check` lists these under **Safe:**.
+  `manage.py check` runs them, and every app's template tags). Since Dec 8 (vitorfs/parsifal: "Safe" where a migration
+  imports `django.utils.timezone.utc`, gone in Django 5.0), verify also imports every migration module and every module
+  of the project's own apps (Flask: of its package), and the Safe: line says what ran; the ninth sweep's counts below
+  predate that. `check` lists these under **Safe:**.
 - **Unverified**: no badge, but verify couldn't start the app there, for a reason that isn't the plan's (below).
   `check` lists these under **Unverified:**, never as safe.
 - **False claim**: a deploy with no badge that fails to install, import or start the app for a cause the plan

@@ -340,7 +340,8 @@ def step_verdicts(steps: list[dict], rows: list[dict]) -> dict[int, str]:
             out[s["n"]] = "fails"
         elif tags & set(HEDGES):
             out[s["n"]] = "flagged"
-        elif r.get("status") == "ok" and a and not a.get("db_failed") and (a.get("kind") != "django" or a.get("complete")):
+        elif r.get("status") == "ok" and a and not a.get("db_failed") and not a.get("modules_failed") \
+                and (a.get("kind") != "django" or a.get("complete")):
             out[s["n"]] = "safe"
         else:
             out[s["n"]] = "unverified"
@@ -724,9 +725,9 @@ def cmd_check(args) -> None:
                 label = lambda ns: " (LOCKSTEP is a label, not a badge: its packages move in one deploy)" \
                     if locked & set(ns) else ""
                 _wrapped("Safe:", (_steps_text(safe) + f" (no badge; verify installed {'it' if len(safe) == 1 else 'each'}, "
-                                   "imported every package and started your app there" + _safe_with(ver) + ")"
-                                   + label(safe)) if safe else "no step: a step is safe only with no badge "
-                         "where verify installed it, imported every package and started your app")
+                                   "imported every package and started your app there" + _safe_with(ver) + ": "
+                                   + _started_what(rows, safe) + ")" + label(safe)) if safe else "no step: a step is "
+                         "safe only with no badge where verify installed it, imported every package and started your app")
                 if unsure:
                     one = len(unsure) == 1
                     _wrapped("Unverified:", f"{_steps_text(unsure)}: no badge{label(unsure)}, but verify didn't start your app there "
@@ -864,6 +865,10 @@ def cmd_verify(args) -> None:
                           + f", {a['routes']} {'URL patterns' if a.get('kind') == 'django' else 'routes'}"
                           + (f"; manage.py check passed, {a.get('template_tags', 0)} template tag modules imported"
                              if a.get("complete") else "")
+                          + (f", {a['migrations']} migrations and {a['modules']} modules of its own apps imported"
+                             if a.get("complete") and "migrations" in a else "")
+                          + (f"; {a['modules']} modules of its package imported" if a.get("kind") != "django"
+                             and "modules" in a and not a.get("modules_failed") else "")
                           + (f"; {a['db']} passed" if a.get("db") else "; db.create_all() failed (above)" if a.get("db_failed") else "")))
             if r.get("dev_installed") and not r.get("same_as"):
                 print(dim(f"        installed for your app's start: {', '.join(r['dev_installed'])} (set aside as "
@@ -913,6 +918,19 @@ def _scan_line(sc: dict) -> str:
                     "python=<version>)")
             + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
                else "; no Node.js version found (--set nodejs=<version>)"))
+
+
+def _started_what(rows: list[dict], safe: list[int]) -> str:
+    """What "started your app" ran at the safe steps, and what it didn't: vitorfs/parsifal's steps 11-12 read "Safe"
+    where manage.py check passed but `migrate` crashes (a migration imports django.utils.timezone.utc, gone in Django
+    5.0). Migrations and modules are named only where the run imported them (an older saved run didn't)."""
+    apps = [r.get("app_started") or {} for r in rows if r["n"] in safe]
+    if any(a.get("kind") == "django" for a in apps):
+        return ("its settings, urls and template tags loaded and manage.py check passed"
+                + ("; every migration and every module of its own apps imported" if all("migrations" in a for a in apps)
+                   else "") + "; no database migrated, no page rendered")
+    return ("app created" + (", every module of its package imported" if all("modules" in a for a in apps) else "")
+            + (", its tables created on SQLite" if any(a.get("db") for a in apps) else "") + "; no page rendered")
 
 
 def _safe_with(ver: dict) -> str:

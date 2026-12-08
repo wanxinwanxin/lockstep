@@ -159,15 +159,17 @@ part of the 30 s plan budget. For each step it reports:
 - **Django projects, set up and checked**: the project's own settings module (the one its `manage.py` names, else the
   one its deploy files set: `wsgi.py`, Dockerfile, docker-compose, Procfile, `app.json`, `.env` examples, CI and
   development ones last; else its settings package, a production module first), `django.setup()` (which imports every
-  app's admin), its `ROOT_URLCONF`, Django's system checks as `manage.py check --settings=<module>` runs them, and every
-  installed app's template tags. babybuddy/babybuddy@v1.5.0's `manage.py` names no settings module; its
+  app's admin), its `ROOT_URLCONF`, Django's system checks as `manage.py check --settings=<module>` runs them, every
+  installed app's template tags, every migration module (as `migrate` imports them, with no database) and every other
+  module of the project's own apps, tests aside. No database is migrated and no page rendered, and the Safe: line
+  says so. babybuddy/babybuddy@v1.5.0's `manage.py` names no settings module; its
   docker-compose file does. With it, django-import-export 2.4's admin fails the checks on Django 4.1, and
   easy-thumbnails 2.8.1's template tags don't import on Django 5.1 (`get_storage_class`). A check error is the app's
   failure at that step. When verify can't start the app, the summary's first words say so ("your app not started");
 - **Flask apps, started**: verify fetches the project's code (GitHub's tarball of the scanned ref, or a copy of the
   scanned directory) and, in each step's venv, imports the module a Procfile, Dockerfile or `.flaskenv` names (else
-  `app.py`, `wsgi.py`, `autoapp.py`, a package with `create_app`), calls the factory, counts routes, and on SQLite runs
-  `db.create_all()` in a scratch file. A failure in an installed package's code is that package's (and is raised or
+  `app.py`, `wsgi.py`, `autoapp.py`, a package with `create_app`), calls the factory, counts routes, on SQLite runs
+  `db.create_all()` in a scratch file, and imports every module of the app's package (tests aside). A failure in an installed package's code is that package's (and is raised or
   recorded like an import failure); one in the app's own code that names a package (`cannot import name 'ImmutableDict'
   from 'werkzeug'`) fails the step; configuration and database-server errors are "not checked". On
   tomasrasymas/flask-restful-api-template the app starts with SQLAlchemy 1.3 and fails `db.create_all()` with 1.4

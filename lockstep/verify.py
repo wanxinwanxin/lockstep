@@ -175,6 +175,25 @@ for mod, attr in cands:
             else:
                 failed(mod, "db.create_all()", e)
             out["app"]["db_failed"] = True
+    # then every module of the app's own package (blueprints the factory doesn't register, commands, tasks), not only
+    # what creating the app reaches; tests aside. The first that fails is the step's failure, as a start failure is
+    import pkgutil
+    top = (getattr(app, "import_name", None) or mod).split(".")[0]
+    pkg = sys.modules.get(top)
+    mods = 0
+    if pkg is not None and getattr(pkg, "__path__", None) and \
+            os.path.realpath(list(pkg.__path__)[0]).startswith(os.path.realpath(root) + os.sep):
+        for mm in pkgutil.walk_packages(pkg.__path__, top + ".", onerror=lambda name: None):
+            if any(p.startswith("test") for p in mm.name.split(".")[1:]):
+                continue
+            try:
+                importlib.import_module(mm.name)
+                mods += 1
+            except BaseException as e:
+                failed(mm.name, "import", e)
+                out["app"]["modules_failed"] = True
+                break
+    out["app"]["modules"] = mods
     break
 print("@@JSON@@" + json.dumps(out))
 '''
@@ -473,6 +492,25 @@ try:
             importlib.import_module(f"{cfg.name}.templatetags.{m.name}")
             tags += 1
     out["app"]["template_tags"] = tags
+    # Every app's migrations, imported as `migrate` imports them, with no database (vitorfs/parsifal: a migration
+    # imports django.utils.timezone.utc, gone in Django 5.0; manage.py check passed and the step read "Safe")
+    stage = "its migrations"
+    from django.db.migrations.loader import MigrationLoader
+    out["app"]["migrations"] = len(MigrationLoader(None, ignore_no_migrations=True).disk_migrations)
+    # then every other module of the project's own apps (management commands, signals, tasks, forms no view imports),
+    # not only what its urls reach; tests aside
+    real = os.path.realpath(root) + os.sep
+    mods = 0
+    for cfg in apps.get_app_configs():
+        if not os.path.realpath(cfg.path).startswith(real) or not hasattr(cfg.module, "__path__"):
+            continue
+        for m in pkgutil.walk_packages(cfg.module.__path__, cfg.name + ".", onerror=lambda name: None):
+            if any(p.startswith("test") or p == "migrations" for p in m.name.split(".")[len(cfg.name.split(".")):]):
+                continue
+            stage = f"importing {m.name}"
+            importlib.import_module(m.name)
+            mods += 1
+    out["app"]["modules"] = mods
     out["app"]["complete"] = True
 except BaseException as e:
     text = str(e) if str(e).startswith(type(e).__name__ + ":") else f"{type(e).__name__}: {e}"  # SystemCheckError's own
