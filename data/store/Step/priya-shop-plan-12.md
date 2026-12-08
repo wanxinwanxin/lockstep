@@ -1,47 +1,75 @@
 ---
 type: Step
-action: replace
-breaking: []
+action: os-upgrade
+breaking:
+  - |-
+    python-3.12: Python 3.12 removed distutils, imp, asynchat and asyncore (https://docs.python.org/3/whatsnew/3.12.html)
 bumps: []
-edits:
-  - sass@1.99.0
+edits: []
 lockstep: false
 major: []
 n: 12
 name: priya-shop-plan-12
 outside_test: []
-resolver: skipped
+resolver: ok
 resolver_detail: |-
-  not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked
+  uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
-summary: "Replace: node-sass 4 → Dart Sass (sass) 1.99"
-track: frontend build
+summary: |-
+  Upgrade the OS: Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12
+track: server
 unchecked_pins: []
 untested: false
 unverified: false
-why: Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
+why: |-
+  Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01. PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01. Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: deprecated, replaced
-    source: https://www.npmjs.com/package/node-sass
-    target: "[[Release/node-sass-4]]"
+  - reason: end of life 2027-06-01
+    source: https://endoflife.date/postgresql
+    target: "[[Release/postgresql-14]]"
+  - reason: end of life 2027-06-01
+    source: https://endoflife.date/python
+    target: "[[Release/python-3.10]]"
+  - reason: "breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore"
+    source: https://docs.python.org/3/whatsnew/3.12.html
+    target: "[[Release/python-3.12]]"
+  - reason: end of life 2027-06-01
+    source: https://endoflife.date/ubuntu
+    target: "[[Release/ubuntu-22.04]]"
 FROM:
-  - "[[Release/node-sass-4]]"
+  - "[[Release/postgresql-14]]"
+  - "[[Release/python-3.10]]"
+  - "[[Release/ubuntu-22.04]]"
 MOVES:
-  - from: node-sass-4
+  - from: postgresql-14
     lockstep: false
-    target: "[[Release/sass-1.99]]"
+    target: "[[Release/postgresql-16]]"
+  - from: python-3.10
+    lockstep: false
+    target: "[[Release/python-3.12]]"
+  - from: ubuntu-22.04
+    lockstep: false
+    target: "[[Release/ubuntu-24.04]]"
 THEN:
   - "[[Step/priya-shop-plan-13]]"
 ---
 
-Pin:
-- sass@1.99.0
-
 Why now:
-- Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
+- Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
+- PostgreSQL 14 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
+- Python 3.10 reaches end of life on 2027-06-01, before your goal date 2027-12-01.
+- Breaking release: Python 3.12 removed distutils, imp, asynchat and asyncore. The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Dart Sass (sass) 1.99.0 supports Node.js 14 (engines).
+- Ubuntu 24.04 ships PostgreSQL 16 (postgresql-16 16.2-1ubuntu4).
+- Ubuntu 24.04 ships Python 3.12 (python3-defaults 3.12.3-0ubuntu1).
+- Django 5.2.19 supports PostgreSQL 16 (django-docs).
+- Celery 5.5.3 supports Python 3.12 (classifier).
+- Django 5.2.19 supports Python 3.12 (classifier).
+- Django REST framework 3.16.1 supports Python 3.12 (classifier).
+- Gunicorn 23.0.0 supports Python 3.12 (classifier).
+- Pillow 10.4.0 supports Python 3.12 (wheel).
+- psycopg2-binary 2.9.10 supports Python 3.12 (wheel).
 
 Resolver:
-- not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked
+- uv finds a version for every pin (resolution only: nothing installed or imported)

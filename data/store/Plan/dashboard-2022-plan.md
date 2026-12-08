@@ -5,7 +5,7 @@ created:
   value: 2026-12-08
 goal: nothing past end of life on 2027-12-01, no deprecated packages
 name: dashboard-2022-plan
-steps: 8
+steps: 9
 until:
   __type: date
   value: 2027-12-01
@@ -28,4 +28,6 @@ HAS_STEP:
     target: "[[Step/dashboard-2022-plan-7]]"
   - n: 8
     target: "[[Step/dashboard-2022-plan-8]]"
+  - n: 9
+    target: "[[Step/dashboard-2022-plan-9]]"
 ---

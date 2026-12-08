@@ -181,9 +181,13 @@ def test_numpy_2_needs_a_new_enough_dependant(store):
 def test_priya_plan_shape(store):
     plan = api.plan("priya-shop", UNTIL, store=store)
     moves = [(m["from"], m["to"]) for s in plan["steps"] for m in s["moves"]]
-    # DRF goes to the bridge release first, Django moves one feature release at a time, then DRF moves on
+    # DRF goes to the bridge release first, Django moves one feature release at a time, then DRF moves on. Since DRF
+    # 3.14 and 3.17 are breaking releases (Dec 8: NullBooleanField, CoreAPI removed), the bridge is its own BREAKING
+    # deploy, and DRF stops at 3.16, which meets the goal without crossing 3.17's break
     drf = [b for a, b in moves if a.startswith("djangorestframework")]
-    assert drf == ["djangorestframework-3.15.1", "djangorestframework-3.17"]
+    assert drf == ["djangorestframework-3.15.1", "djangorestframework-3.16"]
+    bridge = next(s for s in plan["steps"] if any(m["to"] == "djangorestframework-3.15.1" for m in s["moves"]))
+    assert len(bridge["moves"]) == 1 and "djangorestframework-3.14" in [b["release"] for b in bridge["breaking"]]
     django = [b for a, b in moves if a.startswith("django-")]
     assert django == ["django-4.0", "django-4.1", "django-4.2", "django-5.0", "django-5.1", "django-5.2"]
     assert not any(s["lockstep"] for s in plan["steps"])
@@ -602,7 +606,10 @@ def test_adjacent_library_steps_merge_into_one_deploy():
     no breaking release become one deploy; the merged deploy ends in a stack the plan checks anyway."""
     res = api.plan("priya-shop", UNTIL)
     merged = [s for s in res["steps"] if len(s["moves"]) > 1 and not s["lockstep"] and s["action"] == "upgrade"]
-    assert merged and "Django REST framework 3.12 → 3.15.1" in merged[0]["summary"]
+    assert merged and merged[0]["summary"].startswith("Upgrade: Gunicorn 20.0.4 → 23.0, Celery 5.0 → 5.5, psycopg2-binary")
+    # the DRF bridge crosses a breaking release (3.14), so it stays a deploy of its own
+    drf = next(s for s in res["steps"] if "Django REST framework 3.12 → 3.15.1" in s["summary"])
+    assert len(drf["moves"]) == 1 and drf["breaking"]
     for a, b in zip(res["steps"], res["steps"][1:]):  # nothing left to merge
         plain = lambda s: s["action"] == "upgrade" and not (s["lockstep"] or s["breaking"] or s["untested"] or s["unverified"])
         libs = lambda s: all(m["to"].split("-")[0] not in ("django", "python", "postgresql", "nodejs", "ubuntu") for m in s["moves"])

@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django REST framework 3.14 removed serializers.NullBooleanField (use BooleanField(allow_null=True)) and no longer calls a validator's set_context()
+breaking_source: https://www.django-rest-framework.org/community/3.14-announcement/#serializersnullbooleanfield
 cycle: "3.14"
 latest: 3.14.0
 lts: false
@@ -126,4 +128,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django REST framework 3.14, latest patch 3.14.0, released 2022-09-22.
+Django REST framework 3.14, latest patch 3.14.0, released 2022-09-22. Breaking release: Django REST framework 3.14 removed serializers.NullBooleanField (use BooleanField(allow_null=True)) and no longer calls a validator's set_context() (https://www.django-rest-framework.org/community/3.14-announcement/#serializersnullbooleanfield).

@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Django REST framework 3.17 removed its deprecated CoreAPI support: include_docs_urls, the coreapi schemas and CoreJSONRenderer
+breaking_source: https://www.django-rest-framework.org/community/release-notes/#3170
 cycle: "3.17"
 latest: 3.17.2
 lts: false
@@ -62,4 +65,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django REST framework 3.17, latest patch 3.17.2, released 2026-03-18.
+Django REST framework 3.17, latest patch 3.17.2, released 2026-03-18. Breaking release: Django REST framework 3.17 removed its deprecated CoreAPI support: include_docs_urls, the coreapi schemas and CoreJSONRenderer (https://www.django-rest-framework.org/community/release-notes/#3170).

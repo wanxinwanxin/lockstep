@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Django REST framework 3.9 removed APIView.exclude_from_schema and the exclude_from_schema argument of @api_view: use schema = None or @schema(None)
+breaking_source: https://www.django-rest-framework.org/community/3.9-announcement/#exclude_from_schema
 cycle: "3.9"
 latest: 3.9.4
 lts: false
@@ -101,4 +104,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Django REST framework 3.9, latest patch 3.9.4, released 2018-10-18.
+Django REST framework 3.9, latest patch 3.9.4, released 2018-10-18. Breaking release: Django REST framework 3.9 removed APIView.exclude_from_schema and the exclude_from_schema argument of @api_view: use schema = None or @schema(None) (https://www.django-rest-framework.org/community/3.9-announcement/#exclude_from_schema).

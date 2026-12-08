@@ -52,6 +52,7 @@
 - [[Step/dashboard-2022-plan-6]]
 - [[Step/dashboard-2022-plan-7]]
 - [[Step/dashboard-2022-plan-8]]
+- [[Step/dashboard-2022-plan-9]]
 - [[Step/django-on-docker-2020-plan-1]]
 - [[Step/django-on-docker-2020-plan-2]]
 - [[Step/django-on-docker-2020-plan-3]]
@@ -88,4 +89,5 @@
 - [[Step/priya-shop-plan-11]]
 - [[Step/priya-shop-plan-12]]
 - [[Step/priya-shop-plan-13]]
+- [[Step/priya-shop-plan-14]]
 

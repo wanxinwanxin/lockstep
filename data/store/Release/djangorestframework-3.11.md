@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Django REST framework 3.11 removed the base_name argument of Router.register() and get_default_base_name(): use basename
+breaking_source: https://www.django-rest-framework.org/community/3.9-announcement/#router-argumentmethod-renamed-to-use-basename-for-consistency
 cycle: "3.11"
 latest: 3.11.2
 lts: false
@@ -101,4 +104,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Django REST framework 3.11, latest patch 3.11.2, released 2019-12-12.
+Django REST framework 3.11, latest patch 3.11.2, released 2019-12-12. Breaking release: Django REST framework 3.11 removed the base_name argument of Router.register() and get_default_base_name(): use basename (https://www.django-rest-framework.org/community/3.9-announcement/#router-argumentmethod-renamed-to-use-basename-for-consistency).

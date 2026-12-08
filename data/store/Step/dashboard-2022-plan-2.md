@@ -1,10 +1,12 @@
 ---
 type: Step
 action: upgrade
-breaking: []
+breaking:
+  - |-
+    djangorestframework-3.14: Django REST framework 3.14 removed serializers.NullBooleanField (use BooleanField(allow_null=True)) and no longer calls a validator's set_context() (https://www.django-rest-framework.org/community/3.14-announcement/#serializersnullbooleanfield)
 bumps: []
 edits:
-  - django==4.1.13
+  - djangorestframework==3.15.1
 lockstep: false
 major: []
 n: 2
@@ -14,45 +16,45 @@ resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
-summary: "Upgrade: Django 4.0 → 4.1"
+summary: "Upgrade: Django REST framework 3.13 → 3.15.1"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Django 4.0 is past end of life (2023-04-01). Must happen before step 4: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
+  Must happen before step 3: Django REST framework 3.13.1 does not declare Django 4.1 (declares Django 2.2, 3.0, 3.1, 3.2, 4.0; evidence: classifier). Why not Django REST framework 3.15.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier). Breaking release: Django REST framework 3.14 removed serializers.NullBooleanField (use BooleanField(allow_null=True)) and no longer calls a validator's set_context(). The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
-  - reason: end of life 2023-04-01
-    source: https://endoflife.date/django
-    target: "[[Release/django-4.0]]"
-  - reason: stepping stone on the documented upgrade path
-    source: https://docs.djangoproject.com/en/5.2/howto/upgrade-version/
+  - reason: Django REST framework 3.13 does not declare Django 4.1
+    source: https://pypi.org/project/djangorestframework/3.13.1/
     target: "[[Release/django-4.1]]"
-  - reason: Django REST framework 3.17 does not support Django 4.0
-    source: https://pypi.org/project/djangorestframework/3.17.2/
-    target: "[[Release/djangorestframework-3.17]]"
+  - reason: |-
+      breaking release: Django REST framework 3.14 removed serializers.NullBooleanField (use BooleanField(allow_null=True)) and no longer calls a validator's set_context()
+    source: https://www.django-rest-framework.org/community/3.14-announcement/#serializersnullbooleanfield
+    target: "[[Release/djangorestframework-3.14]]"
+  - reason: Django REST framework 3.15.2 does not support Django 4.0
+    source: https://pypi.org/project/djangorestframework/3.15.2/
+    target: "[[Release/djangorestframework-3.15.2]]"
 FROM:
-  - "[[Release/django-4.0]]"
+  - "[[Release/djangorestframework-3.13]]"
 MOVES:
-  - from: django-4.0
+  - from: djangorestframework-3.13
     lockstep: false
-    target: "[[Release/django-4.1]]"
+    target: "[[Release/djangorestframework-3.15.1]]"
 THEN:
   - "[[Step/dashboard-2022-plan-3]]"
 ---
 
 Pin:
-- django==4.1.13
+- djangorestframework==3.15.1
 
 Why now:
-- Django 4.0 is past end of life (2023-04-01).
-- Must happen before step 4: Django REST framework 3.17.2 does not support Django 4.0 (declares Django 4.2, 5.0, 5.1, 5.2, 6.0; evidence: classifier).
-- Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone.
+- Must happen before step 3: Django REST framework 3.13.1 does not declare Django 4.1 (declares Django 2.2, 3.0, 3.1, 3.2, 4.0; evidence: classifier).
+- Why not Django REST framework 3.15.2: it does not support Django 4.0, which the stack runs at this step (it declares Django 4.2, 5.0; evidence: classifier).
+- Breaking release: Django REST framework 3.14 removed serializers.NullBooleanField (use BooleanField(allow_null=True)) and no longer calls a validator's set_context(). The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- Django 4.1.13 supports PostgreSQL 14 (django-docs).
-- Django 4.1.13 supports Python 3.10 (classifier).
-- Django REST framework 3.15.1 supports Django 4.1 (classifier).
+- Django REST framework 3.15.1 supports Django 4.0 (classifier).
+- Django REST framework 3.15.1 supports Python 3.10 (classifier).
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django REST framework 3.10 removed the list_route and detail_route decorators (use @action(detail=...)) and DjangoObjectPermissionsFilter (now in djangorestframework-guardian), and dropped Python 2
+breaking_source: https://www.django-rest-framework.org/community/3.9-announcement/#action-decorator-replaces-list_route-and-detail_route
 cycle: "3.10"
 latest: 3.10.3
 lts: false
@@ -101,4 +103,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Django REST framework 3.10, latest patch 3.10.3, released 2019-07-15.
+Django REST framework 3.10, latest patch 3.10.3, released 2019-07-15. Breaking release: Django REST framework 3.10 removed the list_route and detail_route decorators (use @action(detail=...)) and DjangoObjectPermissionsFilter (now in djangorestframework-guardian), and dropped Python 2 (https://www.django-rest-framework.org/community/3.9-announcement/#action-decorator-replaces-list_route-and-detail_route).

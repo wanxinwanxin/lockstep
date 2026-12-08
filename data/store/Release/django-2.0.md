@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django 2.0 drops Python 2 (1.11 is the last release that supports it), makes on_delete a required argument of ForeignKey and OneToOneField, and removed the APIs at the end of their deprecation cycle, such as django.forms.extras and assignment_tag
+breaking_source: https://docs.djangoproject.com/en/2.0/releases/2.0/#features-removed-in-2-0
 cycle: "2.0"
 eol:
   __type: date
@@ -211,4 +213,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Django 2.0, latest patch 2.0.13, released 2017-12-02, end of life 2019-04-01.
+Django 2.0, latest patch 2.0.13, released 2017-12-02, end of life 2019-04-01. Breaking release: Django 2.0 drops Python 2 (1.11 is the last release that supports it), makes on_delete a required argument of ForeignKey and OneToOneField, and removed the APIs at the end of their deprecation cycle, such as django.forms.extras and assignment_tag (https://docs.djangoproject.com/en/2.0/releases/2.0/#features-removed-in-2-0).

@@ -1,50 +1,47 @@
 ---
 type: Step
-action: upgrade
+action: replace
 breaking: []
-bumps:
-  - |-
-    webpack 4 → 4.47.0, for Node.js 24: webpack 4 before 4.47.0 fails on Node.js 17 and later; 4.47.0 runs on Node.js 18 and later (https://github.com/webpack/webpack/pull/17628)
+bumps: []
 edits:
-  - webpack@4.47.0
+  - sass@1.99.0
 lockstep: false
 major: []
 n: 13
 name: priya-shop-plan-13
 outside_test: []
 resolver: skipped
-resolver_detail: "not run: this step changes no Python package, so uv has nothing new to resolve"
+resolver_detail: |-
+  not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked
 status: todo
-summary: "Upgrade: Node.js 14 → 24"
+summary: "Replace: node-sass 4 → Dart Sass (sass) 1.99"
 track: frontend build
 unchecked_pins: []
 untested: false
 unverified: false
-why: Node.js 14 is past end of life (2023-04-30).
+why: Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
 BECAUSE:
-  - reason: end of life 2023-04-30
-    source: https://endoflife.date/nodejs
-    target: "[[Release/nodejs-14]]"
+  - reason: deprecated, replaced
+    source: https://www.npmjs.com/package/node-sass
+    target: "[[Release/node-sass-4]]"
 FROM:
-  - "[[Release/nodejs-14]]"
+  - "[[Release/node-sass-4]]"
 MOVES:
-  - from: nodejs-14
+  - from: node-sass-4
     lockstep: false
-    target: "[[Release/nodejs-24]]"
+    target: "[[Release/sass-1.99]]"
+THEN:
+  - "[[Step/priya-shop-plan-14]]"
 ---
 
 Pin:
-- webpack@4.47.0
+- sass@1.99.0
 
 Why now:
-- Node.js 14 is past end of life (2023-04-30).
+- Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement.
 
 Declared compatible:
-- Dart Sass (sass) 1.99.0 supports Node.js 24 (engines).
-- webpack 4.47.0 supports Node.js 24 (issue-tracker).
-
-Raises pins outside the graph:
-- webpack 4 → 4.47.0, for Node.js 24: webpack 4 before 4.47.0 fails on Node.js 17 and later; 4.47.0 runs on Node.js 18 and later (https://github.com/webpack/webpack/pull/17628)
+- Dart Sass (sass) 1.99.0 supports Node.js 14 (engines).
 
 Resolver:
-- not run: this step changes no Python package, so uv has nothing new to resolve
+- not run: this step changes no Python package, so uv has nothing new to resolve; the npm packages' peer ranges aren't checked
