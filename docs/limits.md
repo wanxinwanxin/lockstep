@@ -68,8 +68,11 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
   DjangoGirls/djangogirls) stay at those pins when their releases declare nothing about Django, and `django.setup()`
   then fails at the Django 3.0 step (`django.utils.six`). verify reports it; the plan doesn't yet move them, and
   `--budget 180` only sets them aside.
-- A package whose metadata declares no requirements (alembic 0.9, flask-bcrypt 0.7: old sdists) can't be planned
-  around when it fails: there is no edge to record the failure on. verify says so.
+- A package whose metadata names nothing of what it fails with (django-compressor 2.4 and Django 4.0; alembic 0.9,
+  flask-bcrypt 0.7: old sdists) has no edge to record the failure on. When another of its releases declares the
+  release it failed with (compressor 4.0 declares Django 4.0), verify records the observed requirement with the
+  failure, and the next round moves the package first; when none does, the plan can't route around it, and verify
+  says so.
 - Optional dependencies (`optional-requirements.txt`, extras in `setup.cfg`, `setup.py` or `pyproject.toml`) aren't
   planned or verified. The scan names what they add, and `check` prints it on a "Not read:" line: calibre-web's hid
   Flask-Dance, the reason for its SQLAlchemy <1.4 cap. `setup.py` is read as code, never run: its `install_requires`

@@ -3213,3 +3213,33 @@ def test_known_breaks_from_changelogs_are_breaking_releases(store):
     step = next(s for s in api.plan("mlh-flask-starter", UNTIL, store=store)["steps"] if "Werkzeug 0.16 → 1.0" in s["summary"])
     assert "werkzeug-1.0" in [b["release"] for b in step["breaking"]]
     assert not any("Werkzeug 0.16 → Werkzeug 1.0 is a new major version" in w for w in step["why"])
+
+
+
+def test_a_failure_with_no_requirement_to_record_it_on_is_recorded_when_a_release_fixes_it(scratch_store):
+    """vitorfs/parsifal: verify found django-compressor 2.4.1's template tags fail on Django 4.0 (force_text), but
+    compressor 2.4 declares nothing about Django: with no REQUIRES edge the failure couldn't be recorded, and round 2
+    left the step as it was ("Fix: step 3"), though the write-up says the plan is made again around a failure. When
+    another release declares the one it failed with, verify records the observed requirement with the failure, and
+    the next plan moves compressor no later than Django 4.0."""
+    import lockstep.verify as V
+    from lockstep.stack import Component, Stack
+    failure = {"error": "ImportError: cannot import name 'force_text' from 'django.utils.encoding'", "traceback": ""}
+    with G.open_store(scratch_store) as conn:
+        assert V.record_unlinked(conn, "django-compressor-2.4", "django-4.0", failure, "3.9")
+        req = G.rows(conn, "MATCH (:Release {name: 'django-compressor-2.4'})-[r:REQUIRES]->(:Product {name: 'django'}) "
+                           "RETURN r.spec AS spec, r.evidence AS ev")
+        assert req == [{"spec": "nothing about Django in its metadata, but fails with Django 4.0 when installed",
+                        "ev": "import check"}]
+        assert G.rows(conn, "MATCH (:Release {name: 'django-compressor-2.4'})-[f:FAILS_WITH]->(:Release {name: 'django-4.0'}) "
+                            "RETURN count(f) AS n")[0]["n"] == 1
+        # nothing declares the failing pair's other side: nothing recorded, and the output says it can't route around it
+        assert not V.record_unlinked(conn, "django-compressor-2.4", "django-2.1", failure, "3.9")
+        G.save_stack(conn, Stack(name="compressor-shop", components={
+            "python": Component("3.9", "self"), "django": Component("3.2", "self"),
+            "django-compressor": Component("2.4", "self"), "django-appconf": Component("1.0.4", "self")}))
+    steps = api.plan("compressor-shop", UNTIL, store=scratch_store, check=False)["steps"]
+    moved = lambda prod, cyc: next(s["n"] for s in steps for m in s["moves"]
+                                   if m["from"].startswith(prod + "-") and m["to"] == f"{prod}-{cyc}")
+    first = next(s["n"] for s in steps for m in s["moves"] if m["from"].startswith("django-compressor-"))
+    assert first <= moved("django", "4.0")

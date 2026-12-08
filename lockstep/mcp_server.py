@@ -136,7 +136,8 @@ TOOLS = [
                        "Python (takes minutes). Per step: ok (modules imported), fails (the module, the error and its "
                        "traceback), install-failed, or not checked (uv can't provide the step's Python here, or this "
                        "machine can't build or install a package it needs). A failure between "
-                       "two releases in the graph is recorded as a FAILS_WITH edge and the plan is made again around it. "
+                       "two releases in the graph is recorded as a FAILS_WITH edge and the plan is made again around it (when no release "
+                       "of the failing package declares the other, verify says the plan can't route around it). "
                        "Use it before applying a plan: the resolver check in lockstep_plan doesn't install anything.",
         "inputSchema": {
             "type": "object",

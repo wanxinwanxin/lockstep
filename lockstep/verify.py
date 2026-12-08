@@ -1543,6 +1543,32 @@ SET f.evidence = $evidence, f.error = $error, f.traceback = $traceback, f.checke
 """
 
 
+OBSERVED_REQUIRES = """
+MATCH (a:Release {name: $a}), (b:Release {name: $b})-[:RELEASE_OF]->(p:Product)
+MERGE (a)-[r:REQUIRES]->(p)
+SET r.spec = $spec, r.evidence = 'import check', r.source = 'lockstep verify'
+"""
+
+
+def record_unlinked(conn, a: str, b: str, failure: dict, python: str) -> bool:
+    """A release that fails with another though its metadata names nothing of it (vitorfs/parsifal: django-compressor
+    2.4.1's template tags import force_text, gone in Django 4.0; compressor 2.4 declares no Django at all). With no
+    REQUIRES edge, a FAILS_WITH fact changed nothing, and the next round left the step as it was, "Fix: step 3". When
+    another release of the package declares the one it failed with (compressor 4.0 declares Django 4.0), the observed
+    requirement is recorded with the failure, so the next round moves the package first; it then runs only with the
+    releases it was seen with until it moves. False (nothing recorded) when no release of it declares that one."""
+    fixed = G.rows(conn, """MATCH (x:Release {name: $a}), (n:Release)-[:COMPATIBLE_WITH]->(:Release {name: $b})
+                            WHERE n.product = x.product AND n.name <> $a RETURN n.name AS n LIMIT 1""", {"a": a, "b": b})
+    if not fixed:
+        return False
+    title = G.rows(conn, "MATCH (b:Release {name: $b})-[:RELEASE_OF]->(p:Product) RETURN p.title AS t, b.cycle AS c",
+                   {"b": b})[0]
+    conn.execute(OBSERVED_REQUIRES, {"a": a, "b": b, "spec": f"nothing about {title['t']} in its metadata, but fails "
+                                                         f"with {title['t']} {title['c']} when installed"})
+    record(conn, a, b, failure, python)
+    return True
+
+
 def record(conn, a: str, b: str, failure: dict, python: str) -> None:
     conn.execute(FAILS_WITH, {"a": a, "b": b, "error": failure["error"], "traceback": failure["traceback"][-1500:],
                               "evidence": failure.get("evidence") or "import check",
@@ -1962,7 +1988,10 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                             with G.open_store(store, read_only=st["n"] == 0) as conn:
                                 linked = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(:Product {name: $p}) "
                                                       "RETURN count(*) AS n", {"a": a, "p": f["provider"]})[0]["n"]
-                                if not linked:
+                                if not linked and st["n"] != 0 and record_unlinked(conn, a, b, f, st["python"]):
+                                    f["facts"].append(f"{a} REQUIRES {f['provider']} (observed), {a} FAILS_WITH {b}")
+                                    recorded.append((a, b))
+                                elif not linked:
                                     # no edge to record the failure on, so the plan can't route around it: say why
                                     says = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(p:Product) "
                                                         "WHERE p.name <> 'python' RETURN count(*) AS n", {"a": a})[0]["n"]

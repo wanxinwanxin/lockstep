@@ -128,7 +128,9 @@ part of the 30 s plan budget. For each step it reports:
 - **FAILS TO IMPORT**: the module, the error and the traceback. When the failure is between two releases the graph covers
   (the package whose code made the import, and the one it reached into), it becomes a `FAILS_WITH` edge carrying the
   error and traceback, in place of the edge that let the planner pick the pair, and the plan is made again around it
-  (up to 3 rounds);
+  (up to 3 rounds). A package whose metadata names nothing of the other (django-compressor 2.4 and Django) gets the
+  observed requirement recorded with it, when another of its releases declares the one it failed with, so the next
+  round moves it first; when none does, the output says the plan can't route around it;
 - **DOESN'T INSTALL**: the package that won't build; a fact too when the build failed because of the step's Python
   (`distutils` or `imp` gone), not this machine (a missing compiler or `pg_config`);
 - **not checked**: when uv can't provide the step's Python (it has no download of 3.6 or 3.7 for any platform, and none
