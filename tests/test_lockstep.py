@@ -2856,3 +2856,22 @@ def test_a_long_not_checked_line_gives_the_first_few_names_and_a_count():
                                "graph covers); 3 packages not in the catalog (a, b, c)")
     many = {"outside_graph": {f"p{i}": {"cycle": "1"} for i in range(5)}, "notes": []}
     assert _unchecked(many) == "p0 1, p1 1, p2 1 and 2 more (outside the versions the graph covers)"
+
+
+def test_the_budget_lines_longer_search_says_how_long_it_would_plan_here():
+    """getredash/redash: its 30 s and 180 s searches ran out after 12.3 min of planning, and check's Budget: line
+    suggested --budget 720 --time-limit 900, about 42 minutes of planning and no time to install. The suggestion is
+    scaled from the run's own planning time per second of budget, and left out past about 30 minutes."""
+    from lockstep.cli import LONGEST_SUGGESTED, _budget_line
+    redash = {"budget_used": 30.0, "retried": 180.0, "fell_back": True}
+    assert LONGEST_SUGGESTED == 30 * 60
+    assert _budget_line("getredash/redash@241dcfacd9", redash, 740.0, 600) == (
+        "this is a partial plan: the 180 s search ran out (after a 30 s one did). A longer search (--budget 720) would "
+        "plan for about 42 min on this machine, scaled from this one's 12.3 min, so none is suggested.")
+    assert _budget_line("x/y@1", {"budget_used": 30.0, "fell_back": True}, 60.0, 600) == (
+        "this is a partial plan: the 30 s search ran out. For a longer search: lockstep check x/y@1 --budget 180 "
+        "--time-limit 960 (about 6 min of planning on this machine).")
+    assert _budget_line("x/y@1", redash, 200.0, 600).endswith(
+        "--budget 720 --time-limit 1320 (about 11 min of planning on this machine).")  # 200 s × 720 / 210, then 600 s
+    assert _budget_line("x/y@1", {"budget_used": 30.0, "fell_back": True}, 10.0, 600).endswith(
+        "--budget 180 --time-limit 900 (about 1 min of planning on this machine).")  # never under the 900 s it said

@@ -452,6 +452,30 @@ def _wrapped(label: str, text: str) -> None:
 RETRY_BUDGET = 180.0  # check's second search, when its first fell back to a partial plan
 
 
+LONGEST_SUGGESTED = 30 * 60  # seconds of planning: a longer search that would take more isn't suggested
+
+
+def _budget_line(target: str, pl: dict, took: float | None, limit: float) -> str:
+    """check's Budget: line, for a plan whose search ran out. The longer search it suggests says how long it would plan
+    on this machine, scaled from this run's own planning time per second of budget, and past about 30 minutes it isn't
+    suggested: getredash/redash's 30 s and 180 s searches took 12.6 min of planning, and the line suggested --budget 720
+    --time-limit 900, about 42 minutes of planning and no time left to install."""
+    used, retried = pl.get("retried") or pl.get("budget_used") or 30, pl.get("retried")
+    head = f"this is a partial plan: the {used:.0f} s search ran out" + (" (after a 30 s one did)" if retried else "")
+    more = max(180, int(used * 4))
+    if not took:
+        return head + f". For a longer search: lockstep check {target} --budget {more}."
+    budgets = (pl.get("budget_used") or 30) + (retried or 0)  # the searches this plan took, in seconds of work
+    est = took * more / budgets
+    mins = max(1, round(est / 60))
+    if est > LONGEST_SUGGESTED:
+        return head + (f". A longer search (--budget {more}) would plan for about {mins} min on this machine, scaled "
+                       f"from this one's {took / 60:.1f} min, so none is suggested.")
+    room = max(900, -(-int(est + limit) // 60) * 60)  # its planning, then the limit given for installing, in whole minutes
+    return head + (f". For a longer search: lockstep check {target} --budget {more} --time-limit {room} (about {mins} min "
+                   "of planning on this machine).")
+
+
 def _limit_line(cut: list[dict], limit: float, planned: float | None, target: str, name: str) -> str:
     """check's Limit: line. --time-limit stops new installs, not planning: getredash/redash's check took 12.8 min,
     nearly all of it scanning and planning, nothing was installed, and the line read "stopped at the 10 min limit"."""
@@ -584,17 +608,18 @@ def cmd_check(args) -> None:
                          + f". This plan is made with that fact, recorded in check's copy of the graph (lockstep verify "
                          f"{name} records it in yours).")
             if pl.get("fell_back"):
-                used = pl.get("retried") or pl.get("budget_used") or 30
-                _wrapped("Budget:", f"this is a partial plan: the {used:.0f} s search ran out"
-                         + (" (after a 30 s one did)" if pl.get("retried") else "") + ". For a longer search: lockstep "
-                         f"check {args.target} --budget {max(180, int(used * 4))}"
-                         + (f" --time-limit {max(900, int(args.time_limit))}" if used * 4 > 120 else "") + ".")
+                _wrapped("Budget:", _budget_line(args.target, pl, planning[0] if planning else None, args.time_limit))
 
         progress("planning")
         shown: list = []
         planned_at: list = []  # seconds from the start to the first plan: the time limit doesn't cut planning short
+        planning: list = []  # this machine's seconds to plan, for the Budget: line's estimate
+        plan_from = time.monotonic()
 
         def on_plan(res: dict) -> None:  # the plan first, before minutes of installs (and if verify fails, still there)
+            if not planned_at:
+                planned_at.append(time.monotonic() - started)
+                planning.append(time.monotonic() - plan_from)
             if sys.stderr.isatty():
                 sys.stderr.write("\r\033[K")
             if not args.json:
@@ -602,8 +627,6 @@ def cmd_check(args) -> None:
                 if not args.no_verify and res["steps"]:
                     print(dim("  installing and importing each step (lockstep verify)…"), flush=True)
             shown.append(res)
-            if not planned_at:
-                planned_at.append(time.monotonic() - started)
         ver = None
         # a plan that falls back (its 30 s search ran out) is searched for again once for 180 s, when the time limit
         # leaves room for that and the installs; with --budget, the budget given is the one used
