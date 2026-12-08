@@ -3243,3 +3243,21 @@ def test_a_failure_with_no_requirement_to_record_it_on_is_recorded_when_a_releas
                                    if m["from"].startswith(prod + "-") and m["to"] == f"{prod}-{cyc}")
     first = next(s["n"] for s in steps for m in s["moves"] if m["from"].startswith("django-compressor-"))
     assert first <= moved("django", "4.0")
+
+
+
+def test_check_step_list_names_the_pins_a_step_raises():
+    """briancappello/flask-react-spa: step 2 moves alembic to 1.14 (SQLAlchemy >=1.3) while SQLAlchemy 1.2.19 is set
+    aside. The resolver check raised it to 1.3.0 on the step's do: line, but check's step list shows no do: line, and
+    the step read as one uv can't install, with neither a BLOCKED badge nor the raise. The list names raises beyond the
+    step's own moves; a patch raise within a package's own node isn't named."""
+    from lockstep.cli import _raises
+    step = {"summary": "Upgrade: alembic 1.3 → 1.14, click 7.0 → 7.1", "bumps": [
+        {"package": "sqlalchemy", "from": "1.2.19", "to": "==1.3.0", "by": "",
+         "text": "sqlalchemy 1.2.19 → 1.3.0: the release you pin doesn't install with this step"},
+        {"package": "flask-babelex", "from": "0.9.3", "to": "==0.9.4", "by": "flask-babelex-0.9",
+         "text": "Flask-BabelEx 0.9: 0.9.3 → 0.9.4, the line's newest patch"},
+        {"package": "wtforms", "from": "2.2.1", "to": ">=2.3", "by": "flask-admin-2.2",
+         "text": "wtforms 2.2.1 → >=2.3, which Flask-Admin 2.2 requires"}]}
+    assert _raises(step) == "; raises SQLAlchemy 1.2.19 → 1.3.0, wtforms 2.2.1 → >=2.3"
+    assert _raises({"summary": "Upgrade: Django 3.2 → 4.0", "bumps": []}) == ""

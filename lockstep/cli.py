@@ -564,7 +564,7 @@ def cmd_check(args) -> None:
             print(bold(f"Check {args.target}") + dim(f"  goal: {pl['goal']}"))
             for s in steps:
                 tags = [t.split(":")[0] for t in _tags(s)]
-                print(f"  {s['n']:>3}. {s['summary']}" + (red("  " + "  ".join(tags)) if tags else ""))  # whole, never cut
+                print(f"  {s['n']:>3}. {s['summary']}{_raises(s)}" + (red("  " + "  ".join(tags)) if tags else ""))  # whole, never cut
             flags = {}
             for s in steps:
                 for t in [t.split(" (")[0].split(":")[0] for t in _tags(s)] + (["to replace or remove"] if s["action"] == "remove" else []):
@@ -665,7 +665,7 @@ def cmd_check(args) -> None:
             for s in pl["steps"]:
                 tags = [t.split(":")[0] for t in _tags(s)]
                 mark = " " if key(s) in before else "*"
-                print(f" {mark}{s['n']:>3}. {s['summary']}" + (red("  " + "  ".join(tags)) if tags else ""))
+                print(f" {mark}{s['n']:>3}. {s['summary']}{_raises(s)}" + (red("  " + "  ".join(tags)) if tags else ""))
                 if mark == "*":
                     print(f"        {green('do:')} {_do_line(s)}")
             print()
@@ -918,6 +918,19 @@ def _scan_line(sc: dict) -> str:
                     "python=<version>)")
             + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
                else "; no Node.js version found (--set nodejs=<version>)"))
+
+
+def _raises(s: dict) -> str:
+    """The pins a step raises beyond its own moves, for check's step list, which shows no do: line: a package set aside
+    or outside the graph raised for what the step brings (briancappello/flask-react-spa: step 2 moves alembic to 1.14,
+    which needs SQLAlchemy 1.3, and raises the set-aside SQLAlchemy 1.2.19 to 1.3.0; the step list said neither, and
+    read as a step uv can't install). A patch raise within a package's own release line (by its own node) isn't named."""
+    from .catalog import product_index
+    index = product_index()
+    out = [f"{index.get(b['package'], {}).get('title', b['package'])} {b['from']} → {str(b['to']).lstrip('=@')}"
+           for b in s.get("bumps") or [] if b.get("from") and b.get("to")
+           and not str(b.get("by") or "").startswith(b["package"] + "-")]
+    return ("; raises " + ", ".join(out)) if out else ""
 
 
 def _started_what(rows: list[dict], safe: list[int]) -> str:
