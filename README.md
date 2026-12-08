@@ -15,7 +15,8 @@ the fewest deploys to supported releases, and says what each deploy rests on: pa
 or a badge (BREAKING, MAJOR, TEST, UNVERIFIED, BLOCKED) saying what to test. `check` then installs and imports each
 deploy and starts your app there.
 
-**Three commands** (no keys, no server; Python 3.10+):
+**Three commands** (no keys, no server; Python 3.10+; `check` takes up to about 1.1 GB of memory and leaves a
+package cache you can delete: [where](#where-the-data-lives)):
 
 ```bash
 git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .
@@ -331,8 +332,9 @@ browser/Python planner parity if Node.js is installed). CI runs them on every pu
   wheels), and `breaking.yml`: 26 releases that change an API, each with its migration notes.
 - `data/catalog.yml`: which products the graph covers.
 - **Outside the clone**, `check`, `plan` and `verify` keep caches you can delete at any time:
-  `~/.cache/lockstep/` (PyPI metadata, resolver results, and one uv cache per Python version for `verify`: three
-  `check` runs on 2018–2020 repos wrote about 1.5 GB, and it reached 1.6 GB here after many repos) and the Python
+  `~/.cache/lockstep/` (PyPI metadata, resolver results, and one uv cache per Python version for `verify`, with the
+  wheels and builds each step installed: five `check` runs on 2017–2023 repos took it from 34 MB to 244 MB; a week
+  of sweeps, a few hundred runs, left 23 GB on our test machine) and the Python
   builds uv downloads (`~/.local/share/uv/python`, about 80–100 MB each). `plan` downloads them too, without asking,
   for its per-step pin checks: a 2020 repo that moves Python 3.7 → 3.12 fetches three, about 240 MB. `rm -rf ~/.cache/lockstep` removes the first; `uv python uninstall --all` the second, if nothing else of yours
   uses uv's Pythons.
