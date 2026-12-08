@@ -3224,6 +3224,57 @@ def test_safe_imports_migrations_and_every_module_and_says_what_it_ran():
                                        "database migrated, no page rendered")
 
 
+def test_the_module_walk_imports_only_what_django_loads(tmp_path):
+    """The final claim sweep (Dec 8): Django-CRM/Django-CRM's steps 2-4 read "Fails" at "importing common.admin"
+    (LookupError: No installed app with label 'admin'), where the app starts: its settings don't install
+    django.contrib.admin, so Django never imports common/admin.py (the admin's autodiscover does, only when the admin
+    is installed). The walk imports what Django loads, no more: a module that needs an app not in INSTALLED_APPS is
+    left out and named; any other failure still fails the step. Run here on a stub of the Django calls it makes."""
+    import lockstep.verify as V
+    from lockstep.cli import _started_what, step_verdicts
+    files = {
+        "django/__init__.py": "def setup():\n    pass\n",
+        "django/conf.py": "class _S:\n    ROOT_URLCONF = 'proj.urls'\nsettings = _S()\n",
+        "django/urls.py": "class _R:\n    url_patterns = [1, 2]\ndef get_resolver():\n    return _R()\n",
+        "django/core/__init__.py": "", "django/core/management.py": "def call_command(*a, **k):\n    pass\n",
+        "django/db/__init__.py": "", "django/db/migrations/__init__.py": "",
+        "django/db/migrations/loader.py": "class MigrationLoader:\n    def __init__(self, c, ignore_no_migrations=False):\n"
+                                          "        self.disk_migrations = {('common', '0001'): 1}\n",
+        "django/apps.py": "import importlib, os\nclass _C:\n    def __init__(self, n):\n        self.name = n\n"
+                          "        self.module = importlib.import_module(n)\n        self.path = os.path.dirname(self.module.__file__)\n"
+                          "class _A:\n    def get_app_configs(self):\n        return [_C('common')]\n"
+                          "    def get_app_config(self, label):\n        if label != 'common':\n"
+                          "            raise LookupError(f\"No installed app with label '{label}'.\")\napps = _A()\n",
+        "django/contrib/__init__.py": "",
+        "django/contrib/admin.py": "class _Site:\n    def register(self, m):\n        from django.apps import apps\n"
+                                   "        apps.get_app_config('admin')\nsite = _Site()\n",
+        "proj/__init__.py": "", "proj/urls.py": "", "proj/settings.py": "",
+        "common/__init__.py": "", "common/views.py": "X = 1\n",
+        "common/admin.py": "from django.contrib import admin\nadmin.site.register(object)\n",
+    }
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+
+    def run():
+        out = subprocess.run([sys.executable, "-c", V.DJANGO_PROJECT_SCRIPT, str(tmp_path), "proj.settings"],
+                             capture_output=True, text=True, cwd=tmp_path, timeout=60).stdout
+        return json.loads(out.split("@@JSON@@", 1)[1])
+    got = run()
+    assert got["tried"] == [] and got["app"]["complete"] and got["app"]["modules"] == 1  # common.views
+    assert got["app"]["not_imported"] == ["common.admin: needs app admin, not in INSTALLED_APPS"]
+    rows = [{"n": 2, "status": "ok", "app_started": got["app"]}]
+    assert step_verdicts([{"n": 2, "summary": "Upgrade: Python 3.6 → 3.10"}], rows) == {2: "safe"}
+    assert _started_what(rows, [2]) == (
+        "its settings, urls and template tags loaded and manage.py check passed; every migration and every module of "
+        "its own apps imported, except those that need an app not in INSTALLED_APPS (Django doesn't load them either); "
+        "no database migrated, no page rendered")
+    # any other lookup failure is the app's: the step fails there, as before
+    (tmp_path / "common" / "lookup.py").write_text("raise LookupError(\"App 'common' doesn't have a 'Foo' model.\")\n")
+    got = run()
+    assert [(t["stage"], t["kind"]) for t in got["tried"]] == [("importing common.lookup", "LookupError")]
+
+
 def test_known_breaks_from_changelogs_are_breaking_releases(store):
     """vitorfs/parsifal's crispy-forms 2.0 (its template packs removed: TemplateDoesNotExist) and
     briancappello/flask-react-spa's Werkzeug 1.0 (url_encode and ImmutableDict gone from the top level: flask_wtf and

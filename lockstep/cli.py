@@ -868,6 +868,7 @@ def cmd_verify(args) -> None:
                              if a.get("complete") else "")
                           + (f", {a['migrations']} migrations and {a['modules']} modules of its own apps imported"
                              if a.get("complete") and "migrations" in a else "")
+                          + (f"; not imported: {'; '.join(a['not_imported'])}" if a.get("not_imported") else "")
                           + (f"; {a['modules']} modules of its package imported" if a.get("kind") != "django"
                              and "modules" in a and not a.get("modules_failed") else "")
                           + (f"; {a['db']} passed" if a.get("db") else "; db.create_all() failed (above)" if a.get("db_failed") else "")))
@@ -942,7 +943,10 @@ def _started_what(rows: list[dict], safe: list[int]) -> str:
     if any(a.get("kind") == "django" for a in apps):
         return ("its settings, urls and template tags loaded and manage.py check passed"
                 + ("; every migration and every module of its own apps imported" if all("migrations" in a for a in apps)
-                   else "") + "; no database migrated, no page rendered")
+                   else "")
+                + (", except those that need an app not in INSTALLED_APPS (Django doesn't load them either)"
+                   if any(a.get("not_imported") for a in apps) else "")
+                + "; no database migrated, no page rendered")
     return ("app created" + (", every module of its package imported" if all("modules" in a for a in apps) else "")
             + (", its tables created on SQLite" if any(a.get("db") for a in apps) else "") + "; no page rendered")
 

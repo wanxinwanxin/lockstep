@@ -447,7 +447,7 @@ def _skipped_part(rel: Path) -> bool:
 # admin classes, fields, urls), and every app's template tags. babybuddy/babybuddy: django-import-export 2.4's admin
 # fails the checks on Django 4.1; easy-thumbnails 2.8.1's template tags don't import on 5.1.
 DJANGO_PROJECT_SCRIPT = r'''
-import importlib, json, os, pkgutil, sys, traceback
+import importlib, json, os, pkgutil, re, sys, traceback
 root, settings = sys.argv[1], sys.argv[2]
 sys.path.insert(0, root)
 os.chdir(root)
@@ -508,7 +508,18 @@ try:
             if any(p.startswith("test") or p == "migrations" for p in m.name.split(".")[len(cfg.name.split(".")):]):
                 continue
             stage = f"importing {m.name}"
-            importlib.import_module(m.name)
+            try:
+                importlib.import_module(m.name)
+            except LookupError as e:
+                # what Django loads, no more: a module that needs an app the settings don't install is one Django never
+                # imports (an app's admin module is imported by the admin's autodiscover, only when django.contrib.admin
+                # is installed). Django-CRM/Django-CRM: common/admin.py registers models, and the admin isn't installed
+                label = re.match(r"No installed app with label '([^']+)'", str(e))
+                if not label:
+                    raise
+                out["app"].setdefault("not_imported", []).append(
+                    f"{m.name}: needs app {label.group(1)}, not in INSTALLED_APPS")
+                continue
             mods += 1
     out["app"]["modules"] = mods
     out["app"]["complete"] = True
