@@ -470,6 +470,7 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
         outside_py.append(was.removeprefix("python-") if not py and was.startswith("python-") else None)
     online = (resolver or metadata) and pypi_reachable()
     uv = find_uv() if resolver else None
+    built: list[str] = []  # pins left out of the resolve because their build fails today
     if (resolver or metadata) and not online:
         resolver = metadata = False
         results = [{"status": "unchecked", "detail": "PyPI isn't reachable (offline?), so the pin checks didn't run"}] * len(states)
@@ -514,10 +515,9 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                 rest = iter(list(pool.map(one, [x for k, x in enumerate(step_lines) if k != first])))
             results = [base if k == first else next(rest) for k in range(len(step_lines))]
         missing = sorted({n for r in results for n in r.get("not_on_pypi", [])} | set(base.get("not_on_pypi", [])))
-        if skip - set(missing):
-            out["notes"].append(f"uv can't read {', '.join(sorted(skip - set(missing)))}'s requirements without building it from "
-                                "source, and that build fails today (an old source release), so the resolver leaves it "
-                                "out at every step; pip install would fail on it too.")
+        built = sorted(skip - set(missing))  # left out of the resolve: their build fails today
+        if built:
+            out["notes"].append(_left_out_note(built, []))
         if missing:
             one = len(missing) == 1
             be, it = ("isn't", "it") if one else ("aren't", "them")
@@ -684,7 +684,25 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                              "moved_named": sorted(set(moved[i - 1]) & set(r.get("mentioned", [])))}
                             if status == "blocked" and r.get("python_floor") else {})},
         }
+    if built and resolver and uv:
+        # left out as a pin, but another pin still brings it in (pythonindia/junction: anyjson 0.3.3, which Celery 3.1.20
+        # needs through kombu): the steps that keep that pin are BLOCKED on it, which "left out at every step" hid
+        via = sorted({c for s in out["steps"].values() if s["resolver"]["status"] == "blocked"
+                      and any(re.search(rf"build `{re.escape(n)}==", s["resolver"]["detail"] or "", re.I) for n in built)
+                      for c in s["resolver"]["conflict"] if _req_name(c.split(" (")[0]) not in built})
+        if via:
+            out["notes"] = [_left_out_note(built, via) if n == _left_out_note(built, []) else n for n in out["notes"]]
     return out
+
+
+def _left_out_note(built: list[str], via: list[str]) -> str:
+    one = len(via) == 1
+    return (f"uv can't read {', '.join(built)}'s requirements without building it from source, and that build fails "
+            "today (an old source release), so "
+            + ("the resolver leaves it out at every step" if not via else
+               f"it is left out of the resolve, but {', '.join(via)} need{'s' if one else ''} it, so the steps with "
+               f"{'that pin' if one else 'those pins'} are BLOCKED")
+            + "; pip install would fail on it too.")
 
 
 def node_patches() -> dict[str, dict]:

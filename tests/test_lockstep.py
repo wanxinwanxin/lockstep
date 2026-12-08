@@ -2997,3 +2997,31 @@ def test_the_plan_line_is_cut_at_a_name_and_a_longer_search_only_may_help(scratc
     assert note and note.endswith("A longer search may find a fuller plan, or the same one: lockstep plan bakerydemo-2021 "
                                   "--budget 180")
 
+
+def test_a_left_out_package_another_pin_still_needs_is_said_to_block_its_steps(tmp_path, scratch_store, monkeypatch):
+    """pythonindia/junction: anyjson 0.3.3 doesn't build today, so the resolver left the pin out "at every step", while
+    Celery 3.1.20 still needed it (through kombu) and steps 1 and 2 were BLOCKED on it. The note says so now."""
+    from lockstep import pins as P
+    monkeypatch.setattr(P, "CACHE", tmp_path / "cache" / "pypi")
+    err = ("error: Failed to build `anyjson==0.3.3`\\n  help: `anyjson` (v0.3.3) was included because `kombu` (v3.0.37) "
+           "depends on `anyjson`\\n")
+    fake = tmp_path / "uv"
+    fake.write_text(f"#!{sys.executable}\nimport sys\nreqs = sys.stdin.read()\n"
+                    "if 'anyjson' in reqs or 'kombu' in reqs:\n"
+                    f"    sys.stderr.write('{err}')\n    sys.exit(1)\n"
+                    "print('django==4.1.13')\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("LOCKSTEP_UV", str(fake))
+    _add(scratch_store, tmp_path, "name: aj\ncomponents: {python: '3.4', django: '4.1'}\n"
+                                  "pins: [Django==4.1.13, anyjson==0.3.3, kombu==3.0.37]\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "aj")
+        plan = api.plan_object(conn, st, UNTIL, {})
+        checks = P.check_plan(conn, plan, st, metadata=False)
+    blocked = [n for n, c in checks["steps"].items() if c["resolver"]["status"] == "blocked"]
+    assert blocked and all(checks["steps"][n]["resolver"]["conflict"] == ["kombu==3.0.37"] for n in blocked)
+    assert ("uv can't read anyjson's requirements without building it from source, and that build fails today (an old "
+            "source release), so it is left out of the resolve, but kombu==3.0.37 needs it, so the steps with that pin "
+            "are BLOCKED; pip install would fail on it too.") in checks["notes"]
+    assert P._left_out_note(["anyjson"], []).endswith("so the resolver leaves it out at every step; pip install would "
+                                                      "fail on it too.")
