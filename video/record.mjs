@@ -150,8 +150,8 @@ await say(`The plan: ${nSteps} deploys. Every pair of releases a step changes is
 await sleep(1500);
 await waitSpeech();
 await clickSel(`.chart .hdr[data-col="${bridgeCol}"]`);
-await say(`Step ${bridgeCol} upgrades four libraries in one deploy. Its bridge: DRF 3.15.1, not the latest, but the newest release that runs on Django 3.2 <em>and</em> 4.2.`,
-          `Step ${bridgeCol}'s bridge: the newest REST framework release that runs on both the old and the new Django.`);
+await say(`Step ${bridgeCol}, the bridge: DRF 3.15.1, not the latest, but the newest release that runs on Django 3.2 <em>and</em> 4.2. It crosses DRF 3.14, a breaking release, so it deploys alone, flagged BREAKING.`,
+          `Step ${bridgeCol}, the bridge: the newest REST framework release that runs on the old and the new Django, flagged breaking.`);
 await sleep(1200);
 await scrollTo("#detail", 20);
 await waitSpeech();
