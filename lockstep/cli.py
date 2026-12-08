@@ -304,6 +304,7 @@ def _tags(s: dict) -> list[str]:
     r = s.get("resolver") or {}
     texts = [t["text"] if isinstance(t, dict) else t for t in s.get("outside_test") or []]
     test = [w for w, on in (("undeclared pair", s.get("untested")),
+                            ("ruled out by its requirements", s.get("outside_conflicts")),
                             ("pins outside the graph", any("(set aside)" not in t and "(lock file)" not in t for t in texts)),
                             ("set-aside pins", any("(set aside)" in t for t in texts)),
                             ("a lock-file package", any("(lock file)" in t for t in texts))) if on]

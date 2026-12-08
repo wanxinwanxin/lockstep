@@ -656,6 +656,8 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         "set_aside": getattr(p, "set_aside", []), "dev": getattr(p, "dev", []), "lock_only": list(st.lock_only),
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
+                   # new pairs with a release outside the graph that the graph's requirements rule out (flagged TEST)
+                   **({"outside_conflicts": [list(x) for x in s.outside_conflicts]} if s.outside_conflicts else {}),
                    "breaking": s.breaking, "unverified": s.unverified + s.unchecked,
                    "major": s.major + _outside_majors(checks["steps"].get(s.n, empty)["bumps"]),
                    "moves": [{"from": a, "to": b} for a, b in s.moves],

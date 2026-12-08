@@ -137,6 +137,7 @@ class Step:
     breaking: list[dict] = field(default_factory=list)  # {release, note, source}: breaking releases this step crosses
     unverified: list[str] = field(default_factory=list)  # products this step moves from a version outside the graph
     unchecked: list[str] = field(default_factory=list)  # products left outside the graph whose partners this step moves
+    outside_conflicts: list = field(default_factory=list)  # new pairs with a release outside the graph its requirements rule out
     major: list[dict] = field(default_factory=list)  # {release, from, majors}: new major versions with no breaking.yml entry
     removes: list[str] = field(default_factory=list)  # action "remove": packages to replace or remove in this deploy
     raises: dict[str, str] = field(default_factory=dict)  # pins outside the graph raised in this step: {name: version}
@@ -211,6 +212,7 @@ class Planner:
         # Versions older than the graph covers: the plan's first steps move each into the graph (flagged UNVERIFIED),
         # so every later step is checked. Never dropped silently.
         self.entries: list[tuple[str, str, str]] = []  # (product, version outside the graph, entry release)
+        self.entry_relaxed: set[str] = set()  # entries that fit the stack only with pairs no release declares
         self.entry_problems: list[str] = []
         # Outside the graph, and no release in it fits the rest of the stack: left where it is, and every step that
         # moves one of its partners is flagged UNVERIFIED
@@ -262,6 +264,7 @@ class Planner:
                     trial[p] = r
                     if self._fits(trial, p, r):
                         entry = r
+                        self.entry_relaxed.add(p)
                         break
                 self.relaxed = False
                 self._fits_memo.clear()
@@ -1133,8 +1136,11 @@ class Planner:
                         notes=list(self.notes))
             return plan
         labels = {p: self._track_label(t) for t in self.tracks() for p in t}
-        # grouped by ecosystem, so the merge pass can make the libraries' and tools' move-ins one deploy for each
-        for p, pseudo, entry in sorted(self.entries, key=lambda e: (self._eco(e[0]), e[0])):
+        # grouped by ecosystem, so the merge pass can make the libraries' and tools' move-ins one deploy for each; what
+        # other entries need moves in first, a runtime or framework first of all (pythonindia/junction: Django 1.9 moved
+        # in last, so its plugins' entry releases, chosen for Django 2.2, ran with 1.9 for two deploys and uv blocked
+        # step 1 on the plan's own order)
+        for p, pseudo, entry in self._entry_order():
             new = dict(states[-1])
             new[p] = entry
             steps.append(Step(len(steps) + 1, "upgrade", [(pseudo, entry)], track=labels.get(p, ""), unverified=[p]))
@@ -1316,6 +1322,30 @@ class Planner:
                 return False
         return not (self.undeclared_pairs(after) - self.undeclared_pairs(before))
 
+    def _entry_order(self) -> list[tuple[str, str, str]]:
+        """The entry moves in dependency order: an entry release that requires another entry's product comes after it;
+        among those ready, the ones others need first (runtimes and frameworks before libraries), then by ecosystem and
+        name as before. A cycle keeps the old order for what is left."""
+        entry_of = {p: e for p, _, e in self.entries}
+        needs = {p: {q for q in self.sub.requires.get(e, {}) if q in entry_of and q != p} for p, e in entry_of.items()}
+        needed = {q for qs in needs.values() for q in qs}
+        pending = sorted(self.entries, key=lambda e: (e[0] not in needed,
+                                                       self.rel(e[2])["kind"] not in ("runtime", "framework"),
+                                                       self._eco(e[0]), e[0]))
+        out, done = [], set()
+        while pending:
+            e = next((x for x in pending if needs[x[0]] <= done), pending[0])
+            out.append(e)
+            done.add(e[0])
+            pending.remove(e)
+        return out
+
+    def _needs_entry_before(self, prev: Step, s: Step) -> bool:
+        """Does a release s moves to require a product prev moves in from outside the graph? Then s stays a deploy of
+        its own after it: what it plugs into is in the graph first."""
+        moved_in = {self.product(b) for a, b in prev.moves if self.sub.releases.get(a, {}).get("unknown")}
+        return any(q in moved_in for _, b in s.moves for q in self.sub.requires.get(b, {}))
+
     def _merge(self, steps: list[Step], states: list[dict]) -> tuple[list[Step], list[dict]]:
         """Fewer deploys: adjacent plain steps (above) on the same track that touch different products become one.
 
@@ -1329,7 +1359,8 @@ class Planner:
             same = (out[-1].track == s.track if plain is True else
                     {self._eco(self.product(b)) for _, b in out[-1].moves + s.moves}.__len__() == 1) if out else False
             if out and plain and last_plain == plain and same and len(out[-1].moves) + len(s.moves) <= MOVES_MAX and \
-                    not ({self.product(b) for _, b in out[-1].moves} & {self.product(b) for _, b in s.moves}):
+                    not ({self.product(b) for _, b in out[-1].moves} & {self.product(b) for _, b in s.moves}) and \
+                    not self._needs_entry_before(out[-1], s):
                 out[-1].moves = out[-1].moves + s.moves
                 out[-1].n_primary = len(out[-1].moves)
                 out[-1].unverified = out[-1].unverified + s.unverified
@@ -1457,13 +1488,56 @@ class Planner:
             return c["evidence"], c["source"]
         if (a, b) in self.sub.undeclared and (a, b) not in self.observed:
             return "undeclared", self.sub.undeclared[(a, b)].get("source") or ""
-        return "runs today", "your current stack"
+        if (a, b) in self.observed:
+            return "runs today", "your current stack"
+        return "not checked", ""  # a release outside the graph: no edge either way
 
-    def _safe_line(self, a: str, b: str) -> str:
+    def _safe_line(self, a: str, b: str) -> str | None:
+        """A pair the step's state has, as its edge says; None for a pair no edge covers (one release outside the graph,
+        the pair new in this step): never "declared" or "runs today" (pythonindia/junction printed "declared: Django
+        REST framework 3.11.2 supports Django 1.9 (runs today)", which its requirements rule out)."""
         ev, _src = self._edge_text(a, b)
         if ev == "undeclared":
             return f"{self.exact(a)} with {self.title(b)}: not declared, but allowed by its requirements (test it)."
+        if ev == "not checked":
+            return None
         return f"{self.exact(a)} supports {self.title(b)} ({ev})."
+
+    def _outside_pair(self, a: str, b: str) -> tuple[str, bool]:
+        """A new pair with a release outside the graph, judged by the graph's requirement of a on b's product: its
+        requires_dist specifier, or the versions its classifiers list. (text, ruled out)."""
+        out = b if self.sub.releases.get(b, {}).get("unknown") else a
+        req = self.sub.requires.get(a, {}).get(self.product(b))
+        said = f"{self.exact(a)} with {self.title(b)}"
+        if not req or self.sub.releases.get(a, {}).get("unknown"):
+            return f"{said}: not checked ({self.title(out)} is outside the graph, and nothing either way is known).", False
+        v, spec = self.rel(b)["cycle"], req["spec"]
+        m = re.search(r"\(([<>=!~][^)]*)\)", spec) if req.get("evidence") == "requires_dist" else None
+        allowed = None
+        if m:
+            from packaging.specifiers import InvalidSpecifier, SpecifierSet
+            try:
+                allowed = SpecifierSet(m.group(1)).contains(v, prereleases=True)
+            except (InvalidSpecifier, InvalidVersion):
+                allowed = None
+        else:
+            body = re.split(r" \(", spec, 1)[0]
+            listed = re.findall(r"\d+(?:\.\d+)*", body)
+            span = re.search(r"(\d+(?:\.\d+)*)–(\d+(?:\.\d+)*)", body)
+            try:
+                if span:
+                    allowed = _v(span.group(1)) <= _v(v) <= _v(span.group(2))
+                elif listed and "higher" not in body and ">" not in body:
+                    allowed = v in listed
+            except InvalidVersion:
+                allowed = None
+        if allowed is False:
+            return (f"Test this step: {said}: {self.exact(a)} declares {spec} ({req['evidence']}), which rules out "
+                    f"{self.title(b)}, outside the graph.", True)
+        if allowed:
+            return (f"{said}: {self.exact(a)} declares {spec} ({req['evidence']}); {self.title(out)} is outside the graph, "
+                    "so no edge checks the pair.", False)
+        return f"{said}: not checked ({self.title(out)} is outside the graph; {self.exact(a)} declares {spec}).", False
 
     def _explain(self, plan: Plan, states: list[dict]) -> None:
         end = states[-1]
@@ -1484,9 +1558,11 @@ class Planner:
             primary = step.moves[0]
             for a, b in (step.moves if step.unverified else []):
                 first = self.sub.by_product[self.product(b)][0]
+                fits = ("the oldest release in the graph that fits the rest of the stack only with pairs no release "
+                        "declares (flagged TEST)" if self.product(b) in self.entry_relaxed
+                        else "the oldest release in the graph that fits the rest of the stack")
                 step.why.append(f"{self.title(a)} is older than the graph covers ({self.title(first)} and later), so what it "
-                                f"requires can't be checked. This step moves it to {self.title(b)}, the oldest release in the "
-                                "graph that fits the rest of the stack.")
+                                f"requires can't be checked. This step moves it to {self.title(b)}, {fits}.")
                 step.because.append({"release": b, "reason": f"{self.title(a)} is not in the graph; entry release",
                                      "source": ""})
             if step.unverified:
@@ -1580,15 +1656,16 @@ class Planner:
             # Declared compatible now: every constraint touching a moved release holds in the new state
             for _, b in step.moves:
                 pb = self.product(b)
-                for q, req in self.sub.requires.get(b, {}).items():
-                    other = after.get(q)
-                    if other:
-                        step.safe.append(self._safe_line(b, other))
-                for q, c in after.items():
-                    if q == pb:
+                for x, y in [(b, after[q]) for q in self.sub.requires.get(b, {}) if after.get(q)] + \
+                            [(c, b) for q, c in after.items() if q != pb and self.sub.requires.get(c, {}).get(pb)]:
+                    line = self._safe_line(x, y)
+                    if line is not None:
+                        step.safe.append(line)
                         continue
-                    if self.sub.requires.get(c, {}).get(pb):
-                        step.safe.append(self._safe_line(c, b))
+                    text, ruled_out = self._outside_pair(x, y)
+                    step.why.append(text)
+                    if ruled_out:
+                        step.outside_conflicts.append((x, y))
                 if step.action == "os-upgrade" and pb in OS_PRODUCTS:
                     for q, rel in after.items():
                         if self.provided.get(q) == "os" and q not in OS_PRODUCTS:

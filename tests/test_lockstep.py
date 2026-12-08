@@ -2906,3 +2906,38 @@ def test_a_python_the_dockerfile_installs_itself_wins_over_the_oss(tmp_path):
     (pe / "Dockerfile").write_text("FROM ubuntu:20.04\nRUN apt-get install -y python3-pip\n")
     st = scan_project(str(pe))
     assert (st.components["python"].cycle, st.components["python"].provided_by) == ("3.8", "os")
+
+
+def test_an_out_of_graph_framework_moves_in_first_and_no_new_pair_with_it_is_declared(tmp_path, scratch_store):
+    """pythonindia/junction@69afa7a (Django 1.9, DRF 3.4, allauth 0.32, six 1.10, all older than the graph): the entry
+    steps moved the plugins first, onto releases chosen for Django 2.2, while Django stayed at 1.9, so uv blocked step 1
+    on the plan's own order, and -v printed "declared: Django REST framework 3.11.2 supports Django 1.9 (runs today)",
+    which DRF's own requirements rule out. What other entries need moves in first, the framework first of all, and a pair
+    no edge covers is never "declared" or "runs today": it is judged by the graph's requirement, flagged TEST when that
+    rules it out."""
+    _add(scratch_store, tmp_path, "name: jn\ncomponents: {python: '3.8', django: '1.9', djangorestframework: '3.4', "
+                                  "django-allauth: '0.32', six: '1.10', django-extensions: '1.7'}\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "jn")
+        plan = api.plan_object(conn, st, UNTIL, {})
+    first = plan.steps[0]
+    assert [m[0] for m in first.moves] == ["django-1.9"]  # Django alone, before any plugin
+    moved_after = [b for s in plan.steps[1:] for _, b in s.moves]
+    assert any(b.startswith("djangorestframework-") for b in moved_after) and any(b.startswith("django-allauth-") for b in moved_after)
+    assert not any("runs today" in line for s in plan.steps for line in s.safe)
+    pl = plan.planner
+    assert pl._safe_line("djangorestframework-3.11", "django-1.9") is None
+    text, ruled_out = pl._outside_pair("djangorestframework-3.11", "django-1.9")
+    assert ruled_out and text == ("Test this step: Django REST framework 3.11.2 with Django 1.9: Django REST framework "
+                                  "3.11.2 declares Django 1.11, 2.0, 2.1, 2.2 (classifier), which rules out Django 1.9, "
+                                  "outside the graph.")
+    text, ruled_out = pl._outside_pair("django-extensions-1.9.8", "django-1.9")
+    assert not ruled_out and text == ("django-extensions 1.9.8 with Django 1.9: django-extensions 1.9.8 declares Django "
+                                      "1.8, 1.9, 1.10 (classifier); Django 1.9 is outside the graph, so no edge checks the "
+                                      "pair.")
+    # a pair the stack has today still says so
+    assert pl._edge_text("django-1.9", "python-3.8")[0] in ("runs today", "not checked")
+    tagged = api.plan("jn", UNTIL, store=scratch_store, check=False)
+    from lockstep.cli import _tags
+    assert all("runs today" not in line for s in tagged["steps"] for line in s["safe"])
+    assert not any("outside_conflicts" in s for s in tagged["steps"]) or all(_tags(s) for s in tagged["steps"])
