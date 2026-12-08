@@ -1,0 +1,5 @@
+# Two repos a reviewer chose and checked on Dec 8: "Safe" where a migration fails (parsifal), and no Python planned
+# from a Dockerfile tag that names none (flask-react-spa). Tuned on since, so reported apart from the held-out repos
+# (repos.txt), never in their totals.
+vitorfs/parsifal@54180ba6c8
+briancappello/flask-react-spa@b9e4c4b6b2

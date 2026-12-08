@@ -22,3 +22,9 @@ nuvic/flask_for_startups@cddd828b75
 Django-CRM/Django-CRM@52d972be3e
 MaxHalford/flask-boilerplate@a170e7cec6
 Vivify-Ideas/python-django-drf-boilerplate@9313481a56
+# Added Dec 8 for the final run: three more found the same way (GitHub's most-starred "django ecommerce", "flask
+# tutorial" and "django rest framework api" results, apps and tutorials, 15-45 pins, last commit before 2022-07-01),
+# none used before anywhere in this project.
+CryceTruly/bookmarker-api@0cd8946a97
+Ceci-Aguilera/truck_signs_api@8d29bbf08b
+codingforentrepreneurs/REST-API@b5e4afe61a

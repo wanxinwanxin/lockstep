@@ -33,9 +33,11 @@ Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?st
 
 **Headline numbers.**
 - **71 of 71**: CI deploys every planned stack of four real repos and runs the app ([evidence](#evidence)).
-- **0 false claims among the 38 deploys it left without a badge**, of 220 on 20 repos nobody tuned on (the ninth claim
-  sweep, Dec 6): verify started the app at 16 of them (**safe**), and none failed for a cause the plan brought. The
-  other 182 carry a badge: test them ([what to expect](docs/limits.md)).
+- **1 false claim among the 55 deploys it left without a badge**, of 271 on 22 of 23 repos (one stopped by the memory
+  guard on first contact; re-run clean) that nobody had tuned on (the tenth claim sweep, Dec 8, first contact): verify
+  started the app at 12 of them (**safe**). The false claim, a Python the scan assumed where a pin has no wheel
+  (opencv-python 4.4.0.44 on 3.10), is fixed in `1695b76`; re-run after fixes found by this sweep, 0. The original 20
+  alone: 1 false claim among 38, 12 safe. The other 216 carry a badge: test them ([what to expect](docs/limits.md)).
 - **0 of 104** stacks unresolvable when Claude Code planned with Lockstep, against 4 of 69 without
   ([agent eval](experiments/agent-eval/RESULTS.md)).
 
@@ -163,12 +165,16 @@ after ([its output](docs/planner.md#installed-and-imported-lockstep-verify)). A 
 --save`, `steps` and `done` keep a plan and your progress in the store ([how](docs/planner.md)). Scanning GitHub uses its
 API (60 requests an hour without a token; set `GITHUB_TOKEN` for more), and past that reads the repository's archive.
 
-**Honest limits** ([in full](docs/limits.md)). On 20 repos nobody tuned on (the ninth claim sweep, Dec 6), the plan put no badge on 38 of
-220 deploys: verify started the app at 16 (**safe**), none failed for a cause the plan brought (**0 false claims**),
-10 fail the way an earlier flagged deploy already did, and 12 are unverified: on Python 3.6–3.7, which uv has no
-download of and this machine doesn't have (3), where the stack as it is already fails or doesn't install here (2), or
-where this machine can't build or install a pin in time (7). The other 182 carry a badge, mostly TEST ([claim
-sweep](docs/try-other-repos.md#claim-sweep)). Starting the app isn't running its tests: a deploy where the app starts
+**Honest limits** ([in full](docs/limits.md)). On 22 of 23 repos (one stopped by the memory guard on first contact;
+re-run clean) that nobody had tuned on (the tenth claim sweep, Dec 8, first contact), the plan put no badge on 55 of
+271 deploys: verify started the app at 12 (**safe**), 1 failed for a cause the plan brought (**1 false claim**: a
+Python the scan assumed where a pin has no wheel, fixed in `1695b76`), 14 fail the way an earlier flagged deploy
+already did, and 28 are unverified: on Python 3.6–3.7, which uv has no download of and this machine doesn't have (10),
+where the stack as it is already fails or doesn't install here (2), where this machine can't build or install a pin in
+time (10), or where the app didn't start for reasons of its own: an environment variable, a module its requirements
+don't provide, its own code (6). The other 216 carry a badge, mostly TEST ([claim
+sweep](docs/try-other-repos.md#claim-sweep)). After fixes found by this sweep, the affected repos re-run with 0 false
+claims. Starting the app isn't running its tests: a deploy where the app starts
 can still fail them, which is what MAJOR warns about.
 
 - **Run time.** In the Dec 7 crash sweep, on a 2-core machine, the median check took 63 s (33 finished runs).
@@ -224,7 +230,7 @@ and 16 on a busy one; CI runs them on every push). **Rebuild from the public sou
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges, and `lockstep prove` checks every saved step with one Cypher query per step (CI runs it on all six plans). Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 159 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 159 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty-three more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) with migration notes, versions outside the graph flagged, never dropped. Measured with Claude Code: without Lockstep, 4 of 69 stacks don't resolve and 29 feature releases are skipped; with it, 0 of 104 and 0 ([agent eval](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |

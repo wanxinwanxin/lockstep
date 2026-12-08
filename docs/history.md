@@ -140,8 +140,9 @@ says where:
 
 ## Claim sweep: earlier runs
 
-The [claim sweep](try-other-repos.md#claim-sweep) ran nine times on the same 20 repos, Dec 3 to 6; the page shows the
-ninth. The earlier runs' rows: [eighth run](../proof/claim-sweep/results-eighth-run.json), [seventh
+The [claim sweep](try-other-repos.md#claim-sweep) ran ten times, Dec 3 to 8: nine times on the same 20 repos, and the
+tenth on those 20 and 3 more; the page shows the tenth. The earlier runs' rows: [ninth
+run](../proof/claim-sweep/results-ninth-run.json), [eighth run](../proof/claim-sweep/results-eighth-run.json), [seventh
 run](../proof/claim-sweep/results-seventh-run.json), [sixth run](../proof/claim-sweep/results-sixth-run.json), [fifth
 run](../proof/claim-sweep/results-fifth-run.json), [fourth run](../proof/claim-sweep/results-fourth-run.json), [third
 run](../proof/claim-sweep/results-third-run.json), [first run](../proof/claim-sweep/results-first-run.json) (the
@@ -160,6 +161,63 @@ installed: in the fifth run, 105, with MAJOR and BREAKING deploys in it and the 
 app, and "0 false claims in 105" read as if all 105 were safe. They weren't called safe: a MAJOR deploy says read the
 changelog, and a deploy verify couldn't check is unverified. Each results file keeps that count too, in `claimed`,
 `app_started` and `false_claims` (the ninth run: 123 claimed, the app started at 57, 0 false claims).
+
+**The ninth run** (Dec 6, on commit `532079f`, with one repo checked again on `0cb8c8b`, said below the table; [its
+results](../proof/claim-sweep/results-ninth-run.json)), as the claim-sweep page gave it until Dec 8: one repo at a
+time, each started only with more than 3.5 GB of memory available, the 1-minute load under 6 and no other
+project's headless browser running. Of 220 deploys, the plan put no badge on **38**. Verify started the
+app at **16** of them (**safe**), and **none failed for a cause the plan brought: 0 false claims**. 10 fail the way an
+earlier flagged deploy already did (carried over: `veryacademy/django-ecommerce-project` (5): its own code after its
+Django 4.0 deploy, flagged BREAKING (`force_text`); `nickjj/docker-django-example` (1): its settings import
+`distutils`, which Python 3.12 removed, first at the Python 3.12 deploy, flagged BREAKING and TEST;
+`shyam999/Django-ecommerce` (1): markdown 2.6.6, which doesn't build on Python 3.12 (`imp`), first at a deploy flagged
+BREAKING and TEST; `Vivify-Ideas/python-django-drf-boilerplate` (1): newrelic 6.4, which doesn't build on Python 3.12
+(`distutils`), the same way; `apryor6/flask_api_example` (1): flask-restplus, set aside, with Werkzeug 2.0
+(`cached_property`), first at its Flask 2.0 deploy, flagged BREAKING and TEST; `Django-CRM/Django-CRM` (1): drf-yasg
+1.21.18 and up against its own `djangorestframework==3.12.4`, first at a deploy flagged BLOCKED). **12 are
+unverified**: Python 3.6 or 3.7, which uv has no download of (for any platform) and this machine doesn't have (3):
+`qzq1111/flask-restful-example`, `shyam999/Django-ecommerce`, `Django-CRM/Django-CRM`; the stack as it is already
+fails or doesn't install the same way (2): `practical-recommender-systems/moviegeek` (boto3),
+`Vivify-Ideas/python-django-drf-boilerplate` (its app, an `IsADirectoryError` in its settings); this machine can't
+build or install a pin (7): `liangliangyy/DjangoBlog` (3, mysqlclient, and gevent 21.12 at two, left out; its app then
+can't load MySQLdb), `Vivify-Ideas/python-django-drf-boilerplate` (2, lxml 6.2.1), `hermanTenuki/ASCII-Generator.site`
+(2, opencv-python 4.4, left out). The other **182 are flagged**, mostly TEST: pins outside the graph or set aside, or
+a pair no release declares. At the 38 with a MAJOR badge alone, the app started at 22, failed at 3
+(`veryacademy/django-ecommerce-project` (2): `force_text`, carried over from its Django 4.0 deploy;
+`apryor6/flask_api_example` (1): flask-restplus, carried over from its Flask 2.0 deploy) and wasn't checked at 13.
+Starting the app isn't running its tests: on a repo a reviewer chose (`feldroy/everycheese`, [reported
+apart](try-other-repos.md#repos-the-developer-didnt-choose-reported-apart)), they ran the
+app's 24 tests and found crispy-forms 2.0 breaking the login page at a MAJOR deploy, which is why MAJOR says to test.
+
+| Repo, at | App | `check` | Deploys | No badge | Safe | Unverified | False claims | Carried over | Flagged | MAJOR alone: app starts / fails / not checked |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `miguelgrinberg/microblog-api@505fc1608d` | Flask | 120 s | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 4 / 0 / 0 |
+| `liangliangyy/DjangoBlog@f59d739de5` | Django | 145 s | 13 | 3 | 0 | 3 | 0 | 0 | 10 | 0 / 0 / 1 |
+| `toddbirchard/flasklogin-tutorial@bb3141d200` | Flask | 67 s | 3 (+1 code) | 0 | 0 | 0 | 0 | 0 | 3 | 2 / 0 / 0 |
+| `nickjj/docker-django-example@b87f4654da` | Django | 99 s | 13 | 8 | 7 | 0 | 0 | 1 | 5 | 3 / 0 / 0 |
+| `hackersandslackers/flask-blueprint-tutorial@d7d2e5a7b0` | Flask | 37 s | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 2 / 0 / 0 |
+| `stacklens/django_blog_tutorial@5e9579037e` | Django | 552 s | 12 (+1 code) | 0 | 0 | 0 | 0 | 0 | 12 | 0 / 0 / 0 |
+| `JackStouffer/Flask-Foundation@8504bb5c50` | Flask | 23 s | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 / 0 / 2 |
+| `practical-recommender-systems/moviegeek@e945305e03` | Django | 332 s | 17 | 1 | 0 | 1 | 0 | 0 | 16 | 0 / 0 / 0 |
+| `antkahn/flask-api-starter-kit@4a9bcbb37c` | Flask | 350 s | 7 (+1 code) | 2 | 2 | 0 | 0 | 0 | 5 | 0 / 0 / 1 |
+| `veryacademy/django-ecommerce-project@85d194eab6` | Django | 324 s | 18 | 6 | 1 | 0 | 0 | 5 | 12 | 6 / 2 / 0 |
+| `apryor6/flask_api_example@25bc34a38f` | Flask | 322 s | 7 (+1 code) | 2 | 1 | 0 | 0 | 1 | 5 | 0 / 1 / 0 |
+| `hermanTenuki/ASCII-Generator.site@92f0149041` | Django | 269 s | 17 | 2 | 0 | 2 | 0 | 0 | 15 | 0 / 0 / 4 |
+| `miguelgrinberg/two-factor-auth-flask@462d64a1a6` | Flask | 44 s | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 0 / 0 / 0 |
+| `cfpb/consumerfinance.gov@483a5a9404` | Django | 316 s | 37 | 0 | 0 | 0 | 0 | 0 | 37 | 0 / 0 / 1 |
+| `qzq1111/flask-restful-example@7e61b15eb7` | Flask | 111 s | 11 | 2 | 1 | 1 | 0 | 0 | 9 | 1 / 0 / 2 |
+| `shyam999/Django-ecommerce@7bb9687cc1` | Django | 73 s | 15 | 3 | 1 | 1 | 0 | 1 | 12 | 2 / 0 / 0 |
+| `nuvic/flask_for_startups@cddd828b75` | Flask | 109 s | 5 (+1 code) | 2 | 2 | 0 | 0 | 0 | 3 | 1 / 0 / 0 |
+| `Django-CRM/Django-CRM@52d972be3e` | Django | 217 s | 13 (+1 code) | 3 | 1 | 1 | 0 | 1 | 10 | 1 / 0 / 0 |
+| `MaxHalford/flask-boilerplate@a170e7cec6` | Flask | 29 s | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 0 / 0 / 1 |
+| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` | Django | 222 s | 12 | 4 | 0 | 3 | 0 | 1 | 8 | 0 / 0 / 1 |
+| **Total** | | | 220 (+6 code) | 38 | 16 | 12 | 0 | 10 | 182 | 22 / 3 / 13 |
+
+**One repo checked again in the ninth run.** In the run on `532079f`, verify imported django-debug-toolbar's views on their own at
+`veryacademy/django-ecommerce-project`'s first seven steps; on Django 3.1 that fails with a circular import while the
+app starts, and `check` said the stack as it is already fails. Fixed in `cd0b8c3` (where the app starts, the app's
+start checks that import), and that repo was checked again on `0cb8c8b`: its row above is that check, and no other
+repo's results have a circular import.
 
 **Earlier runs.** The eighth run (Dec 6, on 7e8535c, before the changes of Dec 6 evening; [its
 results](../proof/claim-sweep/results-eighth-run.json)), counted as on that page: 38 of 220 deploys with no badge, 15
