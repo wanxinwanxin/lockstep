@@ -2715,3 +2715,34 @@ def test_flask_app_named_in_compose_is_found_in_the_folder_below(tmp_path):
     (proj / "OpenOversight" / "app" / "__init__.py").write_text("from flask import Flask\ndef create_app():\n    return Flask(__name__)\n")
     app = flask_project(str(proj), work)
     assert app == {"kind": "flask", "root": str(work / "project" / "OpenOversight"), "candidates": [["app", None]]}
+
+
+def test_a_project_templates_folder_is_never_started_as_the_app(tmp_path):
+    """cookiecutter/cookiecutter-django@397100dcab: its only manage.py is in {{cookiecutter.project_slug}}/, Jinja until
+    rendered. verify set its settings up at every step and reported "your app (config.settings.local, django.setup()):
+    SyntaxError: invalid syntax (__init__.py, line 1)". Template folders are skipped, and the reason says so; a real
+    project beside one is still found."""
+    from lockstep.verify import django_project, flask_project
+    proj, work = tmp_path / "cc", tmp_path / "work"
+    tpl = proj / "{{cookiecutter.project_slug}}"
+    (tpl / "config" / "settings").mkdir(parents=True)
+    work.mkdir()
+    (tpl / "manage.py").write_text('os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")\n')
+    (tpl / "config" / "__init__.py").write_text("{% if cookiecutter.use_celery == 'y' %}\nfrom .celery_app import app\n{% endif %}\n")
+    (tpl / "config" / "settings" / "__init__.py").write_text("")
+    (tpl / "config" / "settings" / "local.py").write_text('SECRET_KEY = "{{ cookiecutter.secret }}"\nINSTALLED_APPS = []\n')
+    (tpl / "autoapp.py").write_text("from flask import Flask\napp = Flask(__name__)\n")
+    why = ("outside {{cookiecutter.project_slug}}/, a project template's folder: its files are template code until the "
+           "template is rendered, so they aren't started or imported")
+    assert django_project(str(proj), work) == {"skip": "found no manage.py " + why}
+    (tmp_path / "work2").mkdir()
+    assert flask_project(str(proj), tmp_path / "work2") == {"skip": "found no Flask app module " + why}
+    # a project of its own beside the template is still the one set up
+    (proj / "site" / "site").mkdir(parents=True)
+    (proj / "site" / "manage.py").write_text('os.environ.setdefault("DJANGO_SETTINGS_MODULE", "site.settings")\n')
+    (proj / "site" / "site" / "__init__.py").write_text("")
+    (proj / "site" / "site" / "settings.py").write_text("INSTALLED_APPS = []\n")
+    (tmp_path / "work3").mkdir()
+    found = django_project(str(proj), tmp_path / "work3")
+    assert found["settings"] == "site.settings" and found["root"].endswith("/site")
+

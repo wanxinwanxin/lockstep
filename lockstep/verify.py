@@ -203,7 +203,8 @@ def flask_project(source: str | None, work: Path) -> dict | None:
         uniq = _flask_candidates(base)
         if uniq:
             return {"kind": "flask", "root": str(base), "candidates": uniq[:4]}
-    return {"skip": "found no Flask app module (app.py, wsgi.py, create_app, a Procfile's or entrypoint's gunicorn line)"}
+    return {"skip": _template_skip(root, list(APP_FILES[:-1]) + ["__init__.py"], "Flask app module")
+            or "found no Flask app module (app.py, wsgi.py, create_app, a Procfile's or entrypoint's gunicorn line)"}
 
 
 def _flask_bases(root: Path) -> list[Path]:
@@ -320,7 +321,18 @@ def django_project(source: str | None, work: Path, settings: str | None = None) 
     if found:
         return {"skip": "found no settings module: manage.py, the deploy files and the project name none (name one with "
                         "--settings)"}
-    return {"skip": "found no manage.py"}
+    return {"skip": _template_skip(root, ["manage.py"], "manage.py") or "found no manage.py"}
+
+
+def _template_skip(root: Path, names: list[str], what: str) -> str | None:
+    """Why no app was found, when a project template's folder has one: said so, never set up and blamed."""
+    for name in names:
+        for p in sorted(list(root.glob("*/" + name)) + list(root.glob("*/*/" + name))):
+            part = _template_part(p.relative_to(root))
+            if part:
+                return (f"found no {what} outside {part}/, a project template's folder: its files are template code "
+                        "until the template is rendered, so they aren't started or imported")
+    return None
 
 
 _SETTINGS_RE = re.compile(r"DJANGO_SETTINGS_MODULE['\"]?\s*[,:=]\s*['\"]?([A-Za-z_][\w.]*\w)")
@@ -398,8 +410,16 @@ def _fallbacks(base: Path, chosen: str) -> list[str]:
                                        1 if ci.search(m.lower()) else 0))  # stable: _settings_modules' order within
 
 
+def _template_part(rel: Path) -> str | None:
+    """The first part of a path in a project template ({{cookiecutter.project_slug}}/, {% if ... %}): Jinja, not Python,
+    until the template is rendered. cookiecutter/cookiecutter-django: verify set up {{cookiecutter.project_slug}}'s
+    settings and reported the app failing with "SyntaxError: invalid syntax (__init__.py, line 1)" at every step."""
+    return next((x for x in rel.parts if "{{" in x or "{%" in x), None)
+
+
 def _skipped_part(rel: Path) -> bool:
-    return any(x.lower().startswith(("test", "doc", "example")) or x in ("node_modules", ".venv", "venv") for x in rel.parts[:-1])
+    return any(x.lower().startswith(("test", "doc", "example")) or x in ("node_modules", ".venv", "venv")
+               for x in rel.parts[:-1]) or _template_part(rel) is not None
 
 
 # The project's own Django code, set up the way its server would: its settings module (from manage.py or its deploy
