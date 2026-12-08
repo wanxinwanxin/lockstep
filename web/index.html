@@ -6,6 +6,7 @@
 <title>Lockstep explorer</title>
 <meta name="description" content="The upgrade order your stack can actually take, and the graph path that explains every step. Relate by Neo4j running in your browser via WebAssembly.">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='2' width='2' height='12' rx='1' fill='%237048e8'/%3E%3Crect x='7' y='2' width='2' height='12' rx='1' fill='%237048e8'/%3E%3Crect x='11' y='2' width='2' height='12' rx='1' fill='%237048e8'/%3E%3C/svg%3E">
 </head>
 <body>
 <header class="top">
@@ -38,6 +39,10 @@
       <label class="goal">Goal: supported until <input type="date" id="goal" value="2027-12-01"></label>
       <button id="replan" class="btn">Plan in this tab</button>
     </div>
+    <p class="stack-note">Two more example plans, <code>albumy</code> and <code>mlh-flask-starter</code> (the Flask apps CI
+      deploys), use packages outside this tab's subset of the graph (Werkzeug, Jinja2, Flask-SQLAlchemy, …), so they are
+      in the CLI only:
+      <code>lockstep plan albumy</code>.</p>
     <div class="legend" aria-label="Legend">
       <span><i class="sw ok"></i>supported past the goal date</span>
       <span><i class="sw soon"></i>end of life before the goal date</span>
