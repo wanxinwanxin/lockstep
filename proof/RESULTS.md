@@ -1,7 +1,7 @@
 # Plan proof: every planned stack, deployed and run
 
 Workflow [`plan-proof.yml`](../.github/workflows/plan-proof.yml), re-run on every push that touches the planner or
-data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/48048782156, **71 of 71 planned stacks**:
+data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/48127537394, **71 of 71 planned stacks**:
 
 | Repo | Planned stacks that deploy and run | What runs |
 |---|---|---|
@@ -29,8 +29,8 @@ What the proof can't show: migrating production data between PostgreSQL versions
 
 Before the deploys, the same workflow has Relate prove every saved step of the six example plans
 (`lockstep prove <stack>`: one Cypher query per step checks every `REQUIRES` edge between the step's releases against a
-`COMPATIBLE_WITH` edge, [the query](../docs/cypher.md#prove-a-plan)): 1,094 requirement edges over 88 steps, none unmet
-([run 48048782156](https://github.com/wanxinwanxin/lockstep/actions/runs/48048782156)).
+`COMPATIBLE_WITH` edge, [the query](../docs/cypher.md#prove-a-plan)): 1,111 requirement edges over 90 steps, none unmet
+([run 48127537394](https://github.com/wanxinwanxin/lockstep/actions/runs/48127537394)).
 
 ## What the runs found
 
@@ -44,7 +44,7 @@ Before the deploys, the same workflow has Relate prove every saved step of the s
    The packages work together at every step (39 of 39): these are API removals in the app's code. Each is now in
    [`breaking.yml`](../data/curated/breaking.yml), so the plan flags those steps BREAKING, with the release notes.
 
-Every planned stack of the latest run, [48048782156](https://github.com/wanxinwanxin/lockstep/actions/runs/48048782156), made from its artifacts with [`proof/summary.py`](summary.py).
+Every planned stack of the latest run, [48127537394](https://github.com/wanxinwanxin/lockstep/actions/runs/48127537394), made from its artifacts with [`proof/summary.py`](summary.py).
 
 ## Details: albumy
 
@@ -197,10 +197,17 @@ https://github.com/wanxinwanxin/lockstep/actions/runs/47745522701, 73 of 73 jobs
 Flask-Mail to 0.10, which declares its Python, in step 1, and python-dotenv in step 2), bakerydemo **39 of 39**,
 django-on-docker **13 of 13** and the MLH Flask starter **12 of 12**: 71 planned stacks, plus the plan job and a summary.
 
-Latest run (Dec 8, morning, 13 breaking releases read from the packages' changelogs):
+Run of Dec 8, morning (13 breaking releases read from the packages' changelogs):
 https://github.com/wanxinwanxin/lockstep/actions/runs/48048782156, 73 of 73 jobs: albumy **7 of 7** (its plan now moves
 Flask-SQLAlchemy to 2.5 in step 1 and SQLAlchemy 1.4 in a deploy of its own, step 3, since Werkzeug 2.1 and
 Flask-SQLAlchemy 3.0 became breaking releases), bakerydemo **39 of 39**, django-on-docker **13 of 13** and the MLH
 Flask starter **12 of 12**: 71 planned stacks, plus the plan job and a summary; prove: 1,094 edges, none unmet.
+
+Latest run (Dec 8, afternoon, on commit a366ac3: Django 2.0 and 6.0 and five DRF releases added as breaking releases, 46
+in all): https://github.com/wanxinwanxin/lockstep/actions/runs/48127537394, 73 of 73 jobs: the four repos' plans are
+unchanged and deploy as before (albumy **7 of 7**, bakerydemo **39 of 39**, django-on-docker **13 of 13**, the MLH Flask
+starter **12 of 12**: 71 planned stacks). Two example plans changed and Relate proves every saved step of both:
+priya-shop (14 deploys, was 13: the DRF 3.15.1 bridge is a BREAKING deploy of its own, as it crosses DRF 3.14) 140 edges
+and dashboard-2022 (9 deploys, was 8) 63 edges; prove over the six plans: 1,111 edges over 90 steps, none unmet.
 
 (The tables above come from the 38-stack run, when a "naive" job still ran.)
