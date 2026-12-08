@@ -368,19 +368,20 @@ puts it in `INSTALLED_APPS` and `MIDDLEWARE`, so its plan moves it into the grap
 
 | # | Step | Flags | Why now (first reason; `lockstep plan -v` shows them all) |
 |---|---|---|---|
-| 1 | Pillow 8.4 → 10.4 | BREAKING, MAJOR | Must happen before step 11: Pillow 8.4.0 does not support Python 3.12. Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step |
-| 2 | Gunicorn 20.0.4 → 23.0, Celery 5.0 → 5.5, psycopg2-binary 2.8.6 → 2.9.10, Django REST framework 3.12 → 3.15.1 | MAJOR | 4 independent bumps in one deploy; the bridge: Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step |
-| 3 | Django 3.2 → 4.0 | BREAKING | Django 3.2 is past end of life (2024-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone |
-| 4 | Django 4.0 → 4.1 |  | Django 4.0 is past end of life (2023-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone |
-| 5 | Django 4.1 → 4.2 |  | Django 4.1 is past end of life (2023-12-01). Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone |
-| 6 | **OS:** Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10 | BREAKING | Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone |
-| 7 | Django REST framework 3.15.1 → 3.17 |  | Must happen before step 9: Django REST framework 3.15.1 does not declare Django 5.1. Why not Django REST framework 3.18.3: it does not support Django 4.2, which the stack runs at this step |
-| 8 | Django 4.2 → 5.0 | BREAKING | Django 4.2 is past end of life (2026-04-07). Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone |
-| 9 | Django 5.0 → 5.1 |  | Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone |
-| 10 | Django 5.1 → 5.2 |  | Django 5.1 is past end of life (2025-12-03) |
-| 11 | **OS:** Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12 | BREAKING | Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01 |
-| 12 | Replace node-sass 4 → Dart Sass (sass) 1.99 |  | Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement |
-| 13 | Node.js 14 → 24 |  | Node.js 14 is past end of life (2023-04-30). The step also installs webpack 4.47.0 (`do: move to Node.js 24; npm install webpack@4.47.0`): webpack 4 before 4.47.0 fails on Node.js 17 and later, and 4.47.0 runs on 18 and later |
+| 1 | Pillow 8.4 → 10.4 | BREAKING, MAJOR | Must happen before step 12: Pillow 8.4.0 does not support Python 3.12. Why not Pillow 11.0.0: it does not support Python 3.8, which the stack runs at this step |
+| 2 | Gunicorn 20.0.4 → 23.0, Celery 5.0 → 5.5, psycopg2-binary 2.8.6 → 2.9.10 | MAJOR | 3 independent bumps in one deploy: Must happen before step 7: Gunicorn 20.0.4 does not declare Python 3.10. Why not Gunicorn 24.0.0: it does not support Python 3.8, which the stack runs at this step |
+| 3 | Django REST framework 3.12 → 3.15.1 | BREAKING | The bridge: Must happen before step 4: Django REST framework 3.12.4 does not declare Django 4.0. Why not Django REST framework 3.15.2: it does not support Django 3.2, which the stack runs at this step. It crosses a breaking release (DRF 3.14 removed `serializers.NullBooleanField`), so it is a deploy of its own, flagged BREAKING with that note |
+| 4 | Django 3.2 → 4.0 | BREAKING | Django 3.2 is past end of life (2024-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.0 is a stepping stone |
+| 5 | Django 4.0 → 4.1 |  | Django 4.0 is past end of life (2023-04-01). Django's docs recommend upgrading one feature release at a time, so Django 4.1 is a stepping stone |
+| 6 | Django 4.1 → 4.2 |  | Django 4.1 is past end of life (2023-12-01). Django's docs recommend upgrading one feature release at a time, so Django 4.2 is a stepping stone |
+| 7 | **OS:** Ubuntu 20.04 → 22.04, PostgreSQL 12 → 14, Python 3.8 → 3.10 | BREAKING | Ubuntu 20.04 is past end of life (2025-05-31). Ubuntu upgrades go one LTS at a time, so Ubuntu 22.04 is a stepping stone |
+| 8 | Django REST framework 3.15.1 → 3.16 |  | Must happen before step 10: Django REST framework 3.15.1 does not declare Django 5.1. Why not Django REST framework 3.17.2: it is a breaking release (DRF 3.17 removed its CoreAPI support), and the goal doesn't need it |
+| 9 | Django 4.2 → 5.0 | BREAKING | Django 4.2 is past end of life (2026-04-07). Django's docs recommend upgrading one feature release at a time, so Django 5.0 is a stepping stone |
+| 10 | Django 5.0 → 5.1 |  | Django 5.0 is past end of life (2025-04-02). Django's docs recommend upgrading one feature release at a time, so Django 5.1 is a stepping stone |
+| 11 | Django 5.1 → 5.2 |  | Django 5.1 is past end of life (2025-12-03) |
+| 12 | **OS:** Ubuntu 22.04 → 24.04, PostgreSQL 14 → 16, Python 3.10 → 3.12 | BREAKING | Ubuntu 22.04 reaches end of life on 2027-06-01, before your goal date 2027-12-01 |
+| 13 | Replace node-sass 4 → Dart Sass (sass) 1.99 |  | Node Sass is deprecated (npm deprecation notice and README). Dart Sass, the `sass` package, is the drop-in replacement |
+| 14 | Node.js 14 → 24 |  | Node.js 14 is past end of life (2023-04-30). The step also installs webpack 4.47.0 (`do: move to Node.js 24; npm install webpack@4.47.0`): webpack 4 before 4.47.0 fails on Node.js 17 and later, and 4.47.0 runs on 18 and later |
 
 ## How the planner works
 

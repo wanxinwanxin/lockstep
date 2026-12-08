@@ -61,8 +61,8 @@ ORDER BY verdict DESC, release, requires
 `$state` is the step's releases, `$today` the stack's releases before the plan. A `met` edge has a `COMPATIBLE_WITH`
 edge, with its evidence and source; a pair that already `runs today` is tolerated by design; an `undeclared` pair
 holds only if the step that brings it is flagged TEST; anything else is `unmet`, and `lockstep prove` exits 1. On
-priya-shop every step meets 10 of 10 edges (step 1: 9 by `COMPATIBLE_WITH`, and DRF 3.12 with Django 3.2 already runs
-today). CI runs it on the six example plans: 1,094 edges over 88 steps, none unmet. The explorer runs the same check on
+priya-shop every step meets 10 of 10 edges (steps 1 and 2: 9 by `COMPATIBLE_WITH`, and DRF 3.12 with Django 3.2 already
+runs today). CI runs it on the six example plans: 1,111 edges over 90 steps, none unmet. The explorer runs the same check on
 the step you click ("10 of 10 requirement edges are met"); `lockstep prove <stack> --json`, or the MCP tool
 `lockstep_prove`, returns each step's edges and the query itself.
 

@@ -24,11 +24,11 @@ git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && p
 
 | Command | What you get |
 |---|---|
-| `.venv/bin/lockstep plan priya-shop --until 2027-12-01` | 13 deploys for a 2020 Django app, each with a `do:` line |
-| `.venv/bin/lockstep prove priya-shop` | Relate checks every saved step, one Cypher query each (130 edges, none unmet) |
+| `.venv/bin/lockstep plan priya-shop --until 2027-12-01` | 14 deploys for a 2020 Django app, each with a `do:` line |
+| `.venv/bin/lockstep prove priya-shop` | Relate checks every saved step, one Cypher query each (140 edges, none unmet) |
 | `.venv/bin/lockstep check owner/repo` | your repo: scan, plan, install and import each deploy, start your app ([what to expect](docs/limits.md)) |
 
-Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?step=2) runs Relate in your tab (click
+Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?step=3) runs Relate in your tab (click
 **Ask the graph**). The judging checklist: [For judges](#for-judges).
 
 **Headline numbers.**
@@ -37,7 +37,8 @@ Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?st
   guard on first contact; re-run clean) that nobody had tuned on (the tenth claim sweep, Dec 8, first contact): verify
   started the app at 12 of them (**safe**). The false claim, a Python the scan assumed where a pin has no wheel
   (opencv-python 4.4.0.44 on 3.10), is fixed in `1695b76`; re-run after fixes found by this sweep, 0. The original 20
-  alone: 1 false claim among 38, 12 safe. The other 216 carry a badge: test them ([what to expect](docs/limits.md)).
+  alone: 1 false claim among 38, 12 safe. The other 216 carry a badge: test them ([what to expect](docs/limits.md)). The sweep ran with 39 breaking releases; there
+  are 46 since, so badges on today's code can be stricter, and a re-check can flag deploys it left unbadged.
 - **0 of 104** stacks unresolvable when Claude Code planned with Lockstep, against 4 of 69 without
   ([agent eval](experiments/agent-eval/RESULTS.md)).
 
@@ -61,10 +62,12 @@ deploys, each explained by the graph edges that force it ("requires", "compatibl
 
 ### What the output means
 
-[![The DRF 3.15.1 bridge as Lockstep draws it: the step moves DRF to 3.15.1, which runs with Python 3.8 and Django 3.2; DRF 3.12 and DRF 3.15.2 are ruled out](docs/img/bridge-graph.png)](https://wanxinwanxin.github.io/lockstep/?step=2)
+[![The DRF 3.15.1 bridge as Lockstep draws it: step 3 moves DRF to 3.15.1, which runs with Python 3.8 and Django 3.2; DRF 3.12, DRF 3.15.2 and Django 4.0 are ruled out](docs/img/bridge-graph.png)](https://wanxinwanxin.github.io/lockstep/?step=3)
 
-*Step 2 of the example plan, drawn from the graph: DRF 3.15.1 runs with Django 3.2 and the next Django releases, so it
-is the bridge; DRF 3.15.2 (it dropped Django 3.2) and staying on DRF 3.12 (no Django 4.0) are ruled out.*
+*Step 3 of the example plan, drawn from the graph: DRF 3.15.1 runs with Django 3.2 and the next Django releases, so it
+is the bridge; DRF 3.15.2 (it dropped Django 3.2) and staying on DRF 3.12 (no Django 4.0) are ruled out. It crosses DRF
+3.14, a breaking release (it removed `serializers.NullBooleanField`), so the plan makes it a deploy of its own, flagged
+BREAKING with that note: "your code may have to change; test this step".*
 
 Each step is one deploy, with a `do:` line giving the exact requirement lines to change (`do: pin django==4.2.30
 sqlparse>=0.3.1`). It is *declared compatible* (every pair it changes is vouched for by the packages' metadata or a cited
@@ -105,7 +108,7 @@ plans](docs/planner.md#step-flags).
   enumerate in a query. Relate proves every step: `lockstep prove priya-shop` rebuilds the stack after each saved step
   from its `Step` nodes and runs one Cypher query per step, which checks every `REQUIRES` edge between the step's
   releases against a `COMPATIBLE_WITH` edge ([the query](docs/cypher.md#prove-a-plan)). CI runs it on the six example
-  plans (1,094 edges over 88 steps, none unmet), and the explorer runs the same check live on each step.
+  plans (1,111 edges over 90 steps, none unmet), and the explorer runs the same check live on each step.
 - **Mode:** directory, using Relate's **markdown-vault** snapshot codec (`data/store/`). Every node is a markdown file
   and every relationship is a wikilink in its frontmatter.
 - **Why this mode:**
@@ -114,7 +117,7 @@ plans](docs/planner.md#step-flags).
   - You can inspect the store on GitHub without installing anything, e.g. [`data/store/Release/django-3.2.md`](data/store/Release/django-3.2.md).
   - You can review it in a pull request. Correcting a compatibility fact is a one-line PR.
   - A saved plan is also browsable: each step is a node whose `BECAUSE` links point at the releases that force it, e.g.
-    the step with the DRF bridge [`data/store/Step/priya-shop-plan-2.md`](data/store/Step/priya-shop-plan-2.md).
+    the step with the DRF bridge [`data/store/Step/priya-shop-plan-3.md`](data/store/Step/priya-shop-plan-3.md).
   - A directory, unlike `:memory:`, persists. Plans and progress (`lockstep done`) survive between agent sessions.
 - **What the graph models:**
 
@@ -174,7 +177,8 @@ where the stack as it is already fails or doesn't install here (2), where this m
 time (10), or where the app didn't start for reasons of its own: an environment variable, a module its requirements
 don't provide, its own code (6). The other 216 carry a badge, mostly TEST ([claim
 sweep](docs/try-other-repos.md#claim-sweep)). After fixes found by this sweep, the affected repos re-run with 0 false
-claims. Starting the app isn't running its tests: a deploy where the app starts
+claims. The sweep ran with 39 breaking releases; there are 46 since (Django 2.0 and 6.0, five DRF releases), so badges on
+today's code can be stricter, and a re-check can flag deploys the sweep left unbadged. Starting the app isn't running its tests: a deploy where the app starts
 can still fail them, which is what MAJOR warns about.
 
 - **Run time.** In the Dec 7 crash sweep, on a 2-core machine, the median check took 63 s (33 finished runs).
@@ -214,7 +218,7 @@ and 16 on a busy one; CI runs them on every push). **Rebuild from the public sou
 - `data/raw/`: the cited extracts of every public API response the graph is built from, with retrieval timestamps.
 - `data/curated/`: cited facts the registries get wrong (node-sass's real Node.js matrix, webpack 4's Node.js ceiling,
   Werkzeug 2.1 with the Flask extensions that import `safe_str_cmp`, …, each checked in the wheels), and
-  `breaking.yml`: 39 releases that change an API, each with its migration notes.
+  `breaking.yml`: 46 releases that change an API, each with its migration notes.
 - `data/catalog.yml`: which products the graph covers. `examples/`: the six example stacks (four scanned from real public
   repos, two illustrative).
 - **Outside the clone**, `check`, `plan` and `verify` keep caches you can delete at any time: `~/.cache/lockstep/` (PyPI
