@@ -3308,7 +3308,8 @@ def test_an_app_that_needs_an_env_var_says_which_and_check_passes_it(tmp_path):
     (KeyError) and check had no way to give it one. `check --env KEY=VAL` (repeatable) passes values to the app's start
     only, after verify's own defaults; when the start fails on a missing variable (os.environ[...], django-environ's
     ImproperlyConfigured, environs' EnvError, python-decouple's UndefinedValueError), the reason names it and says how
-    to give it. Values are never invented, and never written to check's results (only the names)."""
+    to give it. Values are never invented, and never written to check's results (only the names). A project's
+    per-environment example file (.env.dev.example) is read as .env.example is, a development one first."""
     import lockstep.verify as V
     from lockstep.cli import _env_args, _env_hint
     environ_tb = ('Traceback (most recent call last):\n  File "/p/bookwyrm/settings.py", line 20, in <module>\n'
@@ -3338,6 +3339,21 @@ def test_an_app_that_needs_an_env_var_says_which_and_check_passes_it(tmp_path):
     env = V._app_env(tmp_path, "1", None, {"DOMAIN": "example.org", "SECRET_KEY": "mine"})
     assert env["DOMAIN"] == "example.org" and env["SECRET_KEY"] == "mine"  # given values come last
     assert V._shown({"kind": "django", "env": {"DOMAIN": "example.org"}}) == {"kind": "django", "env_given": ["DOMAIN"]}
+    # environs' newer error name (bookwyrm's settings): the app's configuration, not environs' failure
+    t = {"module": "bookwyrm.settings", "stage": "django.setup()", "absent": None, "kind": "EnvValidationError",
+         "error": 'EnvValidationError: Environment variable "DOMAIN" not set', "traceback": ""}
+    res = V._app_result({"app": None, "tried": [t]}, {"environs": "environs"}, "Django project")
+    assert res["failures"] == [] and res["inconclusive"][0].endswith("the app needs DOMAIN set: re-run with --env DOMAIN=…")
+    # per-environment example files, a development one first (a production one points at hosts that aren't there);
+    # a plain .env, the project's own secrets, never
+    (tmp_path / ".env").write_text("DOMAIN=secret.example\n")
+    (tmp_path / ".env.prod.example").write_text("DOMAIN=your.domain.here\nPOSTGRES_HOST=db\n")
+    (tmp_path / ".env.dev.example").write_text("DOMAIN=localhost\nREDIS_BROKER_PORT=6379\n")
+    assert V.env_example(tmp_path) == (".env.dev.example", {"DOMAIN": "localhost", "REDIS_BROKER_PORT": "6379"})
+    (tmp_path / ".env.dev.example").unlink()
+    assert V.env_example(tmp_path)[0] == ".env.prod.example"
+    (tmp_path / ".env.prod.example").unlink()
+    assert V.env_example(tmp_path) == (None, {})  # .env alone: not read
 
 
 def test_safe_imports_migrations_and_every_module_and_says_what_it_ran():

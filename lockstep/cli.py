@@ -700,9 +700,14 @@ def cmd_check(args) -> None:
                 _wrapped("Settings:", f"your app was started with {ver['app']['settings']}, which verify picked: "
                          "manage.py and the deploy files name none; to start it with another, check again with "
                          "--settings <module>")
-            if rows and (ver.get("app") or {}).get("env_file"):
-                _wrapped("Env:", f"your app was started with the variables in your {ver['app']['env_file']}, with "
-                         "production mode, a test secret and a scratch SQLite database set over them")
+            a = ver.get("app") or {}
+            if rows and (a.get("env_file") or a.get("env_given")):
+                given = f"{', '.join(a['env_given'])} from --env" if a.get("env_given") else ""
+                _wrapped("Env:", (f"your app was started with the example values in your {a['env_file']}, with "
+                                  "production mode, a test secret and a scratch SQLite database set over them"
+                                  + (f", and {given}" if given else "")) if a.get("env_file") else
+                         f"your app was started with {given}, over production mode, a test secret and a scratch "
+                         "SQLite database")
             if rows:
                 _wrapped("Verify:", _plain(_verify_summary(rows, ver.get("app"), ver.get("here")))
                          + (" (the stack as it is fails the same way today)" if today else "")

@@ -532,13 +532,25 @@ print("@@JSON@@" + json.dumps(out))
 
 
 ENV_EXAMPLES = (".env.example", ".env.sample", ".env.template", ".env.dist", "example.env", "env.example")
+# then per-environment examples (bookwyrm-social/bookwyrm: .env.dev.example, .env.prod.example), a development one first:
+# a production example points at hosts (PostgreSQL, Redis, S3) that aren't there. Never a plain .env: only examples
+_ENV_PER = re.compile(r"^\.env\.([\w-]+)\.(example|sample|template)$")
+
+
+def _env_examples(root: Path) -> list[str]:
+    """The project's example environment files, in the order verify tries them (env_example)."""
+    named = [n for n in ENV_EXAMPLES if (root / n).is_file()]
+    per = sorted((p.name for p in root.iterdir() if p.is_file() and _ENV_PER.match(p.name)),
+                 key=lambda n: (0 if _ENV_PER.match(n).group(1).lower() in ("dev", "development", "local") else
+                                2 if _ENV_PER.match(n).group(1).lower() in ("prod", "production") else 1, n))
+    return named + per
 
 
 def env_example(root: str | Path | None) -> tuple[str | None, dict[str, str]]:
     """The project's example environment file and its variables: what its Dockerfile copies in as .env
     (jamescurtin/demo-cookiecutter-flask: COPY .env.example .env; its settings read SEND_FILE_MAX_AGE_DEFAULT with
     environs, and the app doesn't start without it). (None, {}) when there is none."""
-    for name in ENV_EXAMPLES if root else ():
+    for name in _env_examples(Path(root)) if root and Path(root).is_dir() else ():
         path = Path(root) / name
         if path.is_file():
             out = {}
@@ -800,6 +812,7 @@ INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError",
                 "EnvError",  # environs: an environment variable the app reads isn't set here
                 "UndefinedValueError",  # python-decouple: the same
+                "EnvValidationError",  # environs' newer name for it (bookwyrm-social/bookwyrm: DOMAIN)
                 # Werkzeug's import_string: the module the app's config names didn't import here (flaskSaaS's
                 # app.config, a symlink verify once dropped), the app's own setup, not Werkzeug's failure
                 "ImportStringError"}

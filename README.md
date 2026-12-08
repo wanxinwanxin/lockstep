@@ -167,7 +167,9 @@ leaves the store as it is:
 after ([its output](docs/planner.md#installed-and-imported-lockstep-verify)). A `lockstep.yml` in the project, or
 `--exclude a,b` and `--set nodejs=14` on the command line, tunes what the scan reads. An app that needs a variable to
 start (bookwyrm reads `DOMAIN`) gets it with `--env DOMAIN=example.org` (repeatable), given only to the app's start;
-`check` names the variable it found missing and never invents a value. `lockstep scan … --save`, `plan
+`check` names the variable it found missing and never invents a value. It starts the app with the project's example
+env file when there is one (`.env.example`, or a per-environment one such as `.env.dev.example`, a development one
+first; never a plain `.env`), and its `Env:` line names the file. `lockstep scan … --save`, `plan
 --save`, `steps` and `done` keep a plan and your progress in the store ([how](docs/planner.md)). Scanning GitHub uses its
 API (60 requests an hour without a token; set `GITHUB_TOKEN` for more), and past that reads the repository's archive.
 
