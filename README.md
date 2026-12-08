@@ -195,7 +195,7 @@ Python planner by a parity test).
 read-only; it needs the `relate` CLI: `sh scripts/install_relate_cli.sh`). The skill in `.claude/skills/lockstep/` says
 when and how to use it ([Lockstep for coding agents](docs/agents.md)).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (152 tests, offline, about 6 minutes on a quiet machine
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (153 tests, offline, about 6 minutes on a quiet machine
 and 16 on a busy one; CI runs them on every push). **Rebuild from the public sources:** `.venv/bin/lockstep fetch &&
 .venv/bin/lockstep build --plans --until 2027-12-01` (the build alone works offline and reproduces the committed store).
 
@@ -208,7 +208,7 @@ and 16 on a busy one; CI runs them on every push). **Rebuild from the public sou
 - `data/raw/`: the cited extracts of every public API response the graph is built from, with retrieval timestamps.
 - `data/curated/`: cited facts the registries get wrong (node-sass's real Node.js matrix, webpack 4's Node.js ceiling,
   Werkzeug 2.1 with the Flask extensions that import `safe_str_cmp`, …, each checked in the wheels), and
-  `breaking.yml`: 26 releases that change an API, each with its migration notes.
+  `breaking.yml`: 39 releases that change an API, each with its migration notes.
 - `data/catalog.yml`: which products the graph covers. `examples/`: the six example stacks (four scanned from real public
   repos, two illustrative).
 - **Outside the clone**, `check`, `plan` and `verify` keep caches you can delete at any time: `~/.cache/lockstep/` (PyPI
@@ -224,7 +224,7 @@ and 16 on a busy one; CI runs them on every push). **Rebuild from the public sou
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges, and `lockstep prove` checks every saved step with one Cypher query per step (CI runs it on all six plans). Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 152 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 153 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) with migration notes, versions outside the graph flagged, never dropped. Measured with Claude Code: without Lockstep, 4 of 69 stacks don't resolve and 29 feature releases are skipped; with it, 0 of 104 and 0 ([agent eval](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |

@@ -1,13 +1,12 @@
 ---
 type: Step
 action: upgrade
-breaking: []
-bumps:
+breaking:
   - |-
-    Flask-SQLAlchemy 2.4: 2.4.1 → 2.4.4, the line's newest patch: the graph judges Flask-SQLAlchemy 2.4 by it, and that is what runs with this step; 2.4.1 may not
+    sqlalchemy-1.4: SQLAlchemy 1.4 rebuilt the ORM's internals on the 2.0-style select() and made URL objects immutable, so libraries that reach into them fail: SQLAlchemy-Utils before 0.37 (cannot import name _ColumnEntity) and Flask-SQLAlchemy before 2.5 (https://docs.sqlalchemy.org/en/14/changelog/migration_14.html)
+bumps: []
 edits:
-  - flask-sqlalchemy==2.4.4
-  - sqlalchemy==1.3.24
+  - sqlalchemy==1.4.54
 lockstep: false
 major: []
 n: 3
@@ -17,44 +16,45 @@ resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
-summary: "Upgrade: SQLAlchemy 1.3.15 → 1.3.24"
+summary: "Upgrade: SQLAlchemy 1.3.15 → 1.4"
 track: server
 unchecked_pins: []
 untested: false
 unverified: false
 why: |-
-  Must happen before step 4: Flask-SQLAlchemy 3.0.5 does not support SQLAlchemy 1.3.15 (declares SQLAlchemy 1.4–2.1 (>=1.4.18); evidence: requires_dist). Why not SQLAlchemy 1.4.54: Flask-SQLAlchemy 2.4.4, which the stack runs at this step, does not support it (it declares SQLAlchemy 1.2–1.3.24 (SQLAlchemy 1.4 made URL objects immutable, and Flask-SQLAlchemy before 2.5 assigns to them; Flask-SQLAlchemy 2.5.0 is the first release for SQLAlchemy 1.4); evidence: wheel).
+  Must happen before step 4: Flask-SQLAlchemy 3.0.5 does not support SQLAlchemy 1.3.15 (declares SQLAlchemy 1.4–2.1 (>=1.4.18); evidence: requires_dist). Why not SQLAlchemy 2.0.44: Flask-SQLAlchemy 2.5.1, which the stack runs at this step, does not support it (it declares SQLAlchemy 1.2–1.4 (>=0.8.0); evidence: requires_dist). Breaking release: SQLAlchemy 1.4 rebuilt the ORM's internals on the 2.0-style select() and made URL objects immutable, so libraries that reach into them fail: SQLAlchemy-Utils before 0.37 (cannot import name _ColumnEntity) and Flask-SQLAlchemy before 2.5. The packages declare it compatible, but your code may have to change; test this step.
 BECAUSE:
   - reason: Flask-SQLAlchemy 3.0 does not support SQLAlchemy 1.3.15
     source: https://pypi.org/project/flask-sqlalchemy/3.0.5/
     target: "[[Release/flask-sqlalchemy-3.0]]"
-  - reason: Flask-SQLAlchemy 2.4 does not support SQLAlchemy 1.4
-    source: https://flask-sqlalchemy.readthedocs.io/en/stable/changes/#version-2-5-0
+  - reason: |-
+      breaking release: SQLAlchemy 1.4 rebuilt the ORM's internals on the 2.0-style select() and made URL objects immutable, so libraries that reach into them fail: SQLAlchemy-Utils before 0.37 (cannot import name _ColumnEntity) and Flask-SQLAlchemy before 2.5
+    source: https://docs.sqlalchemy.org/en/14/changelog/migration_14.html
     target: "[[Release/sqlalchemy-1.4]]"
+  - reason: Flask-SQLAlchemy 2.5 does not support SQLAlchemy 2.0.44
+    source: https://pypi.org/project/flask-sqlalchemy/2.5.1/
+    target: "[[Release/sqlalchemy-2.0.44]]"
 FROM:
   - "[[Release/sqlalchemy-1.3.15]]"
 MOVES:
   - from: sqlalchemy-1.3.15
     lockstep: false
-    target: "[[Release/sqlalchemy-1.3.24]]"
+    target: "[[Release/sqlalchemy-1.4]]"
 THEN:
   - "[[Step/albumy-plan-4]]"
 ---
 
 Pin:
-- flask-sqlalchemy==2.4.4
-- sqlalchemy==1.3.24
+- sqlalchemy==1.4.54
 
 Why now:
 - Must happen before step 4: Flask-SQLAlchemy 3.0.5 does not support SQLAlchemy 1.3.15 (declares SQLAlchemy 1.4–2.1 (>=1.4.18); evidence: requires_dist).
-- Why not SQLAlchemy 1.4.54: Flask-SQLAlchemy 2.4.4, which the stack runs at this step, does not support it (it declares SQLAlchemy 1.2–1.3.24 (SQLAlchemy 1.4 made URL objects immutable, and Flask-SQLAlchemy before 2.5 assigns to them; Flask-SQLAlchemy 2.5.0 is the first release for SQLAlchemy 1.4); evidence: wheel).
+- Why not SQLAlchemy 2.0.44: Flask-SQLAlchemy 2.5.1, which the stack runs at this step, does not support it (it declares SQLAlchemy 1.2–1.4 (>=0.8.0); evidence: requires_dist).
+- Breaking release: SQLAlchemy 1.4 rebuilt the ORM's internals on the 2.0-style select() and made URL objects immutable, so libraries that reach into them fail: SQLAlchemy-Utils before 0.37 (cannot import name _ColumnEntity) and Flask-SQLAlchemy before 2.5. The packages declare it compatible, but your code may have to change; test this step.
 
 Declared compatible:
-- SQLAlchemy 1.3.24 supports Python 3.8 (wheel).
-- Flask-SQLAlchemy 2.4.4 supports SQLAlchemy 1.3.24 (requires_dist).
-
-Raises pins outside the graph:
-- Flask-SQLAlchemy 2.4: 2.4.1 → 2.4.4, the line's newest patch: the graph judges Flask-SQLAlchemy 2.4 by it, and that is what runs with this step; 2.4.1 may not
+- SQLAlchemy 1.4.54 supports Python 3.8 (wheel).
+- Flask-SQLAlchemy 2.5.1 supports SQLAlchemy 1.4 (requires_dist).
 
 Resolver:
 - uv finds a version for every pin (resolution only: nothing installed or imported)

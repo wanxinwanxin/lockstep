@@ -74,5 +74,9 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
   planned or verified. The scan names what they add, and `check` prints it on a "Not read:" line: calibre-web's hid
   Flask-Dance, the reason for its SQLAlchemy <1.4 cap. `setup.py` is read as code, never run: its `install_requires`
   counts when it is a list, and one built in code goes on that line too.
+- A release line is read from its newest patch, unless a later patch drops a Python: where its metadata doesn't say
+  so, an old pin's Python floor reads too high (filelock 3.0.12, 2019, is read as filelock 3.32.7's Python 3.10+).
+  Where no Python runs every pin, the scan assumes the one the most pins run on, and names the pins that don't
+  (briancappello/flask-react-spa: "not on it: filelock 3 (3.10–3.15)").
 - Planning is a Python search over a subgraph pulled from Relate (`lockstep prove` then checks every saved step in
   Relate); the browser explorer holds a subset of the graph.

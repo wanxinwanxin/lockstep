@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Flask-SQLAlchemy 3.0 removed the code deprecated in 2.x, needs an active app context to use the session or engine, no longer defaults SQLALCHEMY_DATABASE_URI to an in-memory SQLite database, and renames bind to bind_key
+breaking_source: https://flask-sqlalchemy.readthedocs.io/en/stable/changes/#version-3-0-0
 cycle: "3.0"
 latest: 3.0.5
 lts: false
@@ -81,4 +83,4 @@ UNDECLARED:
     target: "[[Release/flask-3.1]]"
 ---
 
-Flask-SQLAlchemy 3.0, latest patch 3.0.5, released 2022-10-04.
+Flask-SQLAlchemy 3.0, latest patch 3.0.5, released 2022-10-04. Breaking release: Flask-SQLAlchemy 3.0 removed the code deprecated in 2.x, needs an active app context to use the session or engine, no longer defaults SQLALCHEMY_DATABASE_URI to an in-memory SQLite database, and renames bind to bind_key (https://flask-sqlalchemy.readthedocs.io/en/stable/changes/#version-3-0-0).

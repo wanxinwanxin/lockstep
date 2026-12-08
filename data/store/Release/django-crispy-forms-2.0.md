@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  django-crispy-forms 2.0 removed its bundled template packs (Bootstrap 2, 3 and 4, and uni-form): install crispy-bootstrap3, crispy-bootstrap4 or crispy-bootstrap5 and add it to INSTALLED_APPS, or its templates aren't found (TemplateDoesNotExist)
+breaking_source: https://github.com/django-crispy-forms/django-crispy-forms/blob/main/CHANGELOG.md#20a1-2023-01-18
 cycle: "2.0"
 latest: "2.0"
 lts: false
@@ -80,4 +83,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-django-crispy-forms 2.0, latest patch 2.0, released 2023-02-13.
+django-crispy-forms 2.0, latest patch 2.0, released 2023-02-13. Breaking release: django-crispy-forms 2.0 removed its bundled template packs (Bootstrap 2, 3 and 4, and uni-form): install crispy-bootstrap3, crispy-bootstrap4 or crispy-bootstrap5 and add it to INSTALLED_APPS, or its templates aren't found (TemplateDoesNotExist) (https://github.com/django-crispy-forms/django-crispy-forms/blob/main/CHANGELOG.md#20a1-2023-01-18).

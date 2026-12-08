@@ -58,3 +58,31 @@ breaking:
      note: "Create React App 5 moved to webpack 5, Jest 27 and ESLint 8, so custom configuration and Node.js polyfills change"}
   - {product: eslint, at: "9", source: "https://eslint.org/docs/latest/use/migrate-to-9.0.0",
      note: "ESLint 9 uses the flat config file (eslint.config.js) by default"}
+  # Found by a review (Dec 8): crispy-forms 2.0 and Werkzeug 1.0 broke apps behind a MAJOR badge alone. Then the most
+  # used packages in the graph, read release by release in their changelogs for removals old code meets.
+  - {product: django-crispy-forms, at: "2.0", source: "https://github.com/django-crispy-forms/django-crispy-forms/blob/main/CHANGELOG.md#20a1-2023-01-18",
+     note: "django-crispy-forms 2.0 removed its bundled template packs (Bootstrap 2, 3 and 4, and uni-form): install crispy-bootstrap3, crispy-bootstrap4 or crispy-bootstrap5 and add it to INSTALLED_APPS, or its templates aren't found (TemplateDoesNotExist)"}
+  - {product: werkzeug, at: "1.0", source: "https://werkzeug.palletsprojects.com/en/stable/changes/#version-1-0-0",
+     note: "Werkzeug 1.0 removed most top-level names of the werkzeug module (werkzeug.url_encode, werkzeug.ImmutableDict: import them from werkzeug.urls and werkzeug.datastructures) and the code deprecated in 0.15; Flask-WTF before 0.14.3 imports them"}
+  - {product: werkzeug, at: "2.1", source: "https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0",
+     note: "Werkzeug 2.1 removed the code deprecated in 2.0: safe_str_cmp (use hmac.compare_digest), the useragents parser, the request and response mixins, and the test client's tuple responses"}
+  - {product: werkzeug, at: "3.0", source: "https://werkzeug.palletsprojects.com/en/stable/changes/#version-3-0-0",
+     note: "Werkzeug 3.0 removed the code deprecated in 2.3, such as most of werkzeug.urls (url_quote, url_encode, url_parse: use urllib.parse)"}
+  - {product: jinja2, at: "3.1", source: "https://jinja.palletsprojects.com/en/stable/changes/#version-3-1-0",
+     note: "Jinja2 3.1 removed the code deprecated in 3.0: Markup and escape (import them from MarkupSafe), contextfunction and contextfilter (use pass_context), and the with and autoescape extensions"}
+  - {product: itsdangerous, at: "2.1", source: "https://itsdangerous.palletsprojects.com/en/stable/changes/#version-2-1-0",
+     note: "itsdangerous 2.1 removed its JSON Web Signature serializers (JSONWebSignatureSerializer, TimedJSONWebSignatureSerializer: use a JWT library such as Authlib) and itsdangerous.json, which Flask before 2.0 imports"}
+  - {product: flask-sqlalchemy, at: "3.0", source: "https://flask-sqlalchemy.readthedocs.io/en/stable/changes/#version-3-0-0",
+     note: "Flask-SQLAlchemy 3.0 removed the code deprecated in 2.x, needs an active app context to use the session or engine, no longer defaults SQLALCHEMY_DATABASE_URI to an in-memory SQLite database, and renames bind to bind_key"}
+  - {product: urllib3, at: "2.0", source: "https://urllib3.readthedocs.io/en/stable/v2-migration-guide.html",
+     note: "urllib3 2.0 removed Retry's method_whitelist, HTTPResponse.from_httplib and the App Engine integration, and needs OpenSSL 1.1.1 or later"}
+  - {product: pyyaml, at: "6.0", source: "https://github.com/yaml/pyyaml/blob/main/CHANGES",
+     note: "PyYAML 6.0 always requires the Loader argument of yaml.load(): yaml.load(stream) fails (use yaml.safe_load, or pass Loader=)"}
+  - {product: flask-migrate, at: "3.0", source: "https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md",
+     note: "Flask-Migrate 3.0 removed its Flask-Script support (MigrateCommand): use the flask db command"}
+  - {product: flask-babel, at: "3.0", source: "https://github.com/python-babel/flask-babel/blob/master/CHANGELOG",
+     note: "Flask-Babel 3.0 removed the locale and timezone selector decorators of the Babel object: pass the selectors to Babel() or init_app()"}
+  - {product: channels, at: "3.0", source: "https://channels.readthedocs.io/en/latest/releases/3.0.0.html",
+     note: "Channels 3.0 consumers are ASGI 3 single callables: routing must call Consumer.as_asgi(), and consumers that define __init__ or __call__ change"}
+  - {product: django-allauth, at: "0.56", source: "https://github.com/pennersr/django-allauth/blob/main/docs/release-notes/2023.rst",
+     note: "django-allauth 0.56 requires allauth.account.middleware.AccountMiddleware in MIDDLEWARE"}

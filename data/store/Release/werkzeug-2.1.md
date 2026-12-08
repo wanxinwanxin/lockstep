@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Werkzeug 2.1 removed the code deprecated in 2.0: safe_str_cmp (use hmac.compare_digest), the useragents parser, the request and response mixins, and the test client's tuple responses
+breaking_source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0
 cycle: "2.1"
 latest: 2.1.2
 lts: false
@@ -48,4 +51,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-Werkzeug 2.1, latest patch 2.1.2, released 2022-03-28.
+Werkzeug 2.1, latest patch 2.1.2, released 2022-03-28. Breaking release: Werkzeug 2.1 removed the code deprecated in 2.0: safe_str_cmp (use hmac.compare_digest), the useragents parser, the request and response mixins, and the test client's tuple responses (https://werkzeug.palletsprojects.com/en/stable/changes/#version-2-1-0).

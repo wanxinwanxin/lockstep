@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  itsdangerous 2.1 removed its JSON Web Signature serializers (JSONWebSignatureSerializer, TimedJSONWebSignatureSerializer: use a JWT library such as Authlib) and itsdangerous.json, which Flask before 2.0 imports
+breaking_source: https://itsdangerous.palletsprojects.com/en/stable/changes/#version-2-1-0
 cycle: "2.1"
 latest: 2.1.2
 lts: false
@@ -48,4 +51,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-itsdangerous 2.1, latest patch 2.1.2, released 2022-02-18.
+itsdangerous 2.1, latest patch 2.1.2, released 2022-02-18. Breaking release: itsdangerous 2.1 removed its JSON Web Signature serializers (JSONWebSignatureSerializer, TimedJSONWebSignatureSerializer: use a JWT library such as Authlib) and itsdangerous.json, which Flask before 2.0 imports (https://itsdangerous.palletsprojects.com/en/stable/changes/#version-2-1-0).

@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Werkzeug 1.0 removed most top-level names of the werkzeug module (werkzeug.url_encode, werkzeug.ImmutableDict: import them from werkzeug.urls and werkzeug.datastructures) and the code deprecated in 0.15; Flask-WTF before 0.14.3 imports them
+breaking_source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-1-0-0
 cycle: "1.0"
 latest: 1.0.1
 lts: false
@@ -52,4 +55,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Werkzeug 1.0, latest patch 1.0.1, released 2020-02-06.
+Werkzeug 1.0, latest patch 1.0.1, released 2020-02-06. Breaking release: Werkzeug 1.0 removed most top-level names of the werkzeug module (werkzeug.url_encode, werkzeug.ImmutableDict: import them from werkzeug.urls and werkzeug.datastructures) and the code deprecated in 0.15; Flask-WTF before 0.14.3 imports them (https://werkzeug.palletsprojects.com/en/stable/changes/#version-1-0-0).

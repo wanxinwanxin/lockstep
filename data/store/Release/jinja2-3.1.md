@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Jinja2 3.1 removed the code deprecated in 3.0: Markup and escape (import them from MarkupSafe), contextfunction and contextfilter (use pass_context), and the with and autoescape extensions
+breaking_source: https://jinja.palletsprojects.com/en/stable/changes/#version-3-1-0
 cycle: "3.1"
 latest: 3.1.6
 lts: false
@@ -59,4 +62,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-Jinja2 3.1, latest patch 3.1.6, released 2022-03-24.
+Jinja2 3.1, latest patch 3.1.6, released 2022-03-24. Breaking release: Jinja2 3.1 removed the code deprecated in 3.0: Markup and escape (import them from MarkupSafe), contextfunction and contextfilter (use pass_context), and the with and autoescape extensions (https://jinja.palletsprojects.com/en/stable/changes/#version-3-1-0).

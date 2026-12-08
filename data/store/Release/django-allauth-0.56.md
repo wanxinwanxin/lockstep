@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: django-allauth 0.56 requires allauth.account.middleware.AccountMiddleware in MIDDLEWARE
+breaking_source: https://github.com/pennersr/django-allauth/blob/main/docs/release-notes/2023.rst
 cycle: "0.56"
 latest: 0.56.1
 lts: false
@@ -80,4 +82,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-django-allauth 0.56, latest patch 0.56.1, released 2023-09-08.
+django-allauth 0.56, latest patch 0.56.1, released 2023-09-08. Breaking release: django-allauth 0.56 requires allauth.account.middleware.AccountMiddleware in MIDDLEWARE (https://github.com/pennersr/django-allauth/blob/main/docs/release-notes/2023.rst).

@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Flask-Migrate 3.0 removed its Flask-Script support (MigrateCommand): use the flask db command
+breaking_source: https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md
 cycle: "3.0"
 latest: 3.0.1
 lts: false
@@ -178,4 +181,4 @@ UNDECLARED:
     target: "[[Release/flask-sqlalchemy-3.1]]"
 ---
 
-Flask-Migrate 3.0, latest patch 3.0.1, released 2021-05-15.
+Flask-Migrate 3.0, latest patch 3.0.1, released 2021-05-15. Breaking release: Flask-Migrate 3.0 removed its Flask-Script support (MigrateCommand): use the flask db command (https://github.com/miguelgrinberg/Flask-Migrate/blob/main/CHANGES.md).

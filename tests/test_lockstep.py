@@ -723,8 +723,9 @@ def _planner(conn, comps: dict[str, str], unknown: dict[str, str] | None = None)
 
 def test_a_faster_searchs_big_lockstep_step_splits_at_a_breaking_release(store):
     """greyli/bluelog: one step moved nine packages, Flask 1.1 -> 2.3 with SQLAlchemy 1.4 -> 2.0, though
-    Flask-SQLAlchemy 3.0 takes SQLAlchemy 1.4. Holding SQLAlchemy below its breaking 2.0 splits the step in two, each
-    ending in a stack that keeps every edge."""
+    Flask-SQLAlchemy 3.0 takes SQLAlchemy 1.4. Holding SQLAlchemy below its breaking 2.0 splits the step, each part
+    ending in a stack that keeps every edge. Since Werkzeug 2.1, Jinja2 3.1, itsdangerous 2.1 and Flask-SQLAlchemy 3.0
+    are breaking releases too (their changelogs' removals), it splits at those as well: five deploys, not two."""
     comps = {"python": "3.9", "flask": "1.1", "werkzeug": "1.0", "jinja2": "2.11", "markupsafe": "1.1",
              "itsdangerous": "1.1", "click": "7.1", "flask-sqlalchemy": "2.4", "sqlalchemy": "1.4"}
     with G.open_store(store, read_only=True) as conn:
@@ -736,11 +737,15 @@ def test_a_faster_searchs_big_lockstep_step_splits_at_a_breaking_release(store):
         after = {**before, **newest}
         order = ["flask-sqlalchemy", "flask", "click", "itsdangerous", "jinja2", "werkzeug", "sqlalchemy", "markupsafe"]
         parts = pl._split_step(before, "lockstep", [(before[p], after[p]) for p in order], 1, after, 0)
-    assert len(parts) == 2
-    (_, first, _, mid), (_, second, _, end) = parts
-    assert end == after and mid["sqlalchemy"] == "sqlalchemy-1.4" and mid["flask"] == "flask-2.3"
-    assert {pl.product(b) for _, b in second} == {"flask-sqlalchemy", "sqlalchemy"}
-    assert all(pl._fits(mid, p, r) for p, r in mid.items())
+    assert [[pl.product(b) for _, b in moves] for _, moves, _, _ in parts] == [
+        ["flask-sqlalchemy"],
+        ["flask-sqlalchemy", "flask", "click", "itsdangerous", "jinja2", "werkzeug", "markupsafe"],
+        ["jinja2"],  # Jinja2 3.1, a breaking release, in a deploy of its own
+        ["flask", "itsdangerous"],
+        ["flask-sqlalchemy", "sqlalchemy"]]  # SQLAlchemy 2.0 last, with the Flask-SQLAlchemy that takes it
+    *mids, (_, _, _, end) = parts
+    assert end == after and all(mid["sqlalchemy"] == "sqlalchemy-1.4" for _, _, _, mid in mids)
+    assert all(pl._fits(mid, p, r) for _, _, _, mid in mids for p, r in mid.items())
 
 
 def test_a_removal_step_renumbers_the_plan_and_its_notes(store):
@@ -3041,7 +3046,10 @@ def test_a_floating_range_is_held_at_the_line_the_plan_starts_from_and_pinned(tm
         checks = check_plan(conn, plan, st, resolver=False, metadata=False)
     assert "flask==1.0.4" in checks["start_lines"] and "django<3.2,>=3.1" in checks["start_lines"]
     first = checks["steps"][plan.steps[0].n]
-    assert plan.steps[0].summary == "Upgrade: Gunicorn 19.7 → 23.0" and first["edits"] == ["flask==1.0.4", "gunicorn==23.0.0"]
+    # Flask 1.0's own dependencies, left unpinned, are capped below the breaking releases it predates (Werkzeug 1.0,
+    # itsdangerous 2.1, Jinja2 3.1, from their changelogs): pip would install the newest of each next to it
+    assert plan.steps[0].summary == "Upgrade: Gunicorn 19.7 → 23.0" and first["edits"] == [
+        "flask==1.0.4", "gunicorn==23.0.0", "itsdangerous==2.0.1", "jinja2==3.0.3", "werkzeug==0.16.1"]
     held = [b["text"] for b in first["bumps"] if b["package"] == "flask"]
     assert held and held[0].startswith("Flask 1.0: >=1.0.2 → 1.0.4: the range installs Flask ") and held[0].endswith(
         "today, past Flask 1.0, where this plan starts; pinned until a step moves it")
@@ -3183,3 +3191,25 @@ def test_safe_imports_migrations_and_every_module_and_says_what_it_ran():
     old = [{"n": 4, "app_started": {"kind": "django", "complete": True}}]
     assert _started_what(old, [4]) == ("its settings, urls and template tags loaded and manage.py check passed; no "
                                        "database migrated, no page rendered")
+
+
+def test_known_breaks_from_changelogs_are_breaking_releases(store):
+    """vitorfs/parsifal's crispy-forms 2.0 (its template packs removed: TemplateDoesNotExist) and
+    briancappello/flask-react-spa's Werkzeug 1.0 (url_encode and ImmutableDict gone from the top level: flask_wtf and
+    flask_security break) were badged MAJOR only. They, and the other removals the most used packages' changelogs
+    name, are breaking releases, each with its source; a step that crosses one says so, not "no migration notes"."""
+    import yaml
+    breaking = yaml.safe_load((ROOT / "data" / "curated" / "breaking.yml").read_text())["breaking"]
+    have = {(b["product"], str(b["at"])) for b in breaking}
+    assert {("django-crispy-forms", "2.0"), ("werkzeug", "1.0"), ("werkzeug", "2.1"), ("werkzeug", "3.0"),
+            ("jinja2", "3.1"), ("itsdangerous", "2.1"), ("flask-sqlalchemy", "3.0"), ("urllib3", "2.0"),
+            ("pyyaml", "6.0"), ("flask-migrate", "3.0"), ("flask-babel", "3.0"), ("channels", "3.0"),
+            ("django-allauth", "0.56")} <= have
+    with G.open_store(store, read_only=True) as conn:
+        got = {r["n"]: r["s"] for r in G.rows(conn, "MATCH (r:Release) WHERE r.name IN ['werkzeug-1.0', "
+                                                     "'django-crispy-forms-2.0'] RETURN r.name AS n, r.breaking_source AS s")}
+    assert got == {"werkzeug-1.0": "https://werkzeug.palletsprojects.com/en/stable/changes/#version-1-0-0",
+                   "django-crispy-forms-2.0": "https://github.com/django-crispy-forms/django-crispy-forms/blob/main/CHANGELOG.md#20a1-2023-01-18"}
+    step = next(s for s in api.plan("mlh-flask-starter", UNTIL, store=store)["steps"] if "Werkzeug 0.16 → 1.0" in s["summary"])
+    assert "werkzeug-1.0" in [b["release"] for b in step["breaking"]]
+    assert not any("Werkzeug 0.16 → Werkzeug 1.0 is a new major version" in w for w in step["why"])

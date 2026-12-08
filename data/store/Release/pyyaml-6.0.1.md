@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  PyYAML 6.0 always requires the Loader argument of yaml.load(): yaml.load(stream) fails (use yaml.safe_load, or pass Loader=)
+breaking_source: https://github.com/yaml/pyyaml/blob/main/CHANGES
 cycle: 6.0.1
 latest: 6.0.1
 lts: false
@@ -42,4 +45,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-PyYAML 6.0.1, latest patch 6.0.1, released 2021-10-13.
+PyYAML 6.0.1, latest patch 6.0.1, released 2021-10-13. Breaking release: PyYAML 6.0 always requires the Loader argument of yaml.load(): yaml.load(stream) fails (use yaml.safe_load, or pass Loader=) (https://github.com/yaml/pyyaml/blob/main/CHANGES).

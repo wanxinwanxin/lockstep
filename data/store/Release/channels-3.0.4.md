@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Channels 3.0 consumers are ASGI 3 single callables: routing must call Consumer.as_asgi(), and consumers that define __init__ or __call__ change
+breaking_source: https://channels.readthedocs.io/en/latest/releases/3.0.0.html
 cycle: 3.0.4
 latest: 3.0.4
 lts: false
@@ -95,4 +98,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django Channels 3.0.4, latest patch 3.0.4, released 2020-10-30.
+Django Channels 3.0.4, latest patch 3.0.4, released 2020-10-30. Breaking release: Channels 3.0 consumers are ASGI 3 single callables: routing must call Consumer.as_asgi(), and consumers that define __init__ or __call__ change (https://channels.readthedocs.io/en/latest/releases/3.0.0.html).

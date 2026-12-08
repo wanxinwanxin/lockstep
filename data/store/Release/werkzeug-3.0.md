@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Werkzeug 3.0 removed the code deprecated in 2.3, such as most of werkzeug.urls (url_quote, url_encode, url_parse: use urllib.parse)
+breaking_source: https://werkzeug.palletsprojects.com/en/stable/changes/#version-3-0-0
 cycle: "3.0"
 latest: 3.0.6
 lts: false
@@ -55,4 +58,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-Werkzeug 3.0, latest patch 3.0.6, released 2023-09-30.
+Werkzeug 3.0, latest patch 3.0.6, released 2023-09-30. Breaking release: Werkzeug 3.0 removed the code deprecated in 2.3, such as most of werkzeug.urls (url_quote, url_encode, url_parse: use urllib.parse) (https://werkzeug.palletsprojects.com/en/stable/changes/#version-3-0-0).

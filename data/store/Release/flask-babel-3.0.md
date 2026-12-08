@@ -1,5 +1,8 @@
 ---
 type: Release
+breaking: |-
+  Flask-Babel 3.0 removed the locale and timezone selector decorators of the Babel object: pass the selectors to Babel() or init_app()
+breaking_source: https://github.com/python-babel/flask-babel/blob/master/CHANGELOG
 cycle: "3.0"
 latest: 3.0.1
 lts: false
@@ -81,4 +84,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-flask-babel 3.0, latest patch 3.0.1, released 2023-01-16.
+flask-babel 3.0, latest patch 3.0.1, released 2023-01-16. Breaking release: Flask-Babel 3.0 removed the locale and timezone selector decorators of the Babel object: pass the selectors to Babel() or init_app() (https://github.com/python-babel/flask-babel/blob/master/CHANGELOG).
