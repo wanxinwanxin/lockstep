@@ -806,26 +806,31 @@ def test_a_step_nothing_fixes_doesnt_hide_a_later_steps_fix(monkeypatch):
     """Judge 25 on jaesivsm/JARR: step 12 raised the set-aside Flask-SQLAlchemy to 3.0.5 for Flask 3.1 while the
     set-aside SQLAlchemy stayed at 1.3.15, and uv said BLOCKED (Flask-SQLAlchemy 3.0.5 needs SQLAlchemy >=1.4.18), a
     conflict of the plan's own making. The raise that fixes it exists (_fixes), but the pin checks stopped at the
-    first BLOCKED step, step 11, which the-conf 0.0.17 blocks on Python 3.12 and nothing fixes. Now a step nothing fixes
-    stays BLOCKED, and the next one is looked at, without the pin that blocks it (the-conf blocks step 12 too, and
-    would hide its own conflict): step 12 raises SQLAlchemy."""
+    first BLOCKED step, step 11: the-conf 0.0.17 needs PyYAML <6.0 against the PyYAML 6.0.1 that Python 3.12 needs,
+    and nothing fixes it (unpinned, PyYAML only goes lower; the-conf has no newer release). Now that step stays
+    BLOCKED, and the next one is looked at without the pin outside the graph that blocks it (the-conf blocks step 12
+    too, and would hide its own conflict): step 12 raises SQLAlchemy."""
     from types import SimpleNamespace
     from lockstep import pins
 
     def fake(uv, lines, py, skip, lowest=False):
-        if any(x.startswith("the-conf") for x in lines):  # pinned or not: no release for Python 3.12, in every step
-            return {"status": "blocked", "detail": "Because the-conf has no wheels for Python 3.12 ...", "mentioned": [],
-                    "left_out": []}
+        conf = "the-conf==0.0.17" in lines
+        if conf and "pyyaml" in lines:  # PyYAML unpinned: only a lower one fits the-conf
+            return {"status": "ok", "resolved": {"pyyaml": "5.4.1"}, "via": {}, "left_out": []}
+        if any(x.startswith("the-conf") for x in lines):  # the-conf 0.0.17, or unpinned (no newer release): PyYAML <6.0
+            return {"status": "blocked", "detail": "Because the-conf==0.0.17 depends on pyyaml>=5.3,<6.0 ...",
+                    "mentioned": ["the-conf", "pyyaml"] if conf else [], "left_out": []}
         if "sqlalchemy>1.3.15" in lines:
             return {"status": "ok", "resolved": {"sqlalchemy": "1.4.18"}, "via": {}, "left_out": []}
         if "sqlalchemy" in lines:
             return {"status": "ok", "resolved": {"sqlalchemy": "1.4.54"}, "via": {}, "left_out": []}
         raise AssertionError(lines)
     monkeypatch.setattr(pins, "resolve", fake)
-    l0 = ["flask==2.0.3", "sqlalchemy==1.3.15", "flask-sqlalchemy==2.5.1", "the-conf==0.0.17"]
-    l1, l2 = list(l0), ["flask==3.1.3", "sqlalchemy==1.3.15", "flask-sqlalchemy==3.0.5", "the-conf==0.0.17"]
-    b11 = {"status": "blocked", "detail": "Because the-conf==0.0.17 depends on Python<3.12 ...", "mentioned": ["the-conf"],
-           "left_out": []}
+    l0 = ["flask==2.0.3", "sqlalchemy==1.3.15", "flask-sqlalchemy==2.5.1", "the-conf==0.0.17", "pyyaml==5.4.1"]
+    l1 = ["flask==2.0.3", "sqlalchemy==1.3.15", "flask-sqlalchemy==2.5.1", "the-conf==0.0.17", "pyyaml==6.0.1"]
+    l2 = ["flask==3.1.3", "sqlalchemy==1.3.15", "flask-sqlalchemy==3.0.5", "the-conf==0.0.17", "pyyaml==6.0.1"]
+    b11 = {"status": "blocked", "detail": "Because the-conf==0.0.17 depends on pyyaml>=5.3,<6.0 and you require "
+           "pyyaml==6.0.1, ...", "mentioned": ["pyyaml", "the-conf"], "left_out": []}
     b12 = {"status": "blocked", "detail": "Because flask-sqlalchemy==3.0.5 depends on sqlalchemy>=1.4.18 and you require "
            "sqlalchemy==1.3.15, ...", "mentioned": ["flask-sqlalchemy", "sqlalchemy"], "left_out": []}
     states = [{"flask": "flask-2.0", "python": "python-3.8"}, {"flask": "flask-2.0", "python": "python-3.12"},
@@ -833,9 +838,11 @@ def test_a_step_nothing_fixes_doesnt_hide_a_later_steps_fix(monkeypatch):
     fixes = pins._fixes("uv", SimpleNamespace(steps=[SimpleNamespace(n=11), SimpleNamespace(n=12)]), states,
                         [(l0, "3.8"), (l1, "3.12"), (l2, "3.12")], [{"status": "ok"}, b11, b12],
                         [["python"], ["flask", "flask-sqlalchemy"]], {"the-conf": "the-conf==0.0.17"},
-                        SimpleNamespace(components=dict.fromkeys(["flask", "python", "sqlalchemy", "flask-sqlalchemy"])),
+                        SimpleNamespace(components=dict.fromkeys(["flask", "python", "sqlalchemy", "flask-sqlalchemy",
+                                                                   "pyyaml"])),
                         [set(), set(), set()], set(),
-                        {"the-conf": "the-conf==0.0.17", "sqlalchemy": "sqlalchemy==1.3.15"}, {}, None)
+                        {"the-conf": "the-conf==0.0.17", "sqlalchemy": "sqlalchemy==1.3.15", "pyyaml": "pyyaml==5.4.1"},
+                        {}, None)
     assert [(f["n"], f["package"], f["action"], f["version"]) for f in fixes] == [(12, "sqlalchemy", "raise", "1.4.18")]
 
 
