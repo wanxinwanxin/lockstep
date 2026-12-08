@@ -3079,3 +3079,25 @@ def test_a_failure_after_unchecked_steps_says_the_break_may_start_earlier():
                                    "the break may still start earlier")
     assert e == {"first": False, "gap": [2], "moved": []}
     assert _unchecked_before(1, rows2, steps, drf) is None
+
+
+def test_a_range_says_the_lower_bound_it_was_read_at_and_the_node_that_holds_it(tmp_path):
+    """tko22/flask-boilerplate's pytest>=3.7.1 was said to be "assumed 3.10.1, the oldest it allows", and its line
+    "pins 3.7.1": 3.10.1 is the name of the graph's node for 3.7.1 (3.3.0 to 3.10.1), and a range pins nothing.
+    The note names the lower bound, the node and why not the newest; a bare "1.3" bound starts at 1.3.0's node."""
+    from lockstep.scan import scan_project
+    (tmp_path / "requirements.txt").write_text("pytest>=3.7.1\nsqlalchemy>=1.3\nflask>=1.0.2\n")
+    st = scan_project(str(tmp_path))
+    assert st.components["pytest"].cycle == "3.10.1" and st.components["flask"].cycle == "1.0"
+    assert st.components["sqlalchemy"].cycle == "1.3.15"  # 1.3.0 is in the 1.3.15 node, not the line's newest, 1.3.24
+    tail = ". Not the newest it allows: that is today's release, which the code may never have run with (pin it, or commit a lock file)"
+    assert ("pytest: requirements.txt gives a range (>=3.7.1), not a version; assumed 3.10.1: its lower bound, 3.7.1, is "
+            "in the graph's 3.10.1 node, releases 3.3.0 to 3.10.1, whose requirements are read from 3.10.1" + tail) in st.notes
+    assert ("sqlalchemy: requirements.txt gives a range (>=1.3), not a version; assumed 1.3.15: its lower bound, 1.3, is "
+            "in the graph's 1.3.15 node, releases 1.3.0 to 1.3.15, whose requirements are read from 1.3.15" + tail) in st.notes
+    assert ("flask: requirements.txt gives a range (>=1.0.2), not a version; assumed 1.0, the release line of its lower "
+            "bound, 1.0.2" + tail) in st.notes
+    assert "pytest 3.10.1 from requirements.txt" in st.notes and not any(", pins " in n for n in st.notes)
+    # an exact pin inside a part node still says so, with the line the graph has (pytest's lines are majors: 3, not 3.7)
+    (tmp_path / "requirements.txt").write_text("pytest==3.7.1\n")
+    assert "pytest 3.10.1 from requirements.txt, pins 3.7.1, inside the 3.10.1 part of the 3 line" in scan_project(str(tmp_path)).notes

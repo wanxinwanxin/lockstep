@@ -36,7 +36,7 @@ from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
 
 from .catalog import RAW_DIR, product_index
-from .stack import Component, Stack, known_cycles, resolve_cycle
+from .stack import Component, Stack, _pypi_cycles, known_cycles, resolve_cycle
 
 INTERESTING = re.compile(
     r"(^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|pyproject\.toml|setup\.cfg|setup\.py|Pipfile|Pipfile\.lock|poetry\.lock|"
@@ -249,6 +249,7 @@ class Findings:
         self.unknown: set[str] = set()
         self.loose: dict[str, tuple[str, str]] = {}       # product -> (spec, where): a range, lowest version assumed
         self.newest: set[str] = set()  # of those, ranges with an upper bound: the newest line they allow, as pip installs
+        self.lower: dict[str, str] = {}  # of the others, the range's lower bound (pytest>=3.7.1: 3.7.1)
         self.unpinned: dict[str, str] = {}                # product -> where: no version at all
         self.node_floor: tuple[str, str] | None = None    # (spec, where): engines' floor older than the graph covers
         self.locked: dict[str, tuple[str, str]] = {}      # name -> (version, lock file)
@@ -339,7 +340,8 @@ class Findings:
             exact = re.match(r"^\d+(\.\d+)+", version.strip().lstrip("vV=^~<>! "))
             line = cycle
             cycle = resolve_cycle(product, exact.group(0) if exact else cycle)
-            if exact and cycle != line:
+            if exact and cycle != line and strong:  # a range's lower bound isn't a pin: its own note says what's assumed
+                line = next((c.get("line", line) for c in _pypi_cycles(product) if c["cycle"] == cycle), line)
                 where = f"{where}, pins {exact.group(0)}, inside the {cycle} part of the {line} line"
         if product in self.found and not strong and product in self.strong:
             return
@@ -390,10 +392,33 @@ def _from_specifier(f: Findings, name: str, spec: SpecifierSet, where: str, mark
     # the lowest, since the newest is today's release, which the code may never have run with
     spans = not wild and f.spans_lines(name, spec, lows[0])
     top = _newest_allowed(name, spec) if spans and any(s.operator in ("<", "<=", "~=") for s in spec) else None
-    f.add(name, top or lows[0], where, strong=False)
+    f.add(name, top or _release(name, lows[0]), where, strong=False)
     if spans:
         f.loose[name] = (str(spec), where)
         (f.newest.add if top else f.newest.discard)(name)
+        f.lower[name] = lows[0]
+
+
+def _lower_bound_text(product: str, cycle: str, low: str) -> str:
+    """What a range with no upper bound is read as, and why: the graph's node for its lower bound, not the newest
+    release it allows (today's, which the code may never have run with). A node that is part of a release line is
+    named by its last patch (pytest>=3.7.1 is read as the "3.10.1" node, 3.3.0 to 3.10.1), so the lower bound is
+    named beside it: "assumed 3.10.1, the oldest it allows" read as a version the range doesn't start at."""
+    part = next((c for c in _pypi_cycles(product) if c["cycle"] == cycle), None)
+    if part and part.get("line", cycle) != cycle:
+        said = (f": its lower bound, {low}, is in the graph's {cycle} node, releases {part.get('first', low)} to "
+                f"{part['latest']}, whose requirements are read from {part['latest']}")
+    else:
+        said = f", the release line of its lower bound, {low}" if low != cycle else ", its lower bound"
+    return f"{said}. Not the newest it allows: that is today's release, which the code may never have run with "
+
+
+def _release(product: str, v: str) -> str:
+    """A lower bound as the release it starts at: >=1.3 allows 1.3.0 first, and a bare "1.3" would be read as the
+    line's newest part (SQLAlchemy's 1.3.24 node, 1.3.16 to 1.3.24), which the range doesn't start at. Kept as
+    written where the padded release is in no node the graph has (a line it covers from a later patch)."""
+    padded = v + ".0" * (2 - v.count(".")) if re.fullmatch(r"\d+(\.\d+)?", v) else v
+    return padded if padded != v and resolve_cycle(product, padded) in known_cycles(product) else v
 
 
 def _newest_allowed(name: str, spec: SpecifierSet) -> str | None:
@@ -1321,9 +1346,13 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
         notes.append(f"{product} {cycle} from {where}")
     for product, (spec, where) in sorted(f.loose.items()):
         if product in comps:
-            notes.append(f"{product}: {where} gives a range ({spec}), not a version; assumed {comps[product].cycle}, "
-                         + ("the newest line it allows, as pip installs it " if product in f.newest else
-                            "the oldest it allows ")
+            cycle = comps[product].cycle
+            low = f.lower.get(product) if product not in f.newest else None
+            low = low if low and resolve_cycle(product, _release(product, low)) == cycle else None
+            notes.append(f"{product}: {where} gives a range ({spec}), not a version; assumed {cycle}"
+                         + (_lower_bound_text(product, cycle, low) if low else
+                            ", the newest line it allows, as pip installs it " if product in f.newest else
+                            ", the oldest it allows ")
                          + ("(set it with --set nodejs=<version>)" if product == "nodejs" else
                             "(pin it, or commit a lock file)"))
     if f.unpinned:
