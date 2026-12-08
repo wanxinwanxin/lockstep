@@ -745,13 +745,21 @@ def cmd_check(args) -> None:
                         _wrapped("Carried over:", "; ".join(parts) + ": no badge, but the failure first appears at "
                                  "that earlier step, so fix it there")
                     if new:
+                        first_row = next(r for r in rows if r["n"] == new[0])
+                        f0 = next((x for x in first_row.get("failures") or [] if not x.get("preexisting")),
+                                  (first_row.get("failures") or [{}])[0])
+                        early = _unchecked_before(new[0], rows, pl["steps"], f0)
                         _wrapped("Fails:", f"{_steps_text(new)}: no badge, but verify found {'it' if len(new) == 1 else 'them'} "
-                                 "failing for a cause the step brings (reasons above): test it as you would a flagged step")
+                                 "failing" + (f" ({_earlier_text(new[0], early)})" if early else
+                                              " for a cause the step brings (reasons above)")
+                                 + ": test it as you would a flagged step")
             if bad:
                 f = next((x for x in bad[0].get("failures") or [] if not x.get("preexisting")),
                          (bad[0].get("failures") or [{}])[0])
                 what = f"{f.get('module')}: {f.get('error', '').split(' (/')[0]}" if f else bad[0].get("detail", "")
-                fix = f"step {bad[0]['n']}: {what}" + (f" → {f['hint']}" if f.get("hint") else "")
+                early = _unchecked_before(bad[0]["n"], rows, pl["steps"], f or {})
+                fix = (f"{_earlier_text(bad[0]['n'], early)}. At step {bad[0]['n']}: " if early else f"step {bad[0]['n']}: ") \
+                    + what + (f" → {f['hint']}" if f.get("hint") else "")
         elif ver and ver.get("error"):
             print(f"  {bold('Verify:')}  not run: {ver['error']}")
         elif ver and ver.get("not_run"):
@@ -933,6 +941,48 @@ def _steps_text(ns: list[int]) -> str:
         else:
             runs.append([n, n])
     return ("steps " if len(ns) > 1 else "step ") + ", ".join(f"{a}–{b}" if b > a else str(a) for a, b in runs)
+
+
+def _unchecked_before(n: int, rows: list[dict], steps: list[dict], failure: dict) -> dict | None:
+    """The steps verify couldn't check just before step n, the first failing step it checked, and those of them that
+    moved a package the failure names (its package, importer or provider, or a module in its traceback): the break
+    may start there. PokeAPI/pokeapi@5c6aac1: step 3 moved Django REST framework 3.9 -> 3.13, and Fix: blamed step 9,
+    the first step checked (no Python 3.7 here), for drf-ujson's import of rest_framework.compat.six."""
+    status = {r["n"]: r["status"] for r in rows}
+    gap = []
+    for k in sorted((k for k in status if 0 < k < n), reverse=True):
+        if status[k] != "unchecked":
+            break
+        gap.insert(0, k)
+    if not gap:
+        return None
+    norm = lambda x: re.sub(r"[-_.]+", "_", (x or "").lower())
+    names = {norm(failure.get(k)) for k in ("package", "imported", "provider") if failure.get(k) and failure.get(k) != "your app"}
+    said = (failure.get("error") or "") + "\n" + (failure.get("traceback") or "")
+    names |= {norm(m) for m in re.findall(r"site-packages/([A-Za-z_]\w*)/", said) + re.findall(r"from '([A-Za-z_]\w*)", said)}
+    from .catalog import product_index
+    index = product_index()
+    moved = []
+    for s in steps:
+        if s["n"] not in gap:
+            continue
+        for m in s.get("moves") or []:
+            prod = (m.get("to") or "").rsplit("-", 1)[0]
+            if norm(prod) in names:
+                a, b = (m.get("from") or "").rsplit("-", 1)[-1], (m.get("to") or "").rsplit("-", 1)[-1]
+                moved.append(f"step {s['n']} moved {index.get(prod, {}).get('title', prod)} {a} → {b}")
+    return {"first": not any(status[k] != "unchecked" for k in status if 0 < k < n), "gap": gap, "moved": moved}
+
+
+def _earlier_text(n: int, e: dict) -> str:
+    """_unchecked_before's finding, in words, for the Fix: and Fails: lines."""
+    gap, many = _steps_text(e["gap"]), len(e["gap"]) > 1
+    head = (f"step {n} is the first step checked here ({gap} {'weren' if many else 'wasn'}'t)" if e["first"]
+            else f"{gap} before step {n} {'weren' if many else 'wasn'}'t checked")
+    if e["moved"]:
+        return head + f"; {'; '.join(e['moved'])}, which this failure names, so the break may start there"
+    return head + f"; {'none of them moved a package' if many else 'it moved no package'} this failure names, though " \
+                  "the break may still start earlier"
 
 
 def _names_cut(text: str, n: int) -> str:

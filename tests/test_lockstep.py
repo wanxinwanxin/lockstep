@@ -3051,3 +3051,31 @@ def test_a_floating_range_is_held_at_the_line_the_plan_starts_from_and_pinned(tm
         c = checks["steps"][s.n]
         flask = next(x for x in c["lines"] if x.lower().startswith("flask"))
         assert flask.startswith("flask==")
+
+
+def test_a_failure_after_unchecked_steps_says_the_break_may_start_earlier():
+    """PokeAPI/pokeapi@5c6aac1: verify couldn't check steps 1-8 (no Python 3.7 here); step 3 moved Django REST framework
+    3.9 -> 3.13, which dropped rest_framework.compat.six, and Fix: blamed step 9, the first step checked. Now: the first
+    step checked says so, and the unchecked step before it that moved a package the failure names is named."""
+    from lockstep.cli import _earlier_text, _unchecked_before
+    rows = [{"n": n, "status": "unchecked"} for n in range(0, 9)] + [{"n": 9, "status": "fails"}]
+    steps = [{"n": 2, "moves": [{"from": "django-2.1", "to": "django-2.2"}]},
+             {"n": 3, "moves": [{"from": "djangorestframework-3.9", "to": "djangorestframework-3.13"}]},
+             {"n": 9, "moves": [{"from": "python-3.7", "to": "python-3.8"}]}]
+    drf = {"package": "djangorestframework", "imported": "djangorestframework", "provider": None,
+           "error": "ImportError: Could not import 'drf_ujson.renderers.UJSONRenderer' ... cannot import name 'six' from "
+                    "'rest_framework.compat' (/v/lib/python3.8/site-packages/rest_framework/compat.py)."}
+    e = _unchecked_before(9, rows, steps, drf)
+    assert _earlier_text(9, e) == ("step 9 is the first step checked here (steps 1–8 weren't); step 3 moved Django REST "
+                                   "framework 3.9 → 3.13, which this failure names, so the break may start there")
+    jinja = {"package": "flask-cors", "provider": "jinja2", "error": "ImportError: cannot import name 'Markup' from 'jinja2'"}
+    e = _unchecked_before(9, rows, steps, jinja)
+    assert _earlier_text(9, e).endswith("(steps 1–8 weren't); none of them moved a package this failure names, though "
+                                        "the break may still start earlier")
+    # checked steps before it, then one it couldn't check: only that one; none unchecked: nothing to say
+    rows2 = [{"n": 0, "status": "ok"}, {"n": 1, "status": "ok"}, {"n": 2, "status": "unchecked"}, {"n": 3, "status": "fails"}]
+    e = _unchecked_before(3, rows2, steps, drf)
+    assert _earlier_text(3, e) == ("step 2 before step 3 wasn't checked; it moved no package this failure names, though "
+                                   "the break may still start earlier")
+    assert e == {"first": False, "gap": [2], "moved": []}
+    assert _unchecked_before(1, rows2, steps, drf) is None
