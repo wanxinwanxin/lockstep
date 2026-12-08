@@ -463,15 +463,27 @@ def _limit_line(cut: list[dict], limit: float, planned: float | None, target: st
     return f"stopped at the {limit / 60:.0f} min limit: {steps}. {more}"
 
 
+UNCHECKED_SHOWN = 3  # names per list on the Not checked: line, then a count (pypi/warehouse's ran to six lines)
+
+
+def _first(names: list[str], total: int) -> str:
+    rest = total - len(names[:UNCHECKED_SHOWN])
+    return ", ".join(names[:UNCHECKED_SHOWN]) + (f" and {rest} more" if rest > 0 else "")
+
+
 def _unchecked(sc: dict) -> str:
     """What a scan found that the graph doesn't cover, so no plan checks it: versions outside the graph (a Python
-    newer or older than it), packages and images not in the catalog, an OS it couldn't name."""
-    parts = [f"{p} {c['cycle']} (outside the versions the graph covers)" for p, c in sorted(sc.get("outside_graph", {}).items())]
+    newer or older than it), packages and images not in the catalog, an OS it couldn't name. Each list gives its
+    first few names and a count."""
+    outside = [f"{p} {c['cycle']}" for p, c in sorted(sc.get("outside_graph", {}).items())]
+    parts = [f"{x} (outside the versions the graph covers)" for x in outside] if len(outside) <= UNCHECKED_SHOWN \
+        else [f"{_first(outside, len(outside))} (outside the versions the graph covers)"]
     for n in sc.get("notes") or []:
         m = re.match(r"(\d+) (packages not in the catalog|images outside the catalog), not checked: (.*)", n)
         if m:
             what = m[2].replace("packages", "package").replace("images", "image") if m[1] == "1" else m[2]
-            parts.append(f"{m[1]} {what} ({m[3]})")
+            names = [x.strip() for x in re.sub(r"(,\s*)?(…|\.\.\.)\s*$", "", m[3]).split(", ") if x.strip()]
+            parts.append(f"{m[1]} {what} ({_first(names, int(m[1]))})")
         elif n.startswith("no Ubuntu or Debian release found"):
             parts.append("the OS (no Ubuntu or Debian release named)")
     return "; ".join(parts)

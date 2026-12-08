@@ -2836,3 +2836,23 @@ def test_a_repo_with_no_dependency_files_says_what_the_scan_looked_for(tmp_path,
     with pytest.raises(SystemExit):
         main(["--store", str(scratch_store), "check", str(app)])
     assert NO_DEPENDENCY_FILES not in " ".join(capsys.readouterr().out.split())
+
+
+def test_a_long_not_checked_line_gives_the_first_few_names_and_a_count():
+    """pypi/warehouse at HEAD: check's Not checked: line listed 12 of its 245 packages outside the catalog and 8 of its
+    12 images, six lines in all. Each list now gives its first few names and how many more."""
+    from lockstep.cli import UNCHECKED_SHOWN, _unchecked
+    pkgs = [f"pkg{i}" for i in range(12)]
+    sc = {"outside_graph": {}, "notes": [
+        "245 packages not in the catalog, not checked: " + ", ".join(pkgs) + " …",
+        "12 images outside the catalog, not checked: redis:7.0, axllent/mailpit:v1.30.4, stripe/stripe-mock:v0.162.0, "
+        "opensearchproject/opensearch:2.19.4 …"]}
+    assert UNCHECKED_SHOWN == 3
+    assert _unchecked(sc) == ("245 packages not in the catalog (pkg0, pkg1, pkg2 and 242 more); 12 images outside the "
+                              "catalog (redis:7.0, axllent/mailpit:v1.30.4, stripe/stripe-mock:v0.162.0 and 9 more)")
+    few = {"outside_graph": {"python": {"cycle": "3.15"}, "nodejs": {"cycle": "26"}},
+           "notes": ["3 packages not in the catalog, not checked: a, b, c"]}
+    assert _unchecked(few) == ("nodejs 26 (outside the versions the graph covers); python 3.15 (outside the versions the "
+                               "graph covers); 3 packages not in the catalog (a, b, c)")
+    many = {"outside_graph": {f"p{i}": {"cycle": "1"} for i in range(5)}, "notes": []}
+    assert _unchecked(many) == "p0 1, p1 1, p2 1 and 2 more (outside the versions the graph covers)"
