@@ -2746,3 +2746,19 @@ def test_a_project_templates_folder_is_never_started_as_the_app(tmp_path):
     found = django_project(str(proj), tmp_path / "work3")
     assert found["settings"] == "site.settings" and found["root"].endswith("/site")
 
+
+def test_the_limit_line_says_when_planning_alone_passed_the_time_limit(capsys):
+    """getredash/redash (54 components): scanning and planning took about 12.5 min, verify installed nothing, and check
+    said "Limit: stopped at the 10 min limit"; --time-limit's help said it bounds "the whole check". It stops new
+    installs, not planning: both say so now."""
+    from lockstep.cli import _limit_line, main
+    cut = [{"n": n} for n in range(18)]
+    late = _limit_line(cut, 600, 752.0, "getredash/redash@241dcfacd9", "redash")
+    assert late.startswith("scanning and planning took 12.5 min, past the 10 min limit (it stops new installs, not "
+                           "planning), so no step was installed: steps 0–17 not checked.")
+    assert _limit_line(cut[5:], 600, 240.0, "x", "x").startswith("stopped at the 10 min limit: steps 5–17 not checked.")
+    with pytest.raises(SystemExit):
+        main(["check", "--help"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert "no new install starts (default 600)" in out and "Planning isn't cut short by it" in out
+    assert "the whole check" not in out

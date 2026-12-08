@@ -444,6 +444,17 @@ def _wrapped(label: str, text: str) -> None:
 RETRY_BUDGET = 180.0  # check's second search, when its first fell back to a partial plan
 
 
+def _limit_line(cut: list[dict], limit: float, planned: float | None, target: str, name: str) -> str:
+    """check's Limit: line. --time-limit stops new installs, not planning: getredash/redash's check took 12.8 min,
+    nearly all of it scanning and planning, nothing was installed, and the line read "stopped at the 10 min limit"."""
+    steps = f"steps {cut[0]['n']}–{cut[-1]['n']} not checked"
+    more = f"For every step: lockstep scan {target} --save, then lockstep verify {name} (or check --time-limit 1800)."
+    if planned is not None and planned >= limit:
+        return (f"scanning and planning took {planned / 60:.1f} min, past the {limit / 60:.0f} min limit (it stops new "
+                f"installs, not planning), so no step was installed: {steps}. {more}")
+    return f"stopped at the {limit / 60:.0f} min limit: {steps}. {more}"
+
+
 def _unchecked(sc: dict) -> str:
     """What a scan found that the graph doesn't cover, so no plan checks it: versions outside the graph (a Python
     newer or older than it), packages and images not in the catalog, an OS it couldn't name."""
@@ -561,6 +572,7 @@ def cmd_check(args) -> None:
 
         progress("planning")
         shown: list = []
+        planned_at: list = []  # seconds from the start to the first plan: the time limit doesn't cut planning short
 
         def on_plan(res: dict) -> None:  # the plan first, before minutes of installs (and if verify fails, still there)
             if sys.stderr.isatty():
@@ -570,6 +582,8 @@ def cmd_check(args) -> None:
                 if not args.no_verify and res["steps"]:
                     print(dim("  installing and importing each step (lockstep verify)…"), flush=True)
             shown.append(res)
+            if not planned_at:
+                planned_at.append(time.monotonic() - started)
         ver = None
         # a plan that falls back (its 30 s search ran out) is searched for again once for 180 s, when the time limit
         # leaves room for that and the installs; with --budget, the budget given is the one used
@@ -703,9 +717,8 @@ def cmd_check(args) -> None:
         if ver and ver.get("rounds"):
             cut_rows = [r for r in ver["rounds"][-1]["rows"] if "budget ran out" in (r.get("detail") or "")]
             if cut_rows:
-                _wrapped("Limit:", f"stopped at the {args.time_limit / 60:.0f} min limit: steps "
-                         f"{cut_rows[0]['n']}–{cut_rows[-1]['n']} not checked. For every step: lockstep scan "
-                         f"{args.target} --save, then lockstep verify {name} (or check --time-limit 1800).")
+                _wrapped("Limit:", _limit_line(cut_rows, args.time_limit, planned_at[0] if planned_at else None,
+                                               args.target, name))
         py = "python" in sc["components"]
         if not pl["steps"] and not pl["problems"]:  # no step to explain or verify
             _wrapped("Next:", f"lockstep scan {args.target} --save, then lockstep status {name} for each component's end "
@@ -1083,7 +1096,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--exclude", metavar="NAMES", help="comma-separated packages to leave out (as lockstep.yml's exclude:)")
     p.add_argument("--set", metavar="P=V", help="versions the scan can't find, comma-separated: nodejs=14,python=3.8")
     p.add_argument("--time-limit", type=float, default=600, metavar="SECONDS",
-                   help="the whole check, scan to verify (default 600); past it, the steps checked so far")
+                   help="seconds from the start after which no new install starts (default 600); the steps checked by "
+                        "then are reported. Planning isn't cut short by it: its budget is work (--budget)")
     p.add_argument("--settings", metavar="MODULE", help="the Django settings module to start your app with (as "
                    "DJANGO_SETTINGS_MODULE), when verify picks the wrong one or finds none")
     p.add_argument("--json", action="store_true")

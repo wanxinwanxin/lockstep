@@ -327,7 +327,9 @@ run, and a package newer than the graph (mealie's openai 3.62.2) is left as it i
 UNVERIFIED, instead of refusing the plan. The runs used five commits' code: cf42f73 (2 runs), 2c7c4c6 (16), 4914130
 (10), 9b7196e (2) and dd747a2 (7, the re-runs among them). After the memory fix, no run peaked above 1,117 MB. Two
 runs reached check's 10-minute limit and said which steps it left unchecked; redash's took 843 s in all, its planning
-(54 components) most of it.
+(54 components) most of it. Its `Limit:` line read "stopped at the 10 min limit"; the limit stops new installs, not
+planning, and the line now says when planning alone passed it ("scanning and planning took 12.6 min, past the 10 min
+limit ..., so no step was installed").
 
 Coverage, measured on 12 real repos and 6 it wasn't tuned on (several of them above):
 [How much of what real repos pin can Lockstep check?](coverage.md)
