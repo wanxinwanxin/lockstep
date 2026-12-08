@@ -2,7 +2,8 @@
 
 The example stacks are planned in full and proven in CI. Your repo gets a rougher plan, and the plan says where. This page is the detail behind the README's short version: run time, what is planned, how the scan reads what it can't see, what verify checks, and the known limits. What the claim and crash sweeps measured, repo by repo: [Try it on other repos](try-other-repos.md).
 
-- **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine). Planning
+- **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos of the Dec 3 crash sweep, and a median of 186 s (30 s to 620 s) on the 22 finished runs
+  of the Dec 8 claim sweep (a 2-core machine). Planning
   takes from a few seconds to 30 s on most repos; on a big one it takes minutes: when the 30 s search runs out,
   `check` searches again for up to 180 s and then plans the spine first, so the plan alone can take 3 to 4 minutes
   (SamR1/FitTrackee: about 3.5 min). Then each step takes a few seconds to a minute to install and import. It

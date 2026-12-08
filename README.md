@@ -39,8 +39,9 @@ Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?st
   (opencv-python 4.4.0.44 on 3.10), is fixed in `1695b76`; re-run after fixes found by this sweep, 0. The original 20
   alone: 1 false claim among 38, 12 safe. The other 216 carry a badge: test them ([what to expect](docs/limits.md)). The sweep ran with 39 breaking releases; there
   are 46 since, so badges on today's code can be stricter, and a re-check can flag deploys it left unbadged.
-- **0 of 104** stacks unresolvable when Claude Code planned with Lockstep, against 4 of 69 without
-  ([agent eval](experiments/agent-eval/RESULTS.md)).
+- **0 of 104** stacks unresolvable when Claude Code planned with Lockstep, against 4 of 69 without. Its first run with
+  Lockstep had 0 of 102 unresolvable, but 7 of 102 with an edge today's graph calls broken; the re-run, 0 of 104 for
+  both ([agent eval](experiments/agent-eval/RESULTS.md)).
 
 ## Use case
 
@@ -183,7 +184,9 @@ claims. The sweep ran with 39 breaking releases; there are 46 since (Django 2.0 
 today's code can be stricter, and a re-check can flag deploys the sweep left unbadged. Starting the app isn't running its tests: a deploy where the app starts
 can still fail them, which is what MAJOR warns about.
 
-- **Run time.** In the Dec 7 crash sweep, on a 2-core machine, the median check took 63 s (33 finished runs).
+- **Run time.** On a 2-core machine, a full `check` (plan, then install and start each deploy) took a median of 186 s on
+  the tenth claim sweep's repos (22 runs, Dec 8; 30 s to 620 s). The Dec 7 crash sweep's median, 63 s (33 finished runs
+  of its 32 repos), counts repos with little or nothing the graph covers, which finish in seconds.
   `check` starts no new install after 10 minutes
   (`--time-limit`) and reports the steps checked so far; the plan itself is printed before the installs start. The limit
   doesn't cut planning short: on the biggest stacks the plan alone takes longer (getredash/redash, 54 components: 843 s
@@ -207,7 +210,7 @@ Python planner by a parity test).
 read-only; it needs the `relate` CLI: `sh scripts/install_relate_cli.sh`). The skill in `.claude/skills/lockstep/` says
 when and how to use it ([Lockstep for coding agents](docs/agents.md)).
 
-**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (163 tests, offline, about 6 minutes on a quiet machine
+**Tests:** `.venv/bin/pip install pytest && .venv/bin/pytest -q` (164 tests, offline, about 6 minutes on a quiet machine
 and 16 on a busy one; CI runs them on every push). **Rebuild from the public sources:** `.venv/bin/lockstep fetch &&
 .venv/bin/lockstep build --plans --until 2027-12-01` (the build alone works offline and reproduces the committed store).
 
@@ -236,7 +239,7 @@ and 16 on a busy one; CI runs them on every push). **Rebuild from the public sou
 | Criterion | Where to look |
 |---|---|
 | Relate and connected context | The product is the graph: compatibility, shipping and succession edges with evidence ([How it uses Relate](#how-it-uses-relate)). `why` is a multi-hop Cypher path (target → `REQUIRES` → product ← stack's release ← `SHIPS` from the OS). Bridge releases are a two-hop pattern; `traps` is one query over the whole graph. Plans live in the graph as `Step` nodes with `BECAUSE` edges, and `lockstep prove` checks every saved step with one Cypher query per step (CI runs it on all six plans). Relate runs as Python embedded, the CLI, MCP (`relate serve --mcp`) and WebAssembly. |
-| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 163 tests. Thirty cold repos: [crash sweep](docs/try-other-repos.md#crash-sweep); twenty-three more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
+| Functionality and completeness | Scan → status → why → plan → save → step-by-step `done`, from the CLI, MCP, a Claude Code skill and the browser; `lockstep check owner/repo` for your own repo. **CI deploys every planned stack of four real repos and runs it: 71 of 71** (what the 71 are: [Evidence](#evidence)). Every step is also checked against the project's own pins with `uv pip compile`, and `verify` installs and imports each one. 164 tests. 62 cold repos in two crash sweeps (30 on Dec 3, 32 on Dec 7): [crash sweep](docs/try-other-repos.md#crash-sweep); twenty-three more, claims against app starts: [claim sweep](docs/try-other-repos.md#claim-sweep). |
 | Usefulness | Every app ages onto end-of-life releases; the hard part is the order and the bridge releases (DRF 3.15.1, not 3.15.2). Every step says what it rests on: breaking releases (NumPy 2, pydantic 2, Python 3.12, …) with migration notes, versions outside the graph flagged, never dropped. Measured with Claude Code: without Lockstep, 4 of 69 stacks don't resolve and 29 feature releases are skipped; with it, 0 of 104 and 0 ([agent eval](experiments/agent-eval/RESULTS.md)). |
 | Documentation and reproducibility | Use case first, then how it uses Relate, setup, and where the data lives. Clone, `pip install -e .`, and run: no keys, the store is in the repo, planning works offline. `lockstep fetch && lockstep build` rebuilds everything from public sources. |
 | Creativity | Upgrades as a walk through compatible stack states; bridge releases and *lockstep* steps found by the search; OS-provided runtimes that move only with their OS; `UNDECLARED` support flagged as TEST. |

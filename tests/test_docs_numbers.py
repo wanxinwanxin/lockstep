@@ -242,6 +242,31 @@ def test_second_crash_sweep_numbers_match_the_results():
         assert m and int(m[2]) == redash["seconds"] and redash["limit_hit"] and int(m[1]) == 54, name
     import statistics
     took = [r["seconds"] for r in rs if r.get("seconds") is not None]
-    m = re.search(r"the median check took (\d+) s \((\d+) finished runs\)", " ".join(_text("README.md").split()))
-    assert m and (int(m[1]), int(m[2])) == (statistics.median(took), len(took))
+    listed = [x for x in _text("proof/crash-sweep/repos.txt").splitlines() if x.split("#")[0].strip()]
+    m = re.search(r"The Dec 7 crash sweep's median, (\d+) s \((\d+) finished runs of its (\d+) repos\)",
+                  " ".join(_text("README.md").split()))
+    assert m and (int(m[1]), int(m[2]), int(m[3])) == (statistics.median(took), len(took), len(listed))
+
+
+def test_run_times_and_repo_counts_name_their_runs():
+    """Judge 25: "63 s" was the crash sweep's median (repos with little the graph covers finish in seconds), while full
+    checks of 2018-2022 apps took 250 s and 604 s; and "30 cold repos", 32 listed and "33 finished runs" read as one
+    count. Each number names its run: the tenth claim sweep's full checks (results.json), the Dec 3 crash sweep's 30
+    repos (its table), the Dec 7 one's 32 (its list) and 33 finished runs."""
+    import statistics
+    took = [r["seconds"] for r in json.loads(_text("proof/claim-sweep/results.json"))]
+    readme, limits = " ".join(_text("README.md").split()), " ".join(_text("docs/limits.md").split())
+    m = re.search(r"took a median of (\d+) s on the tenth claim sweep's repos \((\d+) runs, Dec 8; (\d+) s to (\d+) s\)", readme)
+    assert m and [int(x) for x in m.groups()] == [statistics.median(took), len(took), min(took), max(took)]
+    m = re.search(r"a median of (\d+) s \((\d+) s to (\d+) s\) on the (\d+) finished runs of the Dec 8 claim sweep", limits)
+    assert m and [int(x) for x in m.groups()] == [statistics.median(took), min(took), max(took), len(took)]
+    docs = _text("docs/try-other-repos.md")
+    first = docs[docs.index("## Crash sweep"):docs.index("### The second crash sweep")]
+    dec3 = len(re.findall(r"^\| `", first, re.M))
+    dec7 = len([x for x in _text("proof/crash-sweep/repos.txt").splitlines() if x.split("#")[0].strip()])
+    m = re.search(r"(\d+) cold repos in two crash sweeps \((\d+) on Dec 3, (\d+) on Dec 7\)", readme)
+    assert m and [int(x) for x in m.groups()] == [dec3 + dec7, dec3, dec7]
+    m = re.search(r"on the (\d+) cold repos of the Dec 3 crash sweep", limits)
+    assert m and int(m[1]) == dec3
+    assert re.search(rf"on {dec3} public Django, Flask and FastAPI apps", " ".join(docs.split()))
 
