@@ -14,7 +14,7 @@ resolver: ok
 resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
-summary: "Upgrade: psycopg2-binary 2.8.6 → 2.9.10"
+summary: "Upgrade: psycopg2-binary 2.8.5 → 2.9.10"
 track: server
 unchecked_pins: []
 untested: false

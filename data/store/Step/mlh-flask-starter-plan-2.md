@@ -20,7 +20,7 @@ resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: |-
-  Upgrade: Gunicorn 19.9 → 21.2, Jinja2 2.10.1 → 2.11, psycopg2 (source build) 2.7.4 → 2.9.8, pycparser 2.19 → 2.21, python-dotenv 0.10.2 → 0.20
+  Upgrade: Gunicorn 19.9 → 21.2, Jinja2 2.10.1 → 2.11, psycopg2 (source build) 2.7.3.2 → 2.9.8, pycparser 2.19 → 2.21, python-dotenv 0.10.1 → 0.20
 track: server
 unchecked_pins: []
 untested: false

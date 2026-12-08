@@ -20,7 +20,7 @@ resolver_detail: |-
   uv finds a version for every pin (resolution only: nothing installed or imported)
 status: todo
 summary: |-
-  Upgrade: Flask 1.0 → 1.1 — in lockstep with Werkzeug 0.16 → 1.0, SQLAlchemy 1.3.15 → 1.4
+  Upgrade: Flask 1.0 → 1.1 — in lockstep with Werkzeug 0.16 → 1.0, SQLAlchemy 1.3.0 → 1.4
 track: server
 unchecked_pins:
   - flask-misaka 1.0.0 is a Flask package that doesn't say which versions it supports
