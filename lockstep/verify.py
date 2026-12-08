@@ -1598,6 +1598,47 @@ def record(conn, a: str, b: str, failure: dict, python: str) -> None:
                               "platform": f"{platform.system()} {platform.machine()}"})
 
 
+def _brought_by(f: dict, state: dict, pinned: set) -> bool:
+    """A failure in a package outside the graph that the project doesn't pin, raised while importing a release the plan
+    has (bookwyrm-social/bookwyrm: vine 1.3, which Celery 4.4 requires, imports inspect.formatargspec, gone in Python
+    3.11): nothing was recorded, so three rounds kept the step. It is recorded on the release that brings it in (Celery
+    4.4), so the next plan moves that one."""
+    return f.get("imported") in state and f.get("package") not in state and f.get("package") not in pinned \
+        and f.get("package") != f.get("imported")
+
+
+def _stdlib_removal(f: dict) -> bool:
+    """A failure on a name the standard library dropped (`cannot import name 'formatargspec' from 'inspect'` on Python
+    3.11 and later; `No module named 'imp'`): it stays gone in every later Python, so a release failing with one fails
+    with the next ones too."""
+    m = re.search(r"cannot import name '\w+' from '[\w.]+' \(([^)]*)\)", f.get("error") or "")
+    if m:
+        return "/lib/python3" in m.group(1) and "site-packages" not in m.group(1)
+    m = re.search(r"No module named '([\w.]+)'", f.get("error") or "")
+    return bool(m) and m.group(1).split(".")[0] in REMOVED_STDLIB
+
+
+def _later_pythons(conn, b: str) -> list[str]:
+    """The graph's Python releases after b (python-3.12 -> python-3.13, ...)."""
+    rows = G.rows(conn, "MATCH (r:Release {product: 'python'}) RETURN r.name AS name, r.cycle AS cycle")
+    cyc = {r["name"]: r["cycle"] for r in rows}
+    return sorted((n for n, c in cyc.items() if b in cyc and _cycle_key(c) > _cycle_key(cyc[b])),
+                  key=lambda n: _cycle_key(cyc[n]))
+
+
+def _route_hint(conn, a: str, b: str) -> str | None:
+    """What would route around a recorded failure: the oldest release of a's product that declares b (bookwyrm: Celery
+    4.4 fails with Python 3.12, and Celery 5.3 declares it), moved in before the step that brings b."""
+    rows = G.rows(conn, """MATCH (x:Release {name: $a}), (n:Release)-[:COMPATIBLE_WITH]->(:Release {name: $b})
+                           WHERE n.product = x.product RETURN n.cycle AS c""", {"a": a, "b": b})
+    if not rows:
+        return None
+    first = min((r["c"] for r in rows), key=_cycle_key)
+    title = lambda r: (G.rows(conn, "MATCH (:Release {name: $r})-[:RELEASE_OF]->(p:Product) RETURN p.title AS t",
+                              {"r": r}) or [{"t": r.rsplit("-", 1)[0]}])[0]["t"]
+    return f"move {title(a)} to {first} or later before this step: {title(a)} {first} declares {title(b)} {b.rsplit('-', 1)[1]}"
+
+
 def _cycle_key(v: str) -> tuple:
     return tuple(int(x) for x in re.findall(r"\d+", v)[:2])
 
@@ -2006,7 +2047,9 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                             f["hint"] = loose_fix(f["package"], st, rnd, f)
                         a = st["state"].get(f["package"])
                         b = st["state"].get(f["provider"]) if f.get("provider") else None
-                        if a and b:
+                        if not a and _brought_by(f, st["state"], pinned):
+                            a = st["state"][f["imported"]]
+                            f["via"] = f["package"]
                             with G.open_store(store, read_only=st["n"] == 0) as conn:
                                 linked = G.rows(conn, "MATCH (:Release {name: $a})-[:REQUIRES]->(:Product {name: $p}) "
                                                       "RETURN count(*) AS n", {"a": a, "p": f["provider"]})[0]["n"]
@@ -2028,6 +2071,12 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                                     record(conn, a, b, f, st["python"])
                                     f["facts"].append(f"{a} FAILS_WITH {b}")
                                     recorded.append((a, b))
+                                    if f.get("provider") == "python" and _stdlib_removal(f):
+                                        for later in _later_pythons(conn, b):  # gone for good: not the next round's
+                                            record(conn, a, later, f, st["python"])
+                                            recorded.append((a, later))
+                                if (a, b) in recorded and not f.get("hint"):
+                                    f["hint"] = _route_hint(conn, a, b)
                 except Exception as exc:  # one step's error is reported, and the run carries on
                     err = f"verify error at step {st['n']}: {type(exc).__name__}: {exc}"[:300]
                     if rows and rows[-1]["n"] == st["n"]:

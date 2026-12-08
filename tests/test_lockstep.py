@@ -3196,6 +3196,39 @@ def test_a_python_is_assumed_even_when_no_python_runs_every_pin(tmp_path, scratc
 
 
 
+def test_a_failure_in_a_dependency_outside_the_graph_moves_the_release_that_brings_it(scratch_store):
+    """Judge 25 on bookwyrm-social/bookwyrm: step 8 (Python 3.9 -> 3.12) kept Celery 4.4.7 through three rounds. verify
+    found `ImportError: cannot import name 'formatargspec' from 'inspect'` in vine 1.3, which Celery 4.4 requires: vine is
+    outside the graph and not pinned, so nothing was recorded and Fix: only repeated the error. Such a failure is now
+    recorded on the release whose import brought it (Celery 4.4), for that Python and every later one (a name the
+    standard library dropped stays dropped), and the next plan moves Celery to a release that declares Python 3.12
+    before Python moves past 3.11; where the plan still can't, Fix: says what would."""
+    import lockstep.verify as V
+    from lockstep.stack import Component, Stack
+    err = ("ImportError: cannot import name 'formatargspec' from 'inspect' "
+           "(/x/cpython-3.12.8-linux-aarch64-gnu/lib/python3.12/inspect.py)")
+    f = {"package": "vine", "imported": "celery", "provider": "python", "error": err, "traceback": ""}
+    state = {"celery": "celery-4.4", "django": "django-4.2", "python": "python-3.12"}
+    assert V._brought_by(f, state, {"celery", "django"})
+    assert not V._brought_by(f, state, {"celery", "django", "vine"})  # the project pins vine: vine is what moves
+    assert not V._brought_by({**f, "imported": "kombu"}, state, set())  # imported by nothing the plan has
+    assert V._stdlib_removal(f) and not V._stdlib_removal({"error": "ImportError: cannot import name 'force_text' from "
+                                                                   "'django.utils.encoding' (/x/site-packages/x.py)"})
+    with G.open_store(scratch_store) as conn:
+        later = V._later_pythons(conn, "python-3.12")
+        assert later and later[0] == "python-3.13"
+        for b in ["python-3.12"] + later:
+            V.record(conn, "celery-4.4", b, f, "3.12")
+        assert V._route_hint(conn, "celery-4.4", "python-3.12").startswith("move Celery to 5.")
+        st = Stack(name="bw", components={"python": Component("3.9"), "celery": Component("4.4"),
+                                          "django": Component("3.2")})
+        plan = api.plan_object(conn, st, UNTIL, {})
+    moves = [(b, s.n) for s in plan.steps for _, b in s.moves]
+    first_celery_5 = min(n for b, n in moves if b.startswith("celery-5"))
+    late_python = [n for b, n in moves if b.startswith("python-") and V._cycle_key(b.rsplit("-", 1)[1]) >= (3, 12)]
+    assert late_python and first_celery_5 < min(late_python)
+
+
 def test_safe_imports_migrations_and_every_module_and_says_what_it_ran():
     """vitorfs/parsifal: steps 11-12 read "Safe" where manage.py check passed but `migrate` crashes (a migration
     imports django.utils.timezone.utc, gone in Django 5.0). verify now imports every migration (no database) and every
