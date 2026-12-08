@@ -2875,3 +2875,34 @@ def test_the_budget_lines_longer_search_says_how_long_it_would_plan_here():
         "--budget 720 --time-limit 1320 (about 11 min of planning on this machine).")  # 200 s × 720 / 210, then 600 s
     assert _budget_line("x/y@1", {"budget_used": 30.0, "fell_back": True}, 10.0, 600).endswith(
         "--budget 180 --time-limit 900 (about 1 min of planning on this machine).")  # never under the 900 s it said
+
+
+def test_a_python_the_dockerfile_installs_itself_wins_over_the_oss(tmp_path):
+    """simple-login/app@b946e9ff7d: on ubuntu:22.04 its Dockerfile apt-installs python3-dev for builds and runs the app
+    on `uv python install` of .python-version's 3.12.8. The scan took Ubuntu's 3.10 (the apt rule: postmanlabs/httpbin
+    runs Ubuntu's Python), and the plan moved Python 3.10 -> 3.12. A Python the Dockerfile installs itself (uv, pyenv)
+    wins; its version is the install line's, else .python-version's."""
+    from lockstep.scan import scan_project
+    sl = tmp_path / "sl"
+    sl.mkdir()
+    (sl / ".python-version").write_text("3.12.8\n")
+    (sl / "requirements.txt").write_text("Flask==3.1.0\n")
+    (sl / "Dockerfile").write_text("FROM node:10.17.0-alpine AS npm\nFROM --platform=linux/amd64 ubuntu:22.04\n"
+                                   "RUN apt-get update && apt-get install -y gcc python3-dev git\n"
+                                   "RUN uv python install `cat .python-version` && uv sync --locked\n")
+    st = scan_project(str(sl))
+    assert (st.components["python"].cycle, st.components["python"].provided_by) == ("3.12", "self")
+    assert st.components["ubuntu"].cycle == "22.04"
+    assert ("Dockerfile: uv python install installs the Python the app runs on; apt's python3-dev beside it is the OS's, "
+            "so Python doesn't move with the OS") in st.notes
+    pe = tmp_path / "pe"
+    pe.mkdir()
+    (pe / "requirements.txt").write_text("Flask==3.1.0\n")
+    (pe / "Dockerfile").write_text("FROM ubuntu:20.04\nRUN apt-get install -y python3-pip\nRUN pyenv install 3.11.4 && "
+                                   "pyenv global 3.11.4\n")
+    st = scan_project(str(pe))
+    assert (st.components["python"].cycle, st.components["python"].provided_by) == ("3.11", "self")
+    # no Python of its own: apt's is the app's, and moves with the OS (as before)
+    (pe / "Dockerfile").write_text("FROM ubuntu:20.04\nRUN apt-get install -y python3-pip\n")
+    st = scan_project(str(pe))
+    assert (st.components["python"].cycle, st.components["python"].provided_by) == ("3.8", "os")

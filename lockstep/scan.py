@@ -1034,12 +1034,27 @@ def parse_dockerfile(f: Findings, path: str, text: str, given: dict[str, tuple[s
                 _image(f, image, path + (f" (build arg {', '.join(used)})" if used else ""))
                 base = image.removeprefix("docker.io/").removeprefix("library/").split(":")[0].lower()
                 os_image = base in ("ubuntu", "debian")  # the last FROM is the image the app runs in
+    # a Python the Dockerfile installs itself runs the app, not the OS's from apt beside it (simple-login/app: `uv python
+    # install` of its .python-version's 3.12.8 on ubuntu:22.04, with apt's python3-dev for builds; the scan took
+    # Ubuntu's 3.10 and planned a move to 3.12). Its version: the install line's, else .python-version's
+    own = next((m for line in lines for m in [re.search(r"\b(uv\s+python\s+install|pyenv\s+install)\b([^&;|]*)", line)]
+                if m), None)
+    if own:
+        how = " ".join(own.group(1).split())
+        v = re.search(r"(?<![\w.$])3\.\d+(?:\.\d+)*(?![\w.])", own.group(2))
+        if v:
+            f.add("python", v.group(0), f"{path} ({how} {v.group(0)})")
     for line in lines:
         m = re.search(r"\bapt(?:-get)?\s+install\b(.*)", line)
         if m:
             for pkg in re.findall(r"(?<![\w.-])([a-z0-9][a-z0-9.+-]*)", m.group(1).split("&&")[0]):
                 pv = re.fullmatch(r"python(3\.\d+)", pkg)
                 dbv = re.fullmatch(r"(postgresql|mariadb-server|mysql-server)-(\d+(?:\.\d+)?)", pkg)
+                if own and (pv or APT.get(pkg) == "python"):
+                    if os_image and not any(n.startswith(f"{path}: {how} installs") for n in f.notes):
+                        f.notes.append(f"{path}: {how} installs the Python the app runs on; apt's {pkg} beside it is "
+                                       "the OS's, so Python doesn't move with the OS")
+                    continue
                 if os_image and (pv or APT.get(pkg) == "python") and "python" not in f.apt:
                     f.apt["python"] = (pv.group(1) if pv else None, f"{path} (apt install {pkg})")
                 if pv and "python" not in f.found:
