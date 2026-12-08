@@ -846,6 +846,36 @@ def test_a_step_nothing_fixes_doesnt_hide_a_later_steps_fix(monkeypatch):
     assert [(f["n"], f["package"], f["action"], f["version"]) for f in fixes] == [(12, "sqlalchemy", "raise", "1.4.18")]
 
 
+def test_a_fix_search_leaves_out_what_its_step_left_out(monkeypatch):
+    """jaesivsm/JARR, traced: the pin checks resolved step 12 with kombu left out (it doesn't install on Python 3.12
+    here), but the fix search resolved with every pin, so each try failed on Celery 4.2.2 and kombu, never on the
+    conflict being fixed, and SQLAlchemy was never raised (nor the-conf at step 11, which 0.0.22 fixes). The search
+    leaves out what its step's check left out."""
+    from types import SimpleNamespace
+    from lockstep import pins
+
+    def fake(uv, lines, py, skip, lowest=False):
+        if "kombu" not in skip and any(x.startswith("kombu") for x in lines):
+            return {"status": "blocked", "detail": "Because celery==4.2.2 depends on kombu>=4.2.0,<4.4 ...",
+                    "mentioned": ["celery", "kombu"], "left_out": []}
+        if "sqlalchemy>1.3.15" in lines:
+            return {"status": "ok", "resolved": {"sqlalchemy": "1.4.18"}, "via": {}, "left_out": []}
+        if "sqlalchemy" in lines:
+            return {"status": "ok", "resolved": {"sqlalchemy": "1.4.54"}, "via": {}, "left_out": []}
+        raise AssertionError(lines)
+    monkeypatch.setattr(pins, "resolve", fake)
+    l0 = ["flask==2.0.3", "sqlalchemy==1.3.15", "flask-sqlalchemy==2.5.1", "celery==4.2.2", "kombu==4.6.11"]
+    l1 = ["flask==3.1.3", "sqlalchemy==1.3.15", "flask-sqlalchemy==3.0.5", "celery==4.2.2", "kombu==4.6.11"]
+    b = {"status": "blocked", "detail": "Because flask-sqlalchemy==3.0.5 depends on sqlalchemy>=1.4.18 and you require "
+         "sqlalchemy==1.3.15, ...", "mentioned": ["flask-sqlalchemy", "sqlalchemy"], "left_out": ["kombu"]}
+    fixes = pins._fixes("uv", SimpleNamespace(steps=[SimpleNamespace(n=12)]),
+                        [{"flask": "flask-2.0", "python": "python-3.12"}, {"flask": "flask-3.1", "python": "python-3.12"}],
+                        [(l0, "3.12"), (l1, "3.12")], [{"status": "ok"}, b], [["flask", "flask-sqlalchemy"]], {},
+                        SimpleNamespace(components=dict.fromkeys(["flask", "python", "sqlalchemy", "flask-sqlalchemy"])),
+                        [set(), set()], set(), {"sqlalchemy": "sqlalchemy==1.3.15"}, {}, None)
+    assert [(f["n"], f["package"], f["action"], f["version"]) for f in fixes] == [(12, "sqlalchemy", "raise", "1.4.18")]
+
+
 def test_a_python_floor_uv_finds_is_recorded_for_the_next_plan(scratch_store, monkeypatch):
     """inventree/InvenTree 0.2.0: step 12 moved django-mptt to 0.22, which needs django-js-asset 4, which needs Python
     >=3.10, at a Python 3.9 step: BLOCKED, and planned before the Python step 13. The graph has django-mptt's own

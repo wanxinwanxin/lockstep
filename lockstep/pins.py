@@ -862,6 +862,9 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
             continue
         lines, py = step_lines[i]
         lines = [x for x in lines if _req_name(x) not in stuck]
+        # and what this step's own check left out (a pin that doesn't build here: jaesivsm/JARR's kombu on Python 3.12),
+        # else every resolve below fails on it, not on the conflict being fixed
+        here = set(skip) | set(r.get("left_out") or [])
         pins, rels = pins or {}, rels or {}
         # outside the graph, set aside by the plan, or a component the plan keeps whose line is still the project's own
         # pin (click==7.1.1 under a Flask 2.0.3 that needs click>=7.1.2: a patch raise inside the same release line)
@@ -875,7 +878,7 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
             """c resolved with the step once unpinned: raise it to the smallest release that installs."""
             pin = _pin_text(c, lines)
             low = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}" if _pin_version(pin) else c],
-                          py, skip, lowest=True)
+                          py, here, lowest=True)
             ver = (low.get("resolved", {}).get(c) if low["status"] == "ok" else None) or res["resolved"][c]
             if not _higher(ver, _pin_version(pin)):
                 return None  # never lower a pin (pylint 2.3.1 -> 2.3.0 only because 2.3.0 lacks the isort<5 bound)
@@ -886,7 +889,7 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
             line = _line_of((aside or {}).get("lines", {}).get(c, []), ver)  # set aside, or kept and raised (cross)
             why = None
             if line and line.get("latest") and _higher(line["latest"], ver):
-                top = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}=={line['latest']}"], py, skip)
+                top = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}=={line['latest']}"], py, here)
                 if top["status"] == "ok":
                     ver, why = line["latest"], "line"
             return [{"n": plan.steps[i - 1].n, "package": c, "action": "raise", "version": ver, "pin": pin, "why": why}]
@@ -898,7 +901,7 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
                        key=lambda m: _pin_text(m, lines) != _pin_text(m, prev_lines))
         for c in alone:
             cur = [x for x in lines if _req_name(x) != c] + [c]
-            res = resolve(uv, cur, py, skip)
+            res = resolve(uv, cur, py, here)
             if res["status"] == "ok" and c in res.get("resolved", {}):
                 fix = raise_to(c, cur, res)
                 if fix:
@@ -912,7 +915,7 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
             c = cands[0]
             loose_names.append(c)
             cur = [x for x in cur if _req_name(x) != c] + [c]
-            res = resolve(uv, cur, py, skip)
+            res = resolve(uv, cur, py, here)
         if not loose_names:
             stuck |= {m for m in r.get("mentioned", []) if m in outside}
             continue
@@ -928,7 +931,7 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
             # only an older release installs (postmanlabs/httpbin: meinheld 0.5 has no greenlet cap; 0.6.1 and every
             # release after it need greenlet <0.5, which the step's Python 3.12 moves past). A pin is never lowered:
             # no release above it allows the step, so it is replaced or removed, as when none does
-            res = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}"], py, skip)
+            res = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}"], py, here)
             if res["status"] != "blocked":
                 stuck |= {m for m in set(r.get("mentioned", [])) | set(loose_names) if m in outside}
                 continue
