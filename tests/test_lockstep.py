@@ -807,12 +807,13 @@ def test_a_step_nothing_fixes_doesnt_hide_a_later_steps_fix(monkeypatch):
     set-aside SQLAlchemy stayed at 1.3.15, and uv said BLOCKED (Flask-SQLAlchemy 3.0.5 needs SQLAlchemy >=1.4.18), a
     conflict of the plan's own making. The raise that fixes it exists (_fixes), but the pin checks stopped at the
     first BLOCKED step, step 11, which the-conf 0.0.17 blocks on Python 3.12 and nothing fixes. Now a step nothing fixes
-    stays BLOCKED, and the next one is looked at: step 12 raises SQLAlchemy."""
+    stays BLOCKED, and the next one is looked at, without the pin that blocks it (the-conf blocks step 12 too, and
+    would hide its own conflict): step 12 raises SQLAlchemy."""
     from types import SimpleNamespace
     from lockstep import pins
 
     def fake(uv, lines, py, skip, lowest=False):
-        if "the-conf" in lines:  # unpinned, still no release for Python 3.12
+        if any(x.startswith("the-conf") for x in lines):  # pinned or not: no release for Python 3.12, in every step
             return {"status": "blocked", "detail": "Because the-conf has no wheels for Python 3.12 ...", "mentioned": [],
                     "left_out": []}
         if "sqlalchemy>1.3.15" in lines:

@@ -853,11 +853,15 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
     if results[0]["status"] == "blocked":
         return []
     graph_side = set(stack.components)
+    # pins outside the graph that block an earlier step and nothing fixes: left out of the later steps' search, which
+    # they would block too and hide what else blocks them (jaesivsm/JARR: the-conf 0.0.17 on Python 3.12, steps 11-12)
+    stuck: set[str] = set()
     for i in range(1, len(states)):
         r = results[i]
         if r["status"] != "blocked":
             continue
         lines, py = step_lines[i]
+        lines = [x for x in lines if _req_name(x) not in stuck]
         pins, rels = pins or {}, rels or {}
         # outside the graph, set aside by the plan, or a component the plan keeps whose line is still the project's own
         # pin (click==7.1.1 under a Flask 2.0.3 that needs click>=7.1.2: a patch raise inside the same release line)
@@ -910,6 +914,7 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
             cur = [x for x in cur if _req_name(x) != c] + [c]
             res = resolve(uv, cur, py, skip)
         if not loose_names:
+            stuck |= {m for m in r.get("mentioned", []) if m in outside}
             continue
         c = loose_names[0]
         pin = _pin_text(c, lines)
@@ -918,12 +923,14 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
             if fix:
                 return fix
             if c not in outside or not _pin_version(pin) or _higher(res["resolved"][c], _pin_version(pin)):
+                stuck |= {m for m in loose_names if m in outside}
                 continue  # this step stays BLOCKED, and says so; a later one may still be fixable
             # only an older release installs (postmanlabs/httpbin: meinheld 0.5 has no greenlet cap; 0.6.1 and every
             # release after it need greenlet <0.5, which the step's Python 3.12 moves past). A pin is never lowered:
             # no release above it allows the step, so it is replaced or removed, as when none does
             res = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}"], py, skip)
             if res["status"] != "blocked":
+                stuck |= {m for m in loose_names if m in outside}
                 continue
         # no release allows the step, or only one whose old source release doesn't build today
         if (res["status"] == "blocked" and c in res.get("mentioned", [])) or c in res.get("left_out", []):
@@ -931,6 +938,7 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
                 re.search(rf"{re.escape(c)}\S* depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", res.get("detail", ""), re.I)
             return [{"n": plan.steps[i - 1].n, "package": c, "action": "remove", "pin": pin,
                      "needs": m.group(1) if m else "", "detail": res.get("detail") or r["detail"]}]
+        stuck |= {m for m in loose_names if m in outside}
         # nothing fixes this step: go on. jaesivsm/JARR: step 11 stays BLOCKED by the-conf 0.0.17 on Python 3.12, and
         # step 12's own block, the set-aside Flask-SQLAlchemy 3.0.5 it raises for Flask 3.1 against the set-aside
         # SQLAlchemy 1.3.15 (>=1.4.18), was never looked at: raising SQLAlchemy there is a fix of its own
