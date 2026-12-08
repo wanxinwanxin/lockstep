@@ -3025,3 +3025,29 @@ def test_a_left_out_package_another_pin_still_needs_is_said_to_block_its_steps(t
             "are BLOCKED; pip install would fail on it too.") in checks["notes"]
     assert P._left_out_note(["anyjson"], []).endswith("so the resolver leaves it out at every step; pip install would "
                                                       "fail on it too.")
+
+
+def test_a_floating_range_is_held_at_the_line_the_plan_starts_from_and_pinned(tmp_path, scratch_store):
+    """tko22/flask-boilerplate@8be8976 pins flask>=1.0.2: the plan reads it at Flask 1.0, but a deploy (and verify)
+    installed Flask 3.x, so Fix: blamed the Python step and following the plan left the app broken. Held at the 1.0
+    line's newest patch until a step moves it, from the stack as it is on, and step 1's do: line pins it; a range with
+    an upper bound (read at the newest line it allows, as pip installs it) is left as written."""
+    from lockstep.pins import check_plan
+    _add(scratch_store, tmp_path, "name: tk\ncomponents: {python: '3.7', flask: '1.0', django: '3.1', gunicorn: '19.7'}\n"
+                                  "pins: ['flask>=1.0.2', 'django<3.2,>=3.1', gunicorn==19.7.1]\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "tk")
+        plan = api.plan_object(conn, st, UNTIL, {})
+        checks = check_plan(conn, plan, st, resolver=False, metadata=False)
+    assert "flask==1.0.4" in checks["start_lines"] and "django<3.2,>=3.1" in checks["start_lines"]
+    first = checks["steps"][plan.steps[0].n]
+    assert plan.steps[0].summary == "Upgrade: Gunicorn 19.7 → 23.0" and first["edits"] == ["flask==1.0.4", "gunicorn==23.0.0"]
+    held = [b["text"] for b in first["bumps"] if b["package"] == "flask"]
+    assert held and held[0].startswith("Flask 1.0: >=1.0.2 → 1.0.4: the range installs Flask ") and held[0].endswith(
+        "today, past Flask 1.0, where this plan starts; pinned until a step moves it")
+    assert not any(b["package"] == "django" for s in checks["steps"].values() for b in s["bumps"])
+    # every step installs Flask on the line the plan has it on
+    for s in plan.steps:
+        c = checks["steps"][s.n]
+        flask = next(x for x in c["lines"] if x.lower().startswith("flask"))
+        assert flask.startswith("flask==")

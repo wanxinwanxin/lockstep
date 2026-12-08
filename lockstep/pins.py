@@ -381,6 +381,10 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
 
     # 2. The resolver, on the whole pin set with each step applied
     spec_now = dict(outside)
+    # a range that installs a newer release line than the one the plan starts from (tko22/flask-boilerplate: flask>=1.0.2,
+    # read at Flask 1.0, while a deploy installs 3.x and verify blamed the Python step): held at that line's newest patch
+    # until a step moves it, so verify installs what the plan assumed, and step 1's do: line pins it
+    floats = _floating_past(conn, pins, states[0], rels, pypi_products, stack)
     aside = _aside_graph(conn, stack, pins)
     floating = _floating_graph(conn, says, stack, pins, pypi_products)
     step_lines = []
@@ -427,10 +431,16 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             if p not in pypi_products or (p in stack.components and stack.components[p].provided_by == "os"):
                 continue
             unmoved = states[0].get(p) == r
-            lines[p] = pins[p] if unmoved and p in pins else f"{p}=={rels[r]['latest']}"
+            lines[p] = pins[p] if unmoved and p in pins and p not in floats else f"{p}=={rels[r]['latest']}"
+            if unmoved and p in floats and i == 1 and p not in removed:
+                bumps.setdefault(1, []).append({
+                    "package": p, "from": floats[p]["from"], "to": f"=={rels[r]['latest']}", "by": r,
+                    "text": f"{_title(r, rels)}: {floats[p]['pin']} → {rels[r]['latest']}: the range installs "
+                            f"{floats[p]['newest']} today, past {_title(r, rels)}, where this plan starts; pinned until "
+                            "a step moves it"})
             # The graph judges a release line by its newest patch (Flask-RESTful 0.3 by 0.3.10). A pin older than that
             # (0.3.7) gets no such claim: once a step moves what it runs with, raise it to the patch the claim rests on
-            if unmoved and p in pins and i and p not in raised and _stale_patch(pins[p], rels[r].get("latest")) and \
+            if unmoved and p in pins and p not in floats and i and p not in raised and _stale_patch(pins[p], rels[r].get("latest")) and \
                     any(states[0].get(q) != st.get(q) for q in (index.get(p, {}).get("requires") or []) + ["python"]):
                 lines[p] = f"{p}=={rels[r]['latest']}"
                 if p not in patch_raised:
@@ -661,6 +671,8 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             if results[0]["status"] == "blocked" and not set(r.get("mentioned", [])) & mine:
                 status, detail, conflict = "unchecked", "uv finds no solution for your pins as they are either (see the notes)", []
         prev = {_req_name(x): x for x in step_lines[i - 1][0]}
+        if i == 1:  # against the file as written: a floating range is pinned at step 1
+            prev.update({n: pins[n] for n in floats if n in prev})
         now = {_req_name(x): x for x in step_lines[i][0]}
         npm_raise = _node_patch_raises(node_patch, states[i - 1], st, rels)
         out["steps"][s.n] = {
@@ -692,6 +704,42 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                       for c in s["resolver"]["conflict"] if _req_name(c.split(" (")[0]) not in built})
         if via:
             out["notes"] = [_left_out_note(built, via) if n == _left_out_note(built, []) else n for n in out["notes"]]
+    return out
+
+
+def _floating_past(conn, pins: dict, start: dict, rels: dict, pypi_products: set, stack) -> dict:
+    """{product: {pin, from, newest}} for the components in the graph whose pin, a range or no version at all, allows a
+    newer release line than the one the plan starts from: what pip installs today isn't what the plan assumed. A range
+    with an upper bound is read at the newest line it allows (bakerydemo's django<3.2,>=3.1), so it doesn't float."""
+    cands = {}
+    for p, r in start.items():
+        if p not in pins or p not in pypi_products or r not in rels or \
+                (p in stack.components and stack.components[p].provided_by == "os"):
+            continue
+        try:
+            req = Requirement(pins[p])
+        except InvalidRequirement:
+            continue
+        if req.url or _exact(req):
+            continue
+        cands[p] = (req, r)
+    if not cands:
+        return {}
+    newer: dict[str, list] = {}
+    for x in G.rows(conn, "MATCH (x:Release) WHERE x.product IN $ps RETURN x.product AS p, x.cycle AS c, x.latest AS l",
+                    {"ps": sorted(cands)}):
+        newer.setdefault(x["p"], []).append((x["c"], x["l"]))
+    out = {}
+    for p, (req, r) in cands.items():
+        try:
+            line = Version(rels[r]["cycle"])
+            past = [l for c, l in newer.get(p, []) if l and Version(c) > line and req.specifier.contains(l)]
+        except InvalidVersion:
+            continue
+        if past:
+            low = next((s.version for s in req.specifier if s.operator in (">=", "~=", ">")), "")
+            out[p] = {"pin": str(req.specifier) or "(no version)", "from": low,
+                      "newest": f"{_title(r, rels).rsplit(' ', 1)[0]} {max(past, key=Version)}"}
     return out
 
 
