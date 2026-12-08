@@ -1470,6 +1470,15 @@ class Planner:
         r = self.rel(name)
         return f"{r['title']} {r['cycle']}"
 
+    def _start_title(self, name: str, start: dict) -> str:
+        """The version the project pins, for the release it starts from, where the graph's node for it is part of a
+        release line named by a later patch: tko22's psycopg2==2.7.5 is in the graph's "2.7.7" node (2.7.5 to 2.7.7),
+        and "psycopg2 2.7.7 → 2.9.9" reads as a version the project never pinned."""
+        from .api import pinned_version
+        r = self.rel(name)
+        v = pinned_version(self.stack, r["product"], r["cycle"]) if start.get(r["product"]) == name else None
+        return f"{r['title']} {v}" if v else self.title(name)
+
     def exact(self, name: str) -> str:
         """Title with the patch release the registry evidence was read from (libraries and tools)."""
         r = self.rel(name)
@@ -1548,7 +1557,8 @@ class Planner:
             parts = []
             for a, b in step.moves:
                 same = self.product(a) == self.product(b)
-                parts.append(f"{self.title(a)} → {self.rel(b)['cycle']}" if same else f"{self.title(a)} → {self.title(b)}")
+                was = self._start_title(a, states[0])
+                parts.append(f"{was} → {self.rel(b)['cycle']}" if same else f"{was} → {self.title(b)}")
             verb = {"os-upgrade": "Upgrade the OS", "replace": "Replace", "upgrade": "Upgrade",
                     "lockstep": "Upgrade"}[step.action]
             k = step.n_primary

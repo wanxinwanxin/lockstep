@@ -3101,3 +3101,19 @@ def test_a_range_says_the_lower_bound_it_was_read_at_and_the_node_that_holds_it(
     # an exact pin inside a part node still says so, with the line the graph has (pytest's lines are majors: 3, not 3.7)
     (tmp_path / "requirements.txt").write_text("pytest==3.7.1\n")
     assert "pytest 3.10.1 from requirements.txt, pins 3.7.1, inside the 3.10.1 part of the 3 line" in scan_project(str(tmp_path)).notes
+
+
+def test_a_step_names_the_version_the_project_pins_not_the_graph_node_holding_it(store):
+    """tko22/flask-boilerplate pins psycopg2==2.7.5 and step 1 said "psycopg2 2.7.7 → 2.9.9": 2.7.7 names the graph's
+    node for 2.7.5 to 2.7.7 (a part of the 2.7 line, named by its last patch), a version the project never pinned. The
+    move from where the project starts names its pin; later moves, and every why line's evidence, keep the node."""
+    steps = [s["summary"] for s in api.plan("mlh-flask-starter", UNTIL, store=store)["steps"]]
+    # psycopg2==2.7.3.2 (node 2.7.4), python-dotenv==0.10.1 (node 0.10.2), SQLAlchemy==1.3.0 (node 1.3.15)
+    assert any("psycopg2 (source build) 2.7.3.2 → 2.9.8" in s and "python-dotenv 0.10.1 → 0.20" in s for s in steps)
+    assert any("SQLAlchemy 1.3.0 → 1.4" in s for s in steps) and not any("2.7.4 →" in s or "1.3.15 →" in s for s in steps)
+    steps = [s["summary"] for s in api.plan("django-on-docker-2020", UNTIL, store=store)["steps"]]
+    assert "Upgrade: psycopg2-binary 2.8.5 → 2.9.10" in steps  # psycopg2-binary==2.8.5, in the 2.8.6 node
+    # a node that is a whole release line is named as a line ("Flask 1.0"), not as the patch pinned in it
+    from lockstep.api import pinned_version
+    from lockstep.stack import Stack
+    assert pinned_version(Stack(name="x", components={}, pins={"flask": "flask==1.0.2"}), "flask", "1.0") is None
