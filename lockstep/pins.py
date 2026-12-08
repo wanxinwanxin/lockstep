@@ -845,8 +845,9 @@ def _node_patch_raises(node_patch: dict, before: dict, after: dict, rels: dict) 
 
 def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed_at, skip, pins=None, rels=None,
            aside=None) -> list[dict]:
-    """The first step uv can't install because of a pin outside the graph (or set aside by the plan) on its own: does
-    some release of it install with the step? Then raise it in that step. Does none? Then one step before it replaces
+    """The first step uv can't install because of a pin outside the graph (or set aside by the plan) that a raise or a
+    removal fixes (a step nothing fixes stays BLOCKED, and the next blocked step is looked at): does some release of it
+    install with the step? Then raise it in that step. Does none? Then one step before it replaces
     or removes the package, and the rest of the plan is checked without it (api.checked_plan applies these and checks
     again). The start isn't fixed here: pins that don't resolve today are the project's to sort out first."""
     if results[0]["status"] == "blocked":
@@ -914,21 +915,25 @@ def _fixes(uv, plan, states, step_lines, results, moved, outside, stack, removed
         pin = _pin_text(c, lines)
         if res["status"] == "ok" and c in res.get("resolved", {}):
             fix = raise_to(c, cur, res)
-            if fix or c not in outside or not _pin_version(pin) or _higher(res["resolved"][c], _pin_version(pin)):
-                return fix or []  # or the step stays BLOCKED, and says so
+            if fix:
+                return fix
+            if c not in outside or not _pin_version(pin) or _higher(res["resolved"][c], _pin_version(pin)):
+                continue  # this step stays BLOCKED, and says so; a later one may still be fixable
             # only an older release installs (postmanlabs/httpbin: meinheld 0.5 has no greenlet cap; 0.6.1 and every
             # release after it need greenlet <0.5, which the step's Python 3.12 moves past). A pin is never lowered:
             # no release above it allows the step, so it is replaced or removed, as when none does
             res = resolve(uv, [x for x in cur if _req_name(x) != c] + [f"{c}>{_pin_version(pin)}"], py, skip)
             if res["status"] != "blocked":
-                return []
+                continue
         # no release allows the step, or only one whose old source release doesn't build today
         if (res["status"] == "blocked" and c in res.get("mentioned", [])) or c in res.get("left_out", []):
             m = re.search(rf"{re.escape(pin)} depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", r["detail"]) or \
                 re.search(rf"{re.escape(c)}\S* depends on ([^\s,]+(?:,[<>=!~][^\s,]+)*)", res.get("detail", ""), re.I)
             return [{"n": plan.steps[i - 1].n, "package": c, "action": "remove", "pin": pin,
                      "needs": m.group(1) if m else "", "detail": res.get("detail") or r["detail"]}]
-        return []
+        # nothing fixes this step: go on. jaesivsm/JARR: step 11 stays BLOCKED by the-conf 0.0.17 on Python 3.12, and
+        # step 12's own block, the set-aside Flask-SQLAlchemy 3.0.5 it raises for Flask 3.1 against the set-aside
+        # SQLAlchemy 1.3.15 (>=1.4.18), was never looked at: raising SQLAlchemy there is a fix of its own
     return []
 
 

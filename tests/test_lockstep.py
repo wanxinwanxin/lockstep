@@ -802,6 +802,42 @@ def test_a_pin_only_an_older_release_frees_is_replaced_or_removed(monkeypatch):
         [(6, "meinheld", "remove", "meinheld==0.6.1", "greenlet>=0.4.5,<0.5")]
 
 
+def test_a_step_nothing_fixes_doesnt_hide_a_later_steps_fix(monkeypatch):
+    """Judge 25 on jaesivsm/JARR: step 12 raised the set-aside Flask-SQLAlchemy to 3.0.5 for Flask 3.1 while the
+    set-aside SQLAlchemy stayed at 1.3.15, and uv said BLOCKED (Flask-SQLAlchemy 3.0.5 needs SQLAlchemy >=1.4.18), a
+    conflict of the plan's own making. The raise that fixes it exists (_fixes), but the pin checks stopped at the
+    first BLOCKED step, step 11, which the-conf 0.0.17 blocks on Python 3.12 and nothing fixes. Now a step nothing fixes
+    stays BLOCKED, and the next one is looked at: step 12 raises SQLAlchemy."""
+    from types import SimpleNamespace
+    from lockstep import pins
+
+    def fake(uv, lines, py, skip, lowest=False):
+        if "the-conf" in lines:  # unpinned, still no release for Python 3.12
+            return {"status": "blocked", "detail": "Because the-conf has no wheels for Python 3.12 ...", "mentioned": [],
+                    "left_out": []}
+        if "sqlalchemy>1.3.15" in lines:
+            return {"status": "ok", "resolved": {"sqlalchemy": "1.4.18"}, "via": {}, "left_out": []}
+        if "sqlalchemy" in lines:
+            return {"status": "ok", "resolved": {"sqlalchemy": "1.4.54"}, "via": {}, "left_out": []}
+        raise AssertionError(lines)
+    monkeypatch.setattr(pins, "resolve", fake)
+    l0 = ["flask==2.0.3", "sqlalchemy==1.3.15", "flask-sqlalchemy==2.5.1", "the-conf==0.0.17"]
+    l1, l2 = list(l0), ["flask==3.1.3", "sqlalchemy==1.3.15", "flask-sqlalchemy==3.0.5", "the-conf==0.0.17"]
+    b11 = {"status": "blocked", "detail": "Because the-conf==0.0.17 depends on Python<3.12 ...", "mentioned": ["the-conf"],
+           "left_out": []}
+    b12 = {"status": "blocked", "detail": "Because flask-sqlalchemy==3.0.5 depends on sqlalchemy>=1.4.18 and you require "
+           "sqlalchemy==1.3.15, ...", "mentioned": ["flask-sqlalchemy", "sqlalchemy"], "left_out": []}
+    states = [{"flask": "flask-2.0", "python": "python-3.8"}, {"flask": "flask-2.0", "python": "python-3.12"},
+              {"flask": "flask-3.1", "python": "python-3.12"}]
+    fixes = pins._fixes("uv", SimpleNamespace(steps=[SimpleNamespace(n=11), SimpleNamespace(n=12)]), states,
+                        [(l0, "3.8"), (l1, "3.12"), (l2, "3.12")], [{"status": "ok"}, b11, b12],
+                        [["python"], ["flask", "flask-sqlalchemy"]], {"the-conf": "the-conf==0.0.17"},
+                        SimpleNamespace(components=dict.fromkeys(["flask", "python", "sqlalchemy", "flask-sqlalchemy"])),
+                        [set(), set(), set()], set(),
+                        {"the-conf": "the-conf==0.0.17", "sqlalchemy": "sqlalchemy==1.3.15"}, {}, None)
+    assert [(f["n"], f["package"], f["action"], f["version"]) for f in fixes] == [(12, "sqlalchemy", "raise", "1.4.18")]
+
+
 def test_a_python_floor_uv_finds_is_recorded_for_the_next_plan(scratch_store, monkeypatch):
     """inventree/InvenTree 0.2.0: step 12 moved django-mptt to 0.22, which needs django-js-asset 4, which needs Python
     >=3.10, at a Python 3.9 step: BLOCKED, and planned before the Python step 13. The graph has django-mptt's own
