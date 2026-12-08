@@ -553,7 +553,7 @@ def env_example(root: str | Path | None) -> tuple[str | None, dict[str, str]]:
     return None, {}
 
 
-def _app_env(work: Path, label: str, root: str | Path | None = None) -> dict:
+def _app_env(work: Path, label: str, root: str | Path | None = None, given: dict | None = None) -> dict:
     """What a deployed app usually gets from its environment, so settings that read it import: the project's example
     environment file (env_example), then a secret, a scratch SQLite database, any host, and production mode, as the
     plan's deploys are (debug on, toddbirchard's Flask tutorials compile their assets at start, and need a cssmin they
@@ -563,7 +563,7 @@ def _app_env(work: Path, label: str, root: str | Path | None = None) -> dict:
     dbs = {f"{p}{n}": db for p in ("", "DEV_", "TEST_", "PROD_") for n in ("DATABASE_URL", "DATABASE_URI")}
     return {**env_example(root)[1], **os.environ, **dbs, "SECRET_KEY": "lockstep-verify", "DJANGO_SECRET_KEY": "lockstep-verify",
             "FLASK_ENV": "production", "FLASK_DEBUG": "0", "SQLALCHEMY_DATABASE_URI": db, "DEBUG": "0",
-            "DJANGO_DEBUG": "0", "ALLOWED_HOSTS": "*", "DJANGO_ALLOWED_HOSTS": "*"}
+            "DJANGO_DEBUG": "0", "ALLOWED_HOSTS": "*", "DJANGO_ALLOWED_HOSTS": "*", **(given or {})}
 
 
 def _app_check(py: str, app: dict, work: Path, owner: dict, label: str, had: set | None = None) -> dict:
@@ -572,7 +572,7 @@ def _app_check(py: str, app: dict, work: Path, owner: dict, label: str, had: set
         app["env_file"] = env_example(app.get("root"))[0]  # check says the app was started with its variables
     if app.get("kind") == "django":
         code, out, err = _run([py, "-c", DJANGO_PROJECT_SCRIPT, app["root"], app["settings"]], 90, cwd=app["root"],
-                              env=_app_env(work, label, app["root"]))
+                              env=_app_env(work, label, app["root"], app.get("env")))
         if "@@JSON@@" not in out:
             return {"failures": [], "inconclusive": [f"your Django project not checked: {(err or out).strip()[-160:] or 'no output'}"]}
         return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Django project", had)
@@ -584,10 +584,33 @@ def _flask_app(py: str, app: dict, work: Path, owner: dict, label: str, had: set
     # the app's own code that names a package (cannot import name 'X' from 'werkzeug') or a removed standard module is
     # the step's; configuration, database and missing-module errors are "not checked".
     code, out, err = _run([py, "-c", FLASK_APP_SCRIPT, app["root"], json.dumps(app["candidates"])], 90,
-                          cwd=app["root"], env=_app_env(work, label, app["root"]))
+                          cwd=app["root"], env=_app_env(work, label, app["root"], app.get("env")))
     if "@@JSON@@" not in out:
         return {"failures": [], "inconclusive": [f"your Flask app not checked: {(err or out).strip()[-160:] or 'no output'}"]}
     return _app_result(json.loads(out.split("@@JSON@@", 1)[1]), owner, "Flask app", had)
+
+
+def _needs_env(t: dict) -> str | None:
+    """The environment variable an app's start failed without (bookwyrm-social/bookwyrm's settings read DOMAIN):
+    os.environ[...] (a KeyError raised in os.py), django-environ's ImproperlyConfigured "Set the X environment variable",
+    environs' EnvError, python-decouple's UndefinedValueError. None for any other failure."""
+    err = t.get("error") or ""
+    for pat in (r"Set the (\w+) environment variable", r'Environment variable "(\w+)" not set',
+                r"(\w+) not found\. Declare it as envvar"):
+        m = re.search(pat, err)
+        if m:
+            return m.group(1)
+    m = re.match(r"KeyError: '(\w+)'", err)
+    if m and re.search(r'File "[^"]*/os\.py", line \d+, in __getitem__', t.get("traceback") or ""):
+        return m.group(1)
+    return None
+
+
+def _shown(app: dict | None) -> dict | None:
+    """The app as verify reports it: the names of the variables given with --env, never their values."""
+    if not app or "env" not in app:
+        return app
+    return {**{k: v for k, v in app.items() if k != "env"}, "env_given": sorted(app["env"])}
 
 
 def _app_result(data: dict, owner: dict, what: str, had: set | None = None) -> dict:
@@ -633,7 +656,9 @@ def _app_result(data: dict, owner: dict, what: str, had: set | None = None) -> d
         elif not importer and named and named.group(1).split(".")[0] in REMOVED_STDLIB:
             failures.append({"package": "your app", "imported": "your app", "version": "", **f, "provider": "python"})
         else:
-            inconclusive.append(f"your app ({t['module']}, {t['stage']}): {t['error'][:120]}")
+            var = _needs_env(t)
+            inconclusive.append(f"your app ({t['module']}, {t['stage']}): {t['error'][:120]}"
+                                + (f": the app needs {var} set: re-run with --env {var}=…" if var else ""))
             if t["kind"] in STEP_CONFIG and not unset:
                 config.append({"package": importer or "your app", "imported": importer or "your app", "version": "",
                                **f, "provider": None})
@@ -774,6 +799,7 @@ ENV_SETUPTOOLS = "setuptools<66"
 INCONCLUSIVE = {"ImproperlyConfigured", "AppRegistryNotReady", "OperationalError", "ConnectionError",
                 "ConnectionRefusedError", "KeyError", "OSError", "SystemExit", "RuntimeError",
                 "EnvError",  # environs: an environment variable the app reads isn't set here
+                "UndefinedValueError",  # python-decouple: the same
                 # Werkzeug's import_string: the module the app's config names didn't import here (flaskSaaS's
                 # app.config, a symlink verify once dropped), the app's own setup, not Werkzeug's failure
                 "ImportStringError"}
@@ -1738,9 +1764,10 @@ def pair_conflicts(res: dict, checks: dict, store) -> list[str]:
 
 def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: int = 3, budget: float = 900,
            progress=None, budget_plan: float | None = None, on_plan=None, retry_plan: float | None = None,
-           settings: str | None = None) -> dict:
+           settings: str | None = None, env: dict | None = None) -> dict:
     """Plan, install and import each step; record failures between releases in the graph and plan again. settings:
-    the Django settings module to start the app with, when the project names none verify finds (--settings)."""
+    the Django settings module to start the app with, when the project names none verify finds (--settings). env:
+    environment variables for the app's start only (--env), never written to the results (their names are)."""
     from . import api
     uv = find_uv()
     if not uv:
@@ -1756,6 +1783,8 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
         use(st0.source)  # the project's own code, for a requirement on it (-e .)
         app = (django_project(st0.source, work, settings) if "django" in st0.components else
                flask_project(st0.source, work) if "flask" in st0.components or "flask" in st0.pins else None)
+        if app is not None and env:
+            app["env"] = dict(env)
         last_round = 0.0
         prev = None  # the last complete round: (history entry, plan, checks)
         replanned: list[str] = []  # Python floors found by the resolver and planned around (python_floors)
@@ -1795,7 +1824,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 # nothing to move (nickjj/docker-flask-example at HEAD, Python 3.15): nothing to install either. Its
                 # reason said "the stack has no Python version", as the plan checks no pins without a step
                 return {"stack": stack, "rounds": [], "seconds": time.monotonic() - t0, "plan": res, "checks": checks,
-                        "caps": [], "app": app, "here": None, "not_run": "no deploys to check",
+                        "caps": [], "app": _shown(app), "here": None, "not_run": "no deploys to check",
                         "platform": f"{platform.system()} {platform.machine()}"}
             states = checks.get("states") or [{}]
             steps = [{"n": 0, "summary": "the stack as it is", "lines": checks.get("start_lines") or [],
@@ -2102,7 +2131,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
             if time.monotonic() - t0 > budget:  # no time for another round: report what this one found
                 break
         return {"stack": stack, "rounds": history, "seconds": time.monotonic() - t0, "plan": res, "checks": checks,
-                "caps": [f["cap"] for f in floors if f.get("cap")], "app": app,
+                "caps": [f["cap"] for f in floors if f.get("cap")], "app": _shown(app),
                 "here": _could_not_run(history[-1]["rows"]) if history else None,
                 "platform": f"{platform.system()} {platform.machine()}"}
     finally:

@@ -3265,6 +3265,43 @@ def test_a_failure_in_a_dependency_outside_the_graph_moves_the_release_that_brin
     assert late_python and first_celery_5 < min(late_python)
 
 
+def test_an_app_that_needs_an_env_var_says_which_and_check_passes_it(tmp_path):
+    """Judge 25 on bookwyrm-social/bookwyrm: 0 of 11 steps verified, because the app reads DOMAIN from its environment
+    (KeyError) and check had no way to give it one. `check --env KEY=VAL` (repeatable) passes values to the app's start
+    only, after verify's own defaults; when the start fails on a missing variable (os.environ[...], django-environ's
+    ImproperlyConfigured, environs' EnvError, python-decouple's UndefinedValueError), the reason names it and says how
+    to give it. Values are never invented, and never written to check's results (only the names)."""
+    import lockstep.verify as V
+    from lockstep.cli import _env_args, _env_hint
+    environ_tb = ('Traceback (most recent call last):\n  File "/p/bookwyrm/settings.py", line 20, in <module>\n'
+                  '    DOMAIN = env("DOMAIN")\n  File "/usr/lib/python3.12/os.py", line 714, in __getitem__\n'
+                  '    raise KeyError(key) from None\n')
+    cases = [({"kind": "KeyError", "error": "KeyError: 'DOMAIN'", "traceback": environ_tb}, "DOMAIN"),
+             ({"kind": "ImproperlyConfigured", "error": "ImproperlyConfigured: Set the DOCKER_SECRET_KEY environment variable",
+               "traceback": ""}, "DOCKER_SECRET_KEY"),
+             ({"kind": "EnvError", "error": 'EnvError: Environment variable "API_URL" not set', "traceback": ""}, "API_URL"),
+             ({"kind": "UndefinedValueError", "error": "UndefinedValueError: EMAIL_HOST not found. Declare it as envvar or "
+               "define a default value.", "traceback": ""}, "EMAIL_HOST"),
+             ({"kind": "KeyError", "error": "KeyError: 'default'", "traceback": 'File "/p/app/views.py", line 3, in x\n'}, None)]
+    for t, want in cases:
+        assert V._needs_env(t) == want, t
+    data = {"app": None, "tried": [{"module": "bookwyrm.settings", "stage": "django.setup()", "absent": None, **cases[0][0]}]}
+    res = V._app_result(data, {}, "Django project")
+    assert res["failures"] == [] and res["inconclusive"] == [
+        "your app (bookwyrm.settings, django.setup()): KeyError: 'DOMAIN': the app needs DOMAIN set: re-run with "
+        "--env DOMAIN=…"]
+    assert V._app_result({"app": None, "tried": [{"module": "m", "stage": "import", "absent": None, **cases[3][0]}]},
+                         {"decouple": "python-decouple"}, "Flask app")["failures"] == []  # not python-decouple's failure
+    assert _env_hint([{"inconclusive": res["inconclusive"]}, {"inconclusive": res["inconclusive"]}]) == \
+        "the app needs DOMAIN set: re-run with --env DOMAIN=…"
+    assert _env_args(["DOMAIN=example.org", "EMAIL=a=b"]) == {"DOMAIN": "example.org", "EMAIL": "a=b"}
+    with pytest.raises(SystemExit):
+        _env_args(["DOMAIN"])  # no value: never guessed
+    env = V._app_env(tmp_path, "1", None, {"DOMAIN": "example.org", "SECRET_KEY": "mine"})
+    assert env["DOMAIN"] == "example.org" and env["SECRET_KEY"] == "mine"  # given values come last
+    assert V._shown({"kind": "django", "env": {"DOMAIN": "example.org"}}) == {"kind": "django", "env_given": ["DOMAIN"]}
+
+
 def test_safe_imports_migrations_and_every_module_and_says_what_it_ran():
     """vitorfs/parsifal: steps 11-12 read "Safe" where manage.py check passed but `migrate` crashes (a migration
     imports django.utils.timezone.utc, gone in Django 5.0). verify now imports every migration (no database) and every

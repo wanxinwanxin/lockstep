@@ -644,7 +644,7 @@ def cmd_check(args) -> None:
             left = max(60.0, args.time_limit - (time.monotonic() - started))
             try:
                 ver = verify(name, _date(args.until), store, progress=progress, budget_plan=args.budget, budget=left,
-                             on_plan=on_plan, retry_plan=retry, settings=args.settings)
+                             on_plan=on_plan, retry_plan=retry, settings=args.settings, env=_env_args(args.env))
             except Exception as exc:  # report it, and still show the plan
                 ver = {"error": f"verify error: {type(exc).__name__}: {exc}"[:300]}
             pl = ver.get("plan") or api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
@@ -731,9 +731,10 @@ def cmd_check(args) -> None:
                          "safe only with no badge where verify installed it, imported every package and started your app")
                 if unsure:
                     one = len(unsure) == 1
+                    needs = _env_hint([r for r in rows if r["n"] in unsure])
                     _wrapped("Unverified:", f"{_steps_text(unsure)}: no badge{label(unsure)}, but verify didn't start your app there "
-                             f"(reasons above), so not safe until you test {'it' if one else 'them'} as you would a "
-                             "flagged step")
+                             f"({needs or 'reasons above'}), so not safe until you test {'it' if one else 'them'} as you "
+                             "would a flagged step")
                 failing = [n for n, v in verdict.items() if v == "fails" and not ({t.split(" (")[0].split(":")[0]
                            for t in _tags(next(s for s in pl["steps"] if s["n"] == n))} & set(HEDGES))]
                 if failing:
@@ -768,6 +769,9 @@ def cmd_check(args) -> None:
             print(f"  {bold('Verify:')}  not run: {ver['error']}")
         elif ver and ver.get("not_run"):
             print(f"  {bold('Verify:')}  not run: {ver['not_run']}")
+        needs = _env_hint(ver["rounds"][-1]["rows"]) if ver and ver.get("rounds") else None
+        if needs:  # the app's start, at every step, wants a variable check can't invent
+            fix = f"{fix}; and {needs}" if fix else needs
         if fix:
             _wrapped("Fix:", fix)
         if ver and ver.get("rounds"):
@@ -794,7 +798,7 @@ def cmd_verify(args) -> None:
             sys.stderr.write(f"\r\033[K  {text}…")
             sys.stderr.flush()
     res = verify(args.stack, _date(args.until), args.store, rounds=args.rounds, budget=args.budget, progress=progress,
-                 settings=args.settings)
+                 settings=args.settings, env=_env_args(args.env))
     if sys.stderr.isatty():
         sys.stderr.write("\r\033[K")
     if args.json:
@@ -1058,6 +1062,31 @@ def _clip(text: str, n: int) -> str:
     return cut.rstrip(" ,;:/(") + "…"
 
 
+def _env_args(items: list[str] | None) -> dict:
+    """--env KEY=VAL, repeated, as a dict; a KEY without a value is an error (a value is never guessed)."""
+    out = {}
+    for x in items or []:
+        key, sep, val = x.partition("=")
+        if not sep or not re.fullmatch(r"[A-Za-z_]\w*", key):
+            raise SystemExit(f"lockstep: --env wants KEY=VALUE (got {x!r})")
+        out[key] = val
+    return out
+
+
+def _env_hint(rows: list[dict]) -> str | None:
+    """The variables verify found the app's start failing without, once each, in the words to give them: "the app
+    needs DOMAIN set: re-run with --env DOMAIN=…"."""
+    names = []
+    for r in rows:
+        for x in r.get("inconclusive") or []:
+            for v in re.findall(r"the app needs (\w+) set: re-run with --env", x):
+                if v not in names:
+                    names.append(v)
+    if not names:
+        return None
+    return f"the app needs {' and '.join(names)} set: re-run with " + " ".join(f"--env {v}=…" for v in names)
+
+
 def _app_ran(r: dict) -> bool:
     """The app started at this step, and its own check didn't fail there: SamR1/FitTrackee read "your app started at 8
     of 15 steps" beside "8 fail", the 8 where create_app() ran and db.create_all() then failed."""
@@ -1263,6 +1292,9 @@ def main(argv: list[str] | None = None) -> None:
                         "then are reported. Planning isn't cut short by it: its budget is work (--budget)")
     p.add_argument("--settings", metavar="MODULE", help="the Django settings module to start your app with (as "
                    "DJANGO_SETTINGS_MODULE), when verify picks the wrong one or finds none")
+    p.add_argument("--env", action="append", default=[], metavar="KEY=VAL",
+                   help="an environment variable your app needs to start (DOMAIN=example.org), repeatable; given only "
+                        "to the app's start, never stored")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_check)
 
@@ -1274,6 +1306,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("-v", "--verbose", action="store_true", help="also repeat, at each step, the failures the current stack already has")
     p.add_argument("--settings", metavar="MODULE", help="the Django settings module to start your app with (as "
                    "DJANGO_SETTINGS_MODULE), when verify picks the wrong one or finds none")
+    p.add_argument("--env", action="append", default=[], metavar="KEY=VAL",
+                   help="an environment variable your app needs to start (DOMAIN=example.org), repeatable; given only "
+                        "to the app's start, never stored")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_verify)
 
