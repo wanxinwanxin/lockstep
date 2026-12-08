@@ -72,7 +72,7 @@ projects, each started only after two checks a minute apart found at least 3,000
 under 3, and only with the runner's own conditions met (more than 3.5 GB available, load under 6, no other project's
 headless browser); a repo the memory guard stopped wasn't retried. It found one false claim and a false failure, both
 fixed the same day; those repos' re-runs are [below the table](#after-fixes-found-by-this-sweep), and from here the 23
-are tuned on. It ran with 39 breaking releases in the graph; there are 46 since (Django 2.0 and 6.0, five DRF releases,
+are tuned on. It ran with 39 breaking releases in the graph; there are 51 since (Django 2.0, 2.1, 3.1, 4.1, 5.1, 6.0 and 6.1, five DRF releases,
 Dec 8), so badges on today's code can be stricter: a re-check can flag deploys the sweep left unbadged. The sweep wasn't
 run again for that. The nine runs before it, Dec 3 to 6, and what changed between them: [history](history.md#claim-sweep-earlier-runs).
 Repos other people chose, all tuned on afterwards, are [reported apart](#repos-the-developer-didnt-choose-reported-apart).

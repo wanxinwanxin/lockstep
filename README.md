@@ -38,7 +38,7 @@ Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?st
   started the app at 12 of them (**safe**). The false claim, a Python the scan assumed where a pin has no wheel
   (opencv-python 4.4.0.44 on 3.10), is fixed in `1695b76`; re-run after fixes found by this sweep, 0. The original 20
   alone: 1 false claim among 38, 12 safe. The other 216 carry a badge: test them ([what to expect](docs/limits.md)). The sweep ran with 39 breaking releases; there
-  are 46 since, so badges on today's code can be stricter, and a re-check can flag deploys it left unbadged.
+  are 51 since, so badges on today's code can be stricter, and a re-check can flag deploys it left unbadged.
 - **0 of 104** stacks unresolvable when Claude Code planned with Lockstep, against 4 of 69 without. Its first run with
   Lockstep had 0 of 102 unresolvable, but 7 of 102 with an edge today's graph calls broken; the re-run, 0 of 104 for
   both ([agent eval](experiments/agent-eval/RESULTS.md)).
@@ -182,7 +182,7 @@ where the stack as it is already fails or doesn't install here (2), where this m
 time (10), or where the app didn't start for reasons of its own: an environment variable, a module its requirements
 don't provide, its own code (6). The other 216 carry a badge, mostly TEST ([claim
 sweep](docs/try-other-repos.md#claim-sweep)). After fixes found by this sweep, the affected repos re-run with 0 false
-claims. The sweep ran with 39 breaking releases; there are 46 since (Django 2.0 and 6.0, five DRF releases), so badges on
+claims. The sweep ran with 39 breaking releases; there are 51 since (Django 2.0, 2.1, 3.1, 4.1, 5.1, 6.0 and 6.1, five DRF releases), so badges on
 today's code can be stricter, and a re-check can flag deploys the sweep left unbadged. Starting the app isn't running its tests: a deploy where the app starts
 can still fail them, which is what MAJOR warns about.
 
@@ -225,7 +225,7 @@ and 16 on a busy one; CI runs them on every push). **Rebuild from the public sou
 - `data/raw/`: the cited extracts of every public API response the graph is built from, with retrieval timestamps.
 - `data/curated/`: cited facts the registries get wrong (node-sass's real Node.js matrix, webpack 4's Node.js ceiling,
   Werkzeug 2.1 with the Flask extensions that import `safe_str_cmp`, …, each checked in the wheels), and
-  `breaking.yml`: 46 releases that change an API, each with its migration notes.
+  `breaking.yml`: 51 releases that change an API, each with its migration notes.
 - `data/catalog.yml`: which products the graph covers. `examples/`: the six example stacks (four scanned from real public
   repos, two illustrative).
 - **Outside the clone**, `check`, `plan` and `verify` keep caches you can delete at any time: `~/.cache/lockstep/` (PyPI

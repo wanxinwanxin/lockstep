@@ -56,6 +56,10 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
   package that needs what the package doesn't install (django-extensions' MongoDB app), a slow install, or an app that
   needs your settings or database server is "not checked", never a pass. It doesn't run your tests. uv has no download of Python 3.6
   or 3.7 for any platform (its oldest is 3.8), so steps on those can't be verified unless one is installed.
+- **Only the breaking releases in the graph are badged.** A step is BREAKING when it crosses a release in
+  `data/curated/breaking.yml`, each with its source: every Django release that removes APIs (each x.0 and x.1; an LTS
+  removes nothing), and the releases listed for other packages. Other packages' minor releases can also remove
+  deprecated API, and a step that crosses one isn't badged for it; `check` calls a step safe only where the app started.
 - **A package a step stops installing isn't badged.** When a step's new releases stop pulling in a package your app
   imports (Requests 2.26 no longer installs chardet, which calibre-web imports), the step gets no badge for it, and
   verify catches it only if it starts the app there. Where it can't, `check` lists the step as unverified, not safe.
