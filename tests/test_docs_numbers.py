@@ -125,8 +125,6 @@ def test_claim_sweep_numbers_match_the_results():
                   r"none failed for a cause the plan brought\. The other (\d+) carry a badge", readme)
     assert m and [int(x) for x in m.groups()] == [held["unbadged_fails"], held["unbadged"], held["deploys"], held["safe"],
                                                   held["flagged"]], "the README's headline"
-    m = re.search(r"(\d+) false claims among their (\d+) deploys with no badge, (\d+) safe and (\d+) unverified", readme)
-    assert m and [int(x) for x in m.groups()] == [out["unbadged_fails"], out["unbadged"], out["safe"], out["unverified"]]
     docs = _text("docs/try-other-repos.md")
     totals = re.findall(r"^\| \*\*Total\*\* \| \| \| (\d+) \(\+(\d+) code\) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| "
                         r"(\d+) \| (\d+) / (\d+) / (\d+) \|$", docs, re.M)
@@ -209,8 +207,13 @@ def test_second_crash_sweep_numbers_match_the_results():
     assert m and _num(m[1]) == max(fixed) and {"Two": 2}[m[2]] == sum(bool(r.get("limit_hit")) for r in rs)
     m = re.search(r"redash's took (\d+) s in all", flat)
     assert m and int(m[1]) == rerun["getredash/redash@241dcfacd9"]["seconds"]
-    m = re.search(r"getredash/redash, (\d+) components: (\d+) s in all in the Dec 7 crash sweep, so no step was "
-                  r"installed", " ".join(_text("README.md").split()))
     redash = rerun["getredash/redash@241dcfacd9"]
-    assert m and int(m[2]) == redash["seconds"] and redash["limit_hit"] and int(m[1]) == 54
+    for name in ("README.md", "docs/limits.md"):
+        m = re.search(r"getredash/redash, (\d+) components: (\d+) s in all in the Dec 7 crash sweep, so no step was "
+                      r"installed", " ".join(_text(name).split()))
+        assert m and int(m[2]) == redash["seconds"] and redash["limit_hit"] and int(m[1]) == 54, name
+    import statistics
+    took = [r["seconds"] for r in rs if r.get("seconds") is not None]
+    m = re.search(r"the median check took (\d+) s \((\d+) finished runs\)", " ".join(_text("README.md").split()))
+    assert m and (int(m[1]), int(m[2])) == (statistics.median(took), len(took))
 

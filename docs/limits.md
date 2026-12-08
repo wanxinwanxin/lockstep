@@ -1,0 +1,73 @@
+# What to expect on repos it hasn't seen
+
+The example stacks are planned in full and proven in CI. Your repo gets a rougher plan, and the plan says where. This page is the detail behind the README's short version: run time, what is planned, how the scan reads what it can't see, what verify checks, and the known limits. What the claim and crash sweeps measured, repo by repo: [Try it on other repos](try-other-repos.md).
+
+- **Run time.** `check` took from half a minute to about 11 minutes on the 30 cold repos (a 2-core machine). Planning
+  takes from a few seconds to 30 s on most repos; on a big one it takes minutes: when the 30 s search runs out,
+  `check` searches again for up to 180 s and then plans the spine first, so the plan alone can take 3 to 4 minutes
+  (SamR1/FitTrackee: about 3.5 min). Then each step takes a few seconds to a minute to install and import. It
+  starts no new install after 10 minutes (`--time-limit`) and reports the steps checked so far; the plan itself is
+  printed before the installs start. The limit doesn't cut planning short: on the biggest stacks the plan alone
+  takes longer (getredash/redash, 54 components: 843 s in all in the Dec 7 crash sweep, so no step was installed),
+  and the `Limit:` line says so.
+- **What is planned.** The packages the graph covers, about half of a real repo's pins. The others stay at your pins
+  and are checked at each step from their own PyPI metadata and by uv. Development tools (pylint, black, pytest, and npm's ESLint, Prettier, Jest, …)
+  are set aside by name. A deploy moves at most 5 unrelated packages; a lockstep takes what it needs. A range with an
+  upper bound (`Django>=2.1,<2.3`) is read as pip installs it, at the newest line it allows (2.2); one with none
+  (`requests>=2.20`) at its lower bound, since the newest is today's release, and held there: step 1's `do:` line pins
+  that line's newest patch until a step moves it, and verify installs it, since pip would install today's release. The
+  scan says which it assumed.
+- **No Python named.** When no file names a Python (runtime.txt, .python-version, a Dockerfile, pyproject.toml), the
+  scan assumes the newest one every pinned package runs on that was out by the date of the commit scanned, and says
+  so: Python 3.9 for a repo committed in August 2021, not 3.15. Set it with `--set python=<version>` if you ran another.
+- **When the search runs out.** A big stack can outgrow the 30 s search. `check` then searches once more for up to
+  180 s when its time limit leaves room (TabbycatDebate/tabbycat: Django alone after 30 s; the DRF 3.15.1 and Channels
+  3.0.5 bridges after the longer search), and otherwise prints the `--budget` to try. The plan says so and plans the spine first
+  (OS, runtimes, databases, Django or Flask, and what they require), adding back the libraries that fit and setting the
+  rest aside, each with a note naming the release that runs with the end state. On the biggest stacks (PostHog) that is
+  the spine alone. When no strict order exists at all, the last resort allows undeclared support and flags each such
+  step TEST; for Flask, the planner first tries aiming it at its newest line.
+- **When something won't install.** A pin with no release for a step becomes one "replace or remove X first" deploy
+  (or "replace X with Y", when the graph knows the successor); a pin a newer release fixes is raised, never lowered,
+  and one only an older release would free (httpbin's meinheld) is replaced or removed too. A step uv can't install
+  because what it moves needs a newer Python (InvenTree's django-mptt 0.22, through django-js-asset 4), or because one
+  package's own requirement excludes the release the plan moved another to (flask-shop's elasticsearch 7.17 caps urllib3
+  below 2 on Python before 3.10), is planned again by `verify` and `check` with that fact in the graph
+  ([planner](planner.md)).
+- **What verify checks.** It installs each step and imports every package. For Django, each app's models, urls and
+  views in a minimal project, and Django's system checks on it, then your own project: the settings module your `manage.py` or deploy files name
+  (`wsgi.py`, Dockerfile, docker-compose, Procfile, `app.json`), else the one it finds (it says so; name another with
+  `--settings <module>`), `django.setup()`, its urls, Django's system checks
+  (what `manage.py check --settings=<module>` runs: admin classes, fields, urls) and every app's template tags. If it
+  can't start your app, the summary says so first. For Flask, it starts your app: it fetches your repo's code (or copies the scanned
+  directory), imports the module your Procfile, Dockerfile or `.flaskenv` names (else `app.py`, `wsgi.py` and the
+  like), calls `create_app()`, counts the routes, and on SQLite runs `db.create_all()` in a scratch file. So your app's
+  code runs in the throwaway venv, with the variables of your `.env.example` (if you have one, as a Dockerfile that copies it in as `.env` gives them), then `SECRET_KEY`, production mode and a scratch SQLite `DATABASE_URL` set over them: run it on code you trust.
+  Your current stack comes first: what it already fails on is reported as "not caused by this plan". When verify
+  can't install it here (a resolve or build failure on this machine), the summary starts "verify could not run here",
+  with the reason, never as your stack's failure. A package that can't be built on your machine, an optional part of a
+  package that needs what the package doesn't install (django-extensions' MongoDB app), a slow install, or an app that
+  needs your settings or database server is "not checked", never a pass. It doesn't run your tests. uv has no download of Python 3.6
+  or 3.7 for any platform (its oldest is 3.8), so steps on those can't be verified unless one is installed.
+- **A package a step stops installing isn't badged.** When a step's new releases stop pulling in a package your app
+  imports (Requests 2.26 no longer installs chardet, which calibre-web imports), the step gets no badge for it, and
+  verify catches it only if it starts the app there. Where it can't, `check` lists the step as unverified, not safe.
+- **JavaScript apps get less.** The plan moves what has an end of life (Node.js, and tools that need a newer one);
+  React or Redux majors without one are listed under "Not planned". Set Node.js with `--set nodejs=<version>` if the scan
+  can't find it. verify checks Python packages only. Packages only your lock file pins (webpack under
+  @vue/cli-service) aren't planned, but a known Node.js break of theirs (webpack, react-scripts, node-sass) flags the
+  Node.js step TEST, with what to update.
+
+## Known limits
+- Django plugins pinned in 2019 (django-countries 5.3, formtools 2.1, django-storages, easy-thumbnails, leaflet, suit:
+  DjangoGirls/djangogirls) stay at those pins when their releases declare nothing about Django, and `django.setup()`
+  then fails at the Django 3.0 step (`django.utils.six`). verify reports it; the plan doesn't yet move them, and
+  `--budget 180` only sets them aside.
+- A package whose metadata declares no requirements (alembic 0.9, flask-bcrypt 0.7: old sdists) can't be planned
+  around when it fails: there is no edge to record the failure on. verify says so.
+- Optional dependencies (`optional-requirements.txt`, extras in `setup.cfg`, `setup.py` or `pyproject.toml`) aren't
+  planned or verified. The scan names what they add, and `check` prints it on a "Not read:" line: calibre-web's hid
+  Flask-Dance, the reason for its SQLAlchemy <1.4 cap. `setup.py` is read as code, never run: its `install_requires`
+  counts when it is a list, and one built in code goes on that line too.
+- Planning is a Python search over a subgraph pulled from Relate (`lockstep prove` then checks every saved step in
+  Relate); the browser explorer holds a subset of the graph.
