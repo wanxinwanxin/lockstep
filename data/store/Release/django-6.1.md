@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django 6.1 removed the APIs deprecated in 5.2, such as the all argument of staticfiles' finders.find() (use find_all)
+breaking_source: https://docs.djangoproject.com/en/6.1/releases/6.1/#features-removed-in-6-1
 cycle: "6.1"
 eol:
   __type: date
@@ -146,4 +148,4 @@ REQUIRES:
     target: "[[Product/python]]"
 ---
 
-Django 6.1, latest patch 6.1.3, released 2026-08-05, end of life 2027-12-31.
+Django 6.1, latest patch 6.1.3, released 2026-08-05, end of life 2027-12-31. Breaking release: Django 6.1 removed the APIs deprecated in 5.2, such as the all argument of staticfiles' finders.find() (use find_all) (https://docs.djangoproject.com/en/6.1/releases/6.1/#features-removed-in-6-1).

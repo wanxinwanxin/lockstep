@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django 4.1 removed the APIs deprecated in 3.2, such as default_app_config, the MemcachedCache backend and EmailValidator's whitelist argument
+breaking_source: https://docs.djangoproject.com/en/4.1/releases/4.1/#features-removed-in-4-1
 cycle: "4.1"
 eol:
   __type: date
@@ -213,4 +215,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django 4.1, latest patch 4.1.13, released 2022-08-03, end of life 2023-12-01.
+Django 4.1, latest patch 4.1.13, released 2022-08-03, end of life 2023-12-01. Breaking release: Django 4.1 removed the APIs deprecated in 3.2, such as default_app_config, the MemcachedCache backend and EmailValidator's whitelist argument (https://docs.djangoproject.com/en/4.1/releases/4.1/#features-removed-in-4-1).

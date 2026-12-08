@@ -2,9 +2,11 @@
 # change. Packages still *declare* compatibility across these, so the graph alone would call such a step safe.
 # The planner never does: a step that crosses one is flagged BREAKING with the migration notes below, and costs
 # more, so the planner crosses one only when the goal needs it.
-# Django and Wagtail feature releases remove deprecated APIs too, and both go one release at a time. The ones listed
-# here remove what old app code is most likely to use: the plan proof (proof/) found bakerydemo's 2021 code break at
-# exactly Django 4.0 (url()), Wagtail 5.0 (wagtail.core) and Wagtail 6.0 (ModelAdmin).
+# Django and Wagtail feature releases remove deprecated APIs too, and both go one release at a time. Every Django
+# release in the graph that removes APIs is listed: each x.0 and x.1 (an x.2 LTS removes nothing). The plan proof
+# (proof/) found bakerydemo's 2021 code break at exactly Django 4.0 (url()), Wagtail 5.0 (wagtail.core) and Wagtail 6.0
+# (ModelAdmin); bookwyrm-social/bookwyrm's at Django 5.1 (CICharField). For Wagtail and other packages, the ones listed
+# remove what old app code is most likely to use.
 breaking:
   - {product: numpy, at: "2.0", source: "https://numpy.org/doc/stable/numpy_2_0_migration_guide.html",
      note: "NumPy 2.0 removed long-deprecated names (np.float_, np.NaN, np.Inf, ...) and changed its C ABI"}
@@ -34,14 +36,24 @@ breaking:
      note: "Channels 4 no longer bundles the Daphne server, which moves to its own app"}
   - {product: django, at: "2.0", source: "https://docs.djangoproject.com/en/2.0/releases/2.0/#features-removed-in-2-0",
      note: "Django 2.0 drops Python 2 (1.11 is the last release that supports it), makes on_delete a required argument of ForeignKey and OneToOneField, and removed the APIs at the end of their deprecation cycle, such as django.forms.extras and assignment_tag"}
+  - {product: django, at: "2.1", source: "https://docs.djangoproject.com/en/2.1/releases/2.1/#features-removed-in-2-1",
+     note: "Django 2.1 removed the APIs deprecated in 1.11, such as the function-based auth views (contrib.auth.views.login(), logout(), password_reset(), ...) and string_concat(); an authentication backend's authenticate() needs request first"}
   - {product: django, at: "3.0", source: "https://docs.djangoproject.com/en/3.0/releases/3.0/#removed-private-python-2-compatibility-apis",
      note: "Django 3.0 removed its Python 2 compatibility helpers, such as django.utils.six and python_2_unicode_compatible, which old apps and plugins import"}
+  - {product: django, at: "3.1", source: "https://docs.djangoproject.com/en/3.1/releases/3.1/#features-removed-in-3-1",
+     note: "Django 3.1 removed the APIs deprecated in 2.2, such as django.utils.timezone.FixedOffset, QuerySetPaginator, the FILE_CHARSET setting and CachedStaticFilesStorage"}
   - {product: django, at: "4.0", source: "https://docs.djangoproject.com/en/4.0/releases/4.0/#features-removed-in-4-0",
      note: "Django 4.0 removed the APIs deprecated in 3.0 and 3.1, such as django.conf.urls.url() and ugettext()"}
+  - {product: django, at: "4.1", source: "https://docs.djangoproject.com/en/4.1/releases/4.1/#features-removed-in-4-1",
+     note: "Django 4.1 removed the APIs deprecated in 3.2, such as default_app_config, the MemcachedCache backend and EmailValidator's whitelist argument"}
   - {product: django, at: "5.0", source: "https://docs.djangoproject.com/en/5.0/releases/5.0/#features-removed-in-5-0",
      note: "Django 5.0 removed the APIs deprecated in 4.0 and 4.1, and USE_TZ now defaults to True"}
+  - {product: django, at: "5.1", source: "https://docs.djangoproject.com/en/5.1/releases/5.1/#features-removed-in-5-1",
+     note: "Django 5.1 removed the APIs deprecated in 4.2, such as Meta.index_together, the length_is filter, BaseUserManager.make_random_password() and the PostgreSQL CICharField, CIEmailField and CITextField"}
   - {product: django, at: "6.0", source: "https://docs.djangoproject.com/en/6.0/releases/6.0/#features-removed-in-6-0",
      note: "Django 6.0 removed the APIs deprecated in 5.0 and 5.1, such as format_html() without arguments and the transitional DjangoDivFormRenderer"}
+  - {product: django, at: "6.1", source: "https://docs.djangoproject.com/en/6.1/releases/6.1/#features-removed-in-6-1",
+     note: "Django 6.1 removed the APIs deprecated in 5.2, such as the all argument of staticfiles' finders.find() (use find_all)"}
   # Django REST framework's feature releases are its majors (3.x since 2014). Each removal below was checked in the
   # released code (the PyPI wheel of that release has it, the one before doesn't); its announcement scheduled it.
   - {product: djangorestframework, at: "3.9", source: "https://www.django-rest-framework.org/community/3.9-announcement/#exclude_from_schema",

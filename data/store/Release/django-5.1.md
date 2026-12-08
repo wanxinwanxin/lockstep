@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django 5.1 removed the APIs deprecated in 4.2, such as Meta.index_together, the length_is filter, BaseUserManager.make_random_password() and the PostgreSQL CICharField, CIEmailField and CITextField
+breaking_source: https://docs.djangoproject.com/en/5.1/releases/5.1/#features-removed-in-5-1
 cycle: "5.1"
 eol:
   __type: date
@@ -191,4 +193,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django 5.1, latest patch 5.1.15, released 2024-08-07, end of life 2025-12-03.
+Django 5.1, latest patch 5.1.15, released 2024-08-07, end of life 2025-12-03. Breaking release: Django 5.1 removed the APIs deprecated in 4.2, such as Meta.index_together, the length_is filter, BaseUserManager.make_random_password() and the PostgreSQL CICharField, CIEmailField and CITextField (https://docs.djangoproject.com/en/5.1/releases/5.1/#features-removed-in-5-1).

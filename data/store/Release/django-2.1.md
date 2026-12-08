@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django 2.1 removed the APIs deprecated in 1.11, such as the function-based auth views (contrib.auth.views.login(), logout(), password_reset(), ...) and string_concat(); an authentication backend's authenticate() needs request first
+breaking_source: https://docs.djangoproject.com/en/2.1/releases/2.1/#features-removed-in-2-1
 cycle: "2.1"
 eol:
   __type: date
@@ -211,4 +213,4 @@ UNDECLARED:
     target: "[[Release/python-3.9]]"
 ---
 
-Django 2.1, latest patch 2.1.15, released 2018-08-01, end of life 2019-12-02.
+Django 2.1, latest patch 2.1.15, released 2018-08-01, end of life 2019-12-02. Breaking release: Django 2.1 removed the APIs deprecated in 1.11, such as the function-based auth views (contrib.auth.views.login(), logout(), password_reset(), ...) and string_concat(); an authentication backend's authenticate() needs request first (https://docs.djangoproject.com/en/2.1/releases/2.1/#features-removed-in-2-1).

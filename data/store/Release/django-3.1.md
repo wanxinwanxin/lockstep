@@ -1,5 +1,7 @@
 ---
 type: Release
+breaking: Django 3.1 removed the APIs deprecated in 2.2, such as django.utils.timezone.FixedOffset, QuerySetPaginator, the FILE_CHARSET setting and CachedStaticFilesStorage
+breaking_source: https://docs.djangoproject.com/en/3.1/releases/3.1/#features-removed-in-3-1
 cycle: "3.1"
 eol:
   __type: date
@@ -261,4 +263,4 @@ UNDECLARED:
     target: "[[Release/python-3.15]]"
 ---
 
-Django 3.1, latest patch 3.1.14, released 2020-08-04, end of life 2021-12-07.
+Django 3.1, latest patch 3.1.14, released 2020-08-04, end of life 2021-12-07. Breaking release: Django 3.1 removed the APIs deprecated in 2.2, such as django.utils.timezone.FixedOffset, QuerySetPaginator, the FILE_CHARSET setting and CachedStaticFilesStorage (https://docs.djangoproject.com/en/3.1/releases/3.1/#features-removed-in-3-1).
