@@ -209,12 +209,12 @@ await say(`Proof by installing: CI deploys every planned stack of ${nRepos} real
           `C I deploys every planned stack of ${nRepos} real repos. ${ran === planned ? `All ${words[planned] || planned}` : `${ran} of ${planned}`} install and run.`);
 await sleep(3000);
 
-// 6b. check on a repo nobody tuned on: the text it printed in the eighth claim sweep, replayed (video/check-replay.json)
+// 6b. check on a repo from the Dec 8 claim sweep, re-checked on the final code, replayed (video/check-replay.json)
 mark("check");
 await waitSpeech();
 await page.goto(`${base}/video/scenes/term.html`);
-await say("<code>lockstep check</code> on a repo nobody tuned on: <em>Safe</em> only where the app started; <em>Unverified</em>, with the reason, where it couldn't. (Eighth claim sweep, replayed.)",
-          "Check, on a repo it has never seen: safe only where the app started; unverified, with the reason, elsewhere.");
+await say("<code>lockstep check</code> on a real repo: <em>Safe</em> only where the app started; <em>Unverified</em>, with the reason, where it couldn't. (A repo from the Dec 8 claim sweep, re-checked on the final code, replayed.)",
+          "Check, on a real repo: safe only where the app started; unverified, with the reason, elsewhere.");
 await page.evaluate(() => window.playCheck());
 await waitSpeech(1000);  // the Safe: and Unverified: lines stay on screen a moment after the line ends
 

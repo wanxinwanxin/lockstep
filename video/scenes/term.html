@@ -24,10 +24,10 @@
   .add { color: #51cf8a; }
   .del { color: #ff7b7b; }
   .you { color: #8ea6ff; }
-  /* the check scene: its whole output on one screen, above a two-line caption */
+  /* the check scene: its whole output on one screen, above a three-line caption (line-height 1.15, Dec 8) */
   body.small { padding-top: 8px; }
   body.small .win { height: 588px; }
-  body.small pre { font-size: 14px; line-height: 1.25; padding: 8px 20px; }
+  body.small pre { font-size: 14px; line-height: 1.15; padding: 8px 20px; }
   .safe { color: #51cf8a; font-weight: 600; }
   .unv, .limit { color: #f0b44c; }
 </style>
@@ -76,7 +76,7 @@ window.clearTerm = () => { out.innerHTML = ""; };
 window.playCheck = async () => {
   const data = await (await fetch("data.json")).json();
   const c = data.check;
-  document.getElementById("title").textContent = "lockstep: bash (replay of a check from the eighth claim sweep, Dec 6)";
+  document.getElementById("title").textContent = "lockstep: bash (replay of a check on the final code, Dec 8)";
   document.body.classList.add("small");
   await type('<span class="p">$</span> ', c.cmd, "c", 70);
   await sleep(200);

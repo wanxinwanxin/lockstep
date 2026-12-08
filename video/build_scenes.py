@@ -24,11 +24,13 @@ OUT = ROOT / "video" / "scenes" / "data.json"
 SESSION = ROOT / "video" / "agent-session.json"
 CHECK = ROOT / "video" / "check-replay.json"
 LOCKSTEP = [str(ROOT / ".venv" / "bin" / "lockstep")]
-# the check the video replays: a held-out repo of the eighth claim sweep (Dec 6), chosen by rule (at least one Safe and
-# one Unverified deploy, then the fewest deploys): the same repo as in the sixth and seventh runs. The run's saved scan,
-# plan and verify results (code 7e8535c), printed by today's `check`, so the video shows what check prints now
-CHECK_SOURCE = {"run": "claim sweep, eighth run (Dec 6, 2026), held-out repos", "code": "7e8535c",
-                "printed_by": "lockstep check as of Dec 6 (15ae7ad)", "results": "proof/claim-sweep/results.json"}
+# the check the video replays: a held-out repo of the tenth claim sweep (Dec 8), chosen by rule (at least one Safe and
+# one Unverified deploy, then the fewest deploys, then repos.txt order): antkahn/flask-api-starter-kit, as qzq1111's plan
+# no longer has a Safe deploy. Re-checked alone on the final code (ec0918d), so the replay shows what check prints now
+# (a replay of the sweep's own run would print the plan notes saved on 9553318); that run's result is
+# video/check-run.json, printed by the same code
+CHECK_SOURCE = {"run": "a repo of the tenth claim sweep (Dec 8, 2026), re-checked alone on the final code",
+                "code": "ec0918d", "printed_by": "lockstep check as of Dec 8 (ec0918d)", "results": "video/check-run.json"}
 
 # The prompt given to `claude -p` for the recorded session (stream-json does not echo it)
 AGENT_PROMPT = ("This shop app has not been upgraded since 2020. Get it off end-of-life versions, with a goal date of "
