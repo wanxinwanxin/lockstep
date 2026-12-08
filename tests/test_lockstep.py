@@ -2762,3 +2762,53 @@ def test_the_limit_line_says_when_planning_alone_passed_the_time_limit(capsys):
     out = " ".join(capsys.readouterr().out.split())
     assert "no new install starts (default 600)" in out and "Planning isn't cut short by it" in out
     assert "the whole check" not in out
+
+
+def test_a_pin_not_on_pypi_is_left_out_and_named_and_a_git_pin_says_so(tmp_path, scratch_store, monkeypatch, capsys):
+    """simple-login/app@b946e9ff7d: sl-pgp comes from the GitHub releases its pyproject's [tool.uv] find-links names, not
+    PyPI. uv said "sl-pgp was not found in the package registry", so the resolver checked no step and verify installed
+    none ("the stack as it is doesn't install on this machine"). It is left out and named, and the rest is checked. A
+    pin installed from git reads "installed from git; not checked", not that it "says nothing about it"."""
+    from lockstep import pins as P, verify as V
+    from lockstep.cli import _print_pin_lines
+    monkeypatch.setattr(P, "CACHE", tmp_path / "cache" / "pypi")  # this test's resolutions stay out of the real cache
+    err = ("error: No solution found when resolving dependencies:\n  Because sl-pgp was not found in the package "
+           "registry and you require sl-pgp, we can conclude that your requirements are unsatisfiable.\n")
+    fake = tmp_path / "uv"
+    fake.write_text(f"#!{sys.executable}\nimport sys\nreqs = sys.stdin.read()\n"
+                    f"if 'sl-pgp' in reqs:\n    sys.stderr.write({err!r})\n    sys.exit(1)\n"
+                    "print('django==4.1.13')\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("LOCKSTEP_UV", str(fake))
+    _add(scratch_store, tmp_path, "name: sl\ncomponents: {python: '3.10', django: '4.1'}\npins: [Django==4.1.13, sl-pgp]\n")
+    with G.open_store(scratch_store, read_only=True) as conn:
+        st = api.load_stack(conn, "sl")
+        plan = api.plan_object(conn, st, UNTIL, {})
+        checks = P.check_plan(conn, plan, st, metadata=False)
+    # left out from the stack as it is on, so every step resolves without it (it stays in the step's pin set)
+    assert plan.steps and all(c["resolver"]["status"] == "ok" and "sl-pgp" in c["lines"] for c in checks["steps"].values())
+    assert ("sl-pgp isn't on PyPI, where the resolver and verify install from, so both leave it out at every step: not "
+            "checked.") in " ".join(checks["notes"])
+    assert P.not_on_pypi(err, ["sl-pgp @ git+https://github.com/x/sl-pgp", "django==4.1.13"]) == []  # a URL's pin: not it
+    # verify's install: left out and named, the rest installed and imported
+    installs = []
+
+    def run(cmd, timeout, **kw):
+        if cmd[1] == "venv":
+            return 0, "", ""
+        if cmd[1:3] == ["pip", "install"]:
+            installs.append(Path(cmd[cmd.index("-r") + 1]).read_text().split())
+            return (1, "", err) if "sl-pgp" in installs[-1] else (0, "", "")
+        return 0, "@@JSON@@" + json.dumps({"dists": {}, "owner": {}, "versions": {}}), ""
+    monkeypatch.setattr(V, "_run", run)
+    res = V.check_step("uv", ["flask==3.1.0", "sl-pgp"], "3.12", tmp_path, "t")
+    assert res["status"] == "ok" and res["skipped"] == ["sl-pgp (not on PyPI, where verify installs from; not checked)"]
+    assert installs == [["flask==3.1.0", "sl-pgp"], ["flask==3.1.0"]]
+    # a git pin, in check's one-line form and in -v
+    assert P.source_kind("git+https://github.com/justanr/flask-allows.git@main") == "git"
+    step = {"n": 3, "unchecked_pins": ["flask-allows: installed from git; not checked against Flask 2.0 (no PyPI metadata "
+                                       "to read; the resolver holds it to what it declares)",
+                                       "flask-mail 0.9.1 says nothing about which Flask versions it supports"]}
+    _print_pin_lines(step, {}, False)
+    out = capsys.readouterr().out
+    assert "flask-allows: installed from git; not checked" in out and "1 pin says nothing about it: flask-mail" in out

@@ -194,6 +194,23 @@ def _uv(uv: str, lines: list[str], python: str, lowest: bool = False) -> tuple[i
 _BUILD = re.compile(r"Failed to (?:download and )?build `([^`=]+)==")
 _SOURCE_BUILD = re.compile(r"Failed to (?:download and |prepare |resolve |fetch )?(?:build|fetch|resolve|download)[^`]*`([^`=@ ]+) @ ")
 _NET = re.compile(r"Failed to fetch|error sending request|dns error|Could not connect|timed out|Network unreachable", re.I)
+_NOT_FOUND = re.compile(r"Because ([A-Za-z0-9][\w.\-]*) was not found in the package registry")
+
+
+def not_on_pypi(err: str, lines: list[str]) -> list[str]:
+    """The pins uv says aren't on PyPI ("Because sl-pgp was not found in the package registry"): a package the project
+    gets from a source of its own (simple-login/app: sl-pgp, from the GitHub releases its [tool.uv] find-links names).
+    Only the project's own pins by name, not a URL's: those are installed from where they say."""
+    named = {_norm(Requirement(x).name): x for x in lines if not Requirement(x).url}
+    return sorted({_norm(m.group(1)) for m in _NOT_FOUND.finditer(err) if _norm(m.group(1)) in named})
+
+
+def source_kind(url: str) -> str:
+    """Where a direct reference installs from, in words: git, Mercurial, Subversion, Bazaar, or a URL."""
+    for pre, said in (("git+", "git"), ("git://", "git"), ("hg+", "Mercurial"), ("svn+", "Subversion"), ("bzr+", "Bazaar")):
+        if url.startswith(pre):
+            return said
+    return "a URL"
 
 
 def _python_floor(err: str) -> str | None:
@@ -214,6 +231,8 @@ def resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: bool
     path = CACHE.parent / "resolve" / f"{key}.json"
     try:
         res = json.loads(path.read_text())
+        if res.get("status") == "blocked" and _NOT_FOUND.search(res.get("detail") or ""):
+            raise ValueError("cached before a pin not on PyPI was left out")
         if res.get("status") == "blocked" and "python_floor" not in res and _python_floor(res.get("detail") or ""):
             res["python_floor"] = _python_floor(res["detail"])  # cached before the floor was kept
         return res
@@ -233,7 +252,7 @@ def resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: bool
 def _resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: bool = False) -> dict:
     """Packages whose metadata can only come from a build that fails today (an old sdist) are left out and listed;
     anything else that fails is a real conflict."""
-    left_out = []
+    left_out, missing = [], []
     for _ in range(6):
         use = [x for x in lines if _norm(Requirement(x).name) not in skip]
         code, out, err = _uv(uv, use, python, lowest)
@@ -244,11 +263,18 @@ def _resolve(uv: str, lines: list[str], python: str, skip: set[str], lowest: boo
                 if m:
                     resolved[_norm(m.group(1))] = m.group(2)
                     via[_norm(m.group(1))] = [_norm(v.strip()) for v in (m.group(3) or "").split(",") if v.strip() and v.strip() != "-r -"]
-            return {"status": "ok", "resolved": resolved, "via": via, "left_out": left_out}
+            return {"status": "ok", "resolved": resolved, "via": via, "left_out": left_out,
+                    **({"not_on_pypi": missing} if missing else {})}
         b = _BUILD.search(err)
         if b and _norm(b.group(1)) not in skip:
             skip = skip | {_norm(b.group(1))}
             left_out.append(_norm(b.group(1)))
+            continue
+        gone = [n for n in not_on_pypi(err, use) if n not in skip] if "No solution found" in err else []
+        if gone:  # not on PyPI: left out and named, and the rest still resolved
+            skip = skip | set(gone)
+            left_out += gone
+            missing += gone
             continue
         if code == 98:
             return {"status": "unchecked", "detail": err, "here": True, "left_out": left_out}
@@ -487,10 +513,18 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
             with ThreadPoolExecutor(max_workers=8) as pool:
                 rest = iter(list(pool.map(one, [x for k, x in enumerate(step_lines) if k != first])))
             results = [base if k == first else next(rest) for k in range(len(step_lines))]
-        if skip:
-            out["notes"].append(f"uv can't read {', '.join(sorted(skip))}'s requirements without building it from "
+        missing = sorted({n for r in results for n in r.get("not_on_pypi", [])} | set(base.get("not_on_pypi", [])))
+        if skip - set(missing):
+            out["notes"].append(f"uv can't read {', '.join(sorted(skip - set(missing)))}'s requirements without building it from "
                                 "source, and that build fails today (an old source release), so the resolver leaves it "
                                 "out at every step; pip install would fail on it too.")
+        if missing:
+            one = len(missing) == 1
+            be, it = ("isn't", "it") if one else ("aren't", "them")
+            out["notes"].append(f"{', '.join(missing)} {be} on PyPI, where the resolver and verify "
+                                f"install from, so both leave {it} out at every step: not checked. A "
+                                "package a project installs from git or from a package index of its own (pyproject's "
+                                "[tool.uv] find-links, say) isn't on PyPI.")
         stale_all = sorted({n for r in results for n in r.get("lock_only_left_out", [])})
         if stale_all:
             out["notes"].append(f"Pins found only in a lock file ({', '.join(stale_all)}) were left out of the resolver check "
@@ -603,9 +637,9 @@ def check_plan(conn, plan, stack, resolver: bool = True, metadata: bool = True, 
                     silent.append(f"{pin} {text}")
             for n in sorted(sourced) if p in moved[i - 1] else []:
                 if n not in removed_at[i] and n in via.get(p, []):
-                    silent.append(f"{n} (from {sourced[n].split('://')[0]}) is installed from source, so it has no PyPI "
-                                  f"metadata to check against {_title(st[p], rels)}; the resolver holds it to what it "
-                                  "declares")
+                    silent.append(f"{n}: installed from {source_kind(sourced[n])}; not checked against "
+                                  f"{_title(st[p], rels)} (no PyPI metadata to read; the resolver holds it to what it "
+                                  "declares)")
             # components in the graph that plug into p (the catalog says they constrain it) but whose release here
             # declares nothing about it: no edge to check, so say so
             for q, rq in sorted(st.items()) if p in moved[i - 1] else []:

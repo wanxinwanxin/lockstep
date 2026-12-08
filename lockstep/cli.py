@@ -396,7 +396,13 @@ def _print_pin_lines(s: dict, seen: dict, verbose: bool) -> None:
     if not verbose:  # one line each: which pins, not why (-v)
         locked = list(dict.fromkeys(t["text"].split(" ")[0] for t in s.get("outside_test", []) if "(lock file)" in t["text"]))
         tests = list(dict.fromkeys(t["text"].split(" ")[0] for t in s.get("outside_test", []) if "(lock file)" not in t["text"]))
-        silent = list(dict.fromkeys(u.split(" ")[0] for u in s.get("unchecked_pins", [])))
+        sourced: dict[str, list[str]] = {}
+        for u in s.get("unchecked_pins", []):
+            m = re.match(r"^(\S+): installed from (git|Mercurial|Subversion|Bazaar|a URL); not checked", u)
+            if m:
+                sourced.setdefault(m[2], []).append(m[1])
+        silent = list(dict.fromkeys(u.split(" ")[0] for u in s.get("unchecked_pins", [])
+                                    if not re.match(r"^\S+: installed from ", u)))
         if locked:
             print(f"      {red('test:')} {', '.join(locked)}, only in your lock file, {'has' if len(locked) == 1 else 'have'} a "
                   "known break on this step's Node.js (-v for what to update)")
@@ -406,6 +412,8 @@ def _print_pin_lines(s: dict, seen: dict, verbose: bool) -> None:
         if silent:
             print(f"      {dim('not checked:')} {len(silent)} pin{'s say' if len(silent) > 1 else ' says'} nothing about it: "
                   f"{', '.join(silent[:6])}{' …' if len(silent) > 6 else ''}")
+        for kind, names in sourced.items():
+            print(f"      {dim(', '.join(dict.fromkeys(names)) + ':')} installed from {kind}; not checked")
         return
     lines = [("test:", red, t["text"]) for t in s.get("outside_test", [])] + \
             [("not checked:", dim, u) for u in s.get("unchecked_pins", [])]

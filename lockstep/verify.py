@@ -908,6 +908,14 @@ def check_step(uv: str, lines: list[str], python: str, work: Path, label: str, t
             skipped += [f"{x} (only in a lock file; it conflicts with the rest)" for x in stale]
             todo = [x for x in todo if x not in stale]
             continue
+        from .pins import not_on_pypi
+        gone = not_on_pypi(err, todo) if "No solution found" in err else []
+        if gone:  # simple-login/app's sl-pgp, from its own find-links: "doesn't install on this machine" at every step
+            skipped += [f"{n} (not on PyPI, where verify installs from; not checked)" for n in gone]
+            todo = [x for x in todo if _norm(Requirement(x).name) not in gone]
+            if not todo:
+                break
+            continue
         if "No solution found" in err and base and "setuptools" in err:
             base = []  # a package here needs a newer setuptools than the image's: install the one it needs
             continue
