@@ -171,3 +171,42 @@ def test_store_counts_match_the_docs_and_the_video():
             assert int(x) == counts["products"], (name, x)
         m = re.search(r"subset[^.]*?\(([\d,]+) releases, ([\d,]+) `COMPATIBLE_WITH`\)", text)
         assert m is None or (_num(m[1]), _num(m[2])) == (sub["releases"], sub["COMPATIBLE_WITH"]), (name, m and m.groups())
+
+
+def test_second_crash_sweep_numbers_match_the_results():
+    """docs/try-other-repos.md's Dec 7 crash sweep, against proof/crash-sweep/results.json (every run) and repos.txt."""
+    from collections import Counter
+    rs = json.loads(_text("proof/crash-sweep/results.json"))
+    first, again = [r for r in rs if r["run"] == "first run"], [r for r in rs if r["run"] == "re-run"]
+    eras = Counter(line.split("#")[1].split()[0] for line in _text("proof/crash-sweep/repos.txt").splitlines()
+                   if "@" in line and not line.startswith("#"))
+    flat = " ".join(_text("docs/try-other-repos.md").split())
+    m = re.search(r"`lockstep check` on (\d+) more repos nobody tuned on.*? (\d+) at their last commit before 2021-07-01, "
+                  r"(\d+) at their last before 2023-07-01, and (\d+) at their HEAD on Dec 7\..*?then (\d+) re-runs", flat)
+    assert m and [int(x) for x in m.groups()] == [len(first), eras["old"], eras["mid"], eras["head"], len(again)]
+    kinds = Counter(r["outcome"].split(" (")[0].split(":")[0] for r in first)
+    m = re.search(r"No crash, no traceback and no false claim in (\d+) runs\.\*\* Of the (\d+) first runs, (\d+) ended with "
+                  r"a plan, (\d+) with \"nothing the graph covers\".*?(\d+) with a one-line refusal, and (\d+) were stopped by "
+                  r"the memory guard", flat)
+    assert m and [int(x) for x in m.groups()] == [
+        len(rs), len(first), kinds["plan"], kinds["nothing the graph covers"], kinds["refused in one line"],
+        kinds["stopped by the runner's memory guard"]]
+    assert not any(r["crash"] or r["traceback"] or r.get("false_claims") for r in rs)
+    rerun = {r["repo"]: r for r in again}
+    m = re.search(r"Planned now, as when only some are older: (\d+) deploys", flat)
+    assert m and int(m[1]) == rerun["gothinkster/django-realworld-example-app@29c9d42831"]["deploys"]
+    stopped = [r for r in first if r["outcome"].startswith("stopped")]
+    before = [r["peak"]["mb"] for r in stopped if r["peak"]]
+    after = [rerun[r["repo"]]["peak"]["mb"] for r in stopped]
+    m = re.search(r"the four re-runs peaked at ([\d,]+) to ([\d,]+) MB, where the first runs had been stopped at ([\d,]+) to "
+                  r"([\d,]+) MB", flat)
+    assert len(stopped) == 4 and m and [_num(x) for x in m.groups()] == [min(after), max(after), min(before), max(before)]
+    codes = Counter(r["code"] for r in rs)
+    m = re.search(r"cf42f73 \((\d+) runs\), 2c7c4c6 \((\d+)\), 4914130 \((\d+)\), 9b7196e \((\d+)\) and dd747a2 \((\d+),", flat)
+    assert m and [int(x) for x in m.groups()] == [codes[c] for c in ("cf42f73", "2c7c4c6", "4914130", "9b7196e", "dd747a2")]
+    fixed = [r["peak"]["mb"] for r in rs if r["code"] in ("4914130", "9b7196e", "dd747a2") and r["peak"]]
+    m = re.search(r"After the memory fix, no run peaked above ([\d,]+) MB\. (\w+) runs reached check's 10-minute limit", flat)
+    assert m and _num(m[1]) == max(fixed) and {"Two": 2}[m[2]] == sum(bool(r.get("limit_hit")) for r in rs)
+    m = re.search(r"redash's took (\d+) s in all", flat)
+    assert m and int(m[1]) == rerun["getredash/redash@241dcfacd9"]["seconds"]
+

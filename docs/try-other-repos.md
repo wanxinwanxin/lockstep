@@ -301,6 +301,34 @@ dependencies that moved on and break the app today, with the cap that fixes it. 
 machine: it has no Python 3.6 or 3.7 (and uv has no download of them for any platform), and there is no `pg_config` or
 libxml2 to build psycopg2 or lxml from source. On a machine with those, more steps are checked.
 
+### The second crash sweep (Dec 7)
+
+`lockstep check` on 32 more repos nobody tuned on, chosen and committed before the run
+([the list](../proof/crash-sweep/repos.txt)): Django, Flask and FastAPI apps, 9 at their last commit before
+2021-07-01, 14 at their last before 2023-07-01, and 9 at their HEAD on Dec 7. One at a time, on the same 2-core ARM64 VM, with the runner's memory guard (a check is stopped when the machine has under
+2,000 MB available, and not run again), then 5 re-runs. Every run, with the commit whose code it ran, its time,
+outcome and peak memory (the check's whole process tree, sampled every 2 s from the seventh run on):
+[results.json](../proof/crash-sweep/results.json), made by `scripts/crash_sweep_results.py`.
+
+**No crash, no traceback and no false claim in 37 runs.** Of the 32 first runs, 24 ended with a plan, 3 with
+"nothing the graph covers" (no dependency files, or nothing pinned), 1 with a one-line refusal, and 4 were stopped
+by the memory guard. Both of those were fixed during the sweep, and the repos run again:
+
+- The refusal: `gothinkster/django-realworld-example-app` (2017) pins only versions older than the graph, and check
+  stopped with "no components the graph covers". Planned now, as when only some are older: 18 deploys.
+- The four memory stops were Lockstep's own process, not the machine's other work: the planner's cache of each stack
+  state's undeclared pairs kept up to 300,000 states, keyed by all their (product, release) pairs, and every set-aside
+  trial planner kept its own. Keyed by release names and emptied after each search, it gives the same plans (the six
+  example plans byte for byte), and the four re-runs peaked at 861 to 1,117 MB, where the first runs had been stopped
+  at 1,833 to 1,873 MB.
+
+Two more changes came from the HEAD repos: a stack with nothing to move says what was checked and why verify didn't
+run, and a package newer than the graph (mealie's openai 3.62.2) is left as it is, its partners' steps flagged
+UNVERIFIED, instead of refusing the plan. The runs used five commits' code: cf42f73 (2 runs), 2c7c4c6 (16), 4914130
+(10), 9b7196e (2) and dd747a2 (7, the re-runs among them). After the memory fix, no run peaked above 1,117 MB. Two
+runs reached check's 10-minute limit and said which steps it left unchecked; redash's took 843 s in all, its planning
+(54 components) most of it.
+
 Coverage, measured on 12 real repos and 6 it wasn't tuned on (several of them above):
 [How much of what real repos pin can Lockstep check?](coverage.md)
 
