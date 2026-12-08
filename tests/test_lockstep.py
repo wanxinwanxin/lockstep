@@ -3122,3 +3122,28 @@ def test_a_step_names_the_version_the_project_pins_not_the_graph_node_holding_it
     from lockstep.api import pinned_version
     from lockstep.stack import Stack
     assert pinned_version(Stack(name="x", components={}, pins={"flask": "flask==1.0.2"}), "flask", "1.0") is None
+
+
+def test_a_python_is_assumed_even_when_no_python_runs_every_pin(tmp_path, scratch_store):
+    """briancappello/flask-react-spa: `FROM python:alpine3.6` names no Python, and no Python runs every pin (filelock 3
+    is read as Python 3.10+, psycopg2-binary 2.8.4 stops at 3.8). No Python was planned at all, and Flask went to "not
+    planned". The Python the most pins run on is assumed instead, and said: in the scan, atop the plan and on check's
+    Scan: line."""
+    from lockstep.cli import _scan_line
+    (tmp_path / "Dockerfile").write_text("FROM python:alpine3.6\nCOPY . /app\n")
+    (tmp_path / "requirements.txt").write_text("flask==1.1.2\npsycopg2-binary==2.8.4\nlxml==4.4.2\nfilelock==3.0.12\n")
+    res = api.scan(str(tmp_path), name="no-python-named", save=True, store=scratch_store)
+    assert res["components"]["python"]["cycle"] == "3.8"
+    assert ("no Python version found (runtime.txt, .python-version, a Dockerfile, pyproject.toml), and no Python runs "
+            "every pin: assumed Python 3.8, the newest of those the most pinned packages run on (3 of 4); not on it: "
+            "filelock 3 (3.10–3.15). If you run another, set it with --set python=<version> or in a lockstep.yml") in res["notes"]
+    assert "Dockerfile: image python:alpine3.6 names no Python version; set it with --set python=<version> or in lockstep.yml" in res["notes"]
+    assert _scan_line(res).endswith(", Python 3.8 (assumed: the repo names none; --set python=<version>)")
+    plan = api.plan("no-python-named", UNTIL, store=scratch_store, check=False)
+    assert plan["assumed"] and plan["assumed"][0].startswith("no Python version found")
+    assert any(m["from"].startswith("python-") for s in plan["steps"] for m in s["moves"])  # the Python side is planned
+    # where none can be assumed (no pinned package says anything about Python), check's Scan: line says so
+    bare = {"components": {"flask": {"cycle": "1.1"}}, "outside_graph": {}, "notes": [
+        "no Python version found (e.g. FROM python:slim), so Python compatibility is not checked; set it in a lockstep.yml"]}
+    assert _scan_line(bare).endswith("; no Python version found and none could be assumed, so no Python step is planned "
+                                     "(--set python=<version>)")

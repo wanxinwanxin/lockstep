@@ -41,6 +41,9 @@ class Stack:
     npm_locked: list[str] = field(default_factory=list)
     # Settings a plan reads, as the project's settings set them ("CRISPY_TEMPLATE_PACK=bootstrap4"): scan.READ_SETTINGS
     settings: list[str] = field(default_factory=list)
+    # What the scan assumed, said where a saved stack is planned (briancappello/flask-react-spa: a Python the repo
+    # names nowhere): the scan's own notes, which a saved stack doesn't otherwise keep
+    assumed: list[str] = field(default_factory=list)
 
     @property
     def os_product(self) -> str | None:

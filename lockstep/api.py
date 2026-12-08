@@ -57,7 +57,7 @@ def load_stack(conn, name: str) -> Stack:
     rows = G.rows(conn, """
         MATCH (s:Stack {name: $name})-[u:USES]->(r:Release)
         RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, s.dev AS dev, s.lock_only AS lock_only,
-               s.npm_locked AS npm_locked, s.settings AS settings,
+               s.npm_locked AS npm_locked, s.settings AS settings, s.assumed AS assumed,
                r.product AS product,
                r.cycle AS cycle, u.provided_by AS provided_by""", {"name": name})
     if not rows:
@@ -66,7 +66,8 @@ def load_stack(conn, name: str) -> Stack:
         rows = [dict(r, product=None) for r in G.rows(conn, """
             MATCH (s:Stack {name: $name}) WHERE size(coalesce(s.unknown, [])) > 0
             RETURN s.description AS description, s.source AS source, s.unknown AS unknown, s.pins AS pins, s.dev AS dev,
-                   s.lock_only AS lock_only, s.npm_locked AS npm_locked, s.settings AS settings""", {"name": name})]
+                   s.lock_only AS lock_only, s.npm_locked AS npm_locked, s.settings AS settings,
+                   s.assumed AS assumed""", {"name": name})]
     if not rows:
         names = [r["name"] for r in G.rows(conn, "MATCH (s:Stack) RETURN s.name AS name ORDER BY name")]
         if name in names:
@@ -78,7 +79,7 @@ def load_stack(conn, name: str) -> Stack:
     return Stack(name=name, components=comps, description=rows[0]["description"] or "", source=rows[0]["source"] or "",
                  unknown=_unknown(rows[0]["unknown"]), pins=pins_dict(rows[0]["pins"]), dev=list(rows[0].get("dev") or []),
                  lock_only=list(rows[0].get("lock_only") or []), npm_locked=list(rows[0].get("npm_locked") or []),
-                 settings=list(rows[0].get("settings") or []))
+                 settings=list(rows[0].get("settings") or []), assumed=list(rows[0].get("assumed") or []))
 
 
 # --------------------------------------------------------------------------
@@ -655,6 +656,8 @@ def plan(stack: str, until: dt.date | None = None, targets: list[str] | dict | N
         "budget_used": getattr(p, "budget_used", None),
         "notes": p.notes + (check_notes(p, checks) if p.steps else []) + ([behind_note(p.stack, left)] if left else []),
         "set_aside": getattr(p, "set_aside", []), "dev": getattr(p, "dev", []), "lock_only": list(st.lock_only),
+        # the repo names no Python, so the scan assumed one: said at the top, not only in the scan's notes
+        **({"assumed": st.assumed} if st.assumed else {}),
         "steps": [{"n": s.n, "track": s.track, "action": s.action, "summary": s.summary,
                    "lockstep": s.n_primary < len(s.moves), "untested": [list(x) for x in s.untested],
                    # new pairs with a release outside the graph that the graph's requirements rule out (flagged TEST)
@@ -817,7 +820,13 @@ def infer_python(conn, st: Stack) -> None:
     if outside and outside[0] and common & outside[0] and common - outside[0]:
         common, bounded = common & outside[0], outside[1]
     if not common:
-        return
+        # No Python runs every pin (briancappello/flask-react-spa: filelock 3 is read as Python 3.10+, psycopg2-binary
+        # 2.8.4 stops at 3.8): no Python was planned at all, Flask went to "not planned", and only verify's "no Python
+        # version" said why. The Python the most pins run on instead (the newest of those), the rest named, so the
+        # plan has a Python side, and its first steps move or flag the pins that don't run on it.
+        common = {py for rs in runs.values() for py in rs if Version(py) <= Version(cap)}
+        top = max(sum(py in rs for rs in runs.values()) for py in common)
+        common = {py for py in common if sum(py in rs for rs in runs.values()) == top}
     best = max(common, key=Version)
     # no newer than the newest Python released by the commit's date: what the repo most likely ran, not one that came
     # out years after it (Flask-Foundation, committed Aug 2021, got Python 3.15)
@@ -833,6 +842,19 @@ def infer_python(conn, st: Stack) -> None:
     st.components["python"] = Component(best, "self")
     st.notes = [n for n in st.notes if not n.startswith("no Python version found")]
     names = [index[r.rsplit("-", 1)[0]]["title"] + " " + r.rsplit("-", 1)[1] for r in limits]
+    misfits = [r for r in sorted(runs) if best not in runs[r]]
+    if misfits:
+        title = lambda r: index[r.rsplit("-", 1)[0]]["title"] + " " + r.rsplit("-", 1)[1]
+        span = lambda r: f"{min(runs[r], key=Version)}–{max(runs[r], key=Version)}"
+        shown = ", ".join(f"{title(r)} ({span(r)})" for r in misfits[:3]) + (f" and {len(misfits) - 3} more"
+                                                                             if len(misfits) > 3 else "")
+        st.notes.append(f"no Python version found (runtime.txt, .python-version, a Dockerfile, pyproject.toml), and no "
+                        f"Python runs every pin: assumed Python {best}, the newest of those the most pinned packages run "
+                        f"on ({len(runs) - len(misfits)} of {len(runs)}"
+                        + (f", released by the date of the commit scanned, {committed}" if dated else "")
+                        + f"); not on it: {shown}. If you run another, set it with --set python=<version> or in a "
+                        "lockstep.yml")
+        return
     why = (", ".join(names) + (" runs" if len(names) == 1 else " run") + " on nothing newer") if names \
         else "no pinned package declares anything newer"
     if bounded:

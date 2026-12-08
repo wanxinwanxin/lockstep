@@ -954,8 +954,10 @@ def _image(f: Findings, image: str, where: str) -> None:
         product = IMAGES[name]
         version = NODE_CODENAMES.get(tag.split("-")[0], tag) if product == "nodejs" else tag
         if not re.match(r"^\d", version):
+            # Python isn't left unchecked for it: the scan assumes one from the pins, and its note says which
             f.note_once(("img", image), f"{where}: image {image} names no {f.index[product]['title']} version; "
-                        "not checked (set it in lockstep.yml)")
+                        + ("set it with --set python=<version> or in lockstep.yml" if product == "python" else
+                           "not checked (set it in lockstep.yml)"))
             return
         if product == "python" and re.fullmatch(r"\d+", version.split("-")[0]):
             # python:3, python:3-buster: a floating tag, whatever 3.x was newest when the image was built

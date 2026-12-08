@@ -42,7 +42,9 @@ def to_date(value) -> dt.date | None:
 SAVE_STACK = """
 MERGE (s:Stack {name: $name})
 SET s.description = $description, s.source = $source, s.unknown = $unknown, s.pins = $pins, s.dev = $dev, s.lock_only = $lock_only,
-    s.npm_locked = $npm_locked, s.settings = $settings
+    s.npm_locked = $npm_locked, s.settings = $settings,
+    // what the scan assumed (a Python the repo names nowhere): only where it did, so other stacks' files don't change
+    s.assumed = CASE WHEN size($assumed) > 0 THEN $assumed ELSE null END
 WITH s
 OPTIONAL MATCH (s)-[old:USES]->()
 DELETE old
@@ -70,6 +72,8 @@ def save_stack(conn, stack) -> None:
         "lock_only": list(getattr(stack, "lock_only", []) or []),
         "npm_locked": list(getattr(stack, "npm_locked", []) or []),
         "settings": list(getattr(stack, "settings", []) or []),
+        "assumed": list(getattr(stack, "assumed", []) or []) or [
+            n for n in getattr(stack, "notes", []) if n.startswith("no Python version found") and "assumed Python" in n],
     })
 
 

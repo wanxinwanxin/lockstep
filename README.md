@@ -175,7 +175,9 @@ can still fail them, which is what MAJOR warns about.
   doesn't cut planning short: on the biggest stacks the plan alone takes longer (getredash/redash, 54 components: 843 s
   in all in the Dec 7 crash sweep, so no step was installed), and the `Limit:` line says so.
 - **What the scan can't see, it says.** A range with no upper bound is read at the line the plan starts from and pinned
-  there; with no Python named, it assumes one and says so (`--set python=<version>`); versions outside the graph are
+  there; with no Python named (`FROM python:alpine3.6`, `python:slim`, or none at all), it assumes the newest every
+  pin runs on, no newer than the commit's date, or, when no Python runs every pin, the one the most pins run on,
+  naming the rest, and says so atop the plan and on check's Scan: line (`--set python=<version>`); versions outside the graph are
   moved into it first, flagged UNVERIFIED, never dropped.
 - **What verify can't check, it says.** uv has no Python 3.6 or 3.7 for any platform, a pin may not build on this
   machine, an app may need its own settings or database server: each is "not checked here", never a pass. It doesn't

@@ -246,6 +246,8 @@ def cmd_plan(args) -> None:
     if args.json:
         return _print_json(res)
     print(bold(f"Plan for {res['stack']}") + dim(f"  goal: {res['goal']}"))
+    for n in res.get("assumed", []):  # the Python the plan starts from is the scan's assumption: said first
+        print(yellow("  Python assumed: ") + n.split(": assumed ", 1)[-1])
     if not res["steps"] and not res["problems"]:
         if res.get("behind"):
             print(f"  nothing past end of life to move; not planned: "
@@ -905,6 +907,10 @@ def _scan_line(sc: dict) -> str:
             + "".join(f", {t} {(sc['components'].get(p) or sc['outside_graph'][p])['cycle']}{assumed.get(p, '')}"
                       for p, t in (("python", "Python"), ("nodejs", "Node.js"))
                       if p in sc["components"] or p in sc["outside_graph"])
+            + ("" if "python" in sc["components"] or "python" in sc["outside_graph"]
+               or not any(n.startswith("no Python version found") for n in sc["notes"])
+               else "; no Python version found and none could be assumed, so no Python step is planned (--set "
+                    "python=<version>)")
             + ("" if "nodejs" in sc["components"] or not any(n.startswith("no Node.js version") for n in sc["notes"])
                else "; no Node.js version found (--set nodejs=<version>)"))
 
