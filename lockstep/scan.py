@@ -56,6 +56,15 @@ SKIP_DIRS = {"node_modules", ".venv", "venv", ".git", "dist", "build", "site-pac
              "tests", "test", "testing", "fixtures", "examples", "example", "samples", "docs", "vendor", "third_party",
              "bower_components", "jspm_packages", "vendors"}  # vendored front-end code: its manifests are not the app's
 MAX_DEPTH = 5
+# files that declare packages (not runtimes or images): with none, the scan names what it looked for
+DEPENDENCY_FILE = re.compile(r"(^|/)(requirements[^/]*\.txt|requirements/[^/]+\.txt|pyproject\.toml|setup\.cfg|"
+                             r"setup\.py|Pipfile|Pipfile\.lock|poetry\.lock|package\.json|package-lock\.json|"
+                             r"yarn\.lock|lockstep\.ya?ml)$")
+NO_DEPENDENCY_FILES = ("found no dependency files: the scan reads requirements*.txt and requirements/*.txt, "
+                       "pyproject.toml, setup.py, setup.cfg, Pipfile, Pipfile.lock, poetry.lock, package.json, "
+                       "package-lock.json, yarn.lock and lockstep.yml, at the top and up to "
+                       f"{MAX_DEPTH - 1} folders down, outside test, docs, example, sample, fixture, virtualenv, "
+                       "vendored and build folders")
 
 # Packages that share a release line (and constraints) with a catalog product
 ALIASES = {"psycopg-binary": "psycopg", "psycopg-c": "psycopg"}
@@ -1140,6 +1149,9 @@ def scan_project(target: str | Path, name: str | None = None, exclude: list[str]
     components: versions to set, as its `components:` would (lockstep scan --set nodejs=14)."""
     files, default_name, source, early = collect_files(str(target))
     f = Findings()
+    if not any(DEPENDENCY_FILE.search(p) for p in files):
+        # bradtraversy/myflaskapp, smahesh29/Django-WebApp: "nothing the graph covers was found", and no reason
+        f.notes.append(NO_DEPENDENCY_FILES)
     build_args = compose_build_args(files)
     override = None
     locks = []

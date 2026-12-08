@@ -2812,3 +2812,27 @@ def test_a_pin_not_on_pypi_is_left_out_and_named_and_a_git_pin_says_so(tmp_path,
     _print_pin_lines(step, {}, False)
     out = capsys.readouterr().out
     assert "flask-allows: installed from git; not checked" in out and "1 pin says nothing about it: flask-mail" in out
+
+
+def test_a_repo_with_no_dependency_files_says_what_the_scan_looked_for(tmp_path, scratch_store, capsys):
+    """bradtraversy/myflaskapp, smahesh29/Django-WebApp: no requirements file, pyproject or anything else that names a
+    package, and check said only "nothing the graph covers was found". It names what the scan reads and where."""
+    from lockstep.cli import main
+    from lockstep.scan import NO_DEPENDENCY_FILES
+    app = tmp_path / "app"
+    (app / "templates").mkdir(parents=True)
+    (app / "app.py").write_text("from flask import Flask\napp = Flask(__name__)\n")
+    (app / "tests").mkdir()
+    (app / "tests" / "requirements.txt").write_text("Flask==1.1.2\n")  # a test folder's: not the app's
+    with pytest.raises(SystemExit) as stop:
+        main(["--store", str(scratch_store), "check", str(app)])
+    out = " ".join(capsys.readouterr().out.split())
+    assert stop.value.code == 2 and "nothing the graph covers was found" in out
+    assert ("note: found no dependency files: the scan reads requirements*.txt and requirements/*.txt, pyproject.toml, "
+            "setup.py, setup.cfg, Pipfile, Pipfile.lock, poetry.lock, package.json, package-lock.json, yarn.lock and "
+            "lockstep.yml, at the top and up to 4 folders down, outside test, docs, example") in out
+    # a dependency file that names nothing the graph covers: no such note, the scan read one
+    (app / "requirements.txt").write_text("not-a-package-anyone-knows==1.0\n")
+    with pytest.raises(SystemExit):
+        main(["--store", str(scratch_store), "check", str(app)])
+    assert NO_DEPENDENCY_FILES not in " ".join(capsys.readouterr().out.split())
