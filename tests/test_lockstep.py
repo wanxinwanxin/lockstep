@@ -3261,3 +3261,20 @@ def test_check_step_list_names_the_pins_a_step_raises():
          "text": "wtforms 2.2.1 → >=2.3, which Flask-Admin 2.2 requires"}]}
     assert _raises(step) == "; raises SQLAlchemy 1.2.19 → 1.3.0, wtforms 2.2.1 → >=2.3"
     assert _raises({"summary": "Upgrade: Django 3.2 → 4.0", "bumps": []}) == ""
+
+
+def test_the_budget_help_says_what_the_number_measures(capsys):
+    """`--budget` said "time for planning", but planning is measured in work (lockstep/clock.py): up to that many
+    seconds on the 2-core reference machine, longer on a slower one, where a wall-clock guard stops the search at
+    WALL_FACTOR times the budget (getredash/redash planned for 13 minutes)."""
+    import re
+    from lockstep import clock
+    from lockstep.cli import main
+    for cmd, words in (("plan", "planning work, setting plugins aside included (default 30): up to that many seconds on a "
+                                "2-core machine, longer on a slower one, where a wall-clock guard stops it at "
+                                f"{clock.WALL_FACTOR:g} times that; past it, the best plan so far"),
+                       ("check", "planning work (default 30): up to that many seconds on a 2-core machine, longer on a "
+                                 f"slower one, where a wall-clock guard stops it at {clock.WALL_FACTOR:g} times that")):
+        with pytest.raises(SystemExit):
+            main([cmd, "--help"])
+        assert words in re.sub(r"\s+", " ", capsys.readouterr().out)

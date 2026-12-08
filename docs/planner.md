@@ -265,7 +265,10 @@ the plan it prints (a fix verify found, applied as a deploy or a raise). So on a
 different plan for the same stack: `TabbycatDebate/tabbycat` got one round in the sixth claim sweep and two in the
 seventh, which added a deploy that replaces or removes r-django-jet ([claim sweep](try-other-repos.md#claim-sweep)).
 
-A plan gets 30 s (`lockstep plan --budget SECONDS`; MCP `budget`), the set-aside fallback below included. Inside it the
+A plan gets a budget of 30 (`lockstep plan --budget SECONDS`; MCP `budget`), the set-aside fallback below included. The
+budget is planning work, counted in the stack states the search makes, not seconds passed: up to 30 s on a 2-core
+machine, so the same stack gets the same plan anywhere; a slower machine takes longer, and a wall-clock guard stops
+the search at 4 times the budget ("30 s" elsewhere in these docs means this budget). Inside it the
 exact search hands over to the faster one after 4 s once past 8,000 states, or with fewer than 2,000 (too slow to
 finish: the faster searches then get 10 s each instead of 5), and after 12 s in any case. The server track (OS, Python,
 databases, frameworks) is searched before the frontend. On tracks of 15 or more components the faster search may batch

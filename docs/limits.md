@@ -20,7 +20,8 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
 - **No Python named.** When no file names a Python (runtime.txt, .python-version, a Dockerfile, pyproject.toml), the
   scan assumes the newest one every pinned package runs on that was out by the date of the commit scanned, and says
   so: Python 3.9 for a repo committed in August 2021, not 3.15. Set it with `--set python=<version>` if you ran another.
-- **When the search runs out.** A big stack can outgrow the 30 s search. `check` then searches once more for up to
+- **When the search runs out.** A big stack can outgrow the 30 s search (a budget of planning work: up to 30 s on a
+  2-core machine, longer on a slower one). `check` then searches once more for up to
   180 s when its time limit leaves room (TabbycatDebate/tabbycat: Django alone after 30 s; the DRF 3.15.1 and Channels
   3.0.5 bridges after the longer search), and otherwise prints the `--budget` to try. The plan says so and plans the spine first
   (OS, runtimes, databases, Django or Flask, and what they require), adding back the libraries that fit and setting the

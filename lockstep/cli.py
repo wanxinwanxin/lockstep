@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 from . import api
+from . import clock
 from . import graph as G
 from .catalog import ROOT, STORE_DIR
 
@@ -1236,7 +1237,9 @@ def main(argv: list[str] | None = None) -> None:
                    help="allow skipping release lines that Django's and Wagtail's docs say to go through one at a time")
     p.add_argument("-v", "--verbose", action="store_true", help="show what the packages declare at each step")
     p.add_argument("--budget", type=float, metavar="SECONDS",
-                   help="time for planning, setting plugins aside included (default 30); past it, the best plan so far")
+                   help="planning work, setting plugins aside included (default 30): up to that many seconds on a 2-core "
+                        f"machine, longer on a slower one, where a wall-clock guard stops it at {clock.WALL_FACTOR:g} times "
+                        "that; past it, the best plan so far")
     p.add_argument("--no-check", action="store_true",
                    help="skip checking each step against your own pins (PyPI metadata and uv pip compile; needs the network)")
     p.add_argument("--json", action="store_true")
@@ -1246,7 +1249,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("target", help="a local folder, or a GitHub owner/repo[@ref]")
     p.add_argument("--until", help="goal date (default: one year from today)")
     p.add_argument("--no-verify", action="store_true", help="skip installing and importing each step")
-    p.add_argument("--budget", type=float, metavar="SECONDS", help="planning time (default 30)")
+    p.add_argument("--budget", type=float, metavar="SECONDS",
+                   help="planning work (default 30): up to that many seconds on a 2-core machine, longer on a slower one, "
+                        f"where a wall-clock guard stops it at {clock.WALL_FACTOR:g} times that")
     p.add_argument("--exclude", metavar="NAMES", help="comma-separated packages to leave out (as lockstep.yml's exclude:)")
     p.add_argument("--set", metavar="P=V", help="versions the scan can't find, comma-separated: nodejs=14,python=3.8")
     p.add_argument("--time-limit", type=float, default=600, metavar="SECONDS",
