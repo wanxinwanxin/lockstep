@@ -3224,6 +3224,22 @@ def test_safe_imports_migrations_and_every_module_and_says_what_it_ran():
                                        "database migrated, no page rendered")
 
 
+def test_a_set_aside_note_names_the_version_the_project_pins(store):
+    """antkahn/flask-api-starter-kit (the final claim sweep, Dec 8): check's Note: read "set aside: ... SQLAlchemy
+    1.3.15", the graph's node for 1.3.0 to 1.3.15, while the repo pins SQLAlchemy==1.3.4 and a step of the same plan
+    said "raises SQLAlchemy 1.3.4 → 1.4.54". The set-aside notes name the pin, as the step lines do since 7422060."""
+    from lockstep import aside
+    with G.open_store(store, read_only=True) as conn:
+        pl, st = _planner(conn, {"python": "3.7", "flask": "1.0", "flask-sqlalchemy": "2.4", "sqlalchemy": "1.3.15"})
+        st.pins = {"sqlalchemy": "SQLAlchemy==1.3.4", "flask": "Flask==1.0.2", "flask-sqlalchemy": "Flask-SQLAlchemy==2.4.0"}
+        end = {p: f"{p}-{c.cycle}" for p, c in st.components.items()}
+        assert aside._named(pl, st, "sqlalchemy") == "SQLAlchemy 1.3.4"
+        notes = aside._aside_notes(pl, pl.sub, st, ["sqlalchemy"], end, set())
+        assert notes and notes[0].startswith("TEST (set aside): SQLAlchemy 1.3.4 was planned separately")
+        st.pins = {}  # no pin (a hand-written stack): the node's name, as before
+        assert aside._named(pl, st, "sqlalchemy") == "SQLAlchemy 1.3.15"
+
+
 def test_the_module_walk_imports_only_what_django_loads(tmp_path):
     """The final claim sweep (Dec 8): Django-CRM/Django-CRM's steps 2-4 read "Fails" at "importing common.admin"
     (LookupError: No installed app with label 'admin'), where the app starts: its settings don't install

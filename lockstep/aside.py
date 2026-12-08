@@ -76,10 +76,20 @@ def plan_with_set_aside(conn, stack: Stack, until: dt.date, targets: dict, step_
         return plan
     better.set_aside = sorted(aside)
     notes = _aside_notes(pl, sub, stack, aside, dict(better.end or {}), stepwise)
-    better.notes = [f"Set aside so the rest could be planned as one: {', '.join(pl.title(f'{p}-{stack.components[p].cycle}') for p in sorted(aside))} "
+    better.notes = [f"Set aside so the rest could be planned as one: {', '.join(_named(pl, stack, p) for p in sorted(aside))} "
                     f"({len(aside)} of {len(plugins)} {', '.join(sorted(product_index()[q]['title'] for q in stepwise))} "
                     f"plugins; chosen in {clock.now() - t0:.0f} s). Each has its own note below."] + better.notes + notes
     return better
+
+
+def _named(pl: Planner, stack: Stack, p: str) -> str:
+    """A set-aside component as the project pins it: antkahn/flask-api-starter-kit pins SQLAlchemy==1.3.4, in the graph's
+    "1.3.15" node (1.3.0 to 1.3.15), and "set aside: SQLAlchemy 1.3.15" named a version it never pinned, while a step of
+    the same plan said "raises SQLAlchemy 1.3.4 → 1.4.54" (the step lines name the pin since 7422060)."""
+    from .api import pinned_version
+    name = f"{p}-{stack.components[p].cycle}"
+    v = pinned_version(stack, p, stack.components[p].cycle)
+    return f"{pl.rel(name)['title']} {v}" if v else pl.title(name)
 
 
 def _declared(spec: str) -> str:
@@ -112,7 +122,7 @@ def _aside_notes(pl: Planner, sub: Subgraph, stack: Stack, aside: list[str], end
         suggestion = (f"The plan's end state runs with {pl.title(fits[-1])}: upgrade to it alongside the steps that move "
                       f"{', '.join(movers) or 'its partners'}, and test it." if fits else
                       "No release of it declares the plan's end state: test it, or replace it.")
-        notes.append(f"TEST (set aside): {pl.title(a)} was planned separately: with it in, no order of deploys fit the "
+        notes.append(f"TEST (set aside): {_named(pl, stack, p)} was planned separately: with it in, no order of deploys fit the "
                      "search budget. " + (f"As it is, it declares {' and '.join(x for x in ranges if x)}"
                                            + (f" ({', '.join(evs)})" if evs else "") + f", not {' or '.join(missing)}. "
                                            if missing and any(ranges) else
@@ -199,7 +209,7 @@ def plan_spine(conn, stack: Stack, until: dt.date, targets: dict, step_releases:
                   f"components in its budget, so {names} and what moves with them were planned first "
                   f"({len(candidates) - len(aside)} of {len(candidates)} of their libraries added back, "
                   f"{clock.now() - t0:.0f} s more)"
-                  + (f"; set aside: {', '.join(pl.title(f'{q}-{stack.components[q].cycle}') for q in aside)}, each with a note below."
+                  + (f"; set aside: {', '.join(_named(pl, stack, q) for q in aside)}, each with a note below."
                      if aside else ".")] + best.notes + notes
     return best
 
