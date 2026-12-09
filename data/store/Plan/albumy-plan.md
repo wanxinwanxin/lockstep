@@ -2,7 +2,7 @@
 type: Plan
 created:
   __type: date
-  value: 2026-12-08
+  value: 2026-12-09
 goal: nothing past end of life on 2027-12-01, no deprecated packages
 name: albumy-plan
 steps: 6

@@ -75,7 +75,7 @@ Declared compatible:
 - Jinja2 3.0.3 supports Python 3.12 (requires_python).
 - MarkupSafe 2.1.5 supports Python 3.12 (wheel).
 - Pillow 10.4.0 supports Python 3.12 (wheel).
-- python-dateutil 3.0.0 supports Python 3.12 (classifier).
+- python-dateutil 2.9.0.post0 supports Python 3.12 (classifier).
 - python-dotenv 1.0.1 supports Python 3.12 (classifier).
 - six 1.17.0 supports Python 3.12 (requires_python).
 - SQLAlchemy 1.4.54 supports Python 3.12 (wheel).
