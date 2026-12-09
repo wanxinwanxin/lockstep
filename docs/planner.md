@@ -397,7 +397,10 @@ CI runs it on the six example plans, and the explorer runs the same check live o
 
 1. One Cypher query per relationship type pulls the compatibility subgraph around the stack's products out of Relate.
 2. A small constraint search picks the end state. The OS, runtimes, databases and frameworks take the smallest jump
-   that is supported on the goal date, and every pair of releases in the end state must be compatible.
+   that is supported on the goal date, and every pair of releases in the end state must be compatible. A library takes
+   the newest release of its own major that is declared with that end state, and a newer major only when its own has
+   none (searx's lxml 4.6 goes to 4.9, declared with Python 3.12, not to 6.2, which its code can't import; Pillow 8.4
+   has no 8.x for Python 3.12, so it crosses); the search then keeps it within that major.
 3. A* search over stack states toward that end state. A move is one deploy: bump one component, step the OS to its next
    LTS (which also moves every runtime the stack takes from the OS), or replace a deprecated product. A state is valid
    when every `REQUIRES` edge between its releases is met by a `COMPATIBLE_WITH` edge, or the two releases already run
