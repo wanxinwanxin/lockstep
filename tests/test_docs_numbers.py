@@ -103,72 +103,104 @@ def _sweep_totals(name: str) -> dict:
 def test_claim_sweep_numbers_match_the_results():
     """The README's and the docs' claim-sweep numbers are the results files' (proof/claim-sweep/results*.json): what
     deploys with no badge, safe (no badge and the app started), unverified (and why), carried over, flagged, false
-    claims. The tenth run as it went on first contact (results.json) is the headline, the original 20 beside it; the
-    repos re-run after the fixes it led to (results-rerun.json) are counted apart, then in place; a reviewer's two
-    (results-reviewer.json) and the six other people chose (results-outside.json) never in the totals."""
-    held, out = _sweep_totals("results.json"), _sweep_totals("results-outside.json")
+    claims. The eleventh run (results.json, Dec 9, on main) gives the current numbers, and the tenth run's first contact
+    (results-tenth-run.json, Dec 8), before the 23 were tuned on, stands beside them wherever they are evidence; its
+    re-runs after the fixes it led to (results-rerun.json) are in the history, counted apart, then in place; a
+    reviewer's two (results-reviewer.json) and the six other people chose (results-outside.json) never in the totals."""
+    held, first, out = _sweep_totals("results.json"), _sweep_totals("results-tenth-run.json"), _sweep_totals("results-outside.json")
     rows = json.loads(_text("proof/claim-sweep/results.json"))
+    tenth = json.loads(_text("proof/claim-sweep/results-tenth-run.json"))
     rerun = json.loads(_text("proof/claim-sweep/results-rerun.json"))
     listed = [line.split("#")[0].strip() for line in _text("proof/claim-sweep/repos.txt").splitlines()]
     listed = [x for x in listed if x]
     new = [x for x in listed[20:]]  # the 3 that joined on Dec 8, after the 20 of every run before
     total = lambda rs: {k: sum(r.get(k, 0) for r in rs) for k in rs[0] if isinstance(rs[0][k], int) and k != "pass"}
     orig = total([r for r in rows if r["repo"] not in new])
-    by = {r["repo"]: r for r in rows}
+    first_orig = total([r for r in tenth if r["repo"] not in new])
+    by = {r["repo"]: r for r in tenth}
     by.update({r["repo"]: r for r in rerun})
     after = total([by[t] for t in listed if t in by])
     after_orig = total([by[t] for t in listed if t in by and t not in new])
-    assert len(listed) == 23 and len(rows) == 22 and set(by) == set(listed)  # one stopped on first contact, re-run
+    assert len(listed) == 23 and len(rows) == 22 and len(tenth) == 22 and set(by) == set(listed)
+    assert set(listed) - {r["repo"] for r in rows} == {"apryor6/flask_api_example@25bc34a38f"}  # not completed, named
+    assert first["unbadged_fails"] == 1 and total(rerun)["unbadged_fails"] == 0 == after["unbadged_fails"]
     readme = " ".join(_text("README.md").split())
+    # the limits sentence: this run, first contact beside it, the unverified reasons adding up
     m = re.search(r"the plan put no badge on (\d+) of (\d+) deploys: verify started the app at (\d+) \(\*\*safe\*\*\), "
-                  r"(\d+) failed for a cause the plan brought \(\*\*(\d+) false claims?\*\*[^)]*\), (\d+) fail the way an "
-                  r"earlier flagged deploy already did, and (\d+) are unverified: (.*?)\. The other (\d+) carry a badge", readme)
+                  r"(\d+) failed for a cause the plan brought \(\*\*(\d+) false claims?\*\*; on first contact, the tenth "
+                  r"run, Dec 8: (\d+) among (\d+)\), (\d+) fail the way an earlier flagged deploy already did, and (\d+) "
+                  r"are unverified: (.*?)\. The other (\d+) carry a badge", readme)
     assert m, "the README's claim-sweep sentence"
-    assert [int(x) for x in m.group(1, 2, 3, 4, 5, 6, 7, 9)] == [
+    assert [int(x) for x in m.group(1, 2, 3, 4, 5, 6, 7, 8, 9, 11)] == [
         held["unbadged"], held["deploys"], held["safe"], held["unbadged_fails"], held["unbadged_fails"],
-        held["unbadged_carried"], held["unverified"], held["flagged"]]
-    assert sum(int(x) for x in re.findall(r"\((\d+)\)", m.group(8))) == held["unverified"]  # the reasons add up
-    assert "After fixes found by this sweep, the affected repos re-run with 0 false claims" in readme
-    assert total(rerun)["unbadged_fails"] == 0 == after["unbadged_fails"]
-    # the weaker smoke check, measured where the app's own check ran too, and not shown as a verdict
-    ran = held["smoke_app_started"] + held["smoke_app_fails"]
-    flat = " ".join(_text("docs/try-other-repos.md").split())
-    m = re.search(r"of (\d+) deploys where it passed, the app started at (\d+) and failed at (\d+)", flat)
-    assert m and [int(x) for x in m.groups()] == [ran, held["smoke_app_started"], held["smoke_app_fails"]]
-    # the headline: first contact, the false claims beside what they are counted among, the original 20 beside the 23
+        first["unbadged_fails"], first["unbadged"], held["unbadged_carried"], held["unverified"], held["flagged"]]
+    assert sum(int(x) for x in re.findall(r"\((\d+)\)", m.group(10))) == held["unverified"]  # the reasons add up
+    # the headline: this run's false claims beside what they are counted among, first contact's beside them
     m = re.search(r"\*\*(\d+) false claims? among the (\d+) deploys it left without a badge\*\*, of (\d+) on (\d+) of (\d+) "
-                  r"repos \(one stopped by the memory guard on first contact; re-run clean\) that nobody had tuned on \(the "
-                  r"tenth claim sweep, Dec 8, first contact\): verify started the app at (\d+) of them \(\*\*safe\*\*\)\. .*?"
-                  r"re-run after fixes found by this sweep, (\d+)\. The original 20 alone: (\d+) false claims? among (\d+), "
-                  r"(\d+) safe\. The other (\d+) carry a badge", readme)
+                  r"repos \(one not completed: stopped twice by the memory guard\) in the eleventh claim sweep \(Dec 9, "
+                  r"on today's code\): verify started the app at (\d+) of them \(\*\*safe\*\*\)\. These repos have been "
+                  r"tuned on since their first contact, the tenth claim sweep \(Dec 8\), which found \*\*(\d+) false "
+                  r"claims? among (\d+)\*\*: .*? The original 20 alone: (\d+) false claims? among (\d+), (\d+) safe "
+                  r"\(first contact: (\d+) among (\d+)\)\. The other (\d+) carry a badge", readme)
     assert m and [int(x) for x in m.groups()] == [
         held["unbadged_fails"], held["unbadged"], held["deploys"], len(rows), len(listed), held["safe"],
-        after["unbadged_fails"], orig["unbadged_fails"], orig["unbadged"], orig["safe"], held["flagged"]], "the README's headline"
-    docs = _text("docs/try-other-repos.md")
+        first["unbadged_fails"], first["unbadged"], orig["unbadged_fails"], orig["unbadged"], orig["safe"],
+        first_orig["unbadged_fails"], first_orig["unbadged"], held["flagged"]], "the README's headline"
     cols = r"(\d+) \(\+(\d+) code\) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) / (\d+) / (\d+) \|$"
     keys = ("deploys", "code_changes", "unbadged", "safe", "unverified", "unbadged_fails", "unbadged_carried", "flagged",
             "major_app_started", "major_app_fails", "major_not_checked")
+    row = lambda t: [t[k] for k in keys]
+    # the claim-sweep page: the eleventh run, then the repos reported apart
+    docs = _text("docs/try-other-repos.md")
+    flat = " ".join(docs.split())
     totals = re.findall(r"^\| \*\*Total\*\* \| \| \| " + cols, docs, re.M)
-    reviewer, rr = _sweep_totals("results-reviewer.json"), total(rerun)
-    assert [[int(x) for x in t] for t in totals] == [[held[k] for k in keys], [rr[k] for k in keys],
-                                                    [out[k] for k in keys], [reviewer[k] for k in keys]]
-    for label, want in ((r"\*\*The original 20 alone\*\* \(19 results\)", orig), (r"\*\*All 23, after fixes\*\* \(these 3 "
-                        r"rows in place\)", after), (r"\*\*The original 20, after fixes\*\*", after_orig)):
-        got = re.findall(r"^\| " + label + r" \| \| \| " + cols, docs, re.M)
-        assert [[int(x) for x in t] for t in got] == [[want[k] for k in keys]], label
-    m = re.search(r"of (\d+) deploys, the plan put no badge on \*\*(\d+)\*\*\. Verify started the app at "
-                  r"\*\*(\d+)\*\* of them \(\*\*safe\*\*\), and \*\*(\d+) failed for a cause the plan brought: (\d+) false "
-                  r"claims?\*\*\..*?(\d+) fail the way an earlier flagged deploy already did", flat)
-    assert m and [int(x) for x in m.groups()] == [held["deploys"], held["unbadged"], held["safe"], held["unbadged_fails"],
-                                                  held["unbadged_fails"], held["unbadged_carried"]]
+    assert [[int(x) for x in t] for t in totals] == [row(held), row(out), row(_sweep_totals("results-reviewer.json"))]
+    got = re.findall(r"^\| \*\*The original 20 alone\*\* \(19 results\) \| \| \| " + cols, docs, re.M)
+    assert [[int(x) for x in t] for t in got] == [row(orig)]
+    assert "| `apryor6/flask_api_example@25bc34a38f` | Flask | stopped | not completed" in docs
+    assert held["unbadged_fails"] == 0
+    m = re.search(r"of (\d+) deploys, the plan put no badge on \*\*(\d+)\*\*\. Verify started the app at \*\*(\d+)\*\* of "
+                  r"them \(\*\*safe\*\*\), and \*\*none failed for a cause the plan brought: 0 false claims\*\* \(on first "
+                  r"contact, the tenth run: (\d+) among (\d+),.*?(\d+) fail the way an earlier flagged deploy already did", flat)
+    assert m and [int(x) for x in m.groups()] == [held["deploys"], held["unbadged"], held["safe"], first["unbadged_fails"],
+                                                  first["unbadged"], held["unbadged_carried"]]
     m = re.search(r"\*\*(\d+) are unverified\*\*.*?The other \*\*(\d+) are flagged\*\*.*?At the (\d+) with a MAJOR badge "
                   r"alone, the app started at (\d+), failed at (\d+) .*?wasn't checked at (\d+)", flat)
     assert m and [int(x) for x in m.groups()] == [held["unverified"], held["flagged"], held["major"],
                                                   held["major_app_started"], held["major_app_fails"], held["major_not_checked"]]
     m = re.search(r"\*\*The original 20 alone\*\* \(19 results; [^)]*\): (\d+) deploys, (\d+) with no badge, (\d+) safe, "
-                  r"(\d+) false claims? \([^)]*\), (\d+) unverified, (\d+) carried over, (\d+) flagged", flat)
+                  r"(\d+) false claims? \(on first contact, the tenth run: (\d+) among (\d+)\), (\d+) unverified, (\d+) "
+                  r"carried over, (\d+) flagged", flat)
     assert m and [int(x) for x in m.groups()] == [orig["deploys"], orig["unbadged"], orig["safe"], orig["unbadged_fails"],
-                                                  orig["unverified"], orig["unbadged_carried"], orig["flagged"]]
+                                                  first_orig["unbadged_fails"], first_orig["unbadged"], orig["unverified"],
+                                                  orig["unbadged_carried"], orig["flagged"]]
+    m = re.search(r"of (\d+) deploys where it passed, the app started at (\d+) and failed at (\d+), in the eleventh run", flat)
+    assert m and [int(x) for x in m.groups()] == [held["smoke_app_started"] + held["smoke_app_fails"],
+                                                  held["smoke_app_started"], held["smoke_app_fails"]]
+    m = re.search(r"\*\*On first contact, the tenth run\*\* \(Dec 8, on `9553318`; (\d+) of (\d+) repos.*?\): of (\d+) "
+                  r"deploys, the plan put no badge on (\d+); verify started the app at (\d+) \(safe\), and \*\*(\d+) failed "
+                  r"for a cause the plan brought: (\d+) false claims?\*\*.*?The original 20 alone: (\d+) false claims? "
+                  r"among (\d+), (\d+) safe", flat)
+    assert m and [int(x) for x in m.groups()] == [
+        len(tenth), len(listed), first["deploys"], first["unbadged"], first["safe"], first["unbadged_fails"],
+        first["unbadged_fails"], first_orig["unbadged_fails"], first_orig["unbadged"], first_orig["safe"]]
+    # the history: the tenth run as it went on first contact, its re-runs after fixes, and the ninth run
+    hist = _text("docs/history.md")
+    hflat = " ".join(hist.split())
+    totals = re.findall(r"^\| \*\*Total\*\* \| \| \| " + cols, hist, re.M)
+    assert [[int(x) for x in t] for t in totals] == [row(first), row(total(rerun)), row(_sweep_totals("results-ninth-run.json"))]
+    for label, want in ((r"\*\*The original 20 alone\*\* \(19 results\)", first_orig), (r"\*\*All 23, after fixes\*\* \(these 3 "
+                        r"rows in place\)", after), (r"\*\*The original 20, after fixes\*\*", after_orig)):
+        got = re.findall(r"^\| " + label + r" \| \| \| " + cols, hist, re.M)
+        assert [[int(x) for x in t] for t in got] == [row(want)], label
+    m = re.search(r"of (\d+) deploys, the plan put no badge on \*\*(\d+)\*\*\. Verify started the app at "
+                  r"\*\*(\d+)\*\* of them \(\*\*safe\*\*\), and \*\*(\d+) failed for a cause the plan brought: (\d+) false "
+                  r"claims?\*\*\..*?(\d+) fail the way an earlier flagged deploy already did", hflat)
+    assert m and [int(x) for x in m.groups()] == [first["deploys"], first["unbadged"], first["safe"], first["unbadged_fails"],
+                                                  first["unbadged_fails"], first["unbadged_carried"]]
+    m = re.search(r"of (\d+) deploys where it passed, the app started at (\d+) and failed at (\d+), in the tenth run", hflat)
+    assert m and [int(x) for x in m.groups()] == [first["smoke_app_started"] + first["smoke_app_fails"],
+                                                  first["smoke_app_started"], first["smoke_app_fails"]]
 
 
 def test_store_counts_match_the_docs_and_the_video():
@@ -251,14 +283,14 @@ def test_second_crash_sweep_numbers_match_the_results():
 def test_run_times_and_repo_counts_name_their_runs():
     """Judge 25: "63 s" was the crash sweep's median (repos with little the graph covers finish in seconds), while full
     checks of 2018-2022 apps took 250 s and 604 s; and "30 cold repos", 32 listed and "33 finished runs" read as one
-    count. Each number names its run: the tenth claim sweep's full checks (results.json), the Dec 3 crash sweep's 30
+    count. Each number names its run: the eleventh claim sweep's full checks (results.json), the Dec 3 crash sweep's 30
     repos (its table), the Dec 7 one's 32 (its list) and 33 finished runs."""
     import statistics
     took = [r["seconds"] for r in json.loads(_text("proof/claim-sweep/results.json"))]
     readme, limits = " ".join(_text("README.md").split()), " ".join(_text("docs/limits.md").split())
-    m = re.search(r"took a median of (\d+) s on the tenth claim sweep's repos \((\d+) runs, Dec 8; (\d+) s to (\d+) s\)", readme)
+    m = re.search(r"took a median of (\d+) s on the eleventh claim sweep's repos \((\d+) runs, Dec 9; (\d+) s to (\d+) s;", readme)
     assert m and [int(x) for x in m.groups()] == [statistics.median(took), len(took), min(took), max(took)]
-    m = re.search(r"a median of (\d+) s \((\d+) s to (\d+) s\) on the (\d+) finished runs of the Dec 8 claim sweep", limits)
+    m = re.search(r"a median of (\d+) s \((\d+) s to (\d+) s\) on the (\d+) finished runs of the Dec 9 claim sweep", limits)
     assert m and [int(x) for x in m.groups()] == [statistics.median(took), min(took), max(took), len(took)]
     docs = _text("docs/try-other-repos.md")
     first = docs[docs.index("## Crash sweep"):docs.index("### The second crash sweep")]

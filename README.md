@@ -33,12 +33,12 @@ Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?st
 
 **Headline numbers.**
 - **71 of 71**: CI deploys every planned stack of four real repos and runs the app ([evidence](#evidence)).
-- **1 false claim among the 55 deploys it left without a badge**, of 271 on 22 of 23 repos (one stopped by the memory
-  guard on first contact; re-run clean) that nobody had tuned on (the tenth claim sweep, Dec 8, first contact): verify
-  started the app at 12 of them (**safe**). The false claim, a Python the scan assumed where a pin has no wheel
-  (opencv-python 4.4.0.44 on 3.10), is fixed in `1695b76`; re-run after fixes found by this sweep, 0. The original 20
-  alone: 1 false claim among 38, 12 safe. The other 216 carry a badge: test them ([what to expect](docs/limits.md)). The sweep ran with 39 breaking releases; there
-  are 51 since, so badges on today's code can be stricter, and a re-check can flag deploys it left unbadged.
+- **0 false claims among the 45 deploys it left without a badge**, of 268 on 22 of 23 repos (one not completed:
+  stopped twice by the memory guard) in the eleventh claim sweep (Dec 9, on today's code): verify started the app at
+  12 of them (**safe**). These repos have been tuned on since their first contact, the tenth claim sweep (Dec 8),
+  which found **1 false claim among 55**: a Python the scan assumed where a pin has no wheel (opencv-python 4.4.0.44
+  on 3.10), fixed in `1695b76`. The original 20 alone: 0 false claims among 32, 12 safe (first contact: 1 among 38).
+  The other 223 carry a badge: test them ([what to expect](docs/limits.md)).
 - **0 of 104** stacks unresolvable when Claude Code planned with Lockstep, against 4 of 69 without. Its first run with
   Lockstep had 0 of 102 unresolvable, but 7 of 102 with an edge today's graph calls broken; the re-run, 0 of 104 for
   both ([agent eval](experiments/agent-eval/RESULTS.md)).
@@ -175,21 +175,20 @@ first; never a plain `.env`), and its `Env:` line names the file. `lockstep scan
 --save`, `steps` and `done` keep a plan and your progress in the store ([how](docs/planner.md)). Scanning GitHub uses its
 API (60 requests an hour without a token; set `GITHUB_TOKEN` for more), and past that reads the repository's archive.
 
-**Honest limits** ([in full](docs/limits.md)). On 22 of 23 repos (one stopped by the memory guard on first contact;
-re-run clean) that nobody had tuned on (the tenth claim sweep, Dec 8, first contact), the plan put no badge on 55 of
-271 deploys: verify started the app at 12 (**safe**), 1 failed for a cause the plan brought (**1 false claim**: a
-Python the scan assumed where a pin has no wheel, fixed in `1695b76`), 14 fail the way an earlier flagged deploy
-already did, and 28 are unverified: on Python 3.6–3.7, which uv has no download of and this machine doesn't have (10),
-where the stack as it is already fails or doesn't install here (2), where this machine can't build or install a pin in
-time (10), or where the app didn't start for reasons of its own: an environment variable, a module its requirements
-don't provide, its own code (6). The other 216 carry a badge, mostly TEST ([claim
-sweep](docs/try-other-repos.md#claim-sweep)). After fixes found by this sweep, the affected repos re-run with 0 false
-claims. The sweep ran with 39 breaking releases; there are 51 since (Django 2.0, 2.1, 3.1, 4.1, 5.1, 6.0 and 6.1, five DRF releases), so badges on
-today's code can be stricter, and a re-check can flag deploys the sweep left unbadged. Starting the app isn't running its tests: a deploy where the app starts
-can still fail them, which is what MAJOR warns about.
+**Honest limits** ([in full](docs/limits.md)). In the eleventh claim sweep (Dec 9, on today's code; 22 of 23 repos,
+one not completed: stopped twice by the memory guard), the plan put no badge on 45 of 268 deploys: verify started the
+app at 12 (**safe**), 0 failed for a cause the plan brought (**0 false claims**; on first contact, the tenth run, Dec
+8: 1 among 55), 8 fail the way an earlier flagged deploy already did, and 25 are unverified: on Python 3.6–3.7, which
+uv has no download of and this machine doesn't have (9), where the stack as it is already fails or doesn't install
+here (3), where this machine can't build or install a pin (9), or where the app didn't start for reasons of its own:
+an environment variable, its own code (4). The other 223 carry a badge, mostly TEST ([claim
+sweep](docs/try-other-repos.md#claim-sweep)). These 23 repos have been tuned on since that first contact, whose false
+claim (a Python the scan assumed where a pin has no wheel) is fixed in `1695b76`. Starting the app isn't running its
+tests: a deploy where the app starts can still fail them, which is what MAJOR warns about.
 
-- **Run time.** On a 2-core machine, a full `check` (plan, then install and start each deploy) took a median of 186 s on
-  the tenth claim sweep's repos (22 runs, Dec 8; 30 s to 620 s). The Dec 7 crash sweep's median, 63 s (33 finished runs
+- **Run time.** On a 2-core machine, a full `check` (plan, then install and start each deploy) took a median of 113 s on
+  the eleventh claim sweep's repos (22 runs, Dec 9; 37 s to 554 s; the heaviest, which the memory guard stopped,
+  isn't among them). The Dec 7 crash sweep's median, 63 s (33 finished runs
   of its 32 repos), counts repos with little or nothing the graph covers, which finish in seconds.
   `check` starts no new install after 10 minutes
   (`--time-limit`) and reports the steps checked so far; the plan itself is printed before the installs start. The limit

@@ -60,22 +60,26 @@ is the spine alone: none of their libraries fit in the time left, so every one i
 ## Claim sweep
 
 Does a deploy the plan puts no badge on actually start the app? `lockstep check owner/repo@ref`, as a judge runs it,
-on 23 repos nobody tuned on before this run: none was used by the coverage measurement, the holdout, the crash sweep
-or any review. They are what a judge finds first: GitHub's most-starred results for "flask app", "django tutorial" and
-similar searches, apps and tutorials only (no libraries), 15–45 pins, each at its last commit before 2022-07-01 (so
-from 2018–2022), 11 Flask and 12 Django ([the list](../proof/claim-sweep/repos.txt), [the
+on 23 repos nobody had tuned on before the tenth run (Dec 8): none was used by the coverage measurement, the holdout,
+the crash sweep or any review. They are what a judge finds first: GitHub's most-starred results for "flask app",
+"django tutorial" and similar searches, apps and tutorials only (no libraries), 15–45 pins, each at its last commit
+before 2022-07-01 (so from 2018–2022), 11 Flask and 12 Django ([the list](../proof/claim-sweep/repos.txt), [the
 script](../scripts/claim_sweep.py), [per-repo results](../proof/claim-sweep/results.json)). The first 20 are the ones
 every run since Dec 3 used; 3 more, found the same way, joined on Dec 8 (`CryceTruly/bookmarker-api`,
-`Ceci-Aguilera/truck_signs_api`, `codingforentrepreneurs/REST-API`). The table below is the tenth run, as it went on
-first contact (Dec 8, 08:02–10:14, on commit `9553318`): one repo at a time on a 2-core ARM64 VM shared with other
-projects, each started only after two checks a minute apart found at least 3,000 MB available and a 1-minute load
-under 3, and only with the runner's own conditions met (more than 3.5 GB available, load under 6, no other project's
-headless browser); a repo the memory guard stopped wasn't retried. It found one false claim and a false failure, both
-fixed the same day; those repos' re-runs are [below the table](#after-fixes-found-by-this-sweep), and from here the 23
-are tuned on. It ran with 39 breaking releases in the graph; there are 51 since (Django 2.0, 2.1, 3.1, 4.1, 5.1, 6.0 and 6.1, five DRF releases,
-Dec 8), so badges on today's code can be stricter: a re-check can flag deploys the sweep left unbadged. The sweep wasn't
-run again for that. The nine runs before it, Dec 3 to 6, and what changed between them: [history](history.md#claim-sweep-earlier-runs).
-Repos other people chose, all tuned on afterwards, are [reported apart](#repos-the-developer-didnt-choose-reported-apart).
+`Ceci-Aguilera/truck_signs_api`, `codingforentrepreneurs/REST-API`). The table below is the eleventh run (Dec 9,
+12:44–14:46, on commit `39d554f`: main with the fixes from a judge's review that day and the Dec 9 planner rule, a
+library crossing a major only when its own has no release for the goal's stack): one repo at a time on a 2-core ARM64
+VM shared with other projects, each started only after two checks a minute apart found at least 3,000 MB available and
+a 1-minute load under 3, and only with the runner's own conditions met (more than 3.5 GB available, load under 6, no
+other project's headless browser). **It is not first contact:** these 23 have been tuned on since the tenth run (Dec
+8, on `9553318`), the first contact for all 23, which found **1 false claim among 55 deploys with no badge** (fixed in
+`1695b76`) and a false failure (fixed in `a9b902d`); [its table, and the re-runs after those
+fixes](history.md#the-tenth-run-dec-8-first-contact), are in the history, and its figures stand beside this run's
+wherever they are evidence on unseen code. One repo didn't complete: the memory guard stopped
+`apryor6/flask_api_example` (the heaviest in the tenth run, 620 s) at 13:45, and again at 14:46, when it ran alone,
+where its own build peaked at 1.4 GB (a C compiler); it wasn't tried a third time. The runs before, Dec 3 to 8, and
+what changed between them: [history](history.md#claim-sweep-earlier-runs). Repos other people chose, all tuned on
+afterwards, are [reported apart](#repos-the-developer-didnt-choose-reported-apart).
 
 For each deploy (a "replace or remove" deploy is a code change, counted apart):
 
@@ -89,7 +93,7 @@ For each deploy (a "replace or remove" deploy is a code change, counted apart):
   modules; `django.setup()`, its urls, which import the views and models, Django's system checks as
   `manage.py check` runs them, and every app's template tags). Since Dec 8 (vitorfs/parsifal: "Safe" where a migration
   imports `django.utils.timezone.utc`, gone in Django 5.0), verify also imports every migration module and every module
-  of the project's own apps (Flask: of its package), and the Safe: line says what ran; the tenth run is on that
+  of the project's own apps (Flask: of its package), and the Safe: line says what ran; the tenth and eleventh runs are on that
   (and, after it, a module that needs an app not in INSTALLED_APPS is left out and named, as Django never imports it). `check` lists these under **Safe:**.
 - **Unverified**: no badge, but verify couldn't start the app there, for a reason that isn't the plan's (below).
   `check` lists these under **Unverified:**, never as safe.
@@ -104,124 +108,88 @@ For each deploy (a "replace or remove" deploy is a code change, counted apart):
   **fails**: the app, or a package the deploy installs, fails to install, import or start, not the way the stack as
   it is already does (carried-over failures included); or it **wasn't checked**.
 
-**Result (the tenth run, first contact, Dec 8; 22 of 23 repos, one stopped by the memory guard and re-run clean
-below):** of 271 deploys, the plan put no badge on **55**. Verify started the app at **12** of them (**safe**), and
-**1 failed for a cause the plan brought: 1 false claim**. The false claim: `hermanTenuki/ASCII-Generator.site` names
-no Python, and the scan assumed 3.10, "the newest every pinned package runs on", reading only the packages in the
-graph; opencv-python 4.4.0.44, not in the catalog, has Linux wheels for Python 3.6–3.8 only, so the first deploy
-(certifi, NumPy, Pillow, psycopg2, pytz; no badge) fails to install it there. That deploy moved neither opencv-python
-nor Python: the stack as it is fails the same way, but its install ran out of time here, so the sweep's rule can't
-call it carried over (`check` listed it under Fails:, never Safe). The class: a Python assumed where a pin has wheels
-for older Pythons only. Fixed in `1695b76`: such a pin caps the assumed Python (here 3.8). 14 fail the way an earlier
-flagged deploy already did (carried over: `veryacademy/django-ecommerce-project` (5): its own code after its Django
-4.0 deploy, flagged BREAKING (`force_text`); `hermanTenuki/ASCII-Generator.site` (2): opencv-python, after the false
-claim's deploy; `codingforentrepreneurs/REST-API` (2): markdown 2.6.10, which doesn't build on Python 3.12 (`imp`),
-first at its Python 3.12 deploy, flagged BREAKING and TEST; `Django-CRM/Django-CRM` (2): one where verify imported its
-apps' admin modules, which need `django.contrib.admin`, not in its INSTALLED_APPS, so Django never imports them (`No
-installed app with label 'admin'`), first at its Python 3.10 deploy, flagged BREAKING and TEST: a false failure of
-verify's, fixed in `a9b902d`; the other drf-yasg 1.21.18 and up against its own `djangorestframework==3.12.4`, first
-at a deploy flagged BLOCKED; `nickjj/docker-django-example` (1): its settings import `distutils`, gone in Python 3.12,
-first at its Python 3.12 deploy, flagged BREAKING and TEST; `qzq1111/flask-restful-example` (1): python-docx 0.8.7
-(`from collections import Sequence`) on Python 3.10, first at its Python 3.10 deploy, flagged BREAKING, MAJOR and
-TEST, after a deploy that says to replace or remove it; `Vivify-Ideas/python-django-drf-boilerplate` (1): newrelic
-6.4, which doesn't build on Python 3.12 (`distutils`), the same way). **28 are unverified**: Python 3.6 or 3.7, which
-uv has no download of (for any platform) and this machine doesn't have (10): `codingforentrepreneurs/REST-API` (6),
-`qzq1111/flask-restful-example`, `shyam999/Django-ecommerce`, `Django-CRM/Django-CRM`,
-`antkahn/flask-api-starter-kit`; the stack as it is already fails or doesn't install the same way (2):
+**Result (the eleventh run, Dec 9; 22 of 23 repos, one not completed, above):** of 268 deploys, the plan put no badge
+on **45**. Verify started the app at **12** of them (**safe**), and **none failed for a cause the plan brought: 0
+false claims** (on first contact, the tenth run: 1 among 55, [below](#the-tenth-run-first-contact)). 8 fail the way an
+earlier flagged deploy already did (carried over: `veryacademy/django-ecommerce-project` (3): its own code after its
+Django 4.0 deploy, flagged BREAKING (`force_text`); `nickjj/docker-django-example` (1): its settings import
+`distutils`, gone in Python 3.12, first at its Python 3.12 deploy, flagged BREAKING and TEST;
+`qzq1111/flask-restful-example` (1): docxtpl's `from collections import Sequence`, first at its Python 3.10 deploy,
+flagged BREAKING, MAJOR and TEST, after a deploy that says to replace or remove python-docx; `Django-CRM/Django-CRM`
+(1): drf-yasg against its own `djangorestframework` pin, first at a deploy flagged BLOCKED;
+`Vivify-Ideas/python-django-drf-boilerplate` (1): newrelic 6.4, which doesn't build on Python 3.12 (`distutils`),
+first at its Python 3.12 deploy, flagged BREAKING and TEST; `codingforentrepreneurs/REST-API` (1): markdown 2.6.10,
+which doesn't build on Python 3.12 (`imp`), the same way). **25 are unverified**: Python 3.6 or 3.7, which uv has no
+download of (for any platform) and this machine doesn't have (9): `codingforentrepreneurs/REST-API` (5),
+`antkahn/flask-api-starter-kit`, `qzq1111/flask-restful-example`, `shyam999/Django-ecommerce`,
+`Django-CRM/Django-CRM`; the stack as it is already fails or doesn't install the same way here (3):
 `practical-recommender-systems/moviegeek` (its boto3 and botocore pins conflict),
-`Vivify-Ideas/python-django-drf-boilerplate` (its app, an `IsADirectoryError` in its settings); this machine can't
-build or install a pin in time (10): `Ceci-Aguilera/truck_signs_api` (4, psycopg2-binary 2.8.6 and cffi 1.14.3, left
-out), `liangliangyy/DjangoBlog` (3, mysqlclient, left out; its app then can't load MySQLdb),
-`Vivify-Ideas/python-django-drf-boilerplate` (2, lxml 6.2.1), `apryor6/flask_api_example` (1, its installs took
-longer than 240 s); the app didn't start for reasons of its own (6): `codingforentrepreneurs/REST-API` (3, its models'
-foreign keys have no `on_delete`, which Django 2.0 made required: its Django 2.0 deploy says MAJOR only),
-`Ceci-Aguilera/truck_signs_api` (2, its settings need a `DOCKER_SECRET_KEY` environment variable),
-`stacklens/django_blog_tutorial` (1, it imports bootstrap4, which its requirements don't provide). The other **216 are
-flagged**, mostly TEST: pins outside the graph or set aside, or a pair no release declares. At the 49 with a MAJOR
-badge alone, the app started at 18, failed at 7 (`hermanTenuki/ASCII-Generator.site` (3): opencv-python, carried over
-from the false claim's deploy; `veryacademy/django-ecommerce-project` (2): `force_text`, carried over from its Django
-4.0 deploy; `qzq1111/flask-restful-example` (1): python-docx, carried over from its Python 3.10 deploy;
-`Django-CRM/Django-CRM` (1): the admin modules, fixed since) and wasn't checked at 24. Starting the app isn't running
-its tests: on a repo a reviewer chose (`feldroy/everycheese`, below), they ran the app's 24 tests and found
-crispy-forms 2.0 breaking the login page at a MAJOR deploy, which is why MAJOR says to test (crispy-forms 2.0 is a
-breaking release in the graph since Dec 8).
+`Vivify-Ideas/python-django-drf-boilerplate` (an `IsADirectoryError` in its settings),
+`hackersandslackers/flask-blueprint-tutorial` (its `uwsgi` pin: that module exists only inside a uWSGI server, so
+importing it fails anywhere else, a limit of verify's, and its build failed here too); this machine can't build or
+install a pin (9): `liangliangyy/DjangoBlog` (3, mysqlclient, left out; its app then can't load MySQLdb),
+`Ceci-Aguilera/truck_signs_api` (3, psycopg2-binary 2.8.6 and cffi 1.14.3, left out),
+`Vivify-Ideas/python-django-drf-boilerplate` (2, lxml 6.2.1, which one of its pins needs),
+`hermanTenuki/ASCII-Generator.site` (1, opencv-python 4.4.0.44, which has x86_64 wheels only); the app didn't start
+for reasons of its own (4): `Ceci-Aguilera/truck_signs_api` (2, its settings need a `DOCKER_SECRET_KEY` environment
+variable), `codingforentrepreneurs/REST-API` (2, its models' foreign keys have no `on_delete`, which Django 2.0 made
+required; its Django 2.0 deploy is flagged BREAKING, on Python 3.6, where verify couldn't run it). The other **223 are
+flagged**, mostly TEST: pins outside the graph or set aside, or a pair no release declares. At the 47 with a MAJOR
+badge alone, the app started at 19, failed at 4 (`veryacademy/django-ecommerce-project` (2): `force_text`, carried
+over from its Django 4.0 deploy; `hermanTenuki/ASCII-Generator.site` (1): opencv-python on Python 3.9, carried over
+from its Python 3.9 deploy, flagged TEST; `qzq1111/flask-restful-example` (1): docxtpl, carried over from its Python
+3.10 deploy) and wasn't checked at 24. Starting the app isn't running its tests: on a repo a reviewer chose
+(`feldroy/everycheese`, below), they ran the app's 24 tests and found crispy-forms 2.0 breaking the login page at a
+MAJOR deploy, which is why MAJOR says to test (crispy-forms 2.0 is a breaking release in the graph since Dec 8).
 
-**The original 20 alone** (19 results; the 20th is the one the memory guard stopped): 220 deploys, 38 with no badge,
-12 safe, 1 false claim (hermanTenuki's), 13 unverified, 12 carried over, 182 flagged. The ninth run had 16 safe on
-the same 19: since then, two of those deploys are flagged BREAKING by changelog-sourced breaking releases
-(`shyam999/Django-ecommerce`: django-crispy-forms 2.0; `antkahn/flask-api-starter-kit`: itsdangerous 2.1), one was
-the module walk's false failure (`Django-CRM/Django-CRM`, fixed), one now runs on Python 3.10, where python-docx 0.8.7
-fails (`qzq1111/flask-restful-example`: its plan moves Python 3.8 → 3.10 in one deploy, where the ninth run's went to
-3.9 first; carried over), and one ran out of install time here (`apryor6/flask_api_example`); one safe deploy is new
-(`miguelgrinberg/microblog-api`).
+**The original 20 alone** (19 results; the 20th is the one not completed): 213 deploys, 32 with no badge, 12 safe, 0
+false claims (on first contact, the tenth run: 1 among 38), 13 unverified, 7 carried over, 181 flagged.
 
 **A weaker level, tried and dropped.** Where verify can't start the app, it still records a weaker check of each
 deploy: every pin installed and imported, and for Django the pinned apps in a minimal project with Django's system
 checks (Flask: the imports alone). Shown for one run as "smoke-checked", it was measured where the app's own check ran
-too: of 53 deploys where it passed, the app started at 40 and failed at 13, in the tenth run: 10 in the app's own code
-using what the deploy removed (`distutils`, Python 3.12; `force_text` and `ugettext_lazy`, Django 4.0; `flask.ext`,
-Flask 1.0) and 3 at Django-CRM's admin modules (the false failure, fixed since). In the ninth run, 9 of 54; in the
-eighth, where it was dropped, 9 of 60. So it isn't shown as a verdict.
+too: of 52 deploys where it passed, the app started at 43 and failed at 9, in the eleventh run, all in the app's own
+code using what the deploy removed (`distutils`, Python 3.12; `force_text` and `ugettext_lazy`, Django 4.0). In the
+tenth run, 13 of 53; in the ninth, 9 of 54; in the eighth, where it was dropped, 9 of 60. So it isn't shown as a
+verdict.
 
 | Repo, at | App | `check` | Deploys | No badge | Safe | Unverified | False claims | Carried over | Flagged | MAJOR alone: app starts / fails / not checked |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `miguelgrinberg/microblog-api@505fc1608d` | Flask | 85 s | 4 | 1 | 1 | 0 | 0 | 0 | 3 | 2 / 0 / 0 |
-| `liangliangyy/DjangoBlog@f59d739de5` | Django | 166 s | 12 | 3 | 0 | 3 | 0 | 0 | 9 | 0 / 0 / 2 |
-| `toddbirchard/flasklogin-tutorial@bb3141d200` | Flask | 133 s | 2 (+1 code) | 0 | 0 | 0 | 0 | 0 | 2 | 1 / 0 / 0 |
-| `nickjj/docker-django-example@b87f4654da` | Django | 124 s | 13 | 8 | 7 | 0 | 0 | 1 | 5 | 3 / 0 / 0 |
-| `hackersandslackers/flask-blueprint-tutorial@d7d2e5a7b0` | Flask | stopped | stopped about 80 s in by the runner's memory guard (under 2,000 MB available); not retried; re-run below | | | | | | | |
-| `stacklens/django_blog_tutorial@5e9579037e` | Django | 386 s | 13 | 1 | 0 | 1 | 0 | 0 | 12 | 0 / 0 / 0 |
-| `JackStouffer/Flask-Foundation@8504bb5c50` | Flask | 30 s | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 / 0 / 1 |
-| `practical-recommender-systems/moviegeek@e945305e03` | Django | 351 s | 17 | 1 | 0 | 1 | 0 | 0 | 16 | 0 / 0 / 0 |
-| `antkahn/flask-api-starter-kit@4a9bcbb37c` | Flask | 359 s | 8 (+1 code) | 2 | 1 | 1 | 0 | 0 | 6 | 0 / 0 / 0 |
-| `veryacademy/django-ecommerce-project@85d194eab6` | Django | 334 s | 18 | 6 | 1 | 0 | 0 | 5 | 12 | 6 / 2 / 0 |
-| `apryor6/flask_api_example@25bc34a38f` | Flask | 620 s | 7 (+1 code) | 1 | 0 | 1 | 0 | 0 | 6 | 0 / 0 / 1 |
-| `hermanTenuki/ASCII-Generator.site@92f0149041` | Django | 359 s | 17 | 3 | 0 | 0 | 1: step 1: opencv-python 4.4.0.44 doesn't build: no wheel for Python 3.10 on any platform; its wheels are for Python 3.6–3.8 | 2 | 14 | 0 / 3 / 0 |
+| `miguelgrinberg/microblog-api@505fc1608d` | Flask | 74 s | 4 | 1 | 1 | 0 | 0 | 0 | 3 | 2 / 0 / 0 |
+| `liangliangyy/DjangoBlog@f59d739de5` | Django | 109 s | 12 | 3 | 0 | 3 | 0 | 0 | 9 | 0 / 0 / 2 |
+| `toddbirchard/flasklogin-tutorial@bb3141d200` | Flask | 108 s | 2 (+1 code) | 0 | 0 | 0 | 0 | 0 | 2 | 1 / 0 / 0 |
+| `nickjj/docker-django-example@b87f4654da` | Django | 81 s | 13 | 7 | 6 | 0 | 0 | 1 | 6 | 2 / 0 / 0 |
+| `hackersandslackers/flask-blueprint-tutorial@d7d2e5a7b0` | Flask | 70 s | 3 | 1 | 0 | 1 | 0 | 0 | 2 | 1 / 0 / 0 |
+| `stacklens/django_blog_tutorial@5e9579037e` | Django | 554 s | 12 (+1 code) | 0 | 0 | 0 | 0 | 0 | 12 | 0 / 0 / 0 |
+| `JackStouffer/Flask-Foundation@8504bb5c50` | Flask | 66 s | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 / 0 / 1 |
+| `practical-recommender-systems/moviegeek@e945305e03` | Django | 326 s | 17 | 1 | 0 | 1 | 0 | 0 | 16 | 0 / 0 / 0 |
+| `antkahn/flask-api-starter-kit@4a9bcbb37c` | Flask | 342 s | 8 (+1 code) | 2 | 1 | 1 | 0 | 0 | 6 | 0 / 0 / 0 |
+| `veryacademy/django-ecommerce-project@85d194eab6` | Django | 317 s | 18 | 4 | 1 | 0 | 0 | 3 | 14 | 6 / 2 / 0 |
+| `apryor6/flask_api_example@25bc34a38f` | Flask | stopped | not completed: stopped twice by the runner's memory guard (under 2,000 MB available), at 13:45 and alone at 14:46; not tried again | | | | | | | |
+| `hermanTenuki/ASCII-Generator.site@92f0149041` | Django | 232 s | 15 | 1 | 0 | 1 | 0 | 0 | 14 | 0 / 1 / 2 |
 | `miguelgrinberg/two-factor-auth-flask@462d64a1a6` | Flask | 56 s | 10 | 0 | 0 | 0 | 0 | 0 | 10 | 0 / 0 / 3 |
-| `cfpb/consumerfinance.gov@483a5a9404` | Django | 296 s | 36 | 0 | 0 | 0 | 0 | 0 | 36 | 0 / 0 / 1 |
-| `qzq1111/flask-restful-example@7e61b15eb7` | Flask | 345 s | 11 (+1 code) | 2 | 0 | 1 | 0 | 1 | 9 | 0 / 1 / 2 |
-| `shyam999/Django-ecommerce@7bb9687cc1` | Django | 93 s | 13 | 1 | 0 | 1 | 0 | 0 | 12 | 1 / 0 / 0 |
-| `nuvic/flask_for_startups@cddd828b75` | Flask | 107 s | 5 (+1 code) | 2 | 2 | 0 | 0 | 0 | 3 | 1 / 0 / 0 |
-| `Django-CRM/Django-CRM@52d972be3e` | Django | 206 s | 13 (+1 code) | 3 | 0 | 1 | 0 | 2 | 10 | 0 / 1 / 0 |
-| `MaxHalford/flask-boilerplate@a170e7cec6` | Flask | 103 s | 7 | 0 | 0 | 0 | 0 | 0 | 7 | 0 / 0 / 3 |
-| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` | Django | 211 s | 12 | 4 | 0 | 3 | 0 | 1 | 8 | 0 / 0 / 1 |
-| `CryceTruly/bookmarker-api@0cd8946a97` | Flask | 100 s | 7 | 0 | 0 | 0 | 0 | 0 | 7 | 4 / 0 / 0 |
-| `Ceci-Aguilera/truck_signs_api@8d29bbf08b` | Django | 242 s | 20 | 6 | 0 | 6 | 0 | 0 | 14 | 0 / 0 / 4 |
-| `codingforentrepreneurs/REST-API@b5e4afe61a` | Django | 107 s | 24 (+1 code) | 11 | 0 | 9 | 0 | 2 | 13 | 0 / 0 / 6 |
-| **Total** | | | 271 (+7 code) | 55 | 12 | 28 | 1 | 14 | 216 | 18 / 7 / 24 |
-| **The original 20 alone** (19 results) | | | 220 (+6 code) | 38 | 12 | 13 | 1 | 12 | 182 | 14 / 7 / 14 |
+| `cfpb/consumerfinance.gov@483a5a9404` | Django | 299 s | 36 | 0 | 0 | 0 | 0 | 0 | 36 | 0 / 0 / 1 |
+| `qzq1111/flask-restful-example@7e61b15eb7` | Flask | 359 s | 11 (+1 code) | 2 | 0 | 1 | 0 | 1 | 9 | 0 / 1 / 2 |
+| `shyam999/Django-ecommerce@7bb9687cc1` | Django | 101 s | 13 | 1 | 0 | 1 | 0 | 0 | 12 | 1 / 0 / 0 |
+| `nuvic/flask_for_startups@cddd828b75` | Flask | 102 s | 5 (+1 code) | 2 | 2 | 0 | 0 | 0 | 3 | 1 / 0 / 0 |
+| `Django-CRM/Django-CRM@52d972be3e` | Django | 215 s | 13 (+1 code) | 3 | 1 | 1 | 0 | 1 | 10 | 1 / 0 / 0 |
+| `MaxHalford/flask-boilerplate@a170e7cec6` | Flask | 37 s | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 0 / 0 / 3 |
+| `Vivify-Ideas/python-django-drf-boilerplate@9313481a56` | Django | 226 s | 13 | 4 | 0 | 3 | 0 | 1 | 9 | 0 / 0 / 1 |
+| `CryceTruly/bookmarker-api@0cd8946a97` | Flask | 94 s | 7 | 0 | 0 | 0 | 0 | 0 | 7 | 4 / 0 / 0 |
+| `Ceci-Aguilera/truck_signs_api@8d29bbf08b` | Django | 260 s | 21 | 5 | 0 | 5 | 0 | 0 | 16 | 0 / 0 / 4 |
+| `codingforentrepreneurs/REST-API@b5e4afe61a` | Django | 117 s | 27 (+1 code) | 8 | 0 | 7 | 0 | 1 | 19 | 0 / 0 / 5 |
+| **Total** | | | 268 (+7 code) | 45 | 12 | 25 | 0 | 8 | 223 | 19 / 4 / 24 |
+| **The original 20 alone** (19 results) | | | 213 (+6 code) | 32 | 12 | 13 | 0 | 7 | 181 | 15 / 4 / 15 |
 
-### After fixes found by this sweep
+### The tenth run, first contact
 
-Two fixes came out of the first contact, each with a test, the six example plans byte-identical and CI green:
-`1695b76` (a pin whose wheels are all for one CPython version each, none pure-Python or abi3, caps the Python the scan
-assumes: opencv-python 4.4.0.44 → Python 3.8) and `a9b902d` (verify's import of every module of the project's own
-apps leaves out, and names, a module that needs an app not in INSTALLED_APPS, as Django does: "not imported:
-common.admin: needs app admin, not in INSTALLED_APPS"; across this run's 22 results, every round, that was the only
-failure the module import alone produced). Scanned again with both, only `hermanTenuki/ASCII-Generator.site`'s stack
-changed (Python 3.10 → 3.8). That repo, `Django-CRM/Django-CRM` and the one the memory guard stopped were checked
-again on `a9b902d`, the same way, with a 1-second memory sampler: no guard stop; the runner's process tree (the check
-and what it starts) peaked at 764 MB, and the machine kept at least 3,031 MB available. On first contact, `hackersandslackers/flask-blueprint-tutorial`
-started with 3,881 MB available and its re-run peaked at 751 MB, so most of what tripped the guard then (under
-2,000 MB) was likely outside this check; no sampler was running then to say. These rows and totals are after fixes
-found by this sweep, so not first contact; the headline numbers are the table above.
-
-- **hermanTenuki**: with Python 3.8 assumed, the stack as it is installs (opencv-python is left out here only: PyPI
-  has x86_64 wheels, none for this ARM machine), and its first deploy, with no badge, is unverified for that. Its
-  Python 3.8 → 3.9 deploy says TEST, naming "opencv-python 4.4.0.44 has no Linux wheel for Python 3.9", and fails
-  there; the MAJOR deploy after it fails the same way.
-- **Django-CRM**: `check -v` names its 7 apps' admin modules as not imported, and its django-storages 1.13 deploy is
-  safe again, as in the ninth run.
-- **hackersandslackers**: 81 s, 3 deploys, all flagged; at its 2 MAJOR deploys the app starts.
-
-| Repo, at | App | `check` | Deploys | No badge | Safe | Unverified | False claims | Carried over | Flagged | MAJOR alone: app starts / fails / not checked |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `hermanTenuki/ASCII-Generator.site@92f0149041` | Django | 223 s | 15 | 1 | 0 | 1 | 0 | 0 | 14 | 0 / 1 / 2 |
-| `Django-CRM/Django-CRM@52d972be3e` | Django | 208 s | 13 (+1 code) | 3 | 1 | 1 | 0 | 1 | 10 | 1 / 0 / 0 |
-| `hackersandslackers/flask-blueprint-tutorial@d7d2e5a7b0` | Flask | 81 s | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 2 / 0 / 0 |
-| **Total** | | | 31 (+1 code) | 4 | 1 | 2 | 0 | 1 | 27 | 3 / 1 / 2 |
-| **All 23, after fixes** (these 3 rows in place) | | | 272 (+7 code) | 53 | 13 | 29 | 0 | 11 | 219 | 21 / 4 / 26 |
-| **The original 20, after fixes** | | | 221 (+6 code) | 36 | 13 | 14 | 0 | 9 | 185 | 17 / 4 / 16 |
+**On first contact, the tenth run** (Dec 8, on `9553318`; 22 of 23 repos, one stopped by the memory guard and re-run
+clean): of 271 deploys, the plan put no badge on 55; verify started the app at 12 (safe), and **1 failed for a cause
+the plan brought: 1 false claim**: `hermanTenuki/ASCII-Generator.site` names no Python, and the scan assumed 3.10
+while its opencv-python 4.4.0.44 pin has wheels for Python 3.6–3.8 only, so the first deploy (no badge) failed to
+install it. Fixed in `1695b76`: such a pin caps the assumed Python. The original 20 alone: 1 false claim among 38, 12
+safe. Its table, and the repos re-run after the fixes it led to (0 false claims):
+[history](history.md#the-tenth-run-dec-8-first-contact).
 
 ### Repos the developer didn't choose, reported apart
 
@@ -249,7 +217,7 @@ rows](../proof/claim-sweep/results-outside-fifth-run.json)); the sixth and seven
 all six are tuned on now. Counted as above, **from the seventh run** (Dec 5, code `853155c`; [the sixth run's
 rows](../proof/claim-sweep/results-outside-sixth-run.json)). The eighth run, on Dec 6's code, did the 20 above and
 then stopped at the first of these six: this machine, shared with other projects, ran short of memory twice during
-babybuddy's check; the ninth did the 20 alone, and the tenth the 23 and a reviewer's two (below). So these six
+babybuddy's check; the ninth did the 20 alone, the tenth the 23 and a reviewer's two (below), and the eleventh the 23. So these six
 are not on Dec 6's changes or later ones:
 
 | Repo, at | App | `check` | Deploys | No badge | Safe | Unverified | False claims | Carried over | Flagged | MAJOR alone: app starts / fails / not checked |
