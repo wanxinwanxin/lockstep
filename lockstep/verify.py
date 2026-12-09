@@ -1249,16 +1249,21 @@ def _older_setuptools(err: str, tried: str | None) -> str | None:
     return None
 
 
-def _cap_ladder(prov: str, version: str) -> list[str]:
+def _cap_ladder(prov: str, version: str, breaks: list[str] | None = None) -> list[str]:
     """The caps to try, in turn, on a dependency that moved on under the stack as it is: one minor line down at a time,
     then below this major, then below each one before (Werkzeug 3.1.9 under Flask 1.1: <3.1, <3.0, <2.0; under
-    alectrocute/flaskSaaS's Flask 0.10.1, which needs <1.0, the ladder stopped at <2.0)."""
+    alectrocute/flaskSaaS's Flask 0.10.1, which needs <1.0, the ladder stopped at <2.0). `breaks`: the graph's breaking
+    releases of it (data/curated/breaking.yml), each a rung too, so a cap stops below one as the plan's pins do
+    (searx/searx: MarkupSafe 3.0.4, then <3.0, <2.1, not <3.0 and <2.0 while the plan pins 2.0.1)."""
     parts = version.split(".")
     if not (parts[0].isdigit() and len(parts) > 1 and parts[1].isdigit()):
         return []
     major, minor = int(parts[0]), int(parts[1])
-    return ([f"{prov}<{major}.{m}" for m in range(minor, 0, -1)][:3] + [f"{prov}<{major}.0"]
-            + [f"{prov}<{k}.0" for k in range(major - 1, 0, -1)][:3])
+    ladder = ([f"{prov}<{major}.{m}" for m in range(minor, 0, -1)][:3] + [f"{prov}<{major}.0"]
+              + [f"{prov}<{k}.0" for k in range(major - 1, 0, -1)][:3])
+    num = lambda v: tuple(int(x) for x in re.findall(r"\d+", v))
+    more = [f"{prov}<{c}" for c in breaks or [] if num(c) <= num(version) and f"{prov}<{c}" not in ladder]
+    return sorted(ladder + more, key=lambda cap: num(cap.split("<", 1)[1]), reverse=True) if more else ladder
 
 
 def _floating_deps(failures: list[dict], pinned: set[str], via: dict[str, list[str]], vers: dict[str, str],
@@ -1889,11 +1894,18 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
                 pinned = {_norm(Requirement(x).name) for x in st["lines"]}
                 vers = r.get("versions") or {}
                 steps_down: dict[str, list[str]] = {}  # each provider's caps to try: one minor line down, then below the major
+                provs = sorted({f.get("provider") for f in r.get("failures") or []} - {None, "python"})
+                breaks: dict[str, list[str]] = {}  # the graph's breaking releases of each: rungs of its ladder
+                if provs:
+                    with G.open_store(store, read_only=True) as conn:
+                        for x in G.rows(conn, "MATCH (b:Release) WHERE b.product IN $q AND b.breaking IS NOT NULL "
+                                              "RETURN b.product AS p, b.cycle AS c", {"q": provs}):
+                            breaks.setdefault(x["p"], []).append(x["c"])
                 for f in r.get("failures") or []:
                     prov = f.get("provider")
                     if not prov or prov == "python" or prov in pinned or prov not in vers or prov in steps_down:
                         continue
-                    ladder = _cap_ladder(prov, vers[prov])
+                    ladder = _cap_ladder(prov, vers[prov], breaks.get(prov))
                     if ladder:
                         steps_down[prov] = ladder
                 # no import names one: the dependencies the failing package's pin leaves floating (_floating_deps)

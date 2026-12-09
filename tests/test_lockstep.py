@@ -2666,6 +2666,20 @@ def test_a_fallback_import_that_fails_is_the_first_import_s_failure():
     assert _cap_ladder("x", "2024.1") == ["x<2024.1", "x<2024.0", "x<2023.0", "x<2022.0", "x<2021.0"]
 
 
+def test_a_cap_on_a_dependency_stops_below_the_graphs_breaking_release():
+    """searx/searx@v1.0.0: uv put MarkupSafe 3.0.4 under Jinja2 2.11, which imports soft_unicode (gone in 2.1). The cap
+    ladder went <3.0 (2.1.5, still failing), then <2.0, so check said "add markupsafe<2.0" while the plan's step 1 pins
+    markupsafe==2.0.1, capped below 2.1, the breaking release the graph knows. The ladder tries the graph's breaking
+    releases too, in order, so verify's cap and the plan's pin name the same release line."""
+    from lockstep.verify import _cap_ladder
+    assert _cap_ladder("markupsafe", "3.0.4", ["2.1"]) == ["markupsafe<3.0", "markupsafe<2.1", "markupsafe<2.0",
+                                                           "markupsafe<1.0"]
+    # one already on the ladder, or newer than what uv put in, adds nothing
+    assert _cap_ladder("werkzeug", "3.1.3", ["2.1", "3.0", "4.0"]) == [
+        "werkzeug<3.1", "werkzeug<3.0", "werkzeug<2.1", "werkzeug<2.0", "werkzeug<1.0"]
+    assert _cap_ladder("jinja2", "3.1.6", []) == _cap_ladder("jinja2", "3.1.6")
+
+
 def test_a_module_named_settings_that_only_reads_them_is_not_the_projects_settings(tmp_path):
     """OpenSlides/OpenSlides@3.1 names its settings at run time (manage.py runs openslides.__main__, which writes a
     settings.py), so verify took the project's settings modules and picked openslides.saml.settings, its SAML plugin's
