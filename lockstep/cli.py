@@ -118,13 +118,22 @@ def cmd_scan(args) -> None:
     if args.json:
         return _print_json(res)
     print(bold(f"stack {res['name']}") + dim(f"  (from {res['source']})"))
+    aside = set(res.get("set_aside") or [])  # development-only: listed apart, never as the stack's own (a reviewer)
     for p, c in res["components"].items():
+        if p in aside:
+            continue
         extra = dim(" (from the OS packages)") if c["provided_by"] == "os" else ""
         if c.get("pinned"):  # pytz 2020.1 sits in the graph's "2020.4" node (releases 2020.1 to 2020.4)
             extra += dim(f" (in the graph's {c['cycle']} node, the releases up to {c['cycle']} that declare the same)")
         print(f"  {p:<22} {c.get('pinned') or c['cycle']}{extra}")
     for p, c in res.get("outside_graph", {}).items():
+        if p in aside:
+            continue
         print(f"  {p:<22} {c['cycle']}" + yellow("  outside the graph: a plan's first step moves it in (UNVERIFIED)"))
+    if aside:
+        both = {**res.get("outside_graph", {}), **res["components"]}
+        print("  set aside (development-only, not planned): "
+              + ", ".join(f"{p} {both[p].get('pinned') or both[p]['cycle']}" for p in sorted(aside)))
     for n in res["notes"]:
         print(dim(f"  note: {n}"))
     if res["saved"]:

@@ -933,6 +933,8 @@ def scan(target: str, name: str | None = None, save: bool = False, store: Path |
             "components": {p: {"cycle": c.cycle, "provided_by": c.provided_by, **_pinned_in_part(st, p, c.cycle)}
                            for p, c in st.components.items()},
             "outside_graph": {p: {"cycle": c.cycle, "provided_by": c.provided_by} for p, c in st.unknown.items()},
+            # components plans set aside as development-only (they stay in "components": check counts them)
+            "set_aside": sorted(p for p in st.dev if p in st.components or p in st.unknown),
             "notes": st.notes, **({"not_read": st.not_read} if getattr(st, "not_read", None) else {})}
 
 

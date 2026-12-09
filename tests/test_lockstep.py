@@ -2688,6 +2688,25 @@ def test_a_run_whose_output_goes_to_a_file_leaves_a_progress_trace(capsys):
     assert "about every 10 s" in " ".join((ROOT / "docs" / "limits.md").read_text().split())
 
 
+def test_scan_lists_development_tools_apart_from_the_stack(tmp_path, capsys):
+    """A reviewer read flake8 and pytest among the stack's components in scan's listing, then a note that plans set
+    them aside. scan lists the stack's own components, then one line for what plans set aside as development-only;
+    its JSON keeps every component (check counts them as before) and names the set-aside ones."""
+    import re
+    from lockstep.cli import main
+    app = tmp_path / "devscan"
+    app.mkdir()
+    (app / "requirements.txt").write_text("Flask==1.1.2\nrequests==2.25.1\n")
+    (app / "requirements-dev.txt").write_text("pytest==6.2.5\nflake8==3.9.2\n")
+    main(["scan", str(app)])
+    out = capsys.readouterr().out.splitlines()
+    assert [x.split()[0] for x in out if re.match(r"^  [\w.-]+ {2,}\S", x)] == ["flask", "requests", "python"]
+    assert [x for x in out if x.startswith("  set aside")] == [
+        "  set aside (development-only, not planned): flake8 3.9, pytest 6.2.5"]
+    res = api.scan(str(app))
+    assert res["set_aside"] == ["flake8", "pytest"] and {"flake8", "pytest", "flask"} <= set(res["components"])
+
+
 def test_app_names_the_flask_app_to_start(tmp_path, capsys):
     """searx/searx@v1.0.0: its app is searx/webapp.py's `app`, started by uwsgi.ini, so verify found no Flask app and
     checked imports only. --app names it, as module:object or path/to/file.py:object, beside Django's --settings."""
