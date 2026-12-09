@@ -290,6 +290,8 @@ def test_run_times_and_repo_counts_name_their_runs():
     readme, limits = " ".join(_text("README.md").split()), " ".join(_text("docs/limits.md").split())
     m = re.search(r"took a median of (\d+) s on the eleventh claim sweep's repos \((\d+) runs, Dec 9; (\d+) s to (\d+) s;", readme)
     assert m and [int(x) for x in m.groups()] == [statistics.median(took), len(took), min(took), max(took)]
+    m = re.search(r"\*\*Time:\*\* a median of (\d+) s per repo on a 2-core machine in the last claim sweep", readme)
+    assert m and int(m[1]) == statistics.median(took)  # the "What to expect on your repo" box
     m = re.search(r"a median of (\d+) s \((\d+) s to (\d+) s\) on the (\d+) finished runs of the Dec 9 claim sweep", limits)
     assert m and [int(x) for x in m.groups()] == [statistics.median(took), min(took), max(took), len(took)]
     docs = _text("docs/try-other-repos.md")

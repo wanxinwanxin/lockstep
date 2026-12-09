@@ -15,8 +15,8 @@ the fewest deploys to supported releases, and says what each deploy rests on: pa
 or a badge (BREAKING, MAJOR, TEST, UNVERIFIED, BLOCKED) saying what to test. `check` then installs and imports each
 deploy and starts your app there.
 
-**Three commands** (no keys, no server; Python 3.10+; `check` takes up to about 1.1 GB of memory and leaves a
-package cache you can delete: [where](#where-the-data-lives)):
+**Three commands** (no keys, no server; Python 3.10+; `check` takes up to about 1.1 GB of memory, more while it
+compiles a package from source, and leaves a package cache you can delete: [where](#where-the-data-lives)):
 
 ```bash
 git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && python3 -m venv .venv && .venv/bin/pip install -e .
@@ -27,6 +27,13 @@ git clone --depth 1 https://github.com/wanxinwanxin/lockstep && cd lockstep && p
 | `.venv/bin/lockstep plan priya-shop --until 2027-12-01` | 14 deploys for a 2020 Django app, each with a `do:` line |
 | `.venv/bin/lockstep prove priya-shop` | Relate checks every saved step, one Cypher query each (140 edges, none unmet) |
 | `.venv/bin/lockstep check owner/repo` | your repo: scan, plan, install and import each deploy, start your app ([what to expect](docs/limits.md)) |
+
+> **What to expect on your repo** (`lockstep check owner/repo`):
+> - **Time:** a median of 113 s per repo on a 2-core machine in the last claim sweep: planning first (longer on big stacks and on a busy machine), then installs, none started after 10 minutes.
+> - **Memory and disk:** up to about 1.1 GB of memory, more while a package compiles from source; a venv per step in your temporary folder, removed when it ends.
+> - **Safe:** no badge, and verify installed the deploy, imported every package and started your app there. It doesn't run your tests.
+> - **Unverified:** no badge, but verify couldn't start your app there (a Python uv can't provide, a pin this machine can't build, a setting your app needs): test it as you would a flagged deploy.
+> - **Flagged:** any badge (BREAKING, MAJOR, TEST, UNVERIFIED, BLOCKED) says what to test before that deploy.
 
 Or no install at all: [the explorer](https://wanxinwanxin.github.io/lockstep/?step=3) runs Relate in your tab (click
 **Ask the graph**). The judging checklist: [For judges](#for-judges).
