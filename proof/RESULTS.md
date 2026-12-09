@@ -1,7 +1,7 @@
 # Plan proof: every planned stack, deployed and run
 
 Workflow [`plan-proof.yml`](../.github/workflows/plan-proof.yml), re-run on every push that touches the planner or
-data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/48177586520, **71 of 71 planned stacks**:
+data. Latest: https://github.com/wanxinwanxin/lockstep/actions/runs/48340764565, **71 of 71 planned stacks**:
 
 | Repo | Planned stacks that deploy and run | What runs |
 |---|---|---|
@@ -30,7 +30,7 @@ What the proof can't show: migrating production data between PostgreSQL versions
 Before the deploys, the same workflow has Relate prove every saved step of the six example plans
 (`lockstep prove <stack>`: one Cypher query per step checks every `REQUIRES` edge between the step's releases against a
 `COMPATIBLE_WITH` edge, [the query](../docs/cypher.md#prove-a-plan)): 1,111 requirement edges over 90 steps, none unmet
-([run 48177586520](https://github.com/wanxinwanxin/lockstep/actions/runs/48177586520)).
+([run 48340764565](https://github.com/wanxinwanxin/lockstep/actions/runs/48340764565)).
 
 ## What the runs found
 
@@ -44,7 +44,7 @@ Before the deploys, the same workflow has Relate prove every saved step of the s
    The packages work together at every step (39 of 39): these are API removals in the app's code. Each is now in
    [`breaking.yml`](../data/curated/breaking.yml), so the plan flags those steps BREAKING, with the release notes.
 
-Every planned stack of the latest run, [48177586520](https://github.com/wanxinwanxin/lockstep/actions/runs/48177586520), made from its artifacts with [`proof/summary.py`](summary.py).
+Every planned stack of the latest run, [48340764565](https://github.com/wanxinwanxin/lockstep/actions/runs/48340764565), made from its artifacts with [`proof/summary.py`](summary.py).
 
 ## Details: albumy
 
@@ -54,11 +54,11 @@ Every planned stack of the latest run, [48177586520](https://github.com/wanxinwa
 |---|---|---|---|---|---|---|
 | 0 | start | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==7.1.1 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.5.0 flask-mail==0.9.1 flask-moment==0.9.0 flask-sqlalchemy==2.4.1 flask-whooshee==0.7.0 flask-wtf==0.14.3 flask==1.1.2 itsdangerous==1.1.0 jinja2==2.11.1 markupsafe==1.1.1 pathtools==0.1.2 pillow==7.1.1 python-dateutil==2.8.1 python-dotenv==0.12.0 six==1.14.0 sqlalchemy==1.3.15 text-unidecode==1.3 watchdog==0.10.2 werkzeug==1.0.1 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 1.1.2, Werkzeug 1.0.1, Jinja2 2.11.1, Flask-Login 0.5.0  |
 | 1 | step 1: Flask-Login 0.5 → 0.6, Flask-Mail 0.9 → 0.10, Flask-SQLAlchemy 2.4 → 2.5, Flask-WTF 0.14.3 → 1.2.1, Pillow 7.1 → 9.5 | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==7.1.1 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==0.9.0 flask-sqlalchemy==2.5.1 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==1.1.2 itsdangerous==1.1.0 jinja2==2.11.1 markupsafe==1.1.1 pathtools==0.1.2 pillow==9.5.0 python-dateutil==2.8.1 python-dotenv==0.12.0 six==1.14.0 sqlalchemy==1.3.15 text-unidecode==1.3 watchdog==0.10.2 werkzeug==1.0.1 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 1.1.2, Werkzeug 1.0.1, Jinja2 2.11.1, Flask-Login 0.6.3  |
-| 2 | step 2: python-dateutil 2.8 → 3.0, python-dotenv 0.12 → 1.0, six 1.14 → 1.17 | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==7.1.1 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==0.9.0 flask-sqlalchemy==2.5.1 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==1.1.2 itsdangerous==1.1.0 jinja2==2.11.1 markupsafe==1.1.1 pathtools==0.1.2 pillow==9.5.0 python-dateutil==3.0.0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.3.15 text-unidecode==1.3 watchdog==0.10.2 werkzeug==1.0.1 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 1.1.2, Werkzeug 1.0.1, Jinja2 2.11.1, Flask-Login 0.6.3  |
-| 3 | step 3: SQLAlchemy 1.3.15 → 1.4 | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==7.1.1 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==0.9.0 flask-sqlalchemy==2.5.1 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==1.1.2 itsdangerous==1.1.0 jinja2==2.11.1 markupsafe==1.1.1 pathtools==0.1.2 pillow==9.5.0 python-dateutil==3.0.0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.4.54 text-unidecode==1.3 watchdog==0.10.2 werkzeug==1.0.1 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 1.1.2, Werkzeug 1.0.1, Jinja2 2.11.1, Flask-Login 0.6.3  |
-| 4 | step 4: Flask 1.1 → 2.2 — in lockstep with click 7.1 → 8.0, itsdangerous 1.1 → 2.0, Jinja2 2.11 → 3.0, Werkzeug 1.0 → 2.2, Flask-SQLAlchemy 2.5 → 3.0, MarkupSafe 1.1 → 2.1 | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==8.0.4 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==0.9.0 flask-sqlalchemy==3.0.5 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==2.2.5 itsdangerous==2.0.1 jinja2==3.0.3 markupsafe==2.1.5 pathtools==0.1.2 pillow==9.5.0 python-dateutil==3.0.0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.4.54 text-unidecode==1.3 watchdog==0.10.2 werkzeug==2.2.3 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 2.2.5, Werkzeug 2.2.3, Jinja2 3.0.3, Flask-Login 0.6.3  |
-| 5 | step 5: Pillow 9.5 → 10.4 | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==8.0.4 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==0.9.0 flask-sqlalchemy==3.0.5 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==2.2.5 itsdangerous==2.0.1 jinja2==3.0.3 markupsafe==2.1.5 pathtools==0.1.2 pillow==10.4.0 python-dateutil==3.0.0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.4.54 text-unidecode==1.3 watchdog==0.10.2 werkzeug==2.2.3 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 2.2.5, Werkzeug 2.2.3, Jinja2 3.0.3, Flask-Login 0.6.3  |
-| 6 | step 6: Python 3.8 → 3.12 | 3.12 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==8.0.4 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==1.0.6 flask-sqlalchemy==3.0.5 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==2.2.5 itsdangerous==2.0.1 jinja2==3.0.3 markupsafe==2.1.5 pillow==10.4.0 python-dateutil==3.0.0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.4.54 text-unidecode==1.3 watchdog==7.1.1 werkzeug==2.2.3 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.12.16, Flask 2.2.5, Werkzeug 2.2.3, Jinja2 3.0.3, Flask-Login 0.6.3  |
+| 2 | step 2: python-dateutil 2.8 → 2.9, python-dotenv 0.12 → 1.0, six 1.14 → 1.17 | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==7.1.1 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==0.9.0 flask-sqlalchemy==2.5.1 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==1.1.2 itsdangerous==1.1.0 jinja2==2.11.1 markupsafe==1.1.1 pathtools==0.1.2 pillow==9.5.0 python-dateutil==2.9.0.post0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.3.15 text-unidecode==1.3 watchdog==0.10.2 werkzeug==1.0.1 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 1.1.2, Werkzeug 1.0.1, Jinja2 2.11.1, Flask-Login 0.6.3  |
+| 3 | step 3: SQLAlchemy 1.3.15 → 1.4 | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==7.1.1 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==0.9.0 flask-sqlalchemy==2.5.1 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==1.1.2 itsdangerous==1.1.0 jinja2==2.11.1 markupsafe==1.1.1 pathtools==0.1.2 pillow==9.5.0 python-dateutil==2.9.0.post0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.4.54 text-unidecode==1.3 watchdog==0.10.2 werkzeug==1.0.1 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 1.1.2, Werkzeug 1.0.1, Jinja2 2.11.1, Flask-Login 0.6.3  |
+| 4 | step 4: Flask 1.1 → 2.2 — in lockstep with click 7.1 → 8.0, itsdangerous 1.1 → 2.0, Jinja2 2.11 → 3.0, Werkzeug 1.0 → 2.2, Flask-SQLAlchemy 2.5 → 3.0, MarkupSafe 1.1 → 2.1 | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==8.0.4 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==0.9.0 flask-sqlalchemy==3.0.5 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==2.2.5 itsdangerous==2.0.1 jinja2==3.0.3 markupsafe==2.1.5 pathtools==0.1.2 pillow==9.5.0 python-dateutil==2.9.0.post0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.4.54 text-unidecode==1.3 watchdog==0.10.2 werkzeug==2.2.3 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 2.2.5, Werkzeug 2.2.3, Jinja2 3.0.3, Flask-Login 0.6.3  |
+| 5 | step 5: Pillow 9.5 → 10.4 | 3.8 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==8.0.4 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==0.9.0 flask-sqlalchemy==3.0.5 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==2.2.5 itsdangerous==2.0.1 jinja2==3.0.3 markupsafe==2.1.5 pathtools==0.1.2 pillow==10.4.0 python-dateutil==2.9.0.post0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.4.54 text-unidecode==1.3 watchdog==0.10.2 werkzeug==2.2.3 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.8.20, Flask 2.2.5, Werkzeug 2.2.3, Jinja2 3.0.3, Flask-Login 0.6.3  |
+| 6 | step 6: Python 3.8 → 3.12 | 3.12 | 12 | `blinker==1.4 bootstrap-flask==1.2.0 click==8.0.4 faker==4.0.2 flask-avatars==0.2.2 flask-dropzone==1.5.4 flask-login==0.6.3 flask-mail==0.10.0 flask-moment==1.0.6 flask-sqlalchemy==3.0.5 flask-whooshee==0.7.0 flask-wtf==1.2.1 flask==2.2.5 itsdangerous==2.0.1 jinja2==3.0.3 markupsafe==2.1.5 pillow==10.4.0 python-dateutil==2.9.0.post0 python-dotenv==1.0.1 six==1.17.0 sqlalchemy==1.4.54 text-unidecode==1.3 watchdog==7.1.1 werkzeug==2.2.3 whoosh==2.7.4 wtforms==2.2.1` | pass | ✅ pass: Python 3.12.16, Flask 2.2.5, Werkzeug 2.2.3, Jinja2 3.0.3, Flask-Login 0.6.3  |
 
 ## Details: bakerydemo-2021
 
@@ -210,10 +210,17 @@ starter **12 of 12**: 71 planned stacks). Two example plans changed and Relate p
 priya-shop (14 deploys, was 13: the DRF 3.15.1 bridge is a BREAKING deploy of its own, as it crosses DRF 3.14) 140 edges
 and dashboard-2022 (9 deploys, was 8) 63 edges; prove over the six plans: 1,111 edges over 90 steps, none unmet.
 
-Latest run (Dec 8, evening, on commit 7190ea8: Django 2.1, 3.1, 4.1, 5.1 and 6.1 added as breaking releases, 51 in all;
+Run of Dec 8, evening (commit 7190ea8: Django 2.1, 3.1, 4.1, 5.1 and 6.1 added as breaking releases, 51 in all;
 the example plans' Django x.1 steps gain BREAKING, no step added or moved):
 https://github.com/wanxinwanxin/lockstep/actions/runs/48177586520, 73 of 73 jobs: the four repos' plans and pins are
 unchanged and deploy as before (albumy **7 of 7**, bakerydemo **39 of 39**, django-on-docker **13 of 13**, the MLH Flask
 starter **12 of 12**: 71 planned stacks); prove over the six plans: 1,111 edges over 90 steps, none unmet.
+
+Latest run (Dec 9, on commit a00f168, branch held-major: a library crosses a major only when its own major has no
+release for the goal's stack; albumy's step 2 moves python-dateutil 2.8 → 2.9, not 3.0, and no other plan changes):
+https://github.com/wanxinwanxin/lockstep/actions/runs/48340764565, 73 of 73 jobs: albumy **7 of 7** (its new step-2
+stack, `python-dateutil==2.9.0.post0`, deploys and runs, through Python 3.12 at step 6), bakerydemo **39 of 39**,
+django-on-docker **13 of 13**, the MLH Flask starter **12 of 12**: 71 planned stacks; prove over the six plans: 1,111
+edges over 90 steps, none unmet.
 
 (The tables above come from the 38-stack run, when a "naive" job still ran.)
