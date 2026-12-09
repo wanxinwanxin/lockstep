@@ -201,6 +201,8 @@ class Planner:
         self.last_resort = True
         self.need_undeclared = False
         self.target: dict[str, str] = {}
+        # libraries the strict end state keeps in their major: no release past it (an upper bound, never a target)
+        self.cap: dict[str, str] = {}
         # Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
         self.partners: dict[str, set[str]] = {}
         for a, reqs in sub.requires.items():
@@ -452,6 +454,42 @@ class Planner:
         rs = self.sub.by_product.get(p)
         return bool(rs) and self.rel(rs[0])["kind"] in ANCHOR_KINDS
 
+    def _major(self, r: str) -> int | None:
+        """A release's major version; None for calendar versions (certifi 2026: a year, not a promise about the API)."""
+        m = re.match(r"\d+", self.rel(r)["cycle"] or "") if r in self.sub.releases else None
+        return int(m.group(0)) if m and int(m.group(0)) < 1990 else None
+
+    def _held(self, p: str, a: str, newest_first: list[str]) -> list[str]:
+        """A library's end-state releases in preference order: in the strict search, the newest of its own major first,
+        then the rest, newest first. searx/searx@v1.0.0 moved lxml 4.6 → 6.2, which its code can't import, while lxml
+        4.9 is declared with the Python the plan ends on: a library crosses a major only when its own has no release
+        for the goal's stack. Relaxed (undeclared pairs allowed) and for anything but a library: as it was."""
+        if self.relaxed or not self._holdable(p, a):
+            return newest_first
+        major = self._major(a)
+        own = [r for r in newest_first if major is not None and self._major(r) == major]
+        return own + [r for r in newest_first if r not in own] if own else newest_first
+
+    def _holdable(self, p: str, a: str) -> bool:
+        """A library or tool, released on its own line (not stepwise, not replaced), that the rule may keep in its major."""
+        return not (self.anchored(p) or self.stepwise(p) or p in self.sub.replaced or a not in self.sub.releases
+                    or self.rel(a)["kind"] not in ("library", "tool"))
+
+    def _caps(self, start: dict[str, str], goal: dict[str, str]) -> dict[str, str]:
+        """Upper bounds for the search: each library the strict end state keeps in its major, where a later major
+        exists, at its end-state release (searx's lxml at 4.9, not 6.2)."""
+        out = {}
+        for p, r in goal.items():
+            a = start.get(p)
+            rs = self.sub.by_product.get(p, [])
+            if a not in rs or r not in rs or not self._holdable(p, a):
+                continue
+            major = self._major(a)
+            if major is not None and self._major(r) == major and \
+                    any((self._major(x) or 0) > major for x in rs[rs.index(a) + 1:]):
+                out[p] = r
+        return out
+
     def heuristic(self, state: dict[str, str], products: set[str]) -> int:
         """Admissible: components that must still move at least once (the OS and what it provides count once)."""
         must, os_group = self._must(state, products)
@@ -641,6 +679,9 @@ class Planner:
         t = self.target.get(p) if self.target else None
         if t in rs:
             later = [b for b in later if rs.index(b) <= rs.index(t)]
+        c = self.cap.get(p)
+        if c in rs:
+            later = [b for b in later if rs.index(b) <= rs.index(c)]
         if self.stepwise(p):
             return later[:1]
         return later
@@ -966,8 +1007,8 @@ class Planner:
                     later = [r for r in later if r in self.sub.ships.get(os_rel, {}).get(p, [])]
                 trial_os = {os_p: os_rel} if os_p else {}
                 ok = [r for r in later if not self.unmet({**trial_os, **{self.product(r): r}}, {self.product(r)})]
-                # preference order, tried first to last
-                domains[p] = ok if self.anchored(p) else list(reversed(ok))
+                # preference order, tried first to last; a library its own major's releases first (_held)
+                domains[p] = ok if self.anchored(p) else self._held(p, start[p], list(reversed(ok)))
             if any(not d for d in domains.values()):
                 continue
             order = sorted(domains, key=lambda p: (not self.anchored(p), len(domains[p]), p))
@@ -1167,6 +1208,7 @@ class Planner:
                     break
                 self.relaxed = relaxed
                 goal = self.goal_target(state, track)
+                self.cap = self._caps(state, goal) if goal and not relaxed else {}
                 if not relaxed:
                     strict_goal = goal
                 if goal is None:
@@ -1217,6 +1259,7 @@ class Planner:
                 self._allow_undeclared(None)
                 self.deadline = full_deadline
                 self.target = {}
+                self.cap = {}
                 self.need_undeclared = False
                 if chain is not None:
                     used_relaxed = used_relaxed or relaxed

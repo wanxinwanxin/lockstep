@@ -2696,6 +2696,22 @@ def test_app_names_the_flask_app_to_start(tmp_path, capsys):
         assert "--app MODULE:OBJECT" in capsys.readouterr().out
 
 
+def test_a_library_crosses_a_major_only_when_its_own_has_no_release_for_the_goal(tmp_path, scratch_store):
+    """searx/searx@v1.0.0: step 1 moved lxml 4.6 → 6.2 (MAJOR), and lxml 6.2 fails on searx's import
+    (_ElementStringResult); lxml 4.9, in the graph and declared for Python 3.12, serves every page. A library stays in
+    its major when a release of it there is declared with the goal's stack; it crosses one only when none is (Pillow
+    8.4: no 8.x release for Python 3.12; Gunicorn 20: only undeclared there), and then as before."""
+    path = tmp_path / "lx.yml"
+    path.write_text("name: lx\ncomponents: {python: '3.9', lxml: '4.6', pillow: '8.4', gunicorn: 20.0.4}\n")
+    with G.open_store(scratch_store) as conn:
+        G.save_stack(conn, load_stack(path))
+    res = api.plan("lx", UNTIL, store=scratch_store)
+    to = {m["to"].rsplit("-", 1)[0]: m["to"] for s in res["steps"] for m in s["moves"]}
+    assert (to["lxml"], to["pillow"], to["gunicorn"], to["python"]) == ("lxml-4.9", "pillow-11.3", "gunicorn-23.0",
+                                                                         "python-3.12")
+    assert not any(m["release"].startswith("lxml") for s in res["steps"] for m in s.get("major") or [])
+
+
 def test_a_cap_on_a_dependency_stops_below_the_graphs_breaking_release():
     """searx/searx@v1.0.0: uv put MarkupSafe 3.0.4 under Jinja2 2.11, which imports soft_unicode (gone in 2.1). The cap
     ladder went <3.0 (2.1.5, still failing), then <2.0, so check said "add markupsafe<2.0" while the plan's step 1 pins

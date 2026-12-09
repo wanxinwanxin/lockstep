@@ -142,6 +142,8 @@ export class Planner {
     this.prune = false;
     this.needUndeclared = false;
     this.target = {};
+    // libraries the strict end state keeps in their major: no release past it (an upper bound, never a target)
+    this.cap = {};
     // Products each product shares REQUIRES edges with (either direction), for fast, memoized checks
     this.partners = {};
     for (const [a, reqs] of Object.entries(sub.requires)) {
@@ -322,6 +324,35 @@ export class Planner {
     return out;
   }
   anchored(p) { const rs = this.sub.byProduct[p]; return !!(rs && rs.length && ANCHOR_KINDS.has(this.rel(rs[0]).kind)); }
+  major(r) {
+    // A release's major version; null for calendar versions (certifi 2026)
+    const m = r in this.sub.releases ? /^\d+/.exec(this.rel(r).cycle || "") : null;
+    return m && parseInt(m[0], 10) < 1990 ? parseInt(m[0], 10) : null;
+  }
+  held(p, a, newestFirst) {
+    // A library's end-state releases in preference order: in the strict search, the newest of its own major first,
+    // then the rest (lockstep/planner.py _held: searx's lxml 4.9, not 6.2)
+    if (this.relaxed || !this.holdable(p, a)) return newestFirst;
+    const major = this.major(a);
+    const own = newestFirst.filter((r) => major !== null && this.major(r) === major);
+    return own.length ? [...own, ...newestFirst.filter((r) => !own.includes(r))] : newestFirst;
+  }
+  holdable(p, a) {
+    // A library or tool, released on its own line (not stepwise, not replaced), that the rule may keep in its major
+    return !(this.anchored(p) || this.stepwise(p) || p in this.sub.replaced || !(a in this.sub.releases)
+      || !["library", "tool"].includes(this.rel(a).kind));
+  }
+  caps(start, goal) {
+    // Upper bounds for the search: each library the strict end state keeps in its major, where a later major exists
+    const out = {};
+    for (const [p, r] of Object.entries(goal)) {
+      const a = start[p], rs = this.sub.byProduct[p] || [];
+      if (!rs.includes(a) || !rs.includes(r) || !this.holdable(p, a)) continue;
+      const major = this.major(a);
+      if (major !== null && this.major(r) === major && rs.slice(rs.indexOf(a) + 1).some((x) => (this.major(x) || 0) > major)) out[p] = r;
+    }
+    return out;
+  }
 
   brokenEdges(state, touched = null) {
     const out = [];
@@ -543,6 +574,8 @@ export class Planner {
     let later = rs.slice(i + 1);
     const t = this.target[p];
     if (t !== undefined && rs.includes(t)) later = later.filter((b) => rs.indexOf(b) <= rs.indexOf(t));
+    const c = this.cap[p];
+    if (c !== undefined && rs.includes(c)) later = later.filter((b) => rs.indexOf(b) <= rs.indexOf(c));
     if (this.stepwise(p)) return later.slice(0, 1);
     return later;
   }
@@ -809,7 +842,7 @@ export class Planner {
         if (this.provided[p] === "os" && osRel) later = later.filter((r) => ((this.sub.ships[osRel] || {})[p] || []).includes(r));
         const trialOs = osP ? { [osP]: osRel } : {};
         const ok = later.filter((r) => !this.unmet({ ...trialOs, [this.product(r)]: r }, new Set([this.product(r)])).length);
-        domains[p] = this.anchored(p) ? ok : [...ok].reverse();
+        domains[p] = this.anchored(p) ? ok : this.held(p, start[p], [...ok].reverse()); // a library its own major first
       }
       if (Object.values(domains).some((d) => !d.length)) continue;
       const order = Object.keys(domains).sort((x, y) =>
@@ -951,6 +984,7 @@ export class Planner {
         if (relaxed && !this.sub.undeclared.size) break;
         this.relaxed = relaxed;
         const goal = this.goalTarget(state, track);
+        this.cap = goal && !relaxed ? this.caps(state, goal) : {};
         if (goal) lastGoal = goal;
         if (!relaxed) strictGoal = goal;
         if (!goal) continue;
@@ -993,6 +1027,7 @@ export class Planner {
         this.allowUndeclared(null);
         this.deadline = fullDeadline;
         this.target = {};
+        this.cap = {};
         this.needUndeclared = false;
         if (chain) { usedRelaxed = usedRelaxed || relaxed; break; }
         strictSpent = strictSpent || !relaxed;
