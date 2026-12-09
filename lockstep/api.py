@@ -388,7 +388,7 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
         elif better is not p and better.out_of_time:
             cut.append("planning the rest once plugins were set aside")
         p = better
-    aimed_note = None
+    aimed_note, defaulted = None, {}
     if (getattr(p, "flags", (False, False))[1] or p.problems) and getattr(p, "planner", None):
         # the last resort (or no plan) left a framework on an old line: aim it at its newest line and search again
         # (cosmic-byte/flask-restplus-boilerplate: Flask 0.12 stayed put on Python 3.12; aimed at 3.1, a strict plan
@@ -407,6 +407,7 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
                               + ", its newest line (Pallets fixes only the latest feature line), and the search finds "
                               "an order without the last resort.")
                 before_aim, p, targets = p, aimed, {**targets, **behind}
+                defaulted = {pl.rel(pl.sub.by_product[q][-1])["title"]: v for q, v in behind.items()}
     if p.problems and getattr(p, "blockers", None) and getattr(p, "planner", None):
         # a package with no release for a line the goal needs (Flask-Script and Flask 2): plan without it, and give it
         # one "replace or remove it first" deploy before the step that needs it gone
@@ -456,6 +457,7 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
                        f"{max(180, int(budget * 4))}")
     if aimed_note and not p.problems:
         p.notes.insert(0, aimed_note)
+        default_goal_why(p, defaulted)
     elif aimed_note:  # aiming made it worse (a blocker it couldn't plan around): the last-resort plan stands
         p = before_aim
     if full.dev:
@@ -464,6 +466,16 @@ def _plan_object(conn, stack: Stack, until: dt.date, targets: dict[str, str], ju
         p.notes.append(dev_note(conn, full, p, dev) if dev else
                        f"Left out of the per-step checks as development-only: {', '.join(full.dev)}.")
     return p
+
+
+def default_goal_why(p, defaulted: dict[str, str]) -> None:
+    """The reason at a step that reaches a framework line the plan aimed at (searx/searx@v1.0.0: "You asked for Flask
+    3.1 or later", when no one had): a default goal, and why. {title: line}."""
+    from .planner import ASKED
+    swap = {ASKED.format(title=t, v=v): f"{t} {v} or later is a default goal, not one you asked for: no strict order "
+            f"fit the stack as it is, so the plan aims {t} at its newest line." for t, v in defaulted.items()}
+    for s in p.steps:
+        s.why = [swap.get(w, w) for w in s.why]
 
 
 def checked_plan(conn, p, st: Stack, resolver: bool = True, metadata: bool = True, progress=None,

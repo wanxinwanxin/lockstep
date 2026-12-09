@@ -122,6 +122,10 @@ class Subgraph:
         return cls(releases, by_product, compat, requires, ships, ship_info, next_of, replaced, undeclared, paths)
 
 
+# a target's reason at the step that reaches it (api.default_goal_why rewrites it where the plan, not you, set it)
+ASKED = "You asked for {title} {v} or later."
+
+
 @dataclass
 class Step:
     n: int
@@ -1610,7 +1614,7 @@ class Planner:
                     step.because.append({"release": other, "reason": f"{self.title(who)} {verb} {self.title(whom)}",
                                          "source": req.get("source") or ""})
                 if p in plan.targets and b == end.get(p):
-                    step.why.append(f"You asked for {self.rel(b)['title']} {plan.targets[p]} or later.")
+                    step.why.append(ASKED.format(title=self.rel(b)['title'], v=plan.targets[p]))
                 why_not = self._why_not_next(p, b, after) or self._why_not_end(p, b, i, states, end)
                 if why_not:
                     step.why.append(why_not[0])

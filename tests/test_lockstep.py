@@ -1091,6 +1091,23 @@ def test_the_stack_failing_today_is_said_to_fail_on_this_machine_with_a_likely_h
         "database, a wheel or C library it lacks) or a dependency your pins leave free")
 
 
+def test_a_framework_line_the_plan_aimed_at_is_a_default_goal_not_one_you_asked_for():
+    """searx/searx@v1.0.0: no strict order fit the stack as it is, so the plan aimed Flask at its newest line (3.1),
+    and the step's reason read "You asked for Flask 3.1 or later." No one asked: say it's a default goal, and why. A
+    target given with --target keeps its reason."""
+    from lockstep.api import default_goal_why
+    from lockstep.planner import ASKED, Step
+    asked, aimed = ASKED.format(title="Django", v="5.2"), ASKED.format(title="Flask", v="3.1")
+    assert aimed == "You asked for Flask 3.1 or later."
+    steps = [Step(n=1, action="upgrade", summary="Upgrade: Flask 2.0 → 3.1", moves=[], why=[aimed, "other"]),
+             Step(n=2, action="upgrade", summary="Upgrade: Django 4.2 → 5.2", moves=[], why=[asked])]
+    plan = type("P", (), {"steps": steps})()
+    default_goal_why(plan, {"Flask": "3.1"})
+    assert steps[0].why == ["Flask 3.1 or later is a default goal, not one you asked for: no strict order fit the stack "
+                            "as it is, so the plan aims Flask at its newest line.", "other"]
+    assert steps[1].why == [asked]
+
+
 def test_verify_survives_a_removal_fix_and_contains_a_steps_error(scratch_store, monkeypatch):
     """DjangoGirls@22f1d8093f (its 39 pins in tests/fixtures/djangogirls.yml): `lockstep check` died after 6.5 min with
     "lockstep: 'version'": a fix that removes a package (no release of django-suit imports) has no version. The run
