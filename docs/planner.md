@@ -217,37 +217,36 @@ Every failure here is a package the graph doesn't cover (flask-moment, python-ed
 and no replan; the hints are the fix. When the failing pair is in the graph, the run records it and plans again.
 
 **`lockstep check owner/repo`** does all of it in one command, on a throwaway copy of the store: scan, plan, verify,
-then a short summary. On `testdrivenio/flask-on-docker@957eb97a1c` (about 2 min from a fresh clone, about a minute run again;
-Dec 7):
+then a short summary. On `testdrivenio/flask-on-docker@957eb97a1c` (Dec 9: 85 s, with verify's uv caches emptied
+first):
 
 ```
   Scan:    7 components in the graph, Python 3.8
   Plan:    6 deploys (2 MAJOR, 1 LOCKSTEP, 2 BREAKING); not planned: Flask 2.2 → 3.1, Gunicorn 23.0 → 27.0
-  Verify:  your app started at 3 of 6 steps (not at steps 1–3: your app (manage, import): ImportError: cannot
-           import name 'BaseResponse' from 'werkzeug.wrappers'); 3 of 6 steps install and import everything
-           checked; 3 fail only as the stack as it is does here (not caused by this plan) (53 s, Linux aarch64)
-  Caps:    add jinja2<3.1, itsdangerous<2.1, werkzeug<2.0 to your requirements first: dependencies they don't pin
+  Verify:  4 of 6 steps install and import everything checked; 2 import with parts not checked (modules that need a
+           configured app or that your app's start checks instead, or packages this machine can't build) (72 s,
+           Linux aarch64)
+  Caps:    add jinja2<3.1, itsdangerous<2.1, werkzeug<2.1 to your requirements first: dependencies they don't pin
            moved on and break the stack as it is; verify found them in its last round (round 3), so not every step
            was checked with them yet: after the scan under Next, lockstep verify flask-on-docker --rounds 4
   Today:   the stack as it is, with its current pins, fails on this machine too (not caused by this plan): flask
            1.1.1 with werkzeug 3.0.6 (ImportError: cannot import name 'BaseResponse' from 'werkzeug.wrappers'); if
            it runs where you deploy it, the difference is this machine (its time-zone database, a wheel or C
            library it lacks) or a dependency your pins leave free
-  Safe:    step 6 (no badge; verify installed it, imported every package and started your app there, with
-           jinja2<3.1, itsdangerous<2.1 added (step 1's do: line; not yet with werkzeug<2.0, found in the last
-           round))
-  Unverified: steps 1–2: no badge, but verify didn't start your app there (reasons above), so not safe until you test
-           them as you would a flagged step
+  Safe:    steps 1–2, 6 (no badge; verify installed each, imported every package and started your app there, with
+           jinja2<3.1, itsdangerous<2.1 added (step 1's do: line; not yet with werkzeug<2.1, found in the last
+           round): app created, every module of its package imported, its tables created on SQLite; no page
+           rendered)
   Next:    lockstep scan testdrivenio/flask-on-docker@957eb97a1c --save, then lockstep plan flask-on-docker -v for
            every step's reasons and lockstep verify flask-on-docker for each step's imports.
 ```
 
 The repo pins Flask 1.1.1 but not Werkzeug, Jinja2 or itsdangerous, so a fresh install today gets releases Flask 1.1
-can't import (Werkzeug 3 has no `BaseResponse`): the app breaks before any upgrade, and so do the OS and Gunicorn steps
-that keep that Flask. verify finds the caps that make today's stack import, and the plan's own Flask step (4) fixes it:
-from there the app starts (`services/web/manage.py`, the folder the Dockerfile builds from). Only step 6 has no badge
-and a started app, so it is the one `check` calls safe, naming the caps it was checked with; steps 1 and 2 have no
-badge, but the app doesn't start there (it doesn't today either), so they are unverified.
+can't import (Werkzeug 3 has no `BaseResponse`): the stack as it is breaks before any upgrade. verify finds the caps
+that make it import, each below the breaking release in the graph that broke it (Werkzeug 2.1, itsdangerous 2.1,
+Jinja2 3.1), and step 1 raises Werkzeug to 1.0.1 with the OS move, so the app starts at every
+step (`services/web/manage.py`, the folder the Dockerfile builds from). Steps 1, 2 and 6 have no badge and a started
+app, so they are the ones `check` calls safe, naming the caps they were checked with.
 
 The same machinery, run over the Flask ecosystem, made the curated import facts: `scripts/import_matrix.py` installs every
 Flask extension's release lines with the Flask and Werkzeug lines the graph allows, and for each failure reads the
