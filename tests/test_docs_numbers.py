@@ -270,3 +270,15 @@ def test_run_times_and_repo_counts_name_their_runs():
     assert m and int(m[1]) == dec3
     assert re.search(rf"on {dec3} public Django, Flask and FastAPI apps", " ".join(docs.split()))
 
+
+
+def test_the_readme_names_every_temporary_folder_lockstep_makes():
+    """check copies the store, verify builds a venv per step and both fetch the project's code into the temporary
+    folder ($TMPDIR, else /tmp). Each run removes its own at the end; a run killed outright leaves them (a reviewer's
+    two repos left 1.9 GB). "Where the data lives" names each prefix the code uses, and how to remove them."""
+    prefixes = {m for p in (ROOT / "lockstep").glob("*.py")
+                for m in re.findall(r'mkdtemp\(prefix="([\w-]+)"\)', p.read_text())}
+    section = _text("README.md").split("## Where the data lives")[1].split("\n## ")[0]
+    assert prefixes == {"lockstep-check-", "lockstep-verify-", "lockstep-project-"}
+    assert all(f"`{p}*`" in section for p in sorted(prefixes)) and "TMPDIR" in section
+    assert 'rm -rf "${TMPDIR:-/tmp}"/lockstep-*' in section
