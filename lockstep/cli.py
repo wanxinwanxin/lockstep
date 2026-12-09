@@ -235,13 +235,59 @@ def cmd_why(args) -> None:
         print(dim(f"\n  run: lockstep plan {args.stack} --target {product}={cycle}"))
 
 
+class _Heartbeat:
+    """When stderr isn't a terminal (a log file, CI), a line about every `every` seconds: what is running and for how
+    long. A reviewer's check of dribdat/dribdat was stopped by the memory guard after about 5 minutes, before any plan
+    was printed, and its log was empty. On a terminal the one-line status does it, so this writes nothing there."""
+
+    def __init__(self, command: str, every: float = 10.0):
+        import threading
+        import time
+        self.command, self.every, self.phase = command, every, ""
+        self.t0 = self.since = time.monotonic()
+        self._stop = threading.Event()
+        self._thread = None
+        if not sys.stderr.isatty():
+            self._thread = threading.Thread(target=self._run, daemon=True)
+            self._thread.start()
+
+    def set(self, phase: str) -> None:
+        import time
+        if phase != self.phase:
+            self.phase, self.since = phase, time.monotonic()
+
+    def _run(self) -> None:
+        import time
+        while not self._stop.wait(self.every):
+            if self.phase:
+                now = time.monotonic()
+                try:
+                    sys.stderr.write(f"  lockstep {self.command}: {self.phase} ({now - self.since:.0f} s; "
+                                     f"{now - self.t0:.0f} s in all)\n")
+                    sys.stderr.flush()
+                except (OSError, ValueError):  # stderr closed under us: nothing to leave a trace on
+                    return
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=1)
+
+
 def cmd_plan(args) -> None:
-    def progress(text: str) -> None:  # one line on a terminal, overwritten as it goes; nothing when piped
+    beat = _Heartbeat("plan")
+
+    def progress(text: str) -> None:  # one line on a terminal, overwritten as it goes; when piped, the heartbeat's
+        beat.set(text)
         if sys.stderr.isatty():
             sys.stderr.write(f"\r\033[K  {text}…")
             sys.stderr.flush()
-    res = api.plan(args.stack, _date(args.until), args.target, args.save, args.store, jump=args.jump,
-                   check=False if args.no_check else None, progress=progress, budget=args.budget)
+    beat.set("planning")
+    try:
+        res = api.plan(args.stack, _date(args.until), args.target, args.save, args.store, jump=args.jump,
+                       check=False if args.no_check else None, progress=progress, budget=args.budget)
+    finally:
+        beat.stop()
     if sys.stderr.isatty():
         sys.stderr.write("\r\033[K")
     if args.json:
@@ -555,7 +601,10 @@ def cmd_check(args) -> None:
     import tempfile
     from .verify import verify
 
+    beat = _Heartbeat("check")
+
     def progress(text: str) -> None:
+        beat.set(text)
         if sys.stderr.isatty():
             sys.stderr.write(f"\r\033[K  {text}…")
             sys.stderr.flush()
@@ -806,18 +855,24 @@ def cmd_check(args) -> None:
             _wrapped("Next:", f"lockstep scan {args.target} --save, then lockstep plan {name} -v for every step's reasons"
                      + ("" if args.no_verify or not py else f" and lockstep verify {name} for each step's imports") + ".")
     finally:
+        beat.stop()
         shutil.rmtree(work, ignore_errors=True)
 
 
 def cmd_verify(args) -> None:
     from .verify import verify
+    beat = _Heartbeat("verify")
 
     def progress(text: str) -> None:
+        beat.set(text)
         if sys.stderr.isatty():
             sys.stderr.write(f"\r\033[K  {text}…")
             sys.stderr.flush()
-    res = verify(args.stack, _date(args.until), args.store, rounds=args.rounds, budget=args.budget, progress=progress,
-                 settings=args.settings, env=_env_args(args.env), flask_app=args.app)
+    try:
+        res = verify(args.stack, _date(args.until), args.store, rounds=args.rounds, budget=args.budget,
+                     progress=progress, settings=args.settings, env=_env_args(args.env), flask_app=args.app)
+    finally:
+        beat.stop()
     if sys.stderr.isatty():
         sys.stderr.write("\r\033[K")
     if args.json:

@@ -2666,6 +2666,28 @@ def test_a_fallback_import_that_fails_is_the_first_import_s_failure():
     assert _cap_ladder("x", "2024.1") == ["x<2024.1", "x<2024.0", "x<2023.0", "x<2022.0", "x<2021.0"]
 
 
+def test_a_run_whose_output_goes_to_a_file_leaves_a_progress_trace(capsys):
+    """A reviewer's check of dribdat/dribdat was stopped by the memory guard after about 5 minutes, before any plan
+    was printed, and its log, a file and not a terminal, was empty. When stderr isn't a terminal, check, plan and
+    verify write a line about every 10 s: what is running, for how long. On a terminal the one-line status does it."""
+    import time
+    from lockstep.cli import _Heartbeat
+    hb = _Heartbeat("check", every=0.05)
+    hb.set("planning")
+    time.sleep(0.4)
+    hb.set("round 1: installing and importing step 2 of 9")
+    time.sleep(0.3)
+    hb.stop()
+    err = capsys.readouterr().err
+    lines = err.splitlines()
+    assert len(lines) >= 3 and all(x.startswith("  lockstep check: ") for x in lines)
+    assert any("planning (" in x for x in lines) and "step 2 of 9 (" in lines[-1] and " s in all)" in lines[-1]
+    time.sleep(0.2)
+    assert capsys.readouterr().err == ""  # stopped: nothing more
+    assert _Heartbeat.__init__.__defaults__ == (10.0,)  # as docs/limits.md says
+    assert "about every 10 s" in " ".join((ROOT / "docs" / "limits.md").read_text().split())
+
+
 def test_app_names_the_flask_app_to_start(tmp_path, capsys):
     """searx/searx@v1.0.0: its app is searx/webapp.py's `app`, started by uwsgi.ini, so verify found no Flask app and
     checked imports only. --app names it, as module:object or path/to/file.py:object, beside Django's --settings."""

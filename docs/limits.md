@@ -7,7 +7,9 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
   has a 30 s budget: on most of that sweep's repos its first search found the plan; on the others it ran out, and
   `check` searched again for up to 180 s, and on the biggest then planned the spine first, so the plan alone can take
   3 to 4 minutes (SamR1/FitTrackee: about 3.5 min). The budgets count work as a quiet 2-core machine does it, so on a
-  busy machine planning takes longer in wall-clock time, and `check` prints no plan until it is done. Then each step takes a few seconds to a minute to install and import. It
+  busy machine planning takes longer in wall-clock time, and `check` prints no plan until it is done. When its output goes
+  to a file or a CI log, `check` writes a line to stderr about every 10 s, what is running and for how long, so a run
+  that is stopped leaves a trace. Then each step takes a few seconds to a minute to install and import. It
   starts no new install after 10 minutes (`--time-limit`) and reports the steps checked so far; the plan itself is
   printed before the installs start. The limit doesn't cut planning short: on the biggest stacks the plan alone
   takes longer (getredash/redash, 54 components: 843 s in all in the Dec 7 crash sweep, so no step was installed),
