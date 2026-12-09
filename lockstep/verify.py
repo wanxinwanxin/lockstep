@@ -207,14 +207,24 @@ def _project_root(source: str | None, work: Path) -> Path | dict | None:
     return fetch(source, work / "project")
 
 
-def flask_project(source: str | None, work: Path) -> dict | None:
-    """The Flask app to start at each step: the modules a Procfile, Dockerfile, entrypoint script or .flaskenv names,
-    then app.py, wsgi.py and the like (at the top or inside the package), then a package with create_app. Looked for
-    at the top, in src/, then in the folders a deploy builds from (testdrivenio/flask-on-docker: services/web). None:
-    nothing to check."""
+def flask_project(source: str | None, work: Path, named: str | None = None) -> dict | None:
+    """The Flask app to start at each step: the one given (check's --app, module:object or path/to/file.py:object),
+    else the modules a Procfile, Dockerfile, entrypoint script or .flaskenv names, then app.py, wsgi.py and the like
+    (at the top or inside the package), then a package with create_app. Looked for at the top, in src/, then in the
+    folders a deploy builds from (testdrivenio/flask-on-docker: services/web). None: nothing to check."""
     root = _project_root(source, work)
     if not isinstance(root, Path):
         return root
+    if named:  # searx/searx: searx/webapp.py's app, which uwsgi.ini starts
+        mod, _, attr = named.partition(":")
+        mod = (mod[:-3] if mod.endswith(".py") else mod).strip("/").replace("/", ".")
+        rel = mod.replace(".", "/")
+        base = next((b for b in _flask_bases(root) if (b / (rel + ".py")).is_file() or (b / rel / "__init__.py").is_file()),
+                    None)
+        if base is None:
+            return {"skip": f"--app {named}: no such module in the project (module:object, or path/to/file.py:object, "
+                            "from the project's top)"}
+        return {"kind": "flask", "root": str(base), "candidates": [[mod, attr or None]], "from": "--app"}
     for base, mod, attr in _flask_named_below(root):
         rest = [c for c in _flask_candidates(base) if c[0] != mod]
         return {"kind": "flask", "root": str(base), "candidates": ([[mod, attr]] + rest)[:4]}
@@ -1798,9 +1808,10 @@ def pair_conflicts(res: dict, checks: dict, store) -> list[str]:
 
 def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: int = 3, budget: float = 900,
            progress=None, budget_plan: float | None = None, on_plan=None, retry_plan: float | None = None,
-           settings: str | None = None, env: dict | None = None) -> dict:
+           settings: str | None = None, env: dict | None = None, flask_app: str | None = None) -> dict:
     """Plan, install and import each step; record failures between releases in the graph and plan again. settings:
-    the Django settings module to start the app with, when the project names none verify finds (--settings). env:
+    the Django settings module to start the app with, when the project names none verify finds (--settings).
+    flask_app: the Flask app to start, module:object (--app). env:
     environment variables for the app's start only (--env), never written to the results (their names are)."""
     from . import api
     uv = find_uv()
@@ -1816,7 +1827,7 @@ def verify(stack: str, until: dt.date | None = None, store=G.STORE_DIR, rounds: 
         from .project import use
         use(st0.source)  # the project's own code, for a requirement on it (-e .)
         app = (django_project(st0.source, work, settings) if "django" in st0.components else
-               flask_project(st0.source, work) if "flask" in st0.components or "flask" in st0.pins else None)
+               flask_project(st0.source, work, flask_app) if "flask" in st0.components or "flask" in st0.pins else None)
         if app is not None and env:
             app["env"] = dict(env)
         last_round = 0.0

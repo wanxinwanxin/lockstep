@@ -657,7 +657,8 @@ def cmd_check(args) -> None:
             left = max(60.0, args.time_limit - (time.monotonic() - started))
             try:
                 ver = verify(name, _date(args.until), store, progress=progress, budget_plan=args.budget, budget=left,
-                             on_plan=on_plan, retry_plan=retry, settings=args.settings, env=_env_args(args.env))
+                             on_plan=on_plan, retry_plan=retry, settings=args.settings, env=_env_args(args.env),
+                             flask_app=args.app)
             except Exception as exc:  # report it, and still show the plan
                 ver = {"error": f"verify error: {type(exc).__name__}: {exc}"[:300]}
             pl = ver.get("plan") or api.plan(name, _date(args.until), store=store, budget=args.budget, progress=progress)
@@ -816,7 +817,7 @@ def cmd_verify(args) -> None:
             sys.stderr.write(f"\r\033[K  {text}…")
             sys.stderr.flush()
     res = verify(args.stack, _date(args.until), args.store, rounds=args.rounds, budget=args.budget, progress=progress,
-                 settings=args.settings, env=_env_args(args.env))
+                 settings=args.settings, env=_env_args(args.env), flask_app=args.app)
     if sys.stderr.isatty():
         sys.stderr.write("\r\033[K")
     if args.json:
@@ -1312,6 +1313,9 @@ def main(argv: list[str] | None = None) -> None:
                         "then are reported. Planning isn't cut short by it: its budget is work (--budget)")
     p.add_argument("--settings", metavar="MODULE", help="the Django settings module to start your app with (as "
                    "DJANGO_SETTINGS_MODULE), when verify picks the wrong one or finds none")
+    p.add_argument("--app", metavar="MODULE:OBJECT", help="the Flask app to start, as module:object or "
+                   "path/to/file.py:object from the project's top (searx/webapp.py:app), when verify picks the wrong "
+                   "one or finds none")
     p.add_argument("--env", action="append", default=[], metavar="KEY=VAL",
                    help="an environment variable your app needs to start (DOMAIN=example.org), repeatable; given only "
                         "to the app's start, never stored")
@@ -1326,6 +1330,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("-v", "--verbose", action="store_true", help="also repeat, at each step, the failures the current stack already has")
     p.add_argument("--settings", metavar="MODULE", help="the Django settings module to start your app with (as "
                    "DJANGO_SETTINGS_MODULE), when verify picks the wrong one or finds none")
+    p.add_argument("--app", metavar="MODULE:OBJECT", help="the Flask app to start, as module:object or "
+                   "path/to/file.py:object from the project's top (searx/webapp.py:app), when verify picks the wrong "
+                   "one or finds none")
     p.add_argument("--env", action="append", default=[], metavar="KEY=VAL",
                    help="an environment variable your app needs to start (DOMAIN=example.org), repeatable; given only "
                         "to the app's start, never stored")

@@ -2666,6 +2666,36 @@ def test_a_fallback_import_that_fails_is_the_first_import_s_failure():
     assert _cap_ladder("x", "2024.1") == ["x<2024.1", "x<2024.0", "x<2023.0", "x<2022.0", "x<2021.0"]
 
 
+def test_app_names_the_flask_app_to_start(tmp_path, capsys):
+    """searx/searx@v1.0.0: its app is searx/webapp.py's `app`, started by uwsgi.ini, so verify found no Flask app and
+    checked imports only. --app names it, as module:object or path/to/file.py:object, beside Django's --settings."""
+    from lockstep import verify as V
+    from lockstep.cli import main
+    proj = tmp_path / "searx"
+    (proj / "searx").mkdir(parents=True)
+    (proj / "searx" / "__init__.py").write_text("")
+    (proj / "searx" / "webapp.py").write_text("from flask import Flask\napp = Flask(__name__)\n")
+    (proj / "uwsgi.ini").write_text("[uwsgi]\nwsgi-file = searx/webapp.py\n")
+    works = iter(range(9))
+
+    def found(named=None):  # each run of verify copies the project into a work folder of its own
+        work = tmp_path / f"work{next(works)}"
+        work.mkdir()
+        return work, V.flask_project(str(proj), work, named)
+    assert "skip" in found()[1]
+    for named in ("searx/webapp.py:app", "searx.webapp:app"):
+        work, app = found(named)
+        assert (app["root"], app["candidates"], app["from"]) == (str(work / "project"), [["searx.webapp", "app"]], "--app")
+    assert found("searx.webapp")[1]["candidates"] == [["searx.webapp", None]]
+    assert found("searx/nope.py:app")[1] == {
+        "skip": "--app searx/nope.py:app: no such module in the project (module:object, or path/to/file.py:object, "
+                "from the project's top)"}
+    for cmd in ("check", "verify"):
+        with pytest.raises(SystemExit):
+            main([cmd, "--help"])
+        assert "--app MODULE:OBJECT" in capsys.readouterr().out
+
+
 def test_a_cap_on_a_dependency_stops_below_the_graphs_breaking_release():
     """searx/searx@v1.0.0: uv put MarkupSafe 3.0.4 under Jinja2 2.11, which imports soft_unicode (gone in 2.1). The cap
     ladder went <3.0 (2.1.5, still failing), then <2.0, so check said "add markupsafe<2.0" while the plan's step 1 pins
