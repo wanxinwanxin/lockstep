@@ -178,9 +178,10 @@ part of the 30 s plan budget. For each step it reports:
   (Flask-SQLAlchemy 2.3.2 assigns to SQLAlchemy 1.4's immutable URL);
 - a step whose modules need a configured app, or whose packages this machine can't build, is counted apart in the
   summary ("import with parts not checked"), never as passing;
-- **the stack as it is comes first, as step 0**: what it already fails on is listed as "your current stack already
-  fails (not caused by this plan)", and a later step that fails only those ways is counted as such, not as a failure
-  of the plan. When step 0 doesn't install here at all (a build this machine can't do, a requirement from source that
+- **the stack as it is comes first, as step 0**: what it fails on is listed as "the stack as it is, with its current
+  pins, fails on this machine too (not caused by this plan)", with the error and, when the error points at this
+  machine, the likely cause (a time-zone name its database lacks, a C library it doesn't have); otherwise where to
+  look. A later step that fails only those ways is counted as such, not as a failure of the plan. When step 0 doesn't install here at all (a build this machine can't do, a requirement from source that
   doesn't fetch), the summary starts "verify could not run here: <reason>": a deploy may have what this machine lacks,
   so that is never called your stack's failure. An optional part of a package that needs what the package doesn't
   install (django-extensions' MongoDB app and mongoengine), and a module of a package this machine couldn't build
@@ -228,8 +229,10 @@ Dec 7):
   Caps:    add jinja2<3.1, itsdangerous<2.1, werkzeug<2.0 to your requirements first: dependencies they don't pin
            moved on and break the stack as it is; verify found them in its last round (round 3), so not every step
            was checked with them yet: after the scan under Next, lockstep verify flask-on-docker --rounds 4
-  Today:   your current stack already fails (not caused by this plan): flask 1.1.1 with werkzeug 3.0.6
-           (ImportError: cannot import name 'BaseResponse' from 'werkzeug.wrappers')
+  Today:   the stack as it is, with its current pins, fails on this machine too (not caused by this plan): flask
+           1.1.1 with werkzeug 3.0.6 (ImportError: cannot import name 'BaseResponse' from 'werkzeug.wrappers'); if
+           it runs where you deploy it, the difference is this machine (its time-zone database, a wheel or C
+           library it lacks) or a dependency your pins leave free
   Safe:    step 6 (no badge; verify installed it, imported every package and started your app there, with
            jinja2<3.1, itsdangerous<2.1 added (step 1's do: line; not yet with werkzeug<2.0, found in the last
            round))

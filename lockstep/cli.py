@@ -454,6 +454,19 @@ def _wrapped(label: str, text: str) -> None:
         print(" " * 11 + x)
 
 
+TODAY_HEAD = "the stack as it is, with its current pins, fails on this machine too (not caused by this plan)"
+TODAY_WHERE = ("if it runs where you deploy it, the difference is this machine (its time-zone database, a wheel or C "
+               "library it lacks) or a dependency your pins leave free")
+
+
+def _today_text(already: list[str]) -> str:
+    """What the stack as it is fails on here: on this machine, with its current pins, which may not be the stack's
+    doing (18F/tock read "your current stack already fails" over this machine's time-zone database). Where no cause
+    names this machine, where to look."""
+    return f"{TODAY_HEAD}: " + "; ".join(already) + ("" if any("likely this machine" in a for a in already)
+                                                    else f"; {TODAY_WHERE}")
+
+
 RETRY_BUDGET = 180.0  # check's second search, when its first fell back to a partial plan
 
 
@@ -721,7 +734,7 @@ def cmd_check(args) -> None:
                             f"every step was checked with them yet: after the scan under Next, lockstep verify {name} "
                             f"--rounds {len(ver['rounds']) + 1}"))
             if already:
-                _wrapped("Today:", "your current stack already fails (not caused by this plan): " + "; ".join(already))
+                _wrapped("Today:", _today_text(already))
             if rows:
                 verdict = step_verdicts(pl["steps"], rows)
                 safe = [n for n, v in verdict.items() if v == "safe"]
@@ -896,9 +909,11 @@ def cmd_verify(args) -> None:
               + " (dependencies they don't pin moved on and break the stack as it is; every step above keeps them)")
     today = res["rounds"][-1].get("already_fails") or []
     if today:
-        print("\n  " + yellow("Your current stack already fails (not caused by this plan):"))
+        print("\n  " + yellow(TODAY_HEAD[0].upper() + TODAY_HEAD[1:] + ":"))
         for t in today:
             print(f"    - {t}")
+        if not any("likely this machine" in t for t in today):
+            print("  " + dim(TODAY_WHERE[0].upper() + TODAY_WHERE[1:] + "."))
     print("\n  " + _verify_summary(rows, res.get("app"), res.get("here")) + dim(f"  ({res['seconds']:.0f} s)"))
 
 

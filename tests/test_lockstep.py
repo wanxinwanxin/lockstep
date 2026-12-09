@@ -1050,6 +1050,47 @@ def test_failures_the_current_stack_already_has_are_not_the_plans():
         == ["django-debug-toolbar 3.2.4 (AttributeError: partially initialized module 'debug_toolbar.views' has no attribute…)"]
 
 
+def test_the_stack_failing_today_is_said_to_fail_on_this_machine_with_a_likely_host_cause():
+    """18F/tock@1513aaeb86 (Django 2.2): every step up to the OS move failed on Django's "Incorrect timezone setting:
+    US/Eastern", and check said "your current stack already fails". This machine (Ubuntu 24.04 without tzdata-legacy)
+    has no US/Eastern in its time-zone database: the stack as it is fails here, with its current pins, and may well run
+    where it's deployed. The line says so, with the error, and names the likely cause on this machine when it knows one."""
+    from lockstep.cli import _today_text
+    from lockstep.verify import _mark_preexisting
+    tz = {"package": "django", "imported": "django", "module": "your app (tock.settings, django.setup())",
+          "provider": None, "error": "ValueError: Incorrect timezone setting: US/Eastern"}
+    rows = [{"n": 0, "status": "fails", "failures": [dict(tz)], "versions": {"django": "2.2.28"}},
+            {"n": 1, "status": "fails", "failures": [dict(tz)]}]
+    today = _mark_preexisting(rows)
+    assert rows[1]["preexisting_only"]
+    assert today == ["django 2.2.28 (ValueError: Incorrect timezone setting: US/Eastern): likely this machine, not your "
+                     "stack: its time-zone database has no US/Eastern (on Ubuntu 24.04, old names like it are in the "
+                     "tzdata-legacy package)"]
+    text = _today_text(today)
+    assert text == ("the stack as it is, with its current pins, fails on this machine too (not caused by this plan): "
+                    + today[0])
+    assert "already fails" not in text
+    # zoneinfo's error, and a C library this machine lacks
+    zi = dict(tz, error="ZoneInfoNotFoundError: 'No time zone found with key US/Pacific'")
+    assert _mark_preexisting([{"n": 0, "status": "fails", "failures": [zi], "versions": {"django": "4.2.1"}}])[0] \
+        .endswith("its time-zone database has no US/Pacific (on Ubuntu 24.04, old names like it are in the tzdata-legacy "
+                  "package)")
+    lib = {"package": "psycopg2", "imported": "psycopg2", "module": "psycopg2", "provider": None,
+           "error": "ImportError: libpq.so.5: cannot open shared object file: No such file or directory"}
+    assert _mark_preexisting([{"n": 0, "status": "fails", "failures": [lib], "versions": {"psycopg2": "2.8.6"}}]) == [
+        "psycopg2 2.8.6 (ImportError: libpq.so.5: cannot open shared object file: No such file or directory): likely "
+        "this machine, not your stack: it lacks the C library libpq.so.5"]
+    # no cause it knows on this machine: where to look
+    old = {"package": "alembic", "imported": "alembic", "module": "alembic", "provider": "sqlalchemy",
+           "error": "ImportError: cannot import name '_BindParamClause' from 'sqlalchemy.sql.expression'"}
+    plain = _mark_preexisting([{"n": 0, "status": "fails", "failures": [old],
+                                "versions": {"alembic": "0.9.6", "sqlalchemy": "1.3.15"}}])
+    assert _today_text(plain).endswith(
+        "alembic 0.9.6 with sqlalchemy 1.3.15 (ImportError: cannot import name '_BindParamClause' from "
+        "'sqlalchemy.sql.expression'); if it runs where you deploy it, the difference is this machine (its time-zone "
+        "database, a wheel or C library it lacks) or a dependency your pins leave free")
+
+
 def test_verify_survives_a_removal_fix_and_contains_a_steps_error(scratch_store, monkeypatch):
     """DjangoGirls@22f1d8093f (its 39 pins in tests/fixtures/djangogirls.yml): `lockstep check` died after 6.5 min with
     "lockstep: 'version'": a fix that removes a package (no release of django-suit imports) has no version. The run

@@ -1516,8 +1516,24 @@ def _mark_preexisting(rows: list[dict]) -> list[str]:
         who = f"{f['package']} {vers.get(f['package'], '')}".strip()
         cause = (f"{who} with {prov} {vers.get(prov, '')}".strip() if prov and prov not in ("python", f["package"])
                  else who) + f" ({_clip((f.get('error') or '').split(' (/')[0], 90)})"
-        causes.setdefault((f["package"], prov), cause + (f": {f['unplannable']}" if f.get("unplannable") else ""))
+        host = _host_cause(f.get("error") or "")
+        causes.setdefault((f["package"], prov), cause + (f": {f['unplannable']}" if f.get("unplannable") else "")
+                          + (f": likely this machine, not your stack: {host}" if host else ""))
     return list(causes.values())
+
+
+def _host_cause(err: str) -> str | None:
+    """What on this machine, not in the stack, an error points at. 18F/tock's settings name US/Eastern, and Django
+    checks the zone against the machine's own /usr/share/zoneinfo: Ubuntu 24.04 moved such old names to tzdata-legacy,
+    so the stack as it is failed here, and check said "your current stack already fails"."""
+    m = re.search(r"Incorrect timezone setting: ([\w/+-]+)|No time zone found with key ([\w/+-]+)", err)
+    if m:
+        return (f"its time-zone database has no {m.group(1) or m.group(2)} (on Ubuntu 24.04, old names like it are in "
+                "the tzdata-legacy package)")
+    m = re.search(r"(lib[\w+.-]*\.so[\d.]*): cannot open shared object file", err)
+    if m:
+        return f"it lacks the C library {m.group(1)}"
+    return None
 
 
 def _could_not_run(rows: list[dict]) -> str | None:

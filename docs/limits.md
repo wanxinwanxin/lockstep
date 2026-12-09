@@ -50,7 +50,10 @@ The example stacks are planned in full and proven in CI. Your repo gets a roughe
   like), calls `create_app()`, counts the routes, on SQLite runs `db.create_all()` in a scratch file, and imports
   every module of the app's package (tests aside), not only what creating the app reaches. So your app's
   code runs in the throwaway venv, with the variables of your `.env.example` (if you have one, as a Dockerfile that copies it in as `.env` gives them), then `SECRET_KEY`, production mode and a scratch SQLite `DATABASE_URL` set over them: run it on code you trust.
-  Your current stack comes first: what it already fails on is reported as "not caused by this plan". When verify
+  Your current stack comes first: what it fails on is reported as failing on this machine too, with its current pins
+  (not caused by this plan), with the error and, when the error points at this machine, the likely cause (a
+  time-zone name this machine's database lacks, as 18F/tock's US/Eastern on Ubuntu 24.04 without tzdata-legacy, or a
+  C library it doesn't have). When verify
   can't install it here (a resolve or build failure on this machine), the summary starts "verify could not run here",
   with the reason, never as your stack's failure. A package that can't be built on your machine, an optional part of a
   package that needs what the package doesn't install (django-extensions' MongoDB app), a slow install, or an app that
